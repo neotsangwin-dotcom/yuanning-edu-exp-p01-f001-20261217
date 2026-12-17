@@ -1,0 +1,710 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>P04｜错了就补｜先想再说再核对｜不认答案名单｜三版｜2026-12-11</title>
+<style>
+  :root {
+    --bg: #F7F6F0; --ink: #252525; --green: #2F6B4F; --green-d: #204A38;
+    --sprout: #E8F1EA; --gold: #E6A23C; --card: #fffdf8; --line: #e4e0d4;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: "PingFang SC", "Noto Sans SC", "Microsoft YaHei", sans-serif; background: #e7e4da; color: var(--ink); }
+  .review { max-width: 980px; margin: 0 auto; padding: 16px 16px 8px; font-size: 14px; color: #3d463f; }
+  .review strong { color: var(--green-d); }
+  .versions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
+  .versions button, .ghost, .primary, .choice, .chipbtn, .mark {
+    font: inherit; cursor: pointer; border-radius: 999px; border: 1.5px solid var(--green);
+    background: white; color: var(--green-d); padding: 8px 14px;
+  }
+  .versions button.on { background: var(--green); color: white; }
+  .stage-wrap { display: flex; justify-content: center; padding: 8px 12px 28px; }
+  .phone { width: 390px; height: auto; background: var(--bg); border-radius: 28px; border: 1px solid #d9d3c4;
+    box-shadow: 0 12px 40px rgba(32,74,56,.12); overflow: visible; display: flex; flex-direction: column; }
+  .top { padding: 16px 18px 8px; display: flex; justify-content: space-between; align-items: baseline; color: var(--green-d); }
+  .top .k { font-size: 13px; letter-spacing: .04em; }
+  .top .stepname { font-size: 13px; }
+  .progress { height: 6px; margin: 0 18px 8px; background: #e6e1d4; border-radius: 99px; overflow: hidden; }
+  .progress > i { display: block; height: 100%; background: var(--green); width: 10%; transition: width .2s; }
+  .screen { padding: 8px 18px 18px; display: flex; flex-direction: column; }
+  button.bubble { appearance: none; -webkit-appearance: none; }
+  .actions { margin-top: 12px; display: flex; flex-direction: column; gap: 8px; }
+  .primary { background: var(--green); color: white; border-color: var(--green); font-size: 18px; padding: 12px 16px; }
+  .primary:disabled { opacity: .4; cursor: default; }
+  .ghost { font-size: 16px; }
+  .choice { margin: 0; width: 100%; text-align: left; }
+  .choice.on { background: var(--green); color: white; }
+  .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 6px 0; }
+  .mini { background: white; border: 1px solid var(--line); border-radius: 14px; padding: 10px; text-align: center; font-size: 14px; }
+  .mini .num { font-size: 28px; font-weight: 700; color: var(--green-d); margin: 6px 0; }
+  .note { font-size: 13px; color: #5c655e; margin-top: 6px; }
+  .xp { display: flex; align-items: center; gap: 10px; background: #fff8ea; border: 1.5px solid var(--gold); border-radius: 16px; padding: 12px 14px; margin: 6px 0 10px; }
+  .xp .badge { background: var(--gold); color: #3a2a08; font-weight: 700; border-radius: 12px; padding: 8px 10px; font-size: 18px; white-space: nowrap; }
+  .record { background: white; border: 1px solid var(--line); border-radius: 16px; padding: 12px 14px; font-size: 15px; line-height: 1.6; margin: 8px 0; }
+  .record b { color: var(--green-d); }
+  .chat { display: flex; flex-direction: column; gap: 10px; margin: 6px 0 4px; }
+  .msg { display: flex; gap: 8px; align-items: flex-end; }
+  .msg.me { flex-direction: row-reverse; }
+  .who { flex: 0 0 40px; width: 40px; height: 40px; border-radius: 8px; display: flex; align-items: center; justify-content: center;
+    font-size: 12px; font-weight: 700; color: white; line-height: 1.1; text-align: center; }
+  .who.t { background: var(--green); }
+  .who.c { background: #c4a46a; }
+  .bubble { max-width: 84%; padding: 10px 12px; border-radius: 14px; font-size: 18px; line-height: 1.45; background: white; border: 1px solid var(--line); }
+  .msg.teacher .bubble { border-bottom-left-radius: 4px; }
+  .msg.me .bubble { background: #dff0e4; border-color: #b7d4c2; border-bottom-right-radius: 4px; color: var(--green-d); cursor: pointer; font: inherit; font-size: 18px; text-align: left; }
+  .msg.me .bubble.on { background: var(--green); color: white; border-color: var(--green); }
+  .node-title { margin: 4px 0 8px; }
+  .node-title h1 { font-size: 28px; margin: 0; color: var(--green-d); letter-spacing: .02em; }
+  .node-title .sub { font-size: 16px; color: #5c655e; margin-top: 2px; }
+  .items { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; background: white; border: 1px solid var(--line); border-radius: 18px; padding: 12px; margin: 6px 0; position: relative; }
+  .items .it { background: var(--sprout); border-radius: 12px; padding: 8px 4px 6px; text-align: center; }
+  .items .it svg { width: 54px; height: 54px; display: block; margin: 0 auto; }
+  .items .it .nm { font-size: 15px; font-weight: 700; color: var(--green-d); margin-top: 2px; }
+  /* 复检修正 2026-12-11：核对后漏掉的画圈 */
+  .items .it.miss-circle { outline: 3px solid #E6A23C; outline-offset: 2px; position: relative; background: #fff6e4; }
+  .items .it.miss-circle::after { content: "○"; position: absolute; top: -10px; left: -2px; font-size: 16px; color: #E6A23C; font-weight: 700; }
+  .chip.kept { background: #dff0e4; }
+  .items .cap { grid-column: 1 / -1; font-size: 13px; font-weight: 700; color: var(--green-d); }
+  .coverbox { position: relative; border-radius: 18px; overflow: hidden; margin: 6px 0; min-height: 84px; }
+  .cover-panel { position: absolute; inset: 0; background: repeating-linear-gradient(-45deg, #2F6B4F, #2F6B4F 12px, #204A38 12px, #204A38 24px);
+    display: flex; align-items: center; justify-content: center; color: white; font-size: 20px; font-weight: 700; letter-spacing: .06em; }
+  .row-block { background: white; border: 1px solid var(--line); border-radius: 14px; padding: 8px 10px 10px; margin: 6px 0; }
+  .row-block .row-label { display: flex; justify-content: space-between; align-items: center; font-size: 13px; font-weight: 700; color: var(--green-d); margin-bottom: 6px; }
+  .row-block.locked-row { background: #eef2ef; border-color: #b7c4bc; }
+  .row-block.locked-row .row-label span.locktag { background: #a8b5ad; color: white; font-size: 11px; border-radius: 999px; padding: 2px 8px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; min-height: 40px; align-items: center; }
+  .chips .chip { background: #dff0e4; border: 1.5px solid #b7d4c2; color: var(--green-d); border-radius: 10px; padding: 6px 10px; font-size: 16px; font-weight: 700; }
+  .chips .chip.bad { background: #fdecea; border-color: #c46b5a; color: #8a3b2e; }
+  .chips .ph { color: #b3ad9d; font-size: 15px; }
+  textarea.recall, input[type=text].cluein {
+    width: 100%; font: inherit; font-size: 17px; padding: 12px; border-radius: 14px; border: 1.5px solid #cfc8b8; background: white;
+  }
+  textarea.recall { min-height: 80px; resize: vertical; }
+  .errlist { display: flex; flex-direction: column; gap: 8px; margin: 6px 0; }
+  .errrow { background: white; border: 1px solid var(--line); border-radius: 14px; padding: 8px; }
+  .errrow .en { font-size: 18px; font-weight: 700; color: var(--green-d); margin-bottom: 6px; }
+  .marks { display: flex; gap: 6px; flex-wrap: wrap; }
+  .marks button { font: inherit; cursor: pointer; border-radius: 999px; border: 1.5px solid #cfc9b8; background: #fbfaf5; padding: 6px 10px; font-size: 14px; color: #5c655e; }
+  .marks button.on { background: var(--green); border-color: var(--green); color: white; }
+  .marks button.on.miss { background: #c46b5a; border-color: #c46b5a; }
+  .marks button.on.mix { background: var(--gold); border-color: var(--gold); color: #3a2a08; }
+  .marks button.on.unk { background: #6b5ac4; border-color: #6b5ac4; color: white; }
+  .ex { background: var(--sprout); border-radius: 14px; padding: 10px 12px; font-size: 16px; line-height: 1.45; color: var(--green-d); margin: 6px 0; }
+  .pick { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 6px 0; }
+  .pick .pcap { grid-column: 1 / -1; font-size: 13px; color: #5c655e; }
+  .pick button { font: inherit; cursor: pointer; border-radius: 14px; border: 1.5px solid #cfc9b8; background: white; padding: 12px 4px; font-size: 16px; font-weight: 700; color: var(--green-d); }
+  .pick button.on { background: var(--green); border-color: var(--green); color: white; }
+  .pick button:disabled { opacity: .45; cursor: default; }
+  .demo-box { background: #fffdf8; border: 2px dashed var(--green); border-radius: 16px; padding: 12px; margin: 6px 0; }
+  .demo-box .h { font-weight: 700; color: var(--green-d); margin-bottom: 4px; }
+  .clue-card { background: white; border: 2px solid var(--green); border-radius: 16px; padding: 12px; margin: 6px 0; text-align: center; }
+  .clue-card .lab { font-size: 13px; color: #5c655e; }
+  .clue-card .big { font-size: 22px; font-weight: 700; color: var(--green-d); margin: 6px 0; }
+  .obj-card { background: var(--sprout); border-radius: 16px; padding: 12px; text-align: center; margin: 6px 0; }
+  .obj-card svg { width: 96px; height: 96px; }
+  .obj-card .nm { font-size: 22px; font-weight: 700; color: var(--green-d); }
+  .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .modebar { display:flex; flex-wrap:wrap; gap:6px; margin:6px 0; }
+  .modebar button { font-size:13px; padding:6px 10px; border-radius:999px; border:1.5px solid var(--green); background:#fff; color:var(--green-d); cursor:pointer; }
+  .modebar button.on { background:var(--green); color:#fff; }
+  .evtag { display:inline-block; background:#E8F1EA; border-radius:8px; padding:2px 8px; font-size:12px; color:#204A38; margin-top:4px; }
+
+
+.teacher-panel{margin-top:12px;max-width:390px;background:#fffdf8;border:1.5px dashed #7C2946;border-radius:14px;padding:10px 12px;font-size:13px;color:#3d463f}
+.tp-hd{font-weight:700;color:#7C2946;margin-bottom:6px}
+.tp-body .actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.tp-body button{font:inherit;font-size:13px;border-radius:999px;border:1.5px solid #7C2946;background:#fff;color:#7C2946;padding:6px 10px;cursor:pointer}
+.tp-body button.primary{background:#7C2946;color:#fff}
+.tp-note{font-size:12px;color:#5c655e;margin-top:6px;line-height:1.4}
+</style>
+</head>
+<body>
+  <div class="review">
+    <div><strong>给元宁看的课程样板（证据分层）</strong>　P04｜证据分层｜先确认再计分　·　回忆前不露答案名单　·　补漏与整组复测分开　·　手机去审核语　·　证据分层保留　·　老师入口外移　·　结束记录简化　·　审核说明只在手机外　·　未试教。</div>
+    <div>上面三个按钮切换年级。图为样板内 SVG 示意，非正式配图。地址后加 <code>?screen=</code> 可直达。</div>
+    <div class="versions" id="versions"></div>
+  </div>
+  <div class="stage-wrap"><div class="phone" id="phone"></div>
+  <aside id="teacherPanel" class="teacher-panel" aria-label="老师入口（不在孩子画面）">
+    <div class="tp-hd">老师入口 · 不在孩子手机画面</div>
+    <div class="tp-body" id="teacherPanelBody">打开「核对」后可在此标记：等老师听完／老师听完确认。孩子点不到这里。</div>
+  </aside>
+</div>
+<script>
+const VERSIONS = {
+  g34: {
+    label: "三四年级",
+    items: ["雨衣", "帽子", "手套", "围巾", "雨鞋"],
+    demoWrong: "帽子",
+    demoReason: "mix",
+    demoSay: "我把帽子和围巾搞混了。同类，我只补这一处：帽子是戴头上的。",
+    endLine: "错了不是「我不行」。找到原因，只补一处，再试一次。"
+  },
+  g56: {
+    label: "五六年级",
+    items: ["地图", "指南针", "望远镜", "放大镜", "手电筒", "照相机"],
+    demoWrong: "望远镜",
+    demoReason: "mix",
+    demoSay: "我把望远镜和放大镜搞混了。我只补这一处：望远镜是看远处的。",
+    endLine: "错了不是「我不行」。找到原因，只补一处，再试一次。"
+  },
+  gz: {
+    label: "初中",
+    items: ["电池", "电线", "开关", "灯泡", "磁铁", "弹簧"],
+    demoWrong: "磁铁",
+    demoReason: "miss",
+    demoSay: "我漏了磁铁。我只补这一处：磁铁能吸铁。",
+    endLine: "错了不是「我不行」。找到原因，只补一处，再试一次。"
+  }
+};
+const SCREENS = ["start","look","first","check","demo","patch","second","result","retest_gate","retest","retest_result","end"];
+const SCREEN_NAME = {
+  start:"回来啦", look:"看一组", first:"第一次", check:"核对标错", demo:"老师也错",
+  patch:"只补一处", second:"只补漏的", result:"补漏结果",
+  retest_gate:"整组复测？", retest:"整组再想", retest_result:"整组结果",
+  end:"这一关做完了"
+};
+const REASON = { miss:"漏", mix:"混", unk:"没懂" };
+
+const ICONS = {
+  "雨衣": `<svg viewBox="0 0 64 64"><path d="M12 28 Q32 8 52 28 L48 52 H16 Z" fill="#2F6B4F"/><path d="M24 28 V18" stroke="#204A38" stroke-width="3"/><circle cx="32" cy="14" r="4" fill="#E6A23C"/></svg>`,
+  "帽子": `<svg viewBox="0 0 64 64"><ellipse cx="32" cy="40" rx="24" ry="6" fill="#c4a46a"/><path d="M18 40 Q20 18 32 16 Q44 18 46 40" fill="#E6A23C"/></svg>`,
+  "手套": `<svg viewBox="0 0 64 64"><path d="M22 50 V28 Q22 14 32 14 Q42 14 42 28 V50" fill="#E8F1EA" stroke="#2F6B4F" stroke-width="2"/><path d="M42 28 Q52 26 50 36 Q48 42 42 40" fill="#E8F1EA" stroke="#2F6B4F" stroke-width="2"/></svg>`,
+  "围巾": `<svg viewBox="0 0 64 64"><path d="M18 18 Q32 28 46 18" fill="none" stroke="#7C2946" stroke-width="8" stroke-linecap="round"/><path d="M28 24 V50 M36 24 V46" stroke="#7C2946" stroke-width="6" stroke-linecap="round"/></svg>`,
+  "雨鞋": `<svg viewBox="0 0 64 64"><path d="M20 18 H34 V36 H48 L52 46 H18 Z" fill="#254B91"/><rect x="18" y="46" width="34" height="6" rx="2" fill="#152B50"/></svg>`,
+  "地图": `<svg viewBox="0 0 64 64"><rect x="10" y="14" width="44" height="36" rx="4" fill="#E8F1EA" stroke="#2F6B4F" stroke-width="2"/><path d="M18 40 Q28 22 40 30 T52 24" fill="none" stroke="#2F6B4F" stroke-width="2"/><circle cx="40" cy="30" r="3" fill="#c46b5a"/></svg>`,
+  "指南针": `<svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="20" fill="#fffdf8" stroke="#2F6B4F" stroke-width="3"/><path d="M32 16 L36 32 L32 48 L28 32 Z" fill="#c46b5a"/><circle cx="32" cy="32" r="3" fill="#204A38"/></svg>`,
+  "望远镜": `<svg viewBox="0 0 64 64"><rect x="8" y="24" width="28" height="12" rx="4" fill="#5c655e"/><rect x="30" y="20" width="26" height="12" rx="4" fill="#3d463f"/><circle cx="14" cy="30" r="5" fill="#d7e6f2"/><circle cx="50" cy="26" r="5" fill="#d7e6f2"/></svg>`,
+  "放大镜": `<svg viewBox="0 0 64 64"><circle cx="26" cy="26" r="14" fill="none" stroke="#2F6B4F" stroke-width="4"/><path d="M36 36 L50 52" stroke="#204A38" stroke-width="5" stroke-linecap="round"/></svg>`,
+  "手电筒": `<svg viewBox="0 0 64 64"><rect x="22" y="10" width="20" height="12" rx="2" fill="#E6A23C"/><rect x="24" y="22" width="16" height="30" rx="4" fill="#5c655e"/><circle cx="32" cy="16" r="3" fill="#fff6e4"/></svg>`,
+  "照相机": `<svg viewBox="0 0 64 64"><rect x="10" y="22" width="44" height="28" rx="6" fill="#3d463f"/><circle cx="32" cy="36" r="10" fill="#d7e6f2" stroke="#252525" stroke-width="2"/><rect x="38" y="16" width="10" height="8" rx="2" fill="#5c655e"/></svg>`,
+  "电池": `<svg viewBox="0 0 64 64"><rect x="20" y="12" width="24" height="40" rx="4" fill="#E6A23C"/><rect x="26" y="8" width="12" height="6" rx="2" fill="#5c655e"/><rect x="24" y="20" width="16" height="8" fill="#2F6B4F"/></svg>`,
+  "电线": `<svg viewBox="0 0 64 64"><path d="M8 32 Q20 12 32 32 T56 32" fill="none" stroke="#c46b5a" stroke-width="5"/><circle cx="8" cy="32" r="4" fill="#252525"/><circle cx="56" cy="32" r="4" fill="#252525"/></svg>`,
+  "开关": `<svg viewBox="0 0 64 64"><rect x="16" y="12" width="32" height="40" rx="6" fill="#E8F1EA" stroke="#2F6B4F" stroke-width="2"/><rect x="26" y="22" width="12" height="20" rx="3" fill="#2F6B4F"/></svg>`,
+  "灯泡": `<svg viewBox="0 0 64 64"><circle cx="32" cy="26" r="16" fill="#E6A23C"/><rect x="24" y="40" width="16" height="12" rx="2" fill="#5c655e"/><path d="M26 18 L32 26 L38 18" fill="none" stroke="#fff6e4" stroke-width="2"/></svg>`,
+  "磁铁": `<svg viewBox="0 0 64 64"><path d="M16 18 H28 V34 Q28 46 40 46 H48 V34 H40 Q36 34 36 30 V18 H48 V30 Q48 54 28 54 H16 Z" fill="#c46b5a"/><rect x="16" y="18" width="12" height="10" fill="#254B91"/><rect x="36" y="18" width="12" height="10" fill="#254B91"/></svg>`,
+  "弹簧": `<svg viewBox="0 0 64 64"><path d="M20 12 Q32 18 44 12 Q32 24 20 18 Q32 30 44 24 Q32 36 20 30 Q32 42 44 36 Q32 48 20 42 Q32 54 44 48" fill="none" stroke="#2F6B4F" stroke-width="3"/></svg>`
+};
+
+function freshRun() {
+  return {
+    first: [], second: [], reasons: {}, patchDone: false, demoSeen: false,
+    said: false, teacherPatched: false, patchItem: "",
+    firstMode: "oral", secondMode: "oral", oralFirst: false, oralSecond: false,
+    retest: [], retestMode: "oral", oralRetest: false, doRetest: null,
+    // 点选辨认只在「已经想过／说过」之后可选开启
+    selfCheckFirst: false, selfCheckSecond: false, selfCheckRetest: false,
+    postThinkTapFirst: [], postThinkTapSecond: [], postThinkTapRetest: [],
+    // 证据层：unreported | child_self | teacher_pending | teacher_verified | typed | recog
+    firstEvidence: "unreported", secondEvidence: "unreported", retestEvidence: "unreported",
+    reportConfirmed: false, teacherVerifyFirst: false,
+    reportSecond: false, reportRetest: false,
+    teacherPendingFirst: false
+  };
+}
+
+const state = { ver: "g34", screen: "start", ...freshRun() };
+function ver() { return VERSIONS[state.ver]; }
+function items() { return ver().items; }
+function progressPct() {
+  const i = SCREENS.indexOf(state.screen);
+  return Math.max(8, Math.round(((Math.max(i,0)+1)/SCREENS.length)*100));
+}
+function chatTeacher(t) { return `<div class="msg teacher"><div class="who t">元宁<br>老师</div><div class="bubble">${t}</div></div>`; }
+function chatChild(t, go, on) { return `<div class="msg me"><div class="who c">我</div><button type="button" class="bubble ${on?"on":""}" data-go="${go}">${t}</button></div>`; }
+function parseList(s) { return String(s||"").split(/[,，、\s]+/).map(x=>x.trim()).filter(Boolean); }
+function score(arr) {
+  const set = new Set(items());
+  return new Set((arr||[]).filter(w => set.has(w))).size;
+}
+function missing() {
+  const got = new Set(state.first);
+  return items().filter(w => !got.has(w));
+}
+function modeHint() {
+  if (state.ver === "g34") return "先盖住，在心里想或口头说。";
+  if (state.ver === "g56") return "先想／说；写字可选。想之前不给名单。";
+  return "先想／说；也可以自己写。想之前不给名单。";
+}
+function evidenceLabel(kind) {
+  const map = {
+    unreported: "未报告（不计分）",
+    child_self: "孩子自报（≠独立核验）",
+    teacher_pending: "待教师核验（不计分）",
+    teacher_verified: "教师已核验",
+    typed: "文字回忆（机器可核）",
+    recog: "辨认／自我核对（≠自由回忆）",
+    oral: "自我核对／待教师核验"
+  };
+  return map[kind] || kind;
+}
+function kidEvidencePhrase(kind) {
+  return ({
+    unreported: "还没报告",
+    child_self: "你自己勾的",
+    teacher_pending: "等老师",
+    teacher_verified: "老师听过了",
+    typed: "你写的",
+    recog: "打开名单后点的",
+    oral: "口头／心里说",
+    type: "你写的"
+  })[kind] || kind;
+}
+function firstEvidenceNow() {
+  if (state.firstMode === "type" && (state.first||[]).length) return "typed";
+  if (state.teacherPendingFirst) return "teacher_pending";
+  if (state.teacherVerifyFirst && state.reportConfirmed) return "teacher_verified";
+  if (state.selfCheckFirst) return "recog";
+  if (state.reportConfirmed) return "child_self";
+  return "unreported";
+}
+function thoughtReady(oralFlag, mode, typedArr) {
+  if (mode === "type") return (typedArr || []).length > 0;
+  return !!oralFlag;
+}
+function selfCheckBank(field, pool, selected, unlocked) {
+  // 回忆屏（first／second／retest）不再在「打开核对」前放出原组名单点选。
+  // 名单勾选只在打开核对之后的报告屏；口头自报记 child_self，不得记成独立自由回忆。
+  return "";
+}
+
+function itemGrid(list, cap, circleMiss) {
+  const got = new Set(state.first);
+  return `<div class="items">${cap?`<div class="cap">${cap}</div>`:""}${list.map(w => `<div class="it ${circleMiss && !got.has(w) ? "miss-circle" : ""}">${ICONS[w]||""}<div class="nm">${w}</div></div>`).join("")}</div>`;
+}
+// 复检修正：第一次写了、但不在原组里的（多写／混进来的）
+function extras() { const set = new Set(items()); return [...new Set(state.first.filter(w => !set.has(w)))]; }
+function chips(arr) {
+  if (!arr.length) return `<div class="chips"><span class="ph">还没写</span></div>`;
+  const set = new Set(items());
+  return `<div class="chips">${arr.map(w => `<span class="chip ${set.has(w)?"":"bad"}">${w}</span>`).join("")}</div>`;
+}
+
+function screenStart() {
+  return `
+    <div class="node-title"><h1>错了就补</h1><div class="sub">找到原因，只补一处</div></div>
+    <div class="chat">
+      ${chatTeacher("回来啦。上一关我们分清了不懂和记不住。")}
+      ${chatTeacher("今天我先说：我自己也会记错。")}
+      ${chatTeacher("错了，不是「我不行」。找到原因，只补那一处。")}
+      ${chatChild("好，看这一组", "look")}
+    </div>`;
+}
+function screenLook() {
+  return `
+    ${itemGrid(items(), "看仔细 · 待会要盖住")}
+    <div class="note">先看仔细。</div>
+    <div class="chat">
+      ${chatTeacher("先看这一组。看完就盖住。")}
+      ${chatChild("看完了，盖住", "first")}
+    </div>`;
+}
+function screenFirst() {
+  const mode = state.ver === "g34" ? "oral" : state.firstMode;
+  state.firstMode = mode;
+  const ready = thoughtReady(state.oralFirst, mode, state.first);
+  return `
+    <div class="coverbox"><div class="cover-panel">已盖住</div></div>
+    <div class="chat">${chatTeacher("先自己想：刚才那一组有哪些？想好或说完，再打开核对。")}</div>
+    <div class="note">${modeHint()}</div>
+    ${state.ver!=="g34" ? `<div class="modebar">
+      <button type="button" data-mode="firstMode" data-val="oral" class="${mode!=="type"?"on":""}">口头／心里说</button>
+      <button type="button" data-mode="firstMode" data-val="type" class="${mode==="type"?"on":""}">自己写（可选）</button>
+    </div>` : ""}
+    ${mode==="type" ? `<textarea class="recall" data-field="first" placeholder="写出你记得的，用顿号分开">${state.first.join("、")}</textarea>` : `
+      <div class="ex">不要偷看。先想／说完整组。</div>
+      <div class="actions"><button class="primary" id="oralFirstDone">${state.oralFirst?"已想好":"我想好了"}</button></div>
+    `}
+    ${selfCheckBank("postThinkTapFirst", items(), state.postThinkTapFirst, ready)}
+    <div class="chat">${ready ? chatChild("打开核对", "check") : `<div class="note">先完成「想过／说过」（或可选书写），才能打开核对。</div>`}</div>`;
+}
+
+function screenCheck() {
+  // 核对前不再提供名单点选；打开核对后只走口头自报勾选（child_self）或书写（typed）。
+  const oralPath = state.oralFirst || state.firstMode !== "type";
+  // 待教师核验：不计分、不画全漏、不进标错
+  if (state.teacherPendingFirst) {
+    return `
+    ${itemGrid(items(), "打开核对 · 还没计分", false)}
+    <div class="ex">先等老师听完。现在先不记分数。</div>
+    <div class="row-block">
+      <div class="row-label"><span>第一次</span><span class="locktag">还没计分 · 等老师</span></div>
+      <div class="chips"><span class="ph">还没记下结果 · 先不记 0 分</span></div>
+    </div>
+    <div class="note">等老师听完再继续。</div>
+    </div>`;
+  }
+  const needReport = oralPath && !state.reportConfirmed && !state.selfCheckFirst;
+  if (needReport) {
+    const picked = state.first || [];
+    return `
+    ${itemGrid(items(), "打开核对 · 先告诉我你说出了哪几样", false)}
+    <div class="ex">你刚才口头想／说了。先勾选你真正说出的；一个都没说对也可以直接确认。</div>
+    <div class="pick">${items().map(w => `<button type="button" data-toggle="first" data-word="${w}" class="${picked.includes(w)?"on":""}">${w}</button>`).join("")}</div>
+    <div class="note">勾出你刚才说出的。</div>
+    <div class="row-block">
+      <div class="row-label"><span>第一次</span><span class="locktag">还没计分</span></div>
+      ${picked.length ? chips(picked) : `<div class="chips"><span class="ph">还没勾选 · 先不记 0 分</span></div>`}
+    </div>
+    <div class="actions">
+      <button class="primary" id="confirmReport">${picked.length?"按我勾选的记下":"一个都没想起，确认"}</button>
+    </div>
+    <div class="chat">${chatTeacher("先告诉我你说出了哪几样。说完再画圈、再标漏／混／没懂。")}</div>`;
+  }
+
+  state.firstEvidence = firstEvidenceNow();
+  const miss = missing();
+  const rows = miss.map(w => {
+    const r = state.reasons[w] || "";
+    return `<div class="errrow"><div class="en">${w}</div>
+      <div class="marks">
+        <button data-reason="${w}" data-val="miss" class="${r==="miss"?"on miss":""}">漏</button>
+        <button data-reason="${w}" data-val="mix" class="${r==="mix"?"on mix":""}">混</button>
+        <button data-reason="${w}" data-val="unk" class="${r==="unk"?"on unk":""}">没懂</button>
+      </div></div>`;
+  }).join("");
+  const done = miss.every(w => state.reasons[w]);
+  const tag = " · " + kidEvidencePhrase(state.firstEvidence);
+  return `
+    ${itemGrid(items(), miss.length ? "打开核对 · ○＝漏掉的" : "打开核对 · 绿色名是原组", miss.length > 0)}
+    <div class="row-block locked-row">
+      <div class="row-label"><span>第一次</span><span class="locktag">${score(state.first)}／${items().length}${tag}</span></div>
+      ${chips(state.first)}
+    </div>
+    ${miss.length ? `<div class="ex">每个错的，标：漏／混／没懂</div><div class="errlist">${rows}</div>` : `<div class="ex">第一次全对了。也可以看看老师怎么补错。</div>`}
+    <div class="chat">
+      ${miss.length ? chatTeacher("漏掉的画个圈。") : ""}
+      ${extras().length ? `<div class="note">第一次里多写了：${extras().join("、")}。这几个不在这一组里。</div>` : ""}
+      ${chatTeacher(miss.length ? "这个错，是漏了、混了，还是没懂？" : "全对也很好。我还是示范一下怎么补错。")}
+      ${(done || !miss.length) ? chatChild("看老师怎么补", "demo") : `<div class="note">每个错都标完，才能继续（${miss.filter(w=>state.reasons[w]).length}／${miss.length}）</div>`}
+    </div>`;
+}
+function screenDemo() {
+  const v = ver();
+  return `
+    <div class="demo-box">
+      <div class="h">老师示范</div>
+      <div>我第一次漏／混了：<b>${v.demoWrong}</b></div>
+      <div>原因：${REASON[v.demoReason]}</div>
+    </div>
+    <div class="chat">
+      ${chatTeacher(v.demoSay)}
+      ${chatTeacher("我不说「我不行」。我只补这一处。")}
+      ${chatChild("我也只补错的", "patch")}
+    </div>`;
+}
+function screenPatch() {
+  const miss = missing();
+  if (!miss.length) {
+    return `
+    <div class="chat">
+      ${chatTeacher("你第一次没有漏。看看老师刚才补的那一处。")}
+      ${chatChild("去看结果", "result")}
+    </div>`;
+  }
+  // 只补一处：选要补的「位置」用序号，不在回忆前亮出全部漏项作答卷；
+  // 但修补教学需要孩子知道补哪一处特征——打开核对后漏项已画圈见过。
+  // 此处选「要补的那一个」是在核对之后，孩子已经见过漏项，属于修补选择不是回忆前认答案。
+  const picks = miss.map(w => `<button type="button" data-patch="${w}" class="${state.patchItem===w?"on":""}">${w}</button>`).join("");
+  return `
+    <div class="chat">${chatTeacher("核对时圈出来的，只选一个你要补的。别一次改全部。")}</div>
+    <div class="note">从刚才圈出来的里面，选一个要补的。</div>
+    <div class="pick"><div class="pcap">只补一处</div>${picks}</div>
+    ${state.patchItem ? `<div class="ex">我补：${state.patchItem}。原因：${REASON[state.reasons[state.patchItem]] || "看清楚它"}。记下它和别的哪里不同。</div>` : ""}
+    <div class="actions"><button class="primary" id="toSecond" ${state.patchItem ? "" : "disabled"}>补好了，再盖住，只补漏的</button></div>`;
+}
+
+function screenSecond() {
+  const kept = items().filter(w => state.first.includes(w));
+  const miss = missing();
+  const mode = state.ver === "g34" ? "oral" : state.secondMode;
+  state.secondMode = mode;
+  const focus = state.patchItem ? [state.patchItem] : miss;
+  const ready = thoughtReady(state.oralSecond, mode, state.second);
+  return `
+    <div class="coverbox"><div class="cover-panel">已盖住</div></div>
+    <div class="row-block">
+      <div class="row-label"><span>对的先留着</span><span>${kept.length} 样</span></div>
+      ${kept.length ? `<div class="chips">${kept.map(w => `<span class="chip kept">${w}</span>`).join("")}</div>` : `<div class="chips"><span class="ph">第一次没有写对的</span></div>`}
+    </div>
+    <div class="ex">这次只补了「${state.patchItem||"—"}」。先看看这一样有没有想起来。别的漏掉的，这次先不补。</div>
+    <div class="note">${modeHint()}盖住后先想／说，再说打开。</div>
+    ${state.ver!=="g34" ? `<div class="modebar">
+      <button type="button" data-mode="secondMode" data-val="oral" class="${mode!=="type"?"on":""}">口头／心里说</button>
+      <button type="button" data-mode="secondMode" data-val="type" class="${mode==="type"?"on":""}">自己写（可选）</button>
+    </div>` : ""}
+    ${mode==="type" ? `<textarea class="recall" data-field="second" placeholder="写出你补的那一项（或你又想起的漏项）">${state.second.join("、")}</textarea>` : `
+      <div class="actions"><button class="primary" id="oralSecondDone">${state.oralSecond?"已想好":"我想好了"}</button></div>
+    `}
+    ${selfCheckBank("postThinkTapSecond", focus, state.postThinkTapSecond, ready)}
+    <div class="chat">
+      ${chatTeacher("先说你补的那一样。对的先留着。")}
+      ${ready ? chatChild("打开补漏结果", "result") : `<div class="note">先完成想过／说过，再打开。</div>`}
+    </div>`;
+}
+function screenResult() {
+  const a = score(state.first);
+  const miss = missing();
+  const oralSec = state.secondMode !== "type" && state.oralSecond;
+  // 口头补漏：打开结果后若尚未报告，先报告再计补回（核对后勾选＝自报，不是核对前名单点选）
+  if (oralSec && !state.reportSecond && !(state.second||[]).length) {
+    const focus = state.patchItem ? [state.patchItem] : miss;
+    return `
+    <div class="ex">你刚才口头补说过。先勾选你真正补说回来的（本轮重点：${state.patchItem||"漏项"}）。</div>
+    <div class="pick">${focus.map(w => `<button type="button" data-toggle="second" data-word="${w}" class="${(state.second||[]).includes(w)?"on":""}">${w}</button>`).join("")}</div>
+    <div class="note">勾好再点确认。</div>
+    <div class="actions"><button class="primary" id="confirmSecondReport">${(state.second||[]).length?"按勾选记补漏结果":"一个都没补回，确认"}</button></div>`;
+  }
+  if (state.secondMode === "type") state.secondEvidence = "typed";
+  else if (state.reportSecond || (state.second||[]).length) state.secondEvidence = "child_self";
+  else state.secondEvidence = "unreported";
+
+  const recalled = state.second || [];
+  const patched = state.patchItem || "—";
+  const patchBack = state.patchItem ? recalled.includes(state.patchItem) : false;
+  const otherMiss = miss.filter(w => w !== state.patchItem);
+  const ev = evidenceLabel(state.secondEvidence);
+  return `
+    <div class="pair">
+      <div class="mini">第一次<div class="num">${state.firstEvidence==="unreported"||state.firstEvidence==="teacher_pending"?"—":(score(state.first)+"／"+items().length)}</div></div>
+      <div class="mini">本轮补项<div class="num">${state.patchItem ? (patchBack?"回来了":"未回来") : "无"}</div></div>
+    </div>
+    <div class="ex">我补的是「${patched}」。${state.patchItem ? (patchBack ? "这一项回来了。" : "这一项还没回来，再加一点区分。") : "本轮无漏项可补。"}</div>
+    ${otherMiss.length ? `<div class="note">别的漏掉的：${otherMiss.join("、")}。这次还没补它们。</div>` : ""}
+    <div class="note">补的这一样${state.patchItem ? (patchBack?"回来了":"还没回来") : "这次没有"}。第一次${(state.firstEvidence==="unreported"||state.firstEvidence==="teacher_pending")?"还没确认":"记过了"}。</div>
+    <div class="chat">
+      ${chatTeacher("补漏只看你补的那一处有没有回来。整组还会不会，另外再测。")}
+      ${chatChild("要不要整组再测一次？", "retest_gate")}
+      ${chatChild("先记下，结束", "end")}
+    </div>`;
+}
+function screenRetestGate() {
+  return `
+    <div class="chat">
+      ${chatTeacher("如果想检查整组还会不会，可以再盖住，把整组再说一遍。这和刚才只补漏的不一样。")}
+    </div>
+    <div class="note">整组复测可选。不做也不扣。名单在想之前仍然不出现。</div>
+    <div class="actions">
+      <button class="primary" id="doRetestYes">整组再想一次</button>
+      <button class="ghost" data-go="end">这次不做整组复测</button>
+    </div>`;
+}
+function screenRetest() {
+  const mode = state.ver === "g34" ? "oral" : state.retestMode;
+  state.retestMode = mode;
+  const ready = thoughtReady(state.oralRetest, mode, state.retest);
+  return `
+    <div class="coverbox"><div class="cover-panel">整组复测 · 已盖住</div></div>
+    <div class="chat">${chatTeacher("整组再想一遍。先自己想／说，想之前不给名单。")}</div>
+    <div class="note">${modeHint()}整组再想一遍。</div>
+    ${state.ver!=="g34" ? `<div class="modebar">
+      <button type="button" data-mode="retestMode" data-val="oral" class="${mode!=="type"?"on":""}">口头／心里说</button>
+      <button type="button" data-mode="retestMode" data-val="type" class="${mode==="type"?"on":""}">自己写（可选）</button>
+    </div>` : ""}
+    ${mode==="type" ? `<textarea class="recall" data-field="retest" placeholder="写出整组你记得的">${state.retest.join("、")}</textarea>` : `
+      <div class="actions"><button class="primary" id="oralRetestDone">${state.oralRetest?"已想好":"我想好了"}</button></div>
+    `}
+    ${selfCheckBank("postThinkTapRetest", items(), state.postThinkTapRetest, ready)}
+    <div class="chat">${ready ? chatChild("打开整组结果", "retest_result") : `<div class="note">先完成想过／说过。</div>`}</div>`;
+}
+function screenRetestResult() {
+  const oral = state.retestMode !== "type" && state.oralRetest;
+  if (oral && !state.reportRetest) {
+    return `
+    <div class="ex">整组口头复测后，先勾选你真正说出的，再计分。</div>
+    <div class="pick">${items().map(w => `<button type="button" data-toggle="retest" data-word="${w}" class="${(state.retest||[]).includes(w)?"on":""}">${w}</button>`).join("")}</div>
+    <div class="note">勾好再点确认。</div>
+    <div class="actions"><button class="primary" id="confirmRetestReport">${(state.retest||[]).length?"按勾选记整组结果":"一个都没想起，确认"}</button></div>`;
+  }
+  if (state.retestMode === "type") state.retestEvidence = "typed";
+  else state.retestEvidence = "child_self";
+  const arr = state.retest || [];
+  const n = score(arr);
+  const ev = evidenceLabel(state.retestEvidence);
+  const firstShow = (state.firstEvidence==="unreported"||state.firstEvidence==="teacher_pending") ? "—" : (score(state.first)+"／"+items().length);
+  return `
+    <div class="pair">
+      <div class="mini">第一次<div class="num">${firstShow}</div></div>
+      <div class="mini">整组复测<div class="num">${n}／${items().length}</div></div>
+    </div>
+    <div class="ex">整组再想：想起 ${n}／${items().length}。</div>
+    <div class="chat">
+      ${chatTeacher("补的那一样和整组，分开看。")}
+      ${chatChild("记下这一次", "end")}
+    </div>`;
+}
+
+function renderTeacherPanel() {
+  const box = document.getElementById("teacherPanelBody");
+  if (!box) return;
+  if (state.screen !== "check") {
+    box.innerHTML = `<div class="tp-note">当前屏：${SCREEN_NAME[state.screen]||state.screen}。老师核验入口只在「核对标错」时可用。</div>`;
+    return;
+  }
+  if (state.teacherPendingFirst) {
+    box.innerHTML = `
+      <div>状态：等老师听完（孩子画面不计 0 分）。</div>
+      <div class="pick" style="display:flex;flex-wrap:wrap;gap:6px;margin:8px 0">${items().map(w => `<button type="button" data-tpick="${w}" class="${(state.first||[]).includes(w)?"on":""}" style="padding:6px 10px;border-radius:10px;border:1.5px solid #cfc8b8;background:${(state.first||[]).includes(w)?"#E8F1EA":"#fff"}">${w}</button>`).join("")}</div>
+      <div class="actions">
+        <button class="primary" id="teacherConfirmHeard">老师听完了，按勾选确认</button>
+        <button type="button" id="backToChildReport">改回孩子自己勾</button>
+      </div>
+      <div class="tp-note">分层：teacher_pending → teacher_verified。孩子手机里看不到这些按钮。</div>`;
+  } else if (!state.reportConfirmed) {
+    box.innerHTML = `
+      <div>孩子还在自报。如需老师听完再标：</div>
+      <div class="actions"><button type="button" id="teacherVerify">标记：等老师听完（不计 0）</button></div>
+      <div class="tp-note">不要让孩子点成「老师已核验」。此入口只在手机外。</div>`;
+  } else {
+    box.innerHTML = `<div class="tp-note">第一次已确认。证据层：${evidenceLabel(state.firstEvidence||"")}。</div>`;
+  }
+  box.querySelectorAll("[data-tpick]").forEach(b => b.onclick = () => {
+    const w = b.dataset.tpick; const arr = (state.first||[]).slice();
+    const i = arr.indexOf(w); if (i>=0) arr.splice(i,1); else arr.push(w);
+    state.first = arr; render();
+  });
+  const tv = box.querySelector("#teacherVerify");
+  if (tv) tv.onclick = () => { state.teacherPendingFirst = true; state.reportConfirmed = false; state.firstEvidence = "teacher_pending"; render(); };
+  const tc = box.querySelector("#teacherConfirmHeard");
+  if (tc) tc.onclick = () => { state.teacherPendingFirst = false; state.teacherVerifyFirst = true; state.reportConfirmed = true; state.firstEvidence = "teacher_verified"; render(); };
+  const back = box.querySelector("#backToChildReport");
+  if (back) back.onclick = () => { state.teacherPendingFirst = false; state.teacherVerifyFirst = false; state.reportConfirmed = false; state.firstEvidence = "unreported"; render(); };
+}
+
+function screenEnd() {
+  const miss = missing();
+  const recalled = state.second;
+  const back = miss.filter(w => recalled.includes(w));
+  return `
+    <h1 style="font-size:22px;color:var(--green-d);margin:0 0 8px">这一关做完了</h1>
+    <div class="ex">${ver().endLine}</div>
+    <div class="note">第一次：${state.firstEvidence==="unreported"||state.firstEvidence==="teacher_pending"?"还没确认":(score(state.first)+"／"+items().length)}　·　补的「${state.patchItem||"—"}」：${state.patchItem?((state.second||[]).includes(state.patchItem)?"回来了":"还没回来"):"没有"}　·　整组再想：${state.doRetest ? (state.retestEvidence==="unreported"?"还没确认":(score(state.retest)+"／"+items().length)) : "这次没做"}</div>
+    <div class="chat">
+      ${chatTeacher("＋10 只表示做完这一关，不是记忆能力上限。")}
+      <div class="actions"><button class="ghost" id="again">再走一遍</button></div>
+    </div>`;
+}
+
+
+function go(s) {
+  // sync textareas
+  document.querySelectorAll("[data-field]").forEach(el => { state[el.dataset.field] = parseList(el.value); });
+  if (s === "check") { /* lock first as-is */ }
+  if (s === "patch" && !missing().length) state.patchItem = state.patchItem || "";
+  state.screen = s;
+  render();
+}
+function renderVersions() {
+  const box = document.getElementById("versions");
+  box.innerHTML = Object.keys(VERSIONS).map(k => `<button class="${state.ver===k?"on":""}" data-ver="${k}">${VERSIONS[k].label}</button>`).join("");
+  box.querySelectorAll("[data-ver]").forEach(b => b.onclick = () => {
+    state.ver = b.dataset.ver; Object.assign(state, freshRun()); state.screen = "start"; state.patchItem = ""; render();
+  });
+}
+function renderPhone() {
+  const phone = document.getElementById("phone");
+  let body = "";
+  switch (state.screen) {
+    case "start": body = screenStart(); break;
+    case "look": body = screenLook(); break;
+    case "first": body = screenFirst(); break;
+    case "check": body = screenCheck(); break;
+    case "demo": body = screenDemo(); break;
+    case "patch": body = screenPatch(); break;
+    case "second": body = screenSecond(); break;
+    case "result": body = screenResult(); break;
+    case "retest_gate": body = screenRetestGate(); break;
+    case "retest": body = screenRetest(); break;
+    case "retest_result": body = screenRetestResult(); break;
+    case "end": body = screenEnd(); break;
+    default: body = screenStart();
+  }
+  phone.innerHTML = `
+    <div class="top"><div class="k">线索起步站</div><div class="stepname">${SCREEN_NAME[state.screen]||""}</div></div>
+    <div class="progress"><i style="width:${progressPct()}%"></i></div>
+    <div class="screen">${body}</div>`;
+  phone.querySelectorAll("[data-go]").forEach(b => b.onclick = () => { go(b.dataset.go); });
+  phone.querySelectorAll("[data-reason]").forEach(b => b.onclick = () => {
+    state.reasons[b.dataset.reason] = b.dataset.val; render();
+  });
+  phone.querySelectorAll("[data-patch]").forEach(b => b.onclick = () => { state.patchItem = b.dataset.patch; render(); });
+  phone.querySelectorAll("[data-toggle]").forEach(b => b.onclick = () => {
+    const field = b.dataset.toggle; const word = b.dataset.word;
+    const arr = (state[field] || []).slice();
+    const i = arr.indexOf(word);
+    if (i >= 0) arr.splice(i, 1); else arr.push(word);
+    state[field] = arr;
+    render();
+  });
+  phone.querySelectorAll("[data-mode]").forEach(b => b.onclick = () => {
+    state[b.dataset.mode] = b.dataset.val;
+    render();
+  });
+  const toSecond = phone.querySelector("#toSecond");
+  if (toSecond) toSecond.onclick = () => { if (state.patchItem || !missing().length) { state.patchDone = true; go("second"); } };
+  const again = phone.querySelector("#again");
+  if (again) again.onclick = () => { Object.assign(state, freshRun()); state.screen="start"; render(); };
+  const o1 = phone.querySelector("#oralFirstDone");
+  if (o1) o1.onclick = () => { state.oralFirst = true; render(); };
+  const o2 = phone.querySelector("#oralSecondDone");
+  if (o2) o2.onclick = () => { state.oralSecond = true; render(); };
+  const o3 = phone.querySelector("#oralRetestDone");
+  if (o3) o3.onclick = () => { state.oralRetest = true; render(); };
+  const conf = phone.querySelector("#confirmReport");
+  if (conf) conf.onclick = () => { state.reportConfirmed = true; state.teacherVerifyFirst = false; state.teacherPendingFirst = false; state.selfCheckFirst = false; state.firstEvidence = "child_self"; render(); };
+  const tv = phone.querySelector("#teacherVerify");
+  if (tv) tv.onclick = () => { state.teacherPendingFirst = true; state.reportConfirmed = false; state.firstEvidence = "teacher_pending"; render(); };
+  const tc = phone.querySelector("#teacherConfirmHeard");
+  if (tc) tc.onclick = () => { state.teacherPendingFirst = false; state.teacherVerifyFirst = true; state.reportConfirmed = true; state.firstEvidence = "teacher_verified"; render(); };
+  const bcr = phone.querySelector("#backToChildReport");
+  if (bcr) bcr.onclick = () => { state.teacherPendingFirst = false; state.reportConfirmed = false; state.firstEvidence = "unreported"; render(); };
+  const cs = phone.querySelector("#confirmSecondReport");
+  if (cs) cs.onclick = () => { state.reportSecond = true; state.secondEvidence = "child_self"; render(); };
+  const cr = phone.querySelector("#confirmRetestReport");
+  if (cr) cr.onclick = () => { state.reportRetest = true; state.retestEvidence = "child_self"; render(); };
+  const yes = phone.querySelector("#doRetestYes");
+  if (yes) yes.onclick = () => { state.doRetest = true; go("retest"); };
+  phone.querySelectorAll("[data-field]").forEach(el => {
+    el.onblur = () => { state[el.dataset.field] = parseList(el.value); };
+  });
+  renderTeacherPanel();
+}
+
+function applyQuery() {
+  const q = new URLSearchParams(location.search);
+  if (q.get("ver") && VERSIONS[q.get("ver")]) state.ver = q.get("ver");
+  if (q.get("screen") && SCREENS.includes(q.get("screen"))) state.screen = q.get("screen");
+  if (q.get("first")) state.first = parseList(q.get("first"));
+  if (q.get("second")) state.second = parseList(q.get("second"));
+  if (q.get("patch")) state.patchItem = q.get("patch");
+}
+function render() { renderVersions(); renderPhone(); }
+state.patchItem = "";
+applyQuery();
+render();
+</script>
+<section class="review" style="padding-bottom:40px">
+  <h2 style="font-size:18px;color:#204A38">审核说明（只在手机外｜北京时间 2026-12-11｜t80u 证据分层）</h2>
+  <p><b>六问验收（本关核心活动）</b></p>
+  <ul>
+    <li>第一次回忆：孩子想／说或书写 → 系统拿到未报告／自报勾选／教师核验／文字列表 → 最多证明对应证据层，不把自报或辨认写成独立自由回忆。</li>
+    <li>只补一处：孩子选一处并再说 → 系统只检验该补项是否在报告中出现 → 未修补的漏项不得记成已补回。</li>
+    <li>整组复测：与补漏分开；同样先确认再计分。</li>
+  </ul>
+  <p><b>判断取舍</b>：待教师核验或未取得答案时不计 0 分；答案名单开放后的点选＝辨认报告≠独立回忆；补漏与整组复测证据分开。三四不强制打字。审核文字不进孩子画面。</p>
+  <p><b>t80u补｜手机外</b>：作答前不显示「证据：自我核对／待教师核验」；孩子按钮用「我想好了」。分层用语改写为孩子可读说法，完整审核口径仍见 evidenceLabel 与本段。未报告／先请老师听完：先不计 0 分。</p>
+  <p>素材：三四 雨衣、帽子、手套、围巾、雨鞋；五六 地图、指南针、望远镜、放大镜、手电筒、照相机；初中 电池、电线、开关、灯泡、磁铁、弹簧。SVG 示意。未试教。未覆盖旧版。</p>
+</section>
+<section class="review" style="padding:18px;max-width:920px;margin:0 auto;font-size:14px;line-height:1.6;color:#3d463f"><p><b>追加｜孩子画面再去审核语（只在手机外）</b>：修补选择、只补一项、补漏结果、整组结果里的「认答案／辨认／独立回忆／不宣称／不记成已补回／两类证据」等判断移到本段。审核侧仍保留：名单开放后的点选＝辨认报告，不等于盖住前的独立回忆；只补一项时其余漏项没有修补动作，不记成已补回；未报告／待教师核验不计 0 分。孩子画面只留「勾好再点确认」等短句。</p></section>
+<section class="review" style="padding:18px;max-width:920px;margin:0 auto;font-size:14px;line-height:1.6;color:#3d463f">
+  <p><b>追加｜老师入口外移／结束记录简化（只在手机外）</b>：孩子核对屏不再出现「先请老师听完再标／老师听完了，按勾选确认」。老师核验在手机外的「老师入口」。结束记录去掉括号里的证据标签写法；完整分层仍用 firstEvidence／secondEvidence／retestEvidence 与 evidenceLabel。未报告／等老师听完：不计 0。示意图非正式配图说明只在本段。</p>
+</section>
+</body>
+</html>
+
+<section class="review" style="padding:18px;max-width:920px;margin:0 auto;font-size:14px;line-height:1.6;color:#3d463f"><p><b>追加｜孩子证据标签短句（只在手机外）</b>：标错屏分数旁改用 kidEvidencePhrase（如「打开名单后点的／等老师」），不再把 evidenceLabel 的「辨认／自我核对（≠自由回忆）」放进 #phone。evidenceLabel 仍供老师入口与审核说明。分层字段 firstEvidence 等不变。</p></section>
+
+<section class="review" style="padding:18px;max-width:920px;margin:0 auto;font-size:14px;line-height:1.6;color:#3d463f"><p><b>追加｜回忆屏去掉核对前名单（只在手机外）</b>：first／second／retest 在「我想好了」之后、「打开核对」之前不再出现原组名称点选。孩子先想／说 → 打开核对 → 再勾选自己说出的（记 child_self）。核对前名单点选路径已切断，不能再记成 recog。三四不强制打字。未试教。</p></section>
+
+<section class="review" style="padding:18px;max-width:920px;margin:0 auto;font-size:14px;line-height:1.6;color:#3d463f"><p><b>追加｜t97u｜整组复测可多选确认（程序修复）</b>：整组结果勾选条件由「尚未勾选任何词」改为「尚未点确认」。可多选后点确认；全部想起／部分想起／全部未想起均可。结束记录与勾选一致。未改补漏结果勾选逻辑（本轮未授权）。另存候选，不覆盖旧版。内部程序走通，未试教。</p></section>

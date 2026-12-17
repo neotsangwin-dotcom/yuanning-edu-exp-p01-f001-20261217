@@ -1,0 +1,882 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>P03｜看穿难关｜三四先想再说｜三版｜2026-12-11</title>
+<style>
+  :root {
+    --bg: #F7F6F0;
+    --ink: #252525;
+    --green: #2F6B4F;
+    --green-d: #204A38;
+    --sprout: #E8F1EA;
+    --gold: #E6A23C;
+    --card: #fffdf8;
+    --line: #e4e0d4;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: "PingFang SC", "Noto Sans SC", "Microsoft YaHei", sans-serif; background: #e7e4da; color: var(--ink); }
+  .review { max-width: 980px; margin: 0 auto; padding: 16px 16px 8px; font-size: 14px; color: #3d463f; }
+  .review strong { color: var(--green-d); }
+  .versions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
+  .versions button, .ghost, .primary, .choice {
+    font: inherit; cursor: pointer; border-radius: 999px; border: 1.5px solid var(--green);
+    background: white; color: var(--green-d); padding: 8px 14px;
+  }
+  .versions button.on { background: var(--green); color: white; }
+  .stage-wrap { display: flex; justify-content: center; padding: 8px 12px 28px; }
+  .phone {
+    width: 390px; height: auto; background: var(--bg); border-radius: 28px; border: 1px solid #d9d3c4;
+    box-shadow: 0 12px 40px rgba(32,74,56,.12); overflow: hidden; display: flex; flex-direction: column;
+  }
+  .top { padding: 16px 18px 8px; display: flex; justify-content: space-between; align-items: baseline; color: var(--green-d); }
+  .top .k { font-size: 13px; letter-spacing: .04em; }
+  .top .stepname { font-size: 13px; }
+  .progress { height: 6px; margin: 0 18px 8px; background: #e6e1d4; border-radius: 99px; overflow: hidden; }
+  .progress > i { display: block; height: 100%; background: var(--green); width: 10%; transition: width .2s; }
+  .screen { padding: 8px 18px 18px; display: flex; flex-direction: column; }
+  button.bubble { appearance: none; -webkit-appearance: none; }
+  .actions { margin-top: 12px; display: flex; flex-direction: column; gap: 8px; }
+  .primary { background: var(--green); color: white; border-color: var(--green); font-size: 18px; padding: 12px 16px; }
+  .primary:disabled { opacity: .4; cursor: default; }
+  .ghost { font-size: 16px; }
+  .choice { margin: 0; width: 100%; text-align: left; }
+  .choice.on { background: var(--green); color: white; }
+  .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 6px 0; }
+  .mini { background: white; border: 1px solid var(--line); border-radius: 14px; padding: 10px; text-align: center; font-size: 14px; }
+  .mini .num { font-size: 28px; font-weight: 700; color: var(--green-d); margin: 6px 0; }
+  .note { font-size: 13px; color: #5c655e; margin-top: 6px; }
+  .xp { display: flex; align-items: center; gap: 10px; background: #fff8ea; border: 1.5px solid var(--gold); border-radius: 16px; padding: 12px 14px; margin: 6px 0 10px; }
+  .xp .badge { background: var(--gold); color: #3a2a08; font-weight: 700; border-radius: 12px; padding: 8px 10px; font-size: 18px; white-space: nowrap; }
+  .record { background: white; border: 1px solid var(--line); border-radius: 16px; padding: 12px 14px; font-size: 15px; line-height: 1.6; margin: 8px 0; }
+  .record b { color: var(--green-d); }
+
+  /* 微信式对话 */
+  .chat { display: flex; flex-direction: column; gap: 10px; margin: 6px 0 4px; }
+  .msg { display: flex; gap: 8px; align-items: flex-end; }
+  .msg.me { flex-direction: row-reverse; }
+  .who { flex: 0 0 40px; width: 40px; height: 40px; border-radius: 8px; display: flex; align-items: center; justify-content: center;
+    font-size: 12px; font-weight: 700; color: white; line-height: 1.1; text-align: center; }
+  .who.t { background: var(--green); }
+  .who.c { background: #c4a46a; }
+  .bubble { max-width: 84%; padding: 10px 12px; border-radius: 14px; font-size: 18px; line-height: 1.45; background: white; border: 1px solid var(--line); }
+  .msg.teacher .bubble { border-bottom-left-radius: 4px; }
+  .msg.me .bubble { background: #dff0e4; border-color: #b7d4c2; border-bottom-right-radius: 4px; color: var(--green-d); cursor: pointer; font: inherit; font-size: 18px; text-align: left; }
+  .msg.me .bubble.on { background: var(--green); color: white; border-color: var(--green); }
+
+  .node-title { margin: 4px 0 8px; }
+  .node-title h1 { font-size: 28px; margin: 0; color: var(--green-d); letter-spacing: .02em; }
+  .node-title .sub { font-size: 16px; color: #5c655e; margin-top: 2px; }
+
+  /* 场景小图 */
+  .scene { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 4px 0 8px; }
+  .scene .sc { background: white; border: 1px solid var(--line); border-radius: 14px; padding: 8px 4px 6px; text-align: center; position: relative; }
+  .scene .sc svg { width: 56px; height: 56px; }
+  .scene .sc .nm { font-size: 16px; font-weight: 700; color: var(--green-d); }
+  .scene .sc .q { position: absolute; top: 4px; right: 8px; font-size: 20px; font-weight: 700; color: var(--gold); }
+
+  /* 两种难关 */
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 6px 0; }
+  .two .tc { border-radius: 14px; padding: 10px; background: white; border: 1.5px solid var(--line); }
+  .two .tc .h { font-size: 20px; font-weight: 700; margin-bottom: 4px; }
+  .two .tc .d { font-size: 15px; line-height: 1.4; color: #3d463f; }
+  .two .tc.x { border-color: #c46b5a; }
+  .two .tc.x .h { color: #8a3b2e; }
+  .two .tc.q { border-color: var(--gold); }
+  .two .tc.q .h { color: #8a6216; }
+
+  /* 词表 */
+  .words { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; background: white; border: 1px solid var(--line); border-radius: 18px; padding: 12px; margin: 6px 0; position: relative; }
+  .words .w { background: var(--sprout); border-radius: 12px; padding: 14px 4px; text-align: center; font-size: 22px; font-weight: 700; color: var(--green-d); position: relative; }
+  .words .w .tg { position: absolute; top: -6px; right: -4px; font-size: 13px; background: white; border: 1.5px solid var(--green); border-radius: 999px; padding: 0 5px; line-height: 18px; }
+  .words .w.hit { background: #dff0e4; box-shadow: inset 0 0 0 2px var(--green); }
+  .words .w.miss { background: #fff6e4; }
+  /* 复检修正 2026-12-11：核对后漏掉的词画圈 */
+  .words .w.miss-circle { outline: 3px solid #E6A23C; outline-offset: 2px; position: relative; }
+  .words .w.miss-circle::after { content: "○"; position: absolute; top: -12px; left: -4px; font-size: 16px; color: #E6A23C; font-weight: 700; }
+  .chip.kept { background: #dff0e4; }
+  .words .cap { grid-column: 1 / -1; font-size: 13px; font-weight: 700; color: var(--green-d); }
+  .coverbox { position: relative; border-radius: 18px; overflow: hidden; margin: 6px 0; min-height: 84px; }
+  .cover-panel { position: absolute; inset: 0; background: repeating-linear-gradient(-45deg, #2F6B4F, #2F6B4F 12px, #204A38 12px, #204A38 24px);
+    display: flex; align-items: center; justify-content: center; color: white; font-size: 20px; font-weight: 700; letter-spacing: .06em; }
+
+  /* 贴标签 */
+  .legend { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin: 4px 0 8px; }
+  .legend div { background: white; border: 1px solid var(--line); border-radius: 12px; padding: 6px; font-size: 12px; line-height: 1.35; color: #3d463f; text-align: center; }
+  .legend b { display: block; font-size: 15px; color: var(--green-d); }
+  .taglist { display: flex; flex-direction: column; gap: 6px; margin: 4px 0; }
+  .tagrow { display: flex; align-items: center; gap: 8px; background: white; border: 1px solid var(--line); border-radius: 14px; padding: 6px 8px; }
+  .tagrow .tw { flex: 1; font-size: 21px; font-weight: 700; color: var(--green-d); padding-left: 6px; }
+  .tagbtn { font: inherit; cursor: pointer; width: 58px; height: 42px; border-radius: 12px; border: 1.5px solid #cfc9b8; background: #fbfaf5; font-size: 20px; font-weight: 700; color: #5c655e; }
+  .tagbtn.on.y { background: var(--green); border-color: var(--green); color: white; }
+  .tagbtn.on.q { background: var(--gold); border-color: var(--gold); color: #3a2a08; }
+  .tagbtn.on.x { background: #c46b5a; border-color: #c46b5a; color: white; }
+  .sym-x, .tagbtn, .tc.x .h, .legend b, .record, .words .tg {
+    font-style: normal !important;
+    font-family: "Noto Sans Symbols 2", "Segoe UI Symbol", "Apple Symbols", "PingFang SC", "Noto Sans SC", sans-serif;
+  }
+  .sym-x { font-weight: 700; }
+  .look-timer {
+    display: inline-flex; align-items: center; gap: 6px;
+    background: var(--sprout); color: var(--green-d); border-radius: 999px;
+    padding: 4px 10px; font-size: 14px; font-weight: 700; margin: 4px 0 8px;
+  }
+  .look-timer.done { background: #dff0e4; }
+  textarea.recall {
+    width: 100%; min-height: 88px; font: inherit; font-size: 18px;
+    padding: 12px; border-radius: 14px; border: 1.5px solid #cfc8b8; background: white;
+    resize: vertical;
+  }
+  .rq { display: flex; gap: 4px; }
+  .rq .col { display: flex; flex-direction: column; align-items: center; gap: 2px; }
+  .rq .col span { font-size: 11px; color: #5c655e; }
+
+  /* 词义卡 */
+  .mcards { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 6px 0; }
+  .mcards.one { grid-template-columns: 1fr; }
+  .mcard { background: #fffdf8; border: 2px solid var(--green); border-radius: 16px; padding: 12px; text-align: center; }
+  .mcard .lab { font-size: 12px; color: #5c655e; }
+  .mcard .mw { font-size: 28px; font-weight: 700; color: var(--green-d); margin: 4px 0; }
+  .mcard .mm { font-size: 18px; color: var(--ink); }
+  .mcard .mm b { color: var(--green); }
+  .mcard.none { border-style: dashed; border-color: #b7a98a; }
+
+  /* 第一次 */
+  .row-block { background: white; border: 1px solid var(--line); border-radius: 14px; padding: 8px 10px 10px; margin: 6px 0; }
+  .row-block .row-label { display: flex; justify-content: space-between; align-items: center; font-size: 13px; font-weight: 700; color: var(--green-d); margin-bottom: 6px; }
+  .row-block.locked-row { background: #eef2ef; border-color: #b7c4bc; }
+  .row-block.locked-row .row-label span.locktag { background: #a8b5ad; color: white; font-size: 11px; border-radius: 999px; padding: 2px 8px; }
+  .row-block.after-row { border-color: var(--green); background: #f7fbf8; }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; min-height: 40px; align-items: center; }
+  .chips .chip { background: #dff0e4; border: 1.5px solid #b7d4c2; color: var(--green-d); border-radius: 10px; padding: 6px 10px; font-size: 18px; font-weight: 700; }
+  .chips .chip.bad { background: #fdecea; border-color: #c46b5a; color: #8a3b2e; }
+  .chips .ph { color: #b3ad9d; font-size: 15px; }
+  .pick { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 6px 0; }
+  .pick .pcap { grid-column: 1 / -1; font-size: 13px; color: #5c655e; }
+  .pick button { font: inherit; cursor: pointer; border-radius: 14px; border: 1.5px solid #cfc9b8; background: white; padding: 14px 4px; font-size: 21px; font-weight: 700; color: var(--green-d); }
+  .pick button.on { background: var(--green); border-color: var(--green); color: white; }
+  .pick button:disabled { cursor: default; opacity: .85; }
+
+  .method-pick { display: flex; flex-direction: column; gap: 8px; margin: 8px 0; }
+  .method-pick .choice { padding: 12px 16px; font-size: 17px; border-radius: 16px; }
+  .method-pick .choice small { display: block; margin-top: 3px; font-size: 14px; opacity: .85; font-weight: 400; }
+  .ex { background: var(--sprout); border-radius: 14px; padding: 10px 12px; font-size: 16px; line-height: 1.45; color: var(--green-d); margin: 6px 0; }
+  .sentence { background: white; border: 1.5px dashed var(--green); border-radius: 14px; padding: 10px 12px; font-size: 18px; line-height: 1.6; margin: 6px 0; }
+  .sentence u { text-decoration: none; border-bottom: 2px solid var(--gold); padding: 0 6px; font-weight: 700; color: var(--green-d); }
+  .wchips { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0; }
+  .wchips button { font: inherit; cursor: pointer; border-radius: 999px; border: 1.5px solid var(--green); background: white; color: var(--green-d); padding: 6px 12px; font-size: 16px; }
+  .wchips button.on { background: var(--green); color: white; }
+</style>
+</head>
+<body>
+  <div class="review">
+    <div><strong>给元宁看的课程样板（三四回忆修正）（候选）</strong>　P03｜看穿难关｜不懂，还是记不住　·　可操作内容样板，不是现网，也没有改总表或教案。</div>
+    <div>上面三个按钮切换年级，默认三四年级。孩子只看下面手机里的画面。地址后加 <code>?screen=</code> 可直达各屏。</div>
+    <div class="versions" id="versions"></div>
+  </div>
+  <div class="stage-wrap">
+    <div class="phone" id="phone"></div>
+  </div>
+
+<script>
+const VERSIONS = {
+  g34: {
+    label: "三四年级",
+    words: ["太阳", "月亮", "书包", "雨伞", "风筝", "蝴蝶"],
+    meanings: {},
+    feel: "有时候，一个东西看着很熟，可就是想不起来。你有过这种感觉吗？",
+    demo: "比如「风筝」，你可能会贴一个？",
+    m2ex: "比如风筝，我会想到它在天上飞，线拉在手里。",
+    endLine: "你已经试过换办法了。下一关，我们看看答错的时候，怎么找到原因，只补那一处。"
+  },
+  g56: {
+    label: "五六年级",
+    words: ["观察", "坚持", "辽阔", "轮廓", "凝视", "清澈"],
+    meanings: { "辽阔": "宽广", "轮廓": "边缘线条", "凝视": "聚精会神地看", "清澈": "清而透明" },
+    feel: "有时候，一个东西看着很熟，可就是想不起来。你有过这种感觉吗？",
+    demo: "比如「辽阔」：字我认识，可我说不清它是什么意思。这种贴 ✗。",
+    m2ex: "比如凝视，我会想到眼睛一动不动地盯着看。",
+    endLine: "你已经试过换办法了，也分清了“不懂”和“记不住”。下一关，我们看看答错的时候，怎么找到原因，只补那一处。"
+  },
+  gz: {
+    label: "初中",
+    words: ["概括", "现象", "比喻", "抽象", "推断", "依据"],
+    meanings: { "概括": "归纳要点", "现象": "事物表现出来的情况", "比喻": "用相似事物打比方", "抽象": "不具体、概括出来的", "推断": "根据已知推出结论", "依据": "根据" },
+    feel: "有时候，一个词看着很熟，可就是想不起来它是什么意思。你有过这种感觉吗？",
+    demo: "比如「推断」：我会读，但要说出意思，我得想一想。这种贴 ✗。",
+    m2ex: "比如比喻，我会想到用一个相似的东西来打比方。",
+    endLine: "你已经试过换办法了，也分清了“会读”和“懂意思”。下一关，我们看看答错的时候，怎么找到原因，只补那一处。"
+  }
+};
+
+const SCREENS = ["start", "scene", "labels", "meaning", "r1_look", "r1_first", "r1_check", "r2_pick", "r2_look", "r2_first", "r2_check", "compare", "end"];
+const SCREEN_NAME = {
+  start: "回来啦", scene: "两种难关", labels: "贴标签", meaning: "词义卡",
+  r1_look: "第一轮", r1_first: "第一次①", r1_check: "核对①",
+  r2_pick: "选办法", r2_look: "第二轮", r2_first: "第一次②", r2_check: "核对②",
+  compare: "比一比", end: "这一关做完了"
+};
+const METHODS = {
+  m1: { name: "办法一", hint: "看一遍，心里念" },
+  m2: { name: "办法二", hint: "看的时候，找特别的地方" },
+  m3: { name: "先弄懂意思", hint: "贴了不懂的，先弄懂" }
+};
+const SHUFFLE = { 1: [3, 0, 5, 2, 4, 1], 2: [4, 1, 2, 5, 0, 3] };
+
+function freshRun() {
+  return {
+    felt: "",
+    tags: {},          // word -> "y" | "q" | "x"
+    read: {},          // 初中：word -> "y" | "n"（我会读吗）
+    readMean: {},      // 初中：word -> "y" | "n"（我能说出它的意思吗）
+    r1First: [], r1After: [], r1Locked: false,
+    r2First: [], r2After: [], r2Locked: false,
+    oralR1: false, oralR2: false,
+    method: "",
+    said: false,
+    lookReady1: false,
+    lookReady2: false,
+    lookLeft1: 0,
+    lookLeft2: 0,
+    _lookTimer: null,
+    extra: "",
+    // 复检修正：核对后修补
+    r1Phase: "reveal", r2Phase: "reveal",
+    r1Patch: [], r2Patch: []
+  };
+}
+const state = Object.assign({ ver: "g34", screen: "start" }, freshRun());
+function ver() { return VERSIONS[state.ver]; }
+function words() { return ver().words; }
+function progressPct() {
+  const i = SCREENS.indexOf(state.screen);
+  return Math.max(8, Math.round(((Math.max(i, 0) + 1) / SCREENS.length) * 100));
+}
+
+function chatTeacher(text) {
+  return `<div class="msg teacher"><div class="who t">元宁<br>老师</div><div class="bubble">${text}</div></div>`;
+}
+function chatChild(text, go, on) {
+  return `<div class="msg me"><div class="who c">我</div><button type="button" class="bubble ${on ? "on" : ""}" data-go="${go}">${text}</button></div>`;
+}
+function chatFelt(text, id) {
+  return `<div class="msg me"><div class="who c">我</div><button type="button" class="bubble ${state.felt === id ? "on" : ""}" data-felt="${id}">${text}</button></div>`;
+}
+
+const ICONS = {
+  sun: `<svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="13" fill="#E6A23C"/><g stroke="#E6A23C" stroke-width="3" stroke-linecap="round"><path d="M32 6v8M32 50v8M6 32h8M50 32h8M13 13l6 6M45 45l6 6M13 51l6-6M45 19l6-6"/></g></svg>`,
+  moon: `<svg viewBox="0 0 64 64"><path d="M40 8 A24 24 0 1 0 56 44 A19 19 0 1 1 40 8Z" fill="#c4a46a"/><circle cx="50" cy="16" r="2" fill="#E6A23C"/><circle cx="56" cy="28" r="1.5" fill="#E6A23C"/></svg>`,
+  bag: `<svg viewBox="0 0 64 64"><rect x="14" y="20" width="36" height="36" rx="10" fill="#2F6B4F"/><path d="M24 22 V16 A8 8 0 0 1 40 16 V22" fill="none" stroke="#204A38" stroke-width="3"/><rect x="22" y="34" width="20" height="14" rx="4" fill="#E8F1EA"/></svg>`
+};
+
+function wordGrid(opts) {
+  opts = opts || {};
+  const list = words();
+  const cells = list.map(w => {
+    let cls = "w";
+    if (opts.mark) cls += state[opts.mark].includes(w) ? " hit" : " miss";
+    if (opts.circleMiss && !state[opts.circleMiss].includes(w)) cls += " miss-circle";
+    const t = opts.showTags && state.tags[w] ? `<span class="tg">${tagSym(state.tags[w])}</span>` : "";
+    return `<div class="${cls}">${w}${t}</div>`;
+  }).join("");
+  return `<div class="words">${opts.cap ? `<div class="cap">${opts.cap}</div>` : ""}${cells}</div>`;
+}
+function tagSym(t) { return t === "y" ? "✓" : t === "q" ? "？" : t === "x" ? '<span class="sym-x">✗</span>' : ""; }
+
+function recallCollected(arr) { return Array.isArray(arr) && arr.length > 0; }
+function recallStatusLabel(arr, oralFlag) {
+  if (recallCollected(arr)) return "已记下";
+  if (oralFlag) return "口头说了／词未记录";
+  return "还没记录";
+}
+function recallScoreText(arr, oralFlag) {
+  if (!recallCollected(arr)) {
+    return oralFlag ? "口头说了，词未记录（不记 0）" : "未采集／未记录（不记 0）";
+  }
+  return score(arr) + "／6";
+}
+function chips(arr, list, emptyPh) {
+  if (!arr.length) return `<div class="chips"><span class="ph">${emptyPh || "还没记录"}</span></div>`;
+  return `<div class="chips">${arr.map(w => `<span class="chip ${list && !list.includes(w) ? "bad" : ""}">${w}</span>`).join("")}</div>`;
+}
+function pickCards(round, target, mode) {
+  // mode: "after" = 核对后补点（可看到词）；第一次回忆不用这个，改用手写
+  const list = words();
+  const order = SHUFFLE[round].map(i => list[i]);
+  const sel = state[target];
+  const tip = mode === "after"
+    ? "点下面词卡，补到「核对后」那一行（再点取消）。不算第一次。"
+    : "词卡打乱了，点你想起的（再点一下取消）";
+  return `<div class="pick"><div class="pcap">${tip}</div>${order.map(w =>
+    `<button type="button" data-pickword="${w}" data-target="${target}" class="${sel.includes(w) ? "on" : ""}">${w}</button>`).join("")}</div>`;
+}
+function parseRecall(text) {
+  return String(text || "").split(/[,，、\s]+/).map(x => x.trim()).filter(Boolean);
+}
+function recallBox(field, placeholder) {
+  const isR1 = String(field).indexOf("r1") === 0 || field === "r1First" || field === "r1After";
+  const oralKey = isR1 ? "oralR1" : "oralR2";
+  const val = (state[field] || []).join("、");
+  if (state.ver === "g34") {
+    return `<div class="ex">先盖住，在心里想或口头说。不要求打字。词表不露。</div>
+      <div class="actions"><button type="button" class="primary" data-oral="${oralKey}">${state[oralKey]?"已标记：我想过／说过了":"我已想过／说过了"}</button></div>
+      <div class="note">先自己想或说，打开核对后再说说你想到的。</div>`;
+  }
+  if (state.ver === "g56") {
+    return `<div class="actions"><button type="button" class="primary" data-oral="${oralKey}">${state[oralKey]?"已标记说完":"我已想过／说过了"}</button></div>
+      <div class="note">尽量先说。需要时再写：</div>
+      <textarea class="recall" data-recall="${field}" placeholder="${placeholder}">${val}</textarea>`;
+  }
+  return `<textarea class="recall" data-recall="${field}" placeholder="${placeholder}">${val}</textarea>
+    <div class="note">盖住词表后自己写。用顿号、逗号或空格分开。这里不给词卡，别偷看。</div>`;
+}
+
+const LOOK_MS = 20000; // 两轮看词一样长：20 秒
+function score(arr) {
+  const list = words();
+  return new Set(arr.filter(w => list.includes(w))).size;
+}
+function xWords() { return words().filter(w => state.tags[w] === "x"); }
+function allTagged() { return words().every(w => state.tags[w]); }
+function methodName() { return state.method ? METHODS[state.method].name : "______"; }
+
+// ---------- 屏 ----------
+// ---------- 复检修正 2026-12-11：核对后「漏的画圈 → 再盖住，只补漏的」 ----------
+function missedWords(firstArr) {
+  const got = new Set(firstArr || []);
+  return words().filter(w => !got.has(w));
+}
+function wordGridMiss(firstArr, cap) {
+  const got = new Set(firstArr || []);
+  const cells = words().map(w => {
+    const hit = got.has(w);
+    return `<div class="w ${hit ? "hit" : "miss miss-circle"}">${w}${hit ? "" : ""}</div>`;
+  }).join("");
+  return `<div class="words"><div class="cap">${cap}</div>${cells}</div>`;
+}
+function patchBlock(r) {
+  const first = state[r + "First"];
+  const kept = words().filter(w => first.includes(w));
+  const miss = missedWords(first);
+  const patch = state[r + "Patch"];
+  return `
+    <div class="coverbox"><div class="cover-panel">词表已盖住</div></div>
+    <div class="row-block">
+      <div class="row-label"><span>对的先留着</span><span>${kept.length} 个</span></div>
+      ${kept.length ? `<div class="chips">${kept.map(w => `<span class="chip kept">${w}</span>`).join("")}</div>` : `<div class="chips"><span class="ph">第一次没有想起的</span></div>`}
+    </div>
+    <div class="row-block">
+      <div class="row-label"><span>补漏的</span><span>圈出了 ${miss.length} 个</span></div>
+      ${chips(patch)}
+    </div>
+    ${recallBox(r + "Patch", "写出圈出来、刚才漏掉的词")}
+    <div class="chat">
+      ${chatTeacher("再盖住，把圈出来漏掉的那几个再说一次。对的先留着。")}
+      <div class="msg me"><div class="who c">我</div><button class="bubble" data-patchdone="${r}">补好了，打开看看</button></div>
+    </div>`;
+}
+function patchDoneBlock(r, nextGo, nextText) {
+  const first = state[r + "First"];
+  const miss = missedWords(first);
+  const patch = state[r + "Patch"];
+  const back = miss.filter(w => patch.includes(w));
+  const n = score(first);
+  const label = r === "r1" ? "第一次①" : "第一次②";
+  return `
+    ${wordGrid({ cap: "打开看看 · 对照词表，看漏掉的补回了几个" })}
+    <div class="row-block">
+      <div class="row-label"><span>补漏的</span><span>补回 ${back.length}／${miss.length}</span></div>
+      ${chips(patch, words())}
+    </div>
+    <div class="chat">
+      ${chatTeacher(back.length >= miss.length ? "漏掉的补上了。" + label + "还是记 " + n + " 个。" : (back.length ? "这一次补回了 " + back.length + " 个。" : "这一次还没补回。") + label + "还是记 " + n + " 个。")}
+      ${chatChild(nextText, nextGo)}
+    </div>`;
+}
+
+function screenStart() {
+  const v = ver();
+  let after = "";
+  if (state.felt) {
+    after = `
+      ${chatTeacher("原来你也有过。")}
+      ${chatTeacher("看着熟却想不起来，有时是还没弄懂。")}
+      ${chatChild("那是不懂，还是记不住？", "scene")}`;
+  }
+  return `
+    <div class="node-title"><h1>看穿难关</h1><div class="sub">不懂，还是记不住</div></div>
+    <div class="chat">
+      ${chatTeacher("回来啦。上一关你选了更顺手的办法。")}
+      ${chatTeacher(v.feel)}
+      ${chatFelt("我有过", "yes")}
+      ${chatFelt("好像有过", "maybe")}
+      ${after}
+    </div>`;
+}
+
+function screenScene() {
+  return `
+    <div class="scene">
+      <div class="sc">${ICONS.sun}<div class="nm">太阳</div></div>
+      <div class="sc">${ICONS.moon}<div class="nm">月亮</div><div class="q">？</div></div>
+      <div class="sc">${ICONS.bag}<div class="nm">书包</div></div>
+    </div>
+    <div class="two">
+      <div class="tc x"><div class="h"><span class="sym-x">✗</span> 不懂</div><div class="d">不认识，或不懂意思</div></div>
+      <div class="tc q"><div class="h">？ 记不住</div><div class="d">认识，但想不起来</div></div>
+    </div>
+    <div class="chat">
+      ${chatTeacher("不懂和记不住，要分开看。")}
+      ${chatTeacher("不懂的，先弄懂，再去记。")}
+      ${chatChild("我来给词贴标签", "labels")}
+    </div>`;
+}
+
+function screenLabels() {
+  const v = ver();
+  const junior = state.ver === "gz";
+  const rows = words().map(w => {
+    const t = state.tags[w];
+    const btns = `<div style="display:flex;gap:6px">
+        <button class="tagbtn ${t === "y" ? "on y" : ""}" data-tag="${w}" data-val="y">✓</button>
+        <button class="tagbtn ${t === "q" ? "on q" : ""}" data-tag="${w}" data-val="q">？</button>
+        <button class="tagbtn ${t === "x" ? "on x" : ""}" data-tag="${w}" data-val="x"><span class="sym-x">✗</span></button>
+      </div>`;
+    return `<div class="tagrow"><div class="tw">${w}</div>${btns}</div>`;
+  }).join("");
+  const head = junior
+    ? `${chatTeacher("先问自己两件事：我会读吗？我能说出它的意思吗？")}
+       ${chatTeacher("会读但不懂意思，贴 ✗。" + v.demo)}`
+    : `${chatTeacher("开始前，先看看：哪些我会，哪些还没记住，哪些我不懂。")}
+       ${chatTeacher(v.demo)}`;
+  const done = allTagged();
+  const nx = xWords().length;
+  const next = nx ? "meaning" : "r1_look";
+  const nextText = nx ? "贴好了，去看词义卡" : "贴好了，开始第一轮";
+  return `
+    <div class="legend">
+      <div><b>✓ 已会</b>不用看就能说出</div>
+      <div><b>？ 未会</b>认识但记不住</div>
+      <div><b><span class="sym-x">✗</span> 不懂</b>不认识或不懂意思</div>
+    </div>
+    <div class="chat">${head}</div>
+    <div class="taglist">${rows}</div>
+    <div class="chat">
+      ${done ? chatChild(nextText, next) : `<div class="note" style="text-align:center">每个词都贴一个标签（${words().filter(w => state.tags[w]).length}／6）</div>`}
+    </div>`;
+}
+
+function meaningCard(w) {
+  const m = ver().meanings[w];
+  if (m) return `<div class="mcard"><div class="lab">词义卡</div><div class="mw">${w}</div><div class="mm">＝ <b>${m}</b></div></div>`;
+  return `<div class="mcard none"><div class="lab">词义卡</div><div class="mw">${w}</div><div class="mm">问问老师，弄懂了再记</div></div>`;
+}
+function screenMeaning() {
+  let xs = xWords();
+  const cards = xs.length ? xs : [];
+  const grid = cards.length
+    ? `<div class="mcards ${cards.length === 1 ? "one" : ""}">${cards.map(meaningCard).join("")}</div>`
+    : `<div class="words"><div class="cap">你这次没有贴 ✗ 的词</div>${words().map(w => `<div class="w">${w}${state.tags[w] ? `<span class="tg">${tagSym(state.tags[w])}</span>` : ""}</div>`).join("")}</div>`;
+  return `
+    ${grid}
+    <div class="chat">
+      ${chatTeacher(cards.length ? "贴了 ✗ 的，先看词义卡，弄懂意思。" : "没有 ✗ 也没关系。记住：不懂的，先弄懂。")}
+      ${chatTeacher("弄懂了，再去记。别把不懂当成记不住。")}
+      ${chatChild("弄懂了，开始第一轮", "r1_look")}
+    </div>`;
+}
+
+function screenR1Look() {
+  const left = Math.max(0, Math.ceil((state.lookLeft1 || 0) / 1000));
+  const ready = state.lookReady1;
+  return `
+    ${wordGrid({ cap: "第一轮 · 不带办法", showTags: true })}
+    <div class="look-timer ${ready ? "done" : ""}">${ready ? "时间到 · 两轮一样长" : "看词倒计时 " + left + " 秒（两轮一样长）"}</div>
+    <div class="chat">
+      ${chatTeacher("第一轮，先不带办法。")}
+      ${chatTeacher("看看你自己能想起几个。")}
+      ${ready ? chatChild("看完了，盖住", "r1_first") : `<div class="note">倒计时结束才能盖住。两轮看词都是 ${LOOK_MS/1000} 秒。</div>`}
+    </div>`;
+}
+function screenR1First() {
+  const st = recallStatusLabel(state.r1First, state.oralR1);
+  return `
+    <div class="coverbox"><div class="cover-panel">词表已盖住</div></div>
+    <div class="row-block">
+      <div class="row-label"><span>第一次①（不带办法）</span><span>${st}</span></div>
+      ${chips(state.r1First, null, state.oralR1 ? "口头说了，词未记录" : "还没记录")}
+    </div>
+    ${recallBox("r1First", "写出你想起的词")}
+    <div class="chat">${chatChild(state.ver==="g34" ? "好了，打开核对" : "写好了，打开核对", "r1_check")}</div>`;
+}
+function screenR1Check() {
+  state.r1Locked = true;
+  const n = score(state.r1First);
+  const miss = missedWords(state.r1First);
+  if (state.r1Phase === "patch_cover") return patchBlock("r1");
+  if (state.r1Phase === "patch_done") return patchDoneBlock("r1", "r2_pick", "第二轮，我来选办法");
+  if (!recallCollected(state.r1First)) {
+    return `
+    ${wordGrid({ cap: "词表 · 第一次还没记下具体词" })}
+    <div class="row-block locked-row">
+      <div class="row-label"><span>第一次①</span><span class="locktag">未采集 · 不记 0</span></div>
+      ${chips(state.r1First, null, state.oralR1 ? "口头说了，词未记录" : "还没记录")}
+    </div>
+    <div class="chat">
+      ${chatTeacher(state.oralR1 ? "你标记说过了。具体想到哪几个，这一关还没记下，不记成 0 分。口头自报不是独立核验。" : "这一次还没记下想起的词，不记成 0 分。")}
+      ${chatChild("第二轮，我来选办法", "r2_pick")}
+    </div>`;
+  }
+  if (!miss.length) {
+    return `
+    ${wordGrid({ cap: "词表 · 绿色＝第一次想起的", mark: "r1First" })}
+    <div class="row-block locked-row">
+      <div class="row-label"><span>第一次①</span><span class="locktag">已锁住</span></div>
+      ${chips(state.r1First)}
+    </div>
+    <div class="chat">
+      ${chatTeacher("这一次，6 个都想起来了。")}
+      ${chatChild("第二轮，我来选办法", "r2_pick")}
+    </div>`;
+  }
+  return `
+    ${wordGrid({ cap: "词表 · 绿色＝第一次想起的 · ○＝漏掉的", mark: "r1First", circleMiss: "r1First" })}
+    <div class="row-block locked-row">
+      <div class="row-label"><span>第一次①</span><span class="locktag">已锁住</span></div>
+      ${chips(state.r1First)}
+    </div>
+    <div class="row-block after-row">
+      <div class="row-label"><span>核对后</span><span>可补点，不算第一次</span></div>
+      ${chips(state.r1After)}
+    </div>
+    ${pickCards(1, "r1After", "after")}
+    <div class="chat">
+      ${chatTeacher("第一次①，你想起了 " + n + " 个。")}
+      ${chatTeacher("漏掉的画个圈。")}
+      <div class="msg me"><div class="who c">我</div><button class="bubble" data-patch="r1">再盖住，补说漏的</button></div>
+    </div>`;
+}
+
+function screenR2Pick() {
+  const v = ver();
+  const opts = ["m1", "m2", "m3"].map(k => `<button type="button" class="choice ${state.method === k ? "on" : ""}" data-method="${k}">${METHODS[k].name}<small>${METHODS[k].hint}</small></button>`).join("");
+  let ex = "";
+  if (state.method === "m2") ex = `<div class="ex">老师示范：${v.m2ex}</div>`;
+  if (state.method === "m3") {
+    const xs = xWords();
+    ex = xs.length
+      ? `<div class="mcards ${xs.length === 1 ? "one" : ""}">${xs.map(meaningCard).join("")}</div>`
+      : `<div class="ex">你这次没有贴 ✗ 的词。第二轮看的时候，可以想想每个词是什么意思。</div>`;
+  }
+  return `
+    <div class="chat">${chatTeacher("第二轮，还是这 6 个词。挑一个你觉得顺手的办法。")}</div>
+    <div class="method-pick">${opts}</div>
+    ${ex}
+    <div class="actions"><button class="primary" id="toR2" ${state.method ? "" : "disabled"}>用这个办法，再看一遍</button></div>`;
+}
+function screenR2Look() {
+  const m = state.method || "m1";
+  let extra = "";
+  if (m === "m2") extra = `<div class="ex">老师示范：${ver().m2ex}</div>`;
+  if (m === "m3") {
+    const xs = xWords();
+    if (xs.length) extra = `<div class="mcards ${xs.length === 1 ? "one" : ""}">${xs.map(meaningCard).join("")}</div>`;
+  }
+  const left = Math.max(0, Math.ceil((state.lookLeft2 || 0) / 1000));
+  const ready = state.lookReady2;
+  return `
+    ${wordGrid({ cap: "第二轮 · " + METHODS[m].name + "：" + METHODS[m].hint })}
+    ${extra}
+    <div class="look-timer ${ready ? "done" : ""}">${ready ? "时间到 · 两轮一样长" : "看词倒计时 " + left + " 秒（两轮一样长）"}</div>
+    <div class="chat">
+      ${chatTeacher("看的时间和第一轮一样，都是 " + (LOOK_MS/1000) + " 秒。")}
+      ${ready ? chatChild("看完了，盖住", "r2_first") : `<div class="note">倒计时结束才能盖住。</div>`}
+    </div>`;
+}
+function screenR2First() {
+  const st = recallStatusLabel(state.r2First, state.oralR2);
+  return `
+    <div class="coverbox"><div class="cover-panel">词表已盖住</div></div>
+    <div class="row-block">
+      <div class="row-label"><span>第一次②（${methodName()}）</span><span>${st}</span></div>
+      ${chips(state.r2First, null, state.oralR2 ? "口头说了，词未记录" : "还没记录")}
+    </div>
+    ${recallBox("r2First", "写出你想起的词，不要偷看词表")}
+    <div class="chat">${chatChild(state.ver==="g34" ? "好了，打开核对" : "写好了，打开核对", "r2_check")}</div>`;
+}
+function screenR2Check() {
+  state.r2Locked = true;
+  const n = score(state.r2First);
+  const miss = missedWords(state.r2First);
+  if (state.r2Phase === "patch_cover") return patchBlock("r2");
+  if (state.r2Phase === "patch_done") return patchDoneBlock("r2", "compare", "两次比一比");
+  if (!recallCollected(state.r2First)) {
+    return `
+    ${wordGrid({ cap: "词表 · 第一次还没记下具体词" })}
+    <div class="row-block locked-row">
+      <div class="row-label"><span>第一次②</span><span class="locktag">未采集 · 不记 0</span></div>
+      ${chips(state.r2First, null, state.oralR2 ? "口头说了，词未记录" : "还没记录")}
+    </div>
+    <div class="chat">
+      ${chatTeacher(state.oralR2 ? "你标记说过了。具体想到哪几个，这一关还没记下，不记成 0 分。口头自报不是独立核验。" : "这一次还没记下想起的词，不记成 0 分。")}
+      ${chatChild("两次比一比", "compare")}
+    </div>`;
+  }
+  if (!miss.length) {
+    return `
+    ${wordGrid({ cap: "词表 · 绿色＝第一次想起的", mark: "r2First" })}
+    <div class="row-block locked-row">
+      <div class="row-label"><span>第一次②</span><span class="locktag">已锁住</span></div>
+      ${chips(state.r2First)}
+    </div>
+    <div class="chat">
+      ${chatTeacher("这一次，6 个都想起来了。")}
+      ${chatChild("两次比一比", "compare")}
+    </div>`;
+  }
+  return `
+    ${wordGrid({ cap: "词表 · 绿色＝第一次想起的 · ○＝漏掉的", mark: "r2First", circleMiss: "r2First" })}
+    <div class="row-block locked-row">
+      <div class="row-label"><span>第一次②</span><span class="locktag">已锁住</span></div>
+      ${chips(state.r2First)}
+    </div>
+    <div class="row-block after-row">
+      <div class="row-label"><span>核对后</span><span>可补点，不算第一次</span></div>
+      ${chips(state.r2After)}
+    </div>
+    ${pickCards(2, "r2After", "after")}
+    <div class="chat">
+      ${chatTeacher("第一次②，你想起了 " + n + " 个。")}
+      ${chatTeacher("漏掉的画个圈。")}
+      <div class="msg me"><div class="who c">我</div><button class="bubble" data-patch="r2">再盖住，补说漏的</button></div>
+    </div>`;
+}
+
+function compareFeedback(a, b) {
+  if (a == null || b == null) return "有一次还没记下具体词，先不比个数。未采集不记成 0 分。";
+  if (b > a) return "第二次多想起了几个。同一词表看过两遍，不全是办法的功劳。";
+  if (b === a) return "两次差不多。办法不是每次都马上见效，我们下一关看看是哪里卡住了。";
+  return "第二次少一点也没关系。同一词表、看过两遍，还要看是哪个词卡住了。";
+}
+function extraBlock() {
+  if (state.ver === "g56") {
+    const opts = words().concat(["没有这样的词"]);
+    return `<div class="chat" style="margin-top:8px">${chatTeacher("哪个词原来我以为记住了，其实没懂意思？")}</div>
+      <div class="wchips">${opts.map(w => `<button data-extra="${w}" class="${state.extra === w ? "on" : ""}">${w}</button>`).join("")}</div>`;
+  }
+  if (state.ver === "gz") {
+    const opts = [["no", "不能，要先弄懂"], ["maybe", "我再想想"]];
+    let fb = "";
+    if (state.extra) fb = chatTeacher("不一样。不懂意思，要先弄懂；记不住，可以换个办法再试。");
+    return `<div class="chat" style="margin-top:8px">${chatTeacher("如果一个词我不懂意思，光靠多念几遍能解决吗？")}
+      ${opts.map(o => `<div class="msg me"><div class="who c">我</div><button class="bubble ${state.extra === o[0] ? "on" : ""}" data-extra="${o[0]}">${o[1]}</button></div>`).join("")}
+      ${fb}</div>`;
+  }
+  return "";
+}
+function screenCompare() {
+  const aTxt = recallScoreText(state.r1First, state.oralR1);
+  const bTxt = recallScoreText(state.r2First, state.oralR2);
+  const a = recallCollected(state.r1First) ? score(state.r1First) : null;
+  const b = recallCollected(state.r2First) ? score(state.r2First) : null;
+  const sentence = (b == null)
+    ? `第二次我用了<u>${methodName()}</u>，第一次②还没记下具体词（不记 0）。`
+    : `第二次我用了<u>${methodName()}</u>，想起了<u>${b}</u>个。`;
+  return `
+    <div class="pair">
+      <div class="mini">第一次①<b> · 不带办法</b><div class="num">${aTxt}</div>${chips(state.r1First, null, state.oralR1 ? "口头说了，词未记录" : "还没记录")}</div>
+      <div class="mini">第一次②<b> · ${methodName()}</b><div class="num">${bTxt}</div>${chips(state.r2First, null, state.oralR2 ? "口头说了，词未记录" : "还没记录")}</div>
+    </div>
+    <div class="sentence">${sentence}</div>
+    <div class="chat">
+      ${chatTeacher("两次比一比，有什么不一样？")}
+      <div class="msg me"><div class="who c">我</div><button class="bubble ${state.said ? "on" : ""}" id="said">我说好了</button></div>
+      ${state.said ? chatTeacher(compareFeedback(a, b)) : ""}
+    </div>
+    ${extraBlock()}
+    <div class="actions"><button class="primary" id="toEnd" ${state.said ? "" : "disabled"}>记下这一次</button></div>`;
+}
+function screenEnd() {
+  const aTxt = recallScoreText(state.r1First, state.oralR1);
+  const bTxt = recallScoreText(state.r2First, state.oralR2);
+  return `
+    <div class="xp"><div class="badge">＋10</div><div><div>做完了「看穿难关」</div><div class="note">这 10 分表示你做完了这一关。</div></div></div>
+    <div class="record">
+      <div><b>我的小成功记录</b></div>
+      <div>第一次①（不带办法）：${aTxt}</div>
+      <div>第一次②（${methodName()}）：${bTxt}</div>
+      <div>贴了 ✗ 的词：${xWords().length ? xWords().join("、") : "没有"}</div>
+      <div class="note">口头自报不是独立核验。未记下具体词时不记 0 分。</div>
+    </div>
+    <div class="chat">
+      ${chatTeacher("不懂的，先弄懂，再去记。")}
+      ${chatTeacher(ver().endLine)}
+    </div>
+    <div class="actions"><button class="ghost" id="again">再做一次</button></div>`;
+}
+
+function renderVersions() {
+  const box = document.getElementById("versions");
+  box.innerHTML = Object.keys(VERSIONS).map(k => `<button class="${state.ver === k ? "on" : ""}" data-ver="${k}">${VERSIONS[k].label}</button>`).join("");
+  box.querySelectorAll("[data-ver]").forEach(b => b.onclick = () => {
+    clearLookTimer();
+    state.ver = b.dataset.ver;
+    Object.assign(state, freshRun());
+    state.screen = "start";
+    render();
+  });
+}
+function clearLookTimer() {
+  if (state._lookTimer) { clearInterval(state._lookTimer); state._lookTimer = null; }
+}
+function startLookTimer(round) {
+  clearLookTimer();
+  const readyKey = round === 1 ? "lookReady1" : "lookReady2";
+  const leftKey = round === 1 ? "lookLeft1" : "lookLeft2";
+  if (state[readyKey]) return;
+  state[leftKey] = LOOK_MS;
+  const started = Date.now();
+  state._lookTimer = setInterval(() => {
+    const left = Math.max(0, LOOK_MS - (Date.now() - started));
+    state[leftKey] = left;
+    if (left <= 0) {
+      clearLookTimer();
+      state[readyKey] = true;
+      state[leftKey] = 0;
+    }
+    if (state.screen === (round === 1 ? "r1_look" : "r2_look")) render();
+  }, 200);
+}
+function go(s) {
+  if (s === "r1_check") state.r1Locked = true;
+  if (s === "r2_check") state.r2Locked = true;
+  if (s !== "r1_look" && s !== "r2_look") clearLookTimer();
+  state.screen = s;
+  if (s === "r1_look") startLookTimer(1);
+  if (s === "r2_look") startLookTimer(2);
+  render();
+}
+function renderPhone() {
+  const phone = document.getElementById("phone");
+  let body = "";
+  switch (state.screen) {
+    case "start": body = screenStart(); break;
+    case "scene": body = screenScene(); break;
+    case "labels": body = screenLabels(); break;
+    case "meaning": body = screenMeaning(); break;
+    case "r1_look": body = screenR1Look(); break;
+    case "r1_first": body = screenR1First(); break;
+    case "r1_check": body = screenR1Check(); break;
+    case "r2_pick": body = screenR2Pick(); break;
+    case "r2_look": body = screenR2Look(); break;
+    case "r2_first": body = screenR2First(); break;
+    case "r2_check": body = screenR2Check(); break;
+    case "compare": body = screenCompare(); break;
+    case "end": body = screenEnd(); break;
+    default: body = screenStart();
+  }
+  phone.innerHTML = `
+    <div class="top"><div class="k">线索起步站</div><div class="stepname">${SCREEN_NAME[state.screen] || ""}</div></div>
+    <div class="progress"><i style="width:${progressPct()}%"></i></div>
+    <div class="screen">${body}</div>`;
+
+  phone.querySelectorAll("[data-go]").forEach(b => b.onclick = () => {
+    phone.querySelectorAll("[data-recall]").forEach(el => { state[el.dataset.recall] = parseRecall(el.value); });
+    go(b.dataset.go);
+  });
+  phone.querySelectorAll("[data-oral]").forEach(b => b.onclick = () => { state[b.dataset.oral] = true; render(); });
+  phone.querySelectorAll("[data-patch]").forEach(b => b.onclick = () => {
+    const r = b.dataset.patch;
+    state[r + "Phase"] = "patch_cover";
+    state[r + "Patch"] = [];
+    go(r + "_check");
+  });
+  phone.querySelectorAll("[data-patchdone]").forEach(b => b.onclick = () => {
+    const r = b.dataset.patchdone;
+    phone.querySelectorAll("[data-recall]").forEach(el => { state[el.dataset.recall] = parseRecall(el.value); });
+    state[r + "Phase"] = "patch_done";
+    render();
+  });
+  phone.querySelectorAll("[data-felt]").forEach(b => b.onclick = () => { state.felt = b.dataset.felt; render(); });
+  phone.querySelectorAll("[data-tag]").forEach(b => b.onclick = () => {
+    const w = b.dataset.tag;
+    state.tags[w] = state.tags[w] === b.dataset.val ? "" : b.dataset.val;
+    render();
+  });
+  phone.querySelectorAll("[data-method]").forEach(b => b.onclick = () => { state.method = b.dataset.method; render(); });
+  const toR2 = phone.querySelector("#toR2");
+  if (toR2) toR2.onclick = () => { if (state.method) go("r2_look"); };
+  phone.querySelectorAll("[data-pickword]").forEach(b => b.onclick = () => {
+    const target = b.dataset.target;
+    const w = b.dataset.pickword;
+    // 第一次锁住后不可改
+    if ((target === "r1First" && state.r1Locked) || (target === "r2First" && state.r2Locked)) return;
+    // 核对页只允许改「核对后」
+    if ((state.screen === "r1_check" || state.screen === "r2_check") && !target.endsWith("After")) return;
+    // 回忆屏已改为手写，不再用点选词卡
+    if (target === "r1First" || target === "r2First") return;
+    const arr = state[target];
+    const i = arr.indexOf(w);
+    if (i >= 0) arr.splice(i, 1); else arr.push(w);
+    render();
+  });
+  phone.querySelectorAll("[data-recall]").forEach(el => {
+    el.oninput = () => {
+      const field = el.dataset.recall;
+      if ((field === "r1First" && state.r1Locked) || (field === "r2First" && state.r2Locked)) return;
+      state[field] = parseRecall(el.value);
+      // 更新 chips 预览，不整页重绘以免丢光标
+      const block = el.closest(".screen");
+      const chipHost = block && block.querySelector(".row-block .chips, .row-block");
+      // soft refresh chips only
+      const row = el.previousElementSibling;
+    };
+    el.onchange = () => { state[el.dataset.recall] = parseRecall(el.value); };
+    // 复检修正：失焦只存值，不整页重绘，避免吞掉紧接着点的「打开核对」
+    el.onblur = () => { state[el.dataset.recall] = parseRecall(el.value); };
+  });
+  const said = phone.querySelector("#said");
+  if (said) said.onclick = () => { state.said = true; render(); };
+  phone.querySelectorAll("[data-extra]").forEach(b => b.onclick = () => { state.extra = b.dataset.extra; render(); });
+  const toEnd = phone.querySelector("#toEnd");
+  if (toEnd) toEnd.onclick = () => { if (state.said) go("end"); };
+  const again = phone.querySelector("#again");
+  if (again) again.onclick = () => { clearLookTimer(); Object.assign(state, freshRun()); state.screen = "start"; render(); };
+}
+
+function splitWords(s) { return String(s || "").split(/[,，、]/).map(x => x.trim()).filter(Boolean); }
+function applyQuery() {
+  const q = new URLSearchParams(location.search);
+  if (q.get("ver") && VERSIONS[q.get("ver")]) state.ver = q.get("ver");
+  if (q.get("screen") && SCREENS.includes(q.get("screen"))) state.screen = q.get("screen");
+  if (q.get("felt")) state.felt = q.get("felt");
+  if (q.get("tags")) splitWords(q.get("tags")).forEach(p => {
+    const [w, t] = p.split(":");
+    if (words().includes(w) && ["y", "q", "x"].includes(t)) state.tags[w] = t;
+  });
+  ["r1First", "r1After", "r2First", "r2After", "r1Patch", "r2Patch"].forEach(k => { if (q.get(k)) state[k] = splitWords(q.get(k)).filter(w => words().includes(w)); });
+  ["r1", "r2"].forEach(r => { if (q.get(r + "Phase")) state[r + "Phase"] = q.get(r + "Phase"); });
+  if (["m1", "m2", "m3"].includes(q.get("method"))) state.method = q.get("method");
+  if (q.get("said")) state.said = true;
+  if (q.get("extra")) state.extra = q.get("extra");
+  if (SCREENS.indexOf(state.screen) >= SCREENS.indexOf("r1_check")) state.r1Locked = true;
+  if (SCREENS.indexOf(state.screen) >= SCREENS.indexOf("r2_check")) state.r2Locked = true;
+}
+function render() { renderVersions(); renderPhone(); }
+applyQuery();
+render();
+</script>
+<section class="review" style="padding:0 16px 40px;max-width:980px;margin:0 auto;font-size:14px;color:#3d463f">
+  <h2 style="font-size:18px;color:#204A38">复检修正候选（北京时间 2026-12-11，按 P01 第三轮标准）</h2>
+  <p>①第一次①盖住回忆时，输入框提示文字原为「例如：太阳、月亮」，三四年级正好露出两个答案词；改为「写出你想起的词」。盖住遮罩本身不透明，遮罩下没有垫词表。</p>
+  <p>②核对后若有漏词：漏掉的词画圈 →「再盖住，补说漏的」→ 词表盖住，对的先留着，只写漏的 → 打开看补回几个；第一次计数不变。全对不修补。原「核对后」点词卡补写是在词表可见时进行，不算修补，保留。</p>
+  <p>③写完直接点「写好了，打开核对」，原来第一次点击只触发失焦重绘、不前进；改为失焦只存值。</p>
+  <p>④三版词表按现行教案分开（三四年级 太阳…蝴蝶；五六年级 观察…清澈；初中 概括…依据）。标题「看穿难关｜不懂，还是记不住」已符合。</p>
+  <p>原 index.html 未覆盖。未试教。</p>
+<p><strong>三四回忆修正（北京时间 2026-12-11）</strong>：盖住后先想／说，不强制打字；不给词卡认答案。未试教。历史第三轮未覆盖。</p>
+</section>
+</body>
+</html>
+
+<section class="review" style="padding:18px;max-width:920px;margin:0 auto;font-size:14px;line-height:1.6;color:#3d463f"><p><b>追加｜t97u｜口头按钮与未采集不记0（程序／记录修复）</b>：①「我已想过／说过了」改为独立绑定，点按即时标记。②无具体词采集时，核对／比较／结束记录写「未采集／口头说了·词未记录（不记 0）」，不再写 0／6。③口头自报不是独立核验。不增加低年级打字。另存候选，不覆盖旧版。内部程序走通，未试教。</p></section>

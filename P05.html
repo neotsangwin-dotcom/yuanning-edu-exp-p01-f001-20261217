@@ -1,0 +1,515 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>P05｜铸出线索｜三四先说再核对｜三版｜2026-12-11</title>
+<style>
+  :root {
+    --bg: #F7F6F0; --ink: #252525; --green: #2F6B4F; --green-d: #204A38;
+    --sprout: #E8F1EA; --gold: #E6A23C; --card: #fffdf8; --line: #e4e0d4;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: "PingFang SC", "Noto Sans SC", "Microsoft YaHei", sans-serif; background: #e7e4da; color: var(--ink); }
+  .review { max-width: 980px; margin: 0 auto; padding: 16px 16px 8px; font-size: 14px; color: #3d463f; }
+  .review strong { color: var(--green-d); }
+  .versions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
+  .versions button, .ghost, .primary, .choice, .chipbtn, .mark {
+    font: inherit; cursor: pointer; border-radius: 999px; border: 1.5px solid var(--green);
+    background: white; color: var(--green-d); padding: 8px 14px;
+  }
+  .versions button.on { background: var(--green); color: white; }
+  .stage-wrap { display: flex; justify-content: center; padding: 8px 12px 28px; }
+  .phone { width: 390px; height: auto; background: var(--bg); border-radius: 28px; border: 1px solid #d9d3c4;
+    box-shadow: 0 12px 40px rgba(32,74,56,.12); overflow: visible; display: flex; flex-direction: column; }
+  .top { padding: 16px 18px 8px; display: flex; justify-content: space-between; align-items: baseline; color: var(--green-d); }
+  .top .k { font-size: 13px; letter-spacing: .04em; }
+  .top .stepname { font-size: 13px; }
+  .progress { height: 6px; margin: 0 18px 8px; background: #e6e1d4; border-radius: 99px; overflow: hidden; }
+  .progress > i { display: block; height: 100%; background: var(--green); width: 10%; transition: width .2s; }
+  .screen { padding: 8px 18px 18px; display: flex; flex-direction: column; }
+  button.bubble { appearance: none; -webkit-appearance: none; }
+  .actions { margin-top: 12px; display: flex; flex-direction: column; gap: 8px; }
+  .primary { background: var(--green); color: white; border-color: var(--green); font-size: 18px; padding: 12px 16px; }
+  .primary:disabled { opacity: .4; cursor: default; }
+  .ghost { font-size: 16px; }
+  .choice { margin: 0; width: 100%; text-align: left; }
+  .choice.on { background: var(--green); color: white; }
+  .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 6px 0; }
+  .mini { background: white; border: 1px solid var(--line); border-radius: 14px; padding: 10px; text-align: center; font-size: 14px; }
+  .mini .num { font-size: 28px; font-weight: 700; color: var(--green-d); margin: 6px 0; }
+  .note { font-size: 13px; color: #5c655e; margin-top: 6px; }
+  .xp { display: flex; align-items: center; gap: 10px; background: #fff8ea; border: 1.5px solid var(--gold); border-radius: 16px; padding: 12px 14px; margin: 6px 0 10px; }
+  .xp .badge { background: var(--gold); color: #3a2a08; font-weight: 700; border-radius: 12px; padding: 8px 10px; font-size: 18px; white-space: nowrap; }
+  .record { background: white; border: 1px solid var(--line); border-radius: 16px; padding: 12px 14px; font-size: 15px; line-height: 1.6; margin: 8px 0; }
+  .record b { color: var(--green-d); }
+  .chat { display: flex; flex-direction: column; gap: 10px; margin: 6px 0 4px; }
+  .msg { display: flex; gap: 8px; align-items: flex-end; }
+  .msg.me { flex-direction: row-reverse; }
+  .who { flex: 0 0 40px; width: 40px; height: 40px; border-radius: 8px; display: flex; align-items: center; justify-content: center;
+    font-size: 12px; font-weight: 700; color: white; line-height: 1.1; text-align: center; }
+  .who.t { background: var(--green); }
+  .who.c { background: #c4a46a; }
+  .bubble { max-width: 84%; padding: 10px 12px; border-radius: 14px; font-size: 18px; line-height: 1.45; background: white; border: 1px solid var(--line); }
+  .msg.teacher .bubble { border-bottom-left-radius: 4px; }
+  .msg.me .bubble { background: #dff0e4; border-color: #b7d4c2; border-bottom-right-radius: 4px; color: var(--green-d); cursor: pointer; font: inherit; font-size: 18px; text-align: left; }
+  .msg.me .bubble.on { background: var(--green); color: white; border-color: var(--green); }
+  .node-title { margin: 4px 0 8px; }
+  .node-title h1 { font-size: 28px; margin: 0; color: var(--green-d); letter-spacing: .02em; }
+  .node-title .sub { font-size: 16px; color: #5c655e; margin-top: 2px; }
+  .items { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; background: white; border: 1px solid var(--line); border-radius: 18px; padding: 12px; margin: 6px 0; position: relative; }
+  .items .it { background: var(--sprout); border-radius: 12px; padding: 8px 4px 6px; text-align: center; }
+  .items .it svg { width: 54px; height: 54px; display: block; margin: 0 auto; }
+  .items .it .nm { font-size: 15px; font-weight: 700; color: var(--green-d); margin-top: 2px; }
+  .items .cap { grid-column: 1 / -1; font-size: 13px; font-weight: 700; color: var(--green-d); }
+  .coverbox { position: relative; border-radius: 18px; overflow: hidden; margin: 6px 0; min-height: 84px; }
+  .cover-panel { position: absolute; inset: 0; background: repeating-linear-gradient(-45deg, #2F6B4F, #2F6B4F 12px, #204A38 12px, #204A38 24px);
+    display: flex; align-items: center; justify-content: center; color: white; font-size: 20px; font-weight: 700; letter-spacing: .06em; }
+  .row-block { background: white; border: 1px solid var(--line); border-radius: 14px; padding: 8px 10px 10px; margin: 6px 0; }
+  .row-block .row-label { display: flex; justify-content: space-between; align-items: center; font-size: 13px; font-weight: 700; color: var(--green-d); margin-bottom: 6px; }
+  .row-block.locked-row { background: #eef2ef; border-color: #b7c4bc; }
+  .row-block.locked-row .row-label span.locktag { background: #a8b5ad; color: white; font-size: 11px; border-radius: 999px; padding: 2px 8px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; min-height: 40px; align-items: center; }
+  .chips .chip { background: #dff0e4; border: 1.5px solid #b7d4c2; color: var(--green-d); border-radius: 10px; padding: 6px 10px; font-size: 16px; font-weight: 700; }
+  .chips .chip.bad { background: #fdecea; border-color: #c46b5a; color: #8a3b2e; }
+  .chips .ph { color: #b3ad9d; font-size: 15px; }
+  textarea.recall, input[type=text].cluein {
+    width: 100%; font: inherit; font-size: 17px; padding: 12px; border-radius: 14px; border: 1.5px solid #cfc8b8; background: white;
+  }
+  textarea.recall { min-height: 80px; resize: vertical; }
+  .errlist { display: flex; flex-direction: column; gap: 8px; margin: 6px 0; }
+  .errrow { background: white; border: 1px solid var(--line); border-radius: 14px; padding: 8px; }
+  .errrow .en { font-size: 18px; font-weight: 700; color: var(--green-d); margin-bottom: 6px; }
+  .marks { display: flex; gap: 6px; flex-wrap: wrap; }
+  .marks button { font: inherit; cursor: pointer; border-radius: 999px; border: 1.5px solid #cfc9b8; background: #fbfaf5; padding: 6px 10px; font-size: 14px; color: #5c655e; }
+  .marks button.on { background: var(--green); border-color: var(--green); color: white; }
+  .marks button.on.miss { background: #c46b5a; border-color: #c46b5a; }
+  .marks button.on.mix { background: var(--gold); border-color: var(--gold); color: #3a2a08; }
+  .marks button.on.unk { background: #6b5ac4; border-color: #6b5ac4; color: white; }
+  .ex { background: var(--sprout); border-radius: 14px; padding: 10px 12px; font-size: 16px; line-height: 1.45; color: var(--green-d); margin: 6px 0; }
+  .pick { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 6px 0; }
+  .pick .pcap { grid-column: 1 / -1; font-size: 13px; color: #5c655e; }
+  .pick button { font: inherit; cursor: pointer; border-radius: 14px; border: 1.5px solid #cfc9b8; background: white; padding: 12px 4px; font-size: 16px; font-weight: 700; color: var(--green-d); }
+  .pick button.on { background: var(--green); border-color: var(--green); color: white; }
+  .pick button:disabled { opacity: .45; cursor: default; }
+  .demo-box { background: #fffdf8; border: 2px dashed var(--green); border-radius: 16px; padding: 12px; margin: 6px 0; }
+  .demo-box .h { font-weight: 700; color: var(--green-d); margin-bottom: 4px; }
+  .clue-card { background: white; border: 2px solid var(--green); border-radius: 16px; padding: 12px; margin: 6px 0; text-align: center; }
+  .clue-card .lab { font-size: 13px; color: #5c655e; }
+  .clue-card .big { font-size: 22px; font-weight: 700; color: var(--green-d); margin: 6px 0; }
+  .obj-card { background: var(--sprout); border-radius: 16px; padding: 12px; text-align: center; margin: 6px 0; }
+  .obj-card svg { width: 96px; height: 96px; }
+  .obj-card .nm { font-size: 22px; font-weight: 700; color: var(--green-d); }
+  .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+
+  .feature-opts { display: flex; flex-direction: column; gap: 8px; margin: 8px 0; }
+  .feature-opts .choice small { display:block; margin-top:3px; font-size:14px; opacity:.85; font-weight:400; }
+  .clue-only { min-height: 120px; display:flex; align-items:center; justify-content:center; background:#fffdf8; border:2px dashed var(--green); border-radius:16px; margin:6px 0; padding:16px; font-size:22px; font-weight:700; color:var(--green-d); text-align:center; }
+</style>
+</head>
+<body>
+  <div class="review">
+    <div><strong>给元宁看的课程样板（三四叫回修正）（候选）</strong>　P05｜铸出线索｜特征变成能叫回的魔法　·　可操作内容样板，不是现网。</div>
+    <div>上面三个按钮切换年级。老师只示范第 1 个；孩子自己做线索。图为 SVG 示意。地址后加 <code>?screen=</code> 可直达。</div>
+    <div class="versions" id="versions"></div>
+  </div>
+  <div class="stage-wrap"><div class="phone" id="phone"></div></div>
+<script>
+const VERSIONS = {
+  g34: {
+    label: "三四年级",
+    demo: { name: "斑马", clue: "黑白条纹", wide: false },
+    kids: [{ name: "长颈鹿", hints: ["长脖子", "身上斑点", "四条长腿"], prefer: "长脖子" }],
+    bridge: "前几关我们找过「特别的地方」。今天把它做成一条线索。"
+  },
+  g56: {
+    label: "五六年级",
+    demo: { name: "斑马", clue: "黑白条纹", wide: false },
+    kids: [
+      { name: "长颈鹿", hints: ["长脖子", "身上斑点", "四条长腿"], prefer: "长脖子" },
+      { name: "孔雀", hints: ["开屏大尾巴", "蓝色脖子", "冠羽"], prefer: "开屏大尾巴" }
+    ],
+    bridge: "线索不是随便画，要挑最能叫回原对象的那一处。"
+  },
+  gz: {
+    label: "初中",
+    demo: { name: "仙人掌", clue: "刺", wide: true, fix: "胖胖的绿色茎" },
+    kids: [
+      { name: "骆驼", hints: ["驼峰", "沙漠脚印", "长睫毛"], prefer: "驼峰" },
+      { name: "袋鼠", hints: ["育儿袋", "长尾巴", "弹跳后腿"], prefer: "育儿袋" }
+    ],
+    bridge: "线索是提示，不是定义。太宽的线索要加区分点。"
+  }
+};
+
+const ICONS = {
+  "斑马": `<svg viewBox="0 0 96 96"><ellipse cx="48" cy="58" rx="28" ry="18" fill="#f7f6f0" stroke="#252525" stroke-width="2"/><path d="M28 50 Q36 40 44 50 M40 48 Q48 38 56 48 M52 50 Q60 40 68 50" stroke="#252525" stroke-width="4" fill="none"/><circle cx="72" cy="40" r="10" fill="#f7f6f0" stroke="#252525" stroke-width="2"/><path d="M66 36 H78 M66 42 H76" stroke="#252525" stroke-width="3"/><path d="M20 58 Q12 70 18 78" stroke="#252525" stroke-width="3" fill="none"/></svg>`,
+  "长颈鹿": `<svg viewBox="0 0 96 96"><rect x="44" y="18" width="10" height="42" rx="4" fill="#E6A23C"/><ellipse cx="48" cy="68" rx="22" ry="14" fill="#E6A23C"/><circle cx="56" cy="16" r="10" fill="#E6A23C"/><circle cx="60" cy="14" r="1.5" fill="#252525"/><circle cx="42" cy="30" r="3" fill="#c46b5a"/><circle cx="50" cy="42" r="3" fill="#c46b5a"/><circle cx="40" cy="66" r="3" fill="#c46b5a"/></svg>`,
+  "孔雀": `<svg viewBox="0 0 96 96"><path d="M48 70 Q20 40 24 20 Q48 36 72 20 Q76 40 48 70" fill="#2F6B4F"/><circle cx="30" cy="32" r="4" fill="#E6A23C"/><circle cx="48" cy="28" r="4" fill="#E6A23C"/><circle cx="66" cy="32" r="4" fill="#E6A23C"/><ellipse cx="48" cy="72" rx="10" ry="12" fill="#254B91"/><circle cx="48" cy="64" r="3" fill="#E6A23C"/></svg>`,
+  "仙人掌": `<svg viewBox="0 0 96 96"><rect x="40" y="28" width="16" height="48" rx="8" fill="#2F6B4F"/><rect x="22" y="40" width="14" height="10" rx="5" fill="#2F6B4F"/><rect x="60" y="44" width="14" height="10" rx="5" fill="#2F6B4F"/><g stroke="#E8F1EA" stroke-width="2"><path d="M44 36 l-4 -6 M52 36 l4 -6 M44 48 l-5 -4 M52 48 l5 -4 M44 60 l-4 -5 M52 60 l4 -5"/></g></svg>`,
+  "骆驼": `<svg viewBox="0 0 96 96"><path d="M18 70 Q22 40 40 42 Q48 28 56 42 Q74 40 78 70" fill="#c4a46a"/><circle cx="78" cy="40" r="10" fill="#c4a46a"/><path d="M40 42 Q44 30 48 42 Q52 30 56 42" fill="#b08d5a"/><circle cx="82" cy="38" r="1.5" fill="#252525"/></svg>`,
+  "袋鼠": `<svg viewBox="0 0 96 96"><ellipse cx="48" cy="58" rx="18" ry="16" fill="#c4a46a"/><circle cx="60" cy="36" r="12" fill="#c4a46a"/><path d="M40 58 Q36 78 28 84 M56 58 Q70 78 78 82" stroke="#b08d5a" stroke-width="6" fill="none"/><path d="M30 54 Q20 50 16 60" stroke="#b08d5a" stroke-width="5" fill="none"/><rect x="40" y="54" width="14" height="12" rx="4" fill="#E8F1EA"/><circle cx="64" cy="34" r="1.5" fill="#252525"/></svg>`
+};
+
+const SCREENS = ["start","demo","demo_test","kid","cover","recall","fix","end"];
+const SCREEN_NAME = {
+  start:"回来啦", demo:"老师示范", demo_test:"只看线索", kid:"我来做",
+  cover:"盖住对象", recall:"叫回", fix:"改线索", end:"这一关做完了"
+};
+
+function freshRun() {
+  return { demoAns: "", demoWideAns: "", kidIdx: 0, clues: {}, recalls: {}, fixed: {}, said: false,
+    // 复检修正：自己写答案、提示、改线索后
+    demoText: "", demoOral: false, clueOral: false, recallOral: {}, recallText: {}, hinted: {}, tries: {}, retried: {}, firstRes: {} };
+}
+const state = { ver: "g34", screen: "start", ...freshRun() };
+function ver() { return VERSIONS[state.ver]; }
+function progressPct() {
+  const i = SCREENS.indexOf(state.screen);
+  return Math.max(8, Math.round(((Math.max(i,0)+1)/SCREENS.length)*100));
+}
+function chatTeacher(t) { return `<div class="msg teacher"><div class="who t">元宁<br>老师</div><div class="bubble">${t}</div></div>`; }
+function chatChild(t, go, on) { return `<div class="msg me"><div class="who c">我</div><button type="button" class="bubble ${on?"on":""}" data-go="${go}">${t}</button></div>`; }
+function objCard(name) { return `<div class="obj-card">${ICONS[name]||""}<div class="nm">${name}</div></div>`; }
+function currentKid() { return ver().kids[state.kidIdx]; }
+
+function screenStart() {
+  const names = [ver().demo.name].concat(ver().kids.map(k => k.name)).join("、");
+  return `
+    <div class="node-title"><h1>铸出线索</h1><div class="sub">特征变成能叫回的魔法</div></div>
+    <div class="chat">
+      ${chatTeacher("回来啦。上一关我们会找错、只补一处。")}
+      ${chatTeacher(ver().bridge)}
+      ${chatTeacher("今天的对象：" + names + "。我只示范第一个。")}
+      ${chatChild("看老师示范", "demo")}
+    </div>`;
+}
+function screenDemo() {
+  const d = ver().demo;
+  let extra = "";
+  if (d.wide) {
+    extra = `
+      <div class="ex">我先只选「${d.clue}」。</div>
+      <div class="chat">${chatTeacher("只看「刺」，你能确定是仙人掌吗？")}
+        <div class="msg me"><div class="who c">我</div><button class="bubble ${state.demoWideAns==="no"?"on":""}" data-wide="no">不能，玫瑰也有刺</button></div>
+        <div class="msg me"><div class="who c">我</div><button class="bubble ${state.demoWideAns==="yes"?"on":""}" data-wide="yes">能确定</button></div>
+      </div>
+      ${state.demoWideAns==="no" ? chatTeacher("对。线索太宽了。我加上「" + d.fix + "」。") : ""}
+      ${state.demoWideAns==="yes" ? chatTeacher("再想想：玫瑰也有刺。我们加一个区分点。") : ""}
+    `;
+  } else {
+    extra = `<div class="ex">我挑最特别的一处：${d.clue}。</div>`;
+  }
+  const ready = !d.wide || state.demoWideAns;
+  return `
+    ${objCard(d.name)}
+    <div class="chat">${chatTeacher("我给「" + d.name + "」做线索。")}</div>
+    ${extra}
+    ${ready ? `<div class="chat">${chatChild("盖住它，只留线索", "demo_test")}</div>` : `<div class="note">先回答上面的问题。</div>`}`;
+}
+function screenDemoTest() {
+  const d = ver().demo;
+  const clueText = d.wide ? (d.clue + "＋" + d.fix) : d.clue;
+  const a = state.demoAns;
+  let inputBlock = "";
+  if (!a) {
+    if (state.ver === "g34") {
+      inputBlock = `
+      <div class="actions"><button type="button" class="primary" id="demoOral">${state.demoOral?"已标记：我说过了":"我已说出"}</button></div>
+      <div class="note">三四不强制打字。先说，再说结果给老师听。</div>
+      ${state.demoOral ? `<div class="actions">
+        <button class="primary" data-demo-judge="solo">叫回了（老师听到）</button>
+        <button class="ghost" data-demo-judge="miss">还没叫回</button>
+        <button class="ghost" id="demoUnsure">我还不确定</button>
+      </div>` : ""}`;
+    } else {
+      inputBlock = `
+      <input type="text" class="cluein" data-demoin placeholder="写出你叫回的" value="${state.demoText || ""}">
+      <div class="actions"><button class="primary" id="demoSubmit">说好了，看看</button>
+        <button class="ghost" id="demoUnsure">我还不确定</button></div>`;
+    }
+  }
+  return `
+    <div class="clue-only">线索：${clueText}</div>
+    <div class="chat">${chatTeacher("只看线索，原来的是什么？先自己说。")}</div>
+    ${inputBlock}
+    <div class="chat">
+      ${a === "solo" ? chatTeacher(state.ver==="g34" ? "按老师听到，记下叫回了" + d.name + "。这是老师听到后的确认，不是系统独立核验。" : "线索叫回了" + d.name + "。") : ""}
+      ${a === "other" ? chatTeacher("再看一眼线索：" + clueText + "。它提醒你" + d.name + "。") : ""}
+      ${a === "miss" ? chatTeacher("还没叫回。再看一眼线索：" + clueText + "。它提醒你" + d.name + "。") : ""}
+      ${a ? chatChild("轮到我做", "kid") : ""}
+    </div>
+    ${a ? objCard(d.name) : ""}`;
+}
+
+
+function screenKid() {
+  const k = currentKid();
+  const clue = state.clues[k.name] || "";
+  const opts = k.hints.map(h => `<button type="button" class="choice ${clue===h?"on":""}" data-clue="${h}">${h}<small>一处特征，不是整只动物</small></button>`).join("");
+  return `
+    ${objCard(k.name)}
+    <div class="chat">
+      ${chatTeacher("「" + k.name + "」轮到你。挑一处最特别的地方。")}
+      ${chatTeacher("线索是提示，不是定义。不做两物联结。")}
+    </div>
+    <div class="feature-opts">${opts}</div>
+    <div class="ex">${state.ver==="g34"?"先点上面一处特征。也可以口头说自己的线索（不强制打字）。":"也可以自己写："}</div>
+    ${state.ver==="g34"?`<div class="actions"><button type="button" class="primary" id="clueOral">${state.clueOral?"已口头说线索":"我口头说了自己的线索"}</button></div>`:`<input type="text" class="cluein" data-cluein placeholder="我的线索：……" value="${k.hints.includes(clue)?"":clue}">`}
+    <div class="actions"><button class="primary" id="toCover" ${clue ? "" : "disabled"}>用这条线索</button></div>`;
+}
+function clueShown(name){ const c = String(state.clues[name]||""); if (!c) return "—"; return c.replace("（口头线索）", "你刚才口头说的线索"); }
+function screenCover() {
+  const k = currentKid();
+  return `
+    <div class="coverbox" style="min-height:140px"><div class="cover-panel">对象已盖住</div></div>
+    <div class="clue-only">我的线索：${clueShown(k.name)}</div>
+    <div class="chat">
+      ${chatTeacher("原对象盖住了。只看你的线索。")}
+      ${chatChild("我来叫回", "recall")}
+    </div>`;
+}
+function recallOutcome(k) {
+  // 返回 solo | hinted | fixed | miss | ""
+  return state.recalls[k.name] || "";
+}
+function screenRecall() {
+  const k = currentKid();
+  const ans = recallOutcome(k);
+  const ok = ans === "solo" || ans === "hinted" || ans === "fixed";
+  const hinted = !!state.hinted[k.name];
+  let fb = "";
+  if (ans === "solo") fb = chatTeacher(state.ver==="g34" ? "按老师听到，记下叫回了。这条线索是你自己做的，它叫回了" + k.name + "。这是老师听到后的确认，不是系统独立核验。" : "你自己叫回了。这条线索是你自己做的，它叫回了" + k.name + "。");
+  if (ans === "hinted") fb = chatTeacher(state.ver==="g34" ? "按老师听到，记下提示后叫回了" + k.name + "。这一次记作提示后叫回，不是系统独立核验。" : "提示后叫回了" + k.name + "。这一次记作提示后叫回。");
+  if (ans === "fixed") fb = chatTeacher(state.ver==="g34" ? "按老师听到，记下改了线索以后叫回了" + k.name + "。第一次没有叫回，这一次记作改线索后叫回，不是系统独立核验。" : "改了线索以后，叫回了" + k.name + "。第一次没有叫回，这一次记作改线索后叫回。");
+  if (ans === "miss") fb = chatTeacher("还没叫回。没关系，说明线索还不够特别，我们加一点。");
+  let inputBlock = "";
+  if (!ans) {
+    if (state.ver === "g34") {
+      const said = !!state.recallOral[k.name];
+      inputBlock = `
+      <div class="actions"><button type="button" class="primary" id="recallOral">${said?"已标记：我说过了":"我已说出"}</button></div>
+      <div class="note">可以说出来，不用写。</div>
+      ${said ? `<div class="actions">
+        <button class="primary" data-recall-judge="hit">叫回了（老师听到）</button>
+        <button class="ghost" id="needHint" ${hinted?"disabled":""}>想不起来，给个提示</button>
+        <button class="ghost" data-recall-judge="miss">叫不回来</button>
+      </div>` : ""}`;
+    } else {
+      inputBlock = `
+      <input type="text" class="cluein" data-recallin placeholder="写出你叫回的" value="${state.recallText[k.name] || ""}">
+      <div class="actions">
+        <button class="primary" id="recallSubmit">说好了，看看</button>
+        ${hinted ? "" : `<button class="ghost" id="needHint">想不起来，给个提示</button>`}
+        <button class="ghost" id="recallFail">叫不回来</button>
+      </div>`;
+    }
+  }
+  return `
+    <div class="clue-only">我的线索：${clueShown(k.name)}</div>
+    <div class="chat">
+      ${chatTeacher(state.ver==="g34"?"只看线索，能叫回什么？先自己说。":"只看线索，能叫回什么？自己写出来。")}
+      ${hinted && !ans ? chatTeacher("提示：想想你挑的这一处，是它身上最特别的地方。") : ""}
+    </div>
+    ${inputBlock}
+    <div class="chat">${fb}</div>
+    ${ok ? objCard(k.name) : ""}
+    <div class="actions">
+      ${ans === "miss" ? `<button class="primary" data-go="fix">改线索</button><button class="ghost" id="keepMissNext">先记下，继续</button>` : ""}
+      ${ok ? `<button class="primary" id="nextKid">${state.kidIdx < ver().kids.length-1 ? "下一个对象" : "记下这一次"}</button>` : ""}
+    </div>`;
+}
+
+
+function screenFix() {
+  const k = currentKid();
+  const more = k.hints.filter(h => !(state.clues[k.name]||"").includes(h));
+  const opts = more.map(h => `<button type="button" class="choice ${state.fixed[k.name]===h?"on":""}" data-fix="${h}">加上：${h}</button>`).join("");
+  return `
+    <div class="chat">${chatTeacher("加一个区分点，让线索更特别。")}</div>
+    <div class="feature-opts">${opts || "<div class='ex'>把线索写得更特别一点。</div>"}</div>
+    <div class="actions">
+      <button class="primary" id="retry" ${state.fixed[k.name] || more.length===0 ? "" : "disabled"}>再叫回一次</button>
+      <button class="ghost" id="keepMissNext">先记下，继续</button>
+    </div>
+    <div class="note">还没叫回也可以先记下，继续学。不会记成答对。</div>`;
+}
+function screenEnd() {
+  const rows = ver().kids.map(k => {
+    const c = clueShown(k.name);
+    const r = state.firstRes[k.name] || state.recalls[k.name] || "";
+    const map = state.ver==="g34"
+      ? { solo: "第一次按老师听到记下叫回（不是系统独立核验）", hinted: "提示后按老师听到记下叫回（不是系统独立核验）", miss: "第一次未叫回" }
+      : { solo: "第一次自己叫回", hinted: "提示后叫回", miss: "第一次未叫回" };
+    const later = state.retried[k.name] ? (state.recalls[k.name] === "fixed" ? (state.ver==="g34" ? "；改线索后按老师听到记下叫回（不是系统独立核验）" : "；改线索后叫回了") : "；改线索后仍未叫回") : "";
+    return `<div>${k.name}：线索「${c}」→ ${map[r] || "未叫回"}${later}</div>`;
+  }).join("");
+  return `
+    <div class="xp"><div class="badge">＋10</div><div><div>做完了「铸出线索」</div><div class="note">这 10 分表示你做完了这一关。</div></div></div>
+    <div class="record">
+      <div><b>我的小成功记录</b></div>
+      <div>自己做的线索：${ver().kids.length} 条</div>
+      ${rows}
+    </div>
+    <div class="chat">
+      ${chatTeacher("这条线索是你自己做的。能叫回原对象，这就是你的本领。")}
+      ${chatTeacher("下一关，我们专门检查：线索会不会叫回别的东西。")}
+    </div>
+    <div class="actions"><button class="ghost" id="again">再做一次</button></div>`;
+}
+
+function go(s) { state.screen = s; render(); }
+function renderVersions() {
+  const box = document.getElementById("versions");
+  box.innerHTML = Object.keys(VERSIONS).map(k => `<button class="${state.ver===k?"on":""}" data-ver="${k}">${VERSIONS[k].label}</button>`).join("");
+  box.querySelectorAll("[data-ver]").forEach(b => b.onclick = () => {
+    state.ver = b.dataset.ver; Object.assign(state, freshRun()); state.screen = "start"; render();
+  });
+}
+function renderPhone() {
+  const phone = document.getElementById("phone");
+  let body = "";
+  switch (state.screen) {
+    case "start": body = screenStart(); break;
+    case "demo": body = screenDemo(); break;
+    case "demo_test": body = screenDemoTest(); break;
+    case "kid": body = screenKid(); break;
+    case "cover": body = screenCover(); break;
+    case "recall": body = screenRecall(); break;
+    case "fix": body = screenFix(); break;
+    case "end": body = screenEnd(); break;
+    default: body = screenStart();
+  }
+  phone.innerHTML = `
+    <div class="top"><div class="k">线索起步站</div><div class="stepname">${SCREEN_NAME[state.screen]||""}</div></div>
+    <div class="progress"><i style="width:${progressPct()}%"></i></div>
+    <div class="screen">${body}</div>`;
+
+  phone.querySelectorAll("[data-go]").forEach(b => b.onclick = () => go(b.dataset.go));
+  phone.querySelectorAll("[data-wide]").forEach(b => b.onclick = () => { state.demoWideAns = b.dataset.wide; render(); });
+  const din = phone.querySelector("[data-demoin]");
+  if (din) din.oninput = () => { state.demoText = din.value; };
+  const dsub = phone.querySelector("#demoSubmit");
+  if (dsub) dsub.onclick = () => {
+    const d = ver().demo;
+    const t = (din ? din.value : state.demoText || "").trim();
+    if (!t) return;
+    state.demoAns = t.includes(d.name) ? "solo" : "miss";
+    render();
+  };
+  const doral = phone.querySelector("#demoOral");
+  if (doral) doral.onclick = () => { state.demoOral = true; render(); };
+  phone.querySelectorAll("[data-demo-judge]").forEach(b => b.onclick = () => { state.demoAns = b.dataset.demoJudge; render(); });
+  const duns = phone.querySelector("#demoUnsure");
+  if (duns) duns.onclick = () => { state.demoAns = "other"; render(); };
+  const rin = phone.querySelector("[data-recallin]");
+  if (rin) rin.oninput = () => { state.recallText[currentKid().name] = rin.value; };
+  const rsub = phone.querySelector("#recallSubmit");
+  if (rsub) rsub.onclick = () => {
+    const k = currentKid();
+    const t = (rin ? rin.value : state.recallText[k.name] || "").trim();
+    if (!t) return;
+    state.recallText[k.name] = t;
+    const hit = t.includes(k.name);
+    let res;
+    if (state.retried[k.name]) res = hit ? "fixed" : "miss";
+    else res = hit ? (state.hinted[k.name] ? "hinted" : "solo") : "miss";
+    state.recalls[k.name] = res;
+    if (!state.retried[k.name]) state.firstRes[k.name] = res;
+    render();
+  };
+  const roral = phone.querySelector("#recallOral");
+  if (roral) roral.onclick = () => { state.recallOral[currentKid().name] = true; render(); };
+  phone.querySelectorAll("[data-recall-judge]").forEach(b => b.onclick = () => {
+    const k = currentKid();
+    const hit = b.dataset.recallJudge === "hit";
+    let res;
+    if (state.retried[k.name]) res = hit ? "fixed" : "miss";
+    else res = hit ? (state.hinted[k.name] ? "hinted" : "solo") : "miss";
+    state.recalls[k.name] = res;
+    if (!state.retried[k.name]) state.firstRes[k.name] = res;
+    if (hit) state.recallText[k.name] = k.name;
+    render();
+  });
+  const coral = phone.querySelector("#clueOral");
+  if (coral) coral.onclick = () => {
+    state.clueOral = true;
+    const k = currentKid();
+    if (!state.clues[k.name]) state.clues[k.name] = "（口头线索）";
+    render();
+  };
+  const hint = phone.querySelector("#needHint");
+  if (hint) hint.onclick = () => { state.hinted[currentKid().name] = true; render(); };
+  const rfail = phone.querySelector("#recallFail");
+  if (rfail) rfail.onclick = () => {
+    const k = currentKid();
+    state.recalls[k.name] = "miss";
+    if (!state.retried[k.name]) state.firstRes[k.name] = "miss";
+    render();
+  };
+  phone.querySelectorAll("[data-clue]").forEach(b => b.onclick = () => {
+    const k = currentKid(); state.clues[k.name] = b.dataset.clue; render();
+  });
+  const cin = phone.querySelector("[data-cluein]");
+  if (cin) {
+    cin.oninput = () => { const k = currentKid(); state.clues[k.name] = cin.value.trim(); };
+    cin.onblur = () => { const k = currentKid(); state.clues[k.name] = cin.value.trim(); render(); };
+  }
+  const toCover = phone.querySelector("#toCover");
+  if (toCover) toCover.onclick = () => {
+    const k = currentKid();
+    if (cin && cin.value.trim()) state.clues[k.name] = cin.value.trim();
+    if (state.clues[k.name]) go("cover");
+  };
+  phone.querySelectorAll("[data-recall]").forEach(b => b.onclick = () => {
+    const k = currentKid();
+    state.recalls[k.name] = b.dataset.recall === "fail" ? "fail" : b.dataset.recall;
+    render();
+  });
+  phone.querySelectorAll("[data-fix]").forEach(b => b.onclick = () => {
+    const k = currentKid();
+    state.fixed[k.name] = b.dataset.fix;
+    state.clues[k.name] = (state.clues[k.name] || "") + "＋" + b.dataset.fix;
+    render();
+  });
+  const retry = phone.querySelector("#retry");
+  if (retry) retry.onclick = () => { const k = currentKid(); state.recalls[k.name] = ""; state.recallText[k.name] = ""; state.recallOral[k.name] = false; state.retried[k.name] = true; go("cover"); };
+  const keepMiss = phone.querySelector("#keepMissNext");
+  if (keepMiss) keepMiss.onclick = () => {
+    const k = currentKid();
+    state.recalls[k.name] = "miss";
+    if (!state.firstRes[k.name]) state.firstRes[k.name] = "miss";
+    if (state.kidIdx < ver().kids.length - 1) { state.kidIdx += 1; go("kid"); }
+    else go("end");
+  };
+  const nextKid = phone.querySelector("#nextKid");
+  if (nextKid) nextKid.onclick = () => {
+    if (state.kidIdx < ver().kids.length - 1) { state.kidIdx += 1; go("kid"); }
+    else go("end");
+  };
+  const again = phone.querySelector("#again");
+  if (again) again.onclick = () => { Object.assign(state, freshRun()); state.screen = "start"; render(); };
+}
+function applyQuery() {
+  const q = new URLSearchParams(location.search);
+  if (q.get("ver") && VERSIONS[q.get("ver")]) state.ver = q.get("ver");
+  if (q.get("screen") && SCREENS.includes(q.get("screen"))) state.screen = q.get("screen");
+}
+function render() { renderVersions(); renderPhone(); }
+applyQuery();
+render();
+</script>
+<section class="review" style="padding-bottom:40px">
+  <h2 style="font-size:18px;color:#204A38">审核说明（候选样板）</h2>
+  <p>教师只示范第 1 个对象；孩子自己做至少 1 条线索；盖住原对象，只看线索叫回；叫不回就改线索。线索是提示，不是定义。不做两物联结。</p>
+  <p>三四年级：斑马示范、长颈鹿孩子做。五六年级：斑马示范，长颈鹿、孔雀孩子做。初中：仙人掌示范（先太宽再加区分点），骆驼、袋鼠孩子做。</p>
+  <p>图为 SVG 示意，非正式配图／音频。＋10 只表示做完这一关。</p>
+  <p><strong>复检修正候选（北京时间 2026-12-11，按 P01 第三轮标准）</strong>：①盖住屏遮罩下没有垫原图，但老师那句「盖住长颈鹿。只看你的线索。」把答案名字说了出来；改为「原对象盖住了。只看你的线索。」②叫回屏原来只有「长颈鹿／叫不回来」两个按钮，答案直接摆在眼前，示范叫回屏同样把「斑马」作为按钮；都改为孩子自己写出来再核对。③反馈区分：第一次自己叫回／提示后叫回／改线索后叫回／未叫回；写错不说「对」，原对象只在叫回后露出。④三版素材按现行教案分开。标题「铸出线索｜特征变成能叫回的魔法」已符合。原 index.html 未覆盖。未试教。</p>
+<p><strong>三四叫回修正（北京时间 2026-12-11）</strong>：盖住后先说再核对，不强制打字；结果由老师听到后确认。未试教。历史第三轮未覆盖。</p>
+</section>
+</body>
+</html>
+<section class="review" style="padding:18px;max-width:920px;margin:0 auto;font-size:14px;line-height:1.6;color:#3d463f"><p><b>追加｜t84u｜三四口头线索不露占位</b>：三四年级只点「我口头说了自己的线索」时，盖住屏、叫回屏、结束记录原显示「（口头线索）」（点击复现）。显示改为「你刚才口头说的线索」；内部状态不变。另存，不覆盖 4e9055ca。内部自测，未试教。</p></section>
+<section class="review" style="padding:18px;max-width:920px;margin:0 auto;font-size:14px;line-height:1.6;color:#3d463f"><p><b>追加｜t84u｜三四口头叫回按老师听到记</b>：三四年级「叫回了（老师听到）」后，示范反馈、叫回反馈、结束记录改为「按老师听到，记下叫回…不是系统独立核验」，提示后、改线索后同样标明；不再写「你自己叫回了」「第一次自己叫回」。五六／初中书写判对保留原标签。另存，不覆盖 972bde2d。内部自测，未试教。</p></section>
+
+<section class="review" style="padding:18px;max-width:920px;margin:0 auto;font-size:14px;line-height:1.6;color:#3d463f"><p><b>追加｜t97u｜叫不回可退出（程序修复）</b>：持续选「叫不回来」时，改线索屏与叫回未成功反馈处增加「先记下，继续」。可继续下一对象／结束，结束记录如实保留「未叫回／改线索后仍未叫回」，不得计为答对。保留原改线索与再叫回。另存候选，不覆盖旧版。内部程序走通，未试教。</p></section>

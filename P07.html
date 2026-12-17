@@ -1,0 +1,531 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>P07｜英语初试｜三四口头核验｜遮挡不露词｜三版｜2026-12-11</title>
+<style>
+  :root {
+    --bg: #F7F6F0; --ink: #252525; --green: #2F6B4F; --green-d: #204A38;
+    --sprout: #E8F1EA; --gold: #E6A23C; --card: #fffdf8; --line: #e4e0d4;
+    --warn: #fff6e4; --ok: #e7f3ea; --bad: #fdecea;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: "PingFang SC","Noto Sans SC","Microsoft YaHei",sans-serif; background: #e7e4da; color: var(--ink); }
+  .review { max-width: 980px; margin: 0 auto; padding: 16px 16px 8px; font-size: 14px; color: #3d463f; line-height: 1.55; }
+  .review strong { color: var(--green-d); }
+  .versions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
+  .versions button, .ghost, .primary, .choice {
+    font: inherit; cursor: pointer; border-radius: 999px; border: 1.5px solid var(--green);
+    background: white; color: var(--green-d); padding: 8px 14px;
+  }
+  .versions button.on, .choice.on { background: var(--green); color: white; }
+  .stage-wrap { display: flex; justify-content: center; padding: 8px 12px 28px; }
+  .phone {
+    width: 390px; min-height: 760px; background: var(--bg); border-radius: 28px;
+    border: 1px solid #d9d3c4; box-shadow: 0 12px 40px rgba(32,74,56,.12);
+    overflow: hidden; display: flex; flex-direction: column;
+  }
+  .top { padding: 16px 18px 8px; display: flex; justify-content: space-between; align-items: baseline; color: var(--green-d); }
+  .top .k { font-size: 13px; }
+  .top .stepname { font-size: 13px; }
+  .progress { height: 6px; margin: 0 18px 8px; background: #e6e1d4; border-radius: 99px; overflow: hidden; }
+  .progress > i { display: block; height: 100%; background: var(--green); }
+  .screen { padding: 8px 18px 18px; flex: 1; display: flex; flex-direction: column; gap: 8px; }
+  .node-title h1 { font-size: 26px; margin: 4px 0 2px; color: var(--green-d); }
+  .node-title .sub { font-size: 15px; color: #5c655e; }
+  .chat { display: flex; flex-direction: column; gap: 8px; }
+  .msg { display: flex; gap: 8px; align-items: flex-end; }
+  .msg.me { flex-direction: row-reverse; }
+  .who { flex: 0 0 40px; width: 40px; height: 40px; border-radius: 8px; display: flex; align-items: center; justify-content: center;
+    font-size: 12px; font-weight: 700; color: white; line-height: 1.1; text-align: center; }
+  .who.t { background: var(--green); }
+  .who.c { background: #c4a46a; }
+  .bubble { max-width: 84%; padding: 10px 12px; border-radius: 14px; font-size: 17px; line-height: 1.45; background: white; border: 1px solid var(--line); }
+  .msg.teacher .bubble { border-bottom-left-radius: 4px; }
+  .msg.me .bubble { background: #dff0e4; border-color: #b7d4c2; border-bottom-right-radius: 4px; color: var(--green-d); cursor: pointer; font: inherit; font-size: 17px; text-align: left; }
+  .actions { margin-top: auto; display: flex; flex-direction: column; gap: 8px; padding-top: 10px; }
+  .primary { background: var(--green); color: white; border-color: var(--green); font-size: 17px; padding: 12px 16px; }
+  .primary:disabled { opacity: .4; cursor: default; }
+  .ghost, .choice { font-size: 15px; }
+  .choice { width: 100%; text-align: left; margin: 2px 0; }
+  .note { font-size: 13px; color: #5c655e; }
+  .ex { background: var(--sprout); border-radius: 14px; padding: 10px 12px; font-size: 16px; line-height: 1.45; color: var(--green-d); }
+  .feedback { border-radius: 14px; padding: 12px 14px; font-size: 16px; line-height: 1.5; }
+  .ok { background: var(--ok); }
+  .retry { background: var(--warn); }
+  .record { background: white; border: 1px solid var(--line); border-radius: 14px; padding: 12px; font-size: 15px; line-height: 1.55; }
+  .record b { color: var(--green-d); }
+  .xp { display: flex; gap: 12px; align-items: center; background: #fff8ea; border: 1.5px solid var(--gold); border-radius: 16px; padding: 12px; }
+  .badge { background: var(--gold); color: #3a2a08; font-weight: 700; border-radius: 12px; padding: 10px 12px; }
+  input[type=text], textarea {
+    width: 100%; font: inherit; font-size: 17px; padding: 10px 12px; border-radius: 12px;
+    border: 1.5px solid #cfc8b8; background: white;
+  }
+  .word-card {
+    background: white; border: 1px solid var(--line); border-radius: 16px; padding: 14px; text-align: center; margin: 4px 0;
+  }
+  .word-card .en { font-size: 28px; font-weight: 700; color: var(--green-d); letter-spacing: .04em; }
+  .word-card .hint { font-size: 13px; color: #8a8476; margin-top: 4px; }
+  .pic-card {
+    background: #fffdf8; border: 2px solid var(--green); border-radius: 16px; padding: 14px; text-align: center;
+  }
+  .pic-card .lab { font-size: 13px; color: #5c655e; }
+  .pic-card .big { font-size: 22px; font-weight: 700; color: var(--green-d); margin: 6px 0; }
+  .coverbox { position: relative; border-radius: 16px; overflow: hidden; min-height: 72px; background: #dfe8e2; }
+  .cover-panel {
+    position: absolute; inset: 0; background: repeating-linear-gradient(-45deg,#2F6B4F,#2F6B4F 12px,#204A38 12px,#204A38 24px);
+    display: flex; align-items: center; justify-content: center; color: white; font-size: 20px; font-weight: 700;
+  }
+  .row { background: white; border: 1px solid var(--line); border-radius: 14px; padding: 10px; margin: 4px 0; }
+  .row .en { font-weight: 700; color: var(--green-d); font-size: 18px; }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .mini { background: white; border: 1px solid var(--line); border-radius: 14px; padding: 10px; text-align: center; }
+  .mini .num { font-size: 28px; font-weight: 700; color: var(--green-d); margin: 4px 0; }
+  .art { background: white; border: 1px solid var(--line); border-radius: 16px; padding: 8px; text-align: center; }
+  .art svg { width: 96px; height: 72px; }
+  .tag { font-size: 11px; color: #8a8476; }
+.chipq{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.chipq button{border-radius:999px;border:1.5px solid #2F6B4F;background:#fff;padding:6px 10px;font:inherit;cursor:pointer}
+</style>
+</head>
+<body>
+  <div class="review">
+    <div><strong>给元宁看的课程样板（三四口头＋遮挡修正）（三四口头＋遮挡修正）</strong>　P07｜英语初试｜用画面线索说回词义　·　对话式候选　·　另存，未改总表／教案／源图库／共用 JSON。</div>
+    <div>依据现行教案文首：先测再学——学前不出现中文；只比较原本不会的词。三四年级 cat／dog／bird（示范 fish）；五六年级 apple／banana／orange／grape（示范 pear）；初中 library／hospital／museum／station（示范 park）。教材归属待核。不做拼读／音标／视频。</div>
+    <div class="versions" id="versions"></div>
+  </div>
+  <div class="stage-wrap"><div class="phone" id="phone"></div></div>
+<script>
+const VERSIONS = {
+  g34: {
+    label: "三四年级",
+    words: [
+      { en: "cat", zh: "猫", accept: ["猫"] },
+      { en: "dog", zh: "狗", accept: ["狗"] },
+      { en: "bird", zh: "鸟", accept: ["鸟"] }
+    ],
+    demo: { en: "fish", zh: "鱼", pic: "一条鱼", say: "我听到 fish，想到一条鱼。我画一条鱼当画面。" },
+    makeHint: "给每个英文词画或说一个画面。",
+    endBridge: "下一关，我们从词到一句话，你来试着自己拆一拆。"
+  },
+  g56: {
+    label: "五六年级",
+    words: [
+      { en: "apple", zh: "苹果", accept: ["苹果"] },
+      { en: "banana", zh: "香蕉", accept: ["香蕉"] },
+      { en: "orange", zh: "橙子", accept: ["橙子", "橘子", "桔子"] },
+      { en: "grape", zh: "葡萄", accept: ["葡萄"] }
+    ],
+    demo: { en: "pear", zh: "梨", pic: "上小下大的梨", say: "我听到 pear，想到一个上小下大的梨。我画一个梨当画面。" },
+    makeHint: "注意水果的颜色、形状。先自己想画面，不要先看标准中文意思。",
+    endBridge: "下一关，我们从词到一句话，你来试着自己拆一拆。"
+  },
+  gz: {
+    label: "初中",
+    words: [
+      { en: "library", zh: "图书馆", accept: ["图书馆"] },
+      { en: "hospital", zh: "医院", accept: ["医院"] },
+      { en: "museum", zh: "博物馆", accept: ["博物馆"] },
+      { en: "station", zh: "车站", accept: ["车站", "火车站", "地铁站"] }
+    ],
+    demo: { en: "park", zh: "公园", pic: "草地、长椅，小孩放风筝", say: "场所词可以想一个场景。我听到 park，想到公园里有草地、长椅，小孩在放风筝。" },
+    makeHint: "想一个场景画面：里面有什么，人们在做什么。",
+    needSplit: true,
+    endBridge: "下一关，我们从词到一句话，你来试着自己拆一拆。"
+  }
+};
+
+const STEP_NAME = {
+  start: "启动",
+  pretest: "建立｜学前小测",
+  demo: "观看｜老师示范",
+  demo_recall: "观看｜只看画面",
+  demo_check: "观看｜核对",
+  make: "练习｜做画面",
+  posttest: "回忆｜学后小测",
+  compare: "回忆｜只比原本不会",
+  split: "应用｜提示和意思",
+  apply: "应用",
+  end: "结束"
+};
+const SCREENS = Object.keys(STEP_NAME);
+
+function freshRun() {
+  return {
+    pre: {}, // en -> text or "?"
+    pics: {},
+    post: {},
+    demoRecall: "",
+    demoOpened: false,
+    wordIdx: 0,
+    splitLine: "",
+    sawMeaningEarly: false,
+    oralPre: {}, oralPost: {}, oralPic: {}, demoOral: false
+  };
+}
+const state = { ver: "g34", screen: "start", ...freshRun() };
+function ver() { return VERSIONS[state.ver]; }
+function progressPct() {
+  const i = SCREENS.indexOf(state.screen);
+  return Math.max(8, Math.round(((Math.max(i,0)+1)/SCREENS.length)*100));
+}
+function chatTeacher(t){return `<div class="msg teacher"><div class="who t">元宁<br>老师</div><div class="bubble">${t}</div></div>`;}
+function chatChild(t,go){return `<div class="msg me"><div class="who c">我</div><button type="button" class="bubble" data-go="${go}">${t}</button></div>`;}
+function esc(s){return String(s||"").replace(/&/g,"&amp;").replace(/"/g,"&quot;").replace(/</g,"&lt;");}
+function matchZh(word, text){
+  const t = String(text||"").trim();
+  if (!t || t === "?" || t === "？") return false;
+  return (word.accept||[word.zh]).some(a => t.includes(a));
+}
+function isSelfReportKnown(p){
+  const t=String(p||"").trim();
+  return t==="会" || t==="我会" || t==="自报会";
+}
+function isSelfReportUnknown(p){
+  const t=String(p||"").trim();
+  return !t || t==="?" || t==="？" || t==="不会" || t==="我不会" || t==="想不起";
+}
+function unknownList(){
+  return ver().words.filter(w => {
+    const p = (state.pre[w.en]||"").trim();
+    if (state.ver==="g34") return isSelfReportUnknown(p) || (!isSelfReportKnown(p) && !matchZh(w,p));
+    return !p || p === "?" || p === "？" || !matchZh(w, p);
+  });
+}
+function knownList(){
+  return ver().words.filter(w => {
+    const p = (state.pre[w.en]||"").trim();
+    if (state.ver==="g34") return isSelfReportKnown(p);
+    return matchZh(w, p);
+  });
+}
+function picShown(pic){ return pic === "（口头画面）" ? "你刚才想的／说的画面" : pic; }
+function postSelfOk(w){
+  const p=(state.post[w.en]||"").trim();
+  if (state.ver==="g34") return p==="自报叫回" || p==="叫回来了";
+  return matchZh(w, p);
+}
+
+function screenStart(){
+  const v = ver();
+  return `
+    <div class="node-title"><h1>英语初试</h1><div class="sub">用画面线索说回词义</div></div>
+    <div class="chat">
+      ${chatTeacher("今天是英语小体验。先不学，先看看：这几个英文词，你知道意思吗？")}
+      ${chatTeacher("原来就会的，不算这次新学会的。我们只看原来不会的。")}
+      ${chatChild("先测一测", "pretest")}
+    </div>
+    <div class="note">本关英文词：${v.words.map(w=>w.en).join("、")}</div>`;
+}
+
+function screenPretest(){
+  const v = ver();
+  const rows = v.words.map(w => {
+    const val = state.pre[w.en] || "";
+    return `<div class="row">
+      <div class="en">${w.en}</div>
+      <div class="note">老师可读给你听。不会就写「？」——不要看中文。</div>
+      ${state.ver==="g34" ? `<div class="actions"><button type="button" class="primary" data-oral-pre="${w.en}">${(state.oralPre&&state.oralPre[w.en])?"已说／已想":"我已说／已想"}</button></div>
+        <div class="note">先自己说或想。打开答案前不出现中文意思。</div>
+        ${(state.oralPre&&state.oralPre[w.en])?`<div class="chipq"><button type="button" data-pre-chip="${w.en}" data-val="会">我会</button><button type="button" data-pre-chip="${w.en}" data-val="不会">我不会</button></div><div class="note">这是自报，不是核对答案。不要点选中文意思。</div>`:""}` : `<input type="text" data-pre="${w.en}" placeholder="学前：我说的中文／？" value="${esc(val)}">`}
+    </div>`;
+  }).join("");
+  const filled = v.words.every(w => String(state.pre[w.en]||"").trim());
+  return `
+    <div class="ex">学前小测 · 中文意思先藏着</div>
+    ${rows}
+    <div class="note">这一步不出现中文答案。</div>
+    <div class="actions">
+      <button class="primary" id="toDemo" ${filled?"":"disabled"}>写好了，看老师示范</button>
+    </div>`;
+}
+
+function screenDemo(){
+  const d = ver().demo;
+  return `
+    <div class="word-card"><div class="en">${d.en}</div><div class="hint">听老师读</div></div>
+    <div class="pic-card"><div class="lab">老师的画面</div><div class="big">${d.pic}</div></div>
+    <div class="chat">
+      ${chatTeacher(d.say)}
+      ${chatTeacher("现在盖住英文，只看画面。")}
+      ${chatChild("盖住，我来说", "demo_recall")}
+    </div>`;
+}
+
+function screenDemoRecall(){
+  const d = ver().demo;
+  return `
+    <div class="coverbox"><div class="cover-panel">英文已盖住</div></div>
+    <div class="pic-card"><div class="lab">只看画面</div><div class="big">${d.pic}</div></div>
+    <div class="chat">${chatTeacher(`${d.en} 是什么意思？先自己说。`)}</div>
+    ${state.ver==="g34" ? `<div class="actions"><button type="button" class="primary" id="demoOral">${state.demoOral?"已说出":"我已说出"}</button></div>` : `<input type="text" data-field="demoRecall" placeholder="我想到……" value="${esc(state.demoRecall)}">`}
+    <div class="note">答案还没打开。</div>
+    <div class="actions">
+      <button class="primary" id="toDemoCheck" ${state.demoRecall.trim()?"":"disabled"}>说好了，打开核对</button>
+    </div>`;
+}
+
+function screenDemoCheck(){
+  const d = ver().demo;
+  const hit = state.ver==="g34" ? !!state.demoOral : (state.demoRecall||"").includes(d.zh);
+  const fb = state.ver==="g34"
+    ? (hit
+      ? `<div class="feedback ok">你已口头说出。打开核对：${d.en}＝${d.zh}。这是示范核对，不记成独立掌握成绩。</div>`
+      : `<div class="feedback retry">打开后看：${d.en}＝${d.zh}。下次先看画面再想。</div>`)
+    : (hit
+      ? `<div class="feedback ok">独立叫回了：${d.en}＝${d.zh}。</div>`
+      : `<div class="feedback retry">你说「${esc(state.demoRecall)||"（空）"}」。打开后看：${d.en}＝${d.zh}。下次先看画面再想。</div>`);
+  return `
+    <div class="word-card"><div class="en">${d.en}</div><div class="hint">${d.zh}</div></div>
+    <div class="pic-card"><div class="lab">画面</div><div class="big">${d.pic}</div></div>
+    ${fb}
+    <div class="chat">
+      ${chatTeacher("示范只做一个。下面这些词，轮到你做画面。")}
+      ${chatChild("我来做画面", "make")}
+    </div>`;
+}
+
+function screenMake(){
+  const v = ver();
+  const w = v.words[state.wordIdx];
+  const pic = state.pics[w.en] || "";
+  return `
+    <div class="ex">做画面　${state.wordIdx+1}／${v.words.length}</div>
+    <div class="word-card"><div class="en">${w.en}</div><div class="hint">示意词卡 · 中文仍先不给标准答案</div></div>
+    <div class="chat">${chatTeacher(v.makeHint)}</div>
+    ${state.ver==="g34" ? `<div class="actions"><button type="button" class="primary" data-oral-pic="${w.en}">${(state.oralPic&&state.oralPic[w.en])?"已说出画面":"我口头说了画面"}</button></div>` : `<input type="text" data-pic="${w.en}" placeholder="我的画面／场景（写一句）" value="${esc(pic)}">`}
+    <div class="actions">
+      <button class="primary" id="nextMake" ${pic.trim()?"":"disabled"}>${state.wordIdx+1<v.words.length?"下一个词":"画面好了，学后小测"}</button>
+    </div>
+    <div class="note">不给标准画面。若画面里写了中文答案，学后不算独立。</div>`;
+}
+
+function screenPosttest(){
+  const v = ver();
+  const rows = v.words.map(w => {
+    const pic = state.pics[w.en] || "";
+    const post = state.post[w.en] || "";
+    return `<div class="row">
+      <div class="coverbox" style="min-height:44px;margin-bottom:6px" data-covered="1"><div class="cover-panel" style="font-size:16px">英文已盖住（不露词）</div></div>
+      <div class="pic-card" style="margin-bottom:6px"><div class="lab">只看你的画面</div><div class="big" style="font-size:18px">${esc(picShown(pic))||"（空）"}</div></div>
+      ${state.ver==="g34" ? `<div class="actions"><button type="button" class="primary" data-oral-post="${w.en}">${(state.oralPost&&state.oralPost[w.en])?"已说／已想":"我已说／已想"}</button></div>
+        <div class="note">先自己说。比较屏打开前不出现标准中文意思。</div>
+        ${(state.oralPost&&state.oralPost[w.en])?`<div class="chipq"><button type="button" data-post-chip="${w.en}" data-val="自报叫回">叫回来了</button><button type="button" data-post-chip="${w.en}" data-val="想不起">想不起</button></div><div class="note">自报≠独立核验。标准意思在比较屏再打开。</div>`:""}` : `<input type="text" data-post="${w.en}" placeholder="学后：看画面说的中文" value="${esc(post)}">`}
+    </div>`;
+  }).join("");
+  const filled = v.words.every(w => String(state.post[w.en]||"").trim());
+  return `
+    <div class="ex">学后小测 · 盖住英文，只看画面</div>
+    ${rows}
+    <div class="note">答案在比较屏再打开。画面里若写了中文，请自己标「看了画面里的字」。</div>
+    <div class="actions">
+      <button class="primary" id="toCompare" ${filled?"":"disabled"}>写好了，只比原本不会的</button>
+    </div>`;
+}
+
+function screenCompare(){
+  const v = ver();
+  const unk = unknownList();
+  const known = knownList();
+  const recalled = unk.filter(w => postSelfOk(w));
+  const rows = v.words.map(w => {
+    const pre = (state.pre[w.en]||"").trim() || "—";
+    const post = (state.post[w.en]||"").trim() || "—";
+    const wasUnk = unk.some(x => x.en === w.en);
+    const ok = postSelfOk(w);
+    let tag;
+    if (state.ver==="g34") {
+      if (!wasUnk) tag = "学前自报会（未打开答案核验，不算独立掌握）";
+      else if (ok) tag = "学前自报不会 → 学后自报叫回（自报，不是独立核验）";
+      else tag = "学前自报不会 → 学后仍想不起／未报";
+    } else {
+      if (!wasUnk) tag = "学前已会（不算新进步）";
+      else if (ok) tag = "原本不会 → 学后想起（首次独立）";
+      else tag = "原本不会 → 学后仍未想起";
+    }
+    return `<div class="row"><div class="en">${w.en}＝${w.zh}</div>
+      <div>学前：${esc(pre)}　｜　学后：${esc(post)}</div>
+      <div class="note">${tag}</div></div>`;
+  }).join("");
+  return `
+    <div class="grid2">
+      <div class="mini">原本不会<div class="num">${unk.length}</div></div>
+      <div class="mini">学后想起<div class="num">${recalled.length}</div></div>
+    </div>
+    ${known.length === v.words.length ? `<div class="feedback retry">学前全会。本关不作为方法进步证据；可以换一组词再试。</div>` : `<div class="feedback ok">只统计原本不会的：${unk.length} → 想起 ${recalled.length}。</div>`}
+    ${rows}
+    <div class="chat">
+      ${chatTeacher("原来就会的，不算这次新学会的。")}
+      ${chatChild(v.needSplit ? "再说一句：提示和意思" : "记下，下次再试", v.needSplit ? "split" : "apply")}
+    </div>`;
+}
+
+function screenSplit(){
+  return `
+    <div class="chat">
+      ${chatTeacher("你的场景和这个词的意思，是一回事吗？")}
+      ${chatTeacher("场景是帮你想起来的提示；意思是它本身指的地方。")}
+    </div>
+    <input type="text" data-field="splitLine" placeholder="画面是提示；这个词的意思是……" value="${esc(state.splitLine)}">
+    <div class="actions">
+      <button class="primary" id="toApply" ${state.splitLine.trim()?"":"disabled"}>写好了</button>
+    </div>`;
+}
+
+function screenApply(){
+  return `
+    <div class="chat">
+      ${chatTeacher("应用：从课本找 1 个英语词做画面线索。这关先记下来，下次再试。")}
+      ${chatChild("记下，下次再试", "end")}
+    </div>`;
+}
+
+function screenEnd(){
+  const v = ver();
+  const unk = unknownList();
+  const recalled = unk.filter(w => postSelfOk(w));
+  return `
+    <div class="xp"><div class="badge">＋10</div><div><div>做完了「英语初试」</div><div class="note">这 10 分表示你做完了这一关。</div></div></div>
+    <div class="record">
+      <div><b>我的小成功记录</b></div>
+      <div>原本不会 ${unk.length} 个 → 学后想起 ${recalled.length} 个${state.ver==="g34" ? "（自报，不是独立核验）" : ""}</div>
+      <div>学前已会：${knownList().map(w=>w.en).join("、") || "无"}</div>
+      ${v.needSplit ? `<div>${esc(state.splitLine)||"—"}</div>` : ""}
+      <div>下次再试：课本找 1 个英语词做画面</div>
+    </div>
+    <div class="chat">
+      ${chatTeacher("你把画面办法用到了英语上。")}
+      ${chatTeacher(v.endBridge)}
+    </div>
+    <div class="actions"><button class="ghost" id="again">再做一次</button></div>
+    <div class="note">读音听老师读。</div>`;
+}
+
+function sync(){
+  document.querySelectorAll("[data-pre]").forEach(el => { state.pre[el.dataset.pre] = el.value; });
+  document.querySelectorAll("[data-pic]").forEach(el => { state.pics[el.dataset.pic] = el.value; });
+  document.querySelectorAll("[data-post]").forEach(el => { state.post[el.dataset.post] = el.value; });
+  document.querySelectorAll("[data-field]").forEach(el => { state[el.dataset.field] = el.value; });
+}
+
+function go(s){
+  sync();
+  if (s === "make" && state.screen === "make") {
+    // handled by button
+  }
+  state.screen = s;
+  render();
+}
+
+function renderVersions(){
+  const box = document.getElementById("versions");
+  box.innerHTML = Object.keys(VERSIONS).map(k =>
+    `<button class="${state.ver===k?"on":""}" data-ver="${k}">${VERSIONS[k].label}</button>`
+  ).join("");
+  box.querySelectorAll("[data-ver]").forEach(b => b.onclick = () => {
+    state.ver = b.dataset.ver;
+    Object.assign(state, freshRun());
+    state.screen = "start";
+    render();
+  });
+}
+
+function bindInputs(phone){
+  const refreshDisabled = () => {
+    sync();
+    const v = ver();
+    const a = phone.querySelector("#toDemo");
+    if (a) a.disabled = !v.words.every(w => String(state.pre[w.en]||"").trim());
+    const b = phone.querySelector("#toDemoCheck");
+    if (b) b.disabled = !String(state.demoRecall||"").trim();
+    const w = v.words[state.wordIdx];
+    const c = phone.querySelector("#nextMake");
+    if (c && w) c.disabled = !String(state.pics[w.en]||"").trim();
+    const d = phone.querySelector("#toCompare");
+    if (d) d.disabled = !v.words.every(w => String(state.post[w.en]||"").trim());
+    const e = phone.querySelector("#toApply");
+    if (e) e.disabled = !String(state.splitLine||"").trim();
+  };
+  phone.querySelectorAll("input").forEach(el => { el.oninput = refreshDisabled; });
+}
+
+function renderPhone(){
+  const phone = document.getElementById("phone");
+  let body = "";
+  switch(state.screen){
+    case "start": body = screenStart(); break;
+    case "pretest": body = screenPretest(); break;
+    case "demo": body = screenDemo(); break;
+    case "demo_recall": body = screenDemoRecall(); break;
+    case "demo_check": body = screenDemoCheck(); break;
+    case "make": body = screenMake(); break;
+    case "posttest": body = screenPosttest(); break;
+    case "compare": body = screenCompare(); break;
+    case "split": body = screenSplit(); break;
+    case "apply": body = screenApply(); break;
+    case "end": body = screenEnd(); break;
+    default: body = screenStart();
+  }
+  phone.innerHTML = `
+    <div class="top"><div class="k">线索起步站</div><div class="stepname">${STEP_NAME[state.screen]||""}</div></div>
+    <div class="progress"><i style="width:${progressPct()}%"></i></div>
+    <div class="screen">${body}</div>`;
+  phone.querySelectorAll("[data-go]").forEach(b => b.onclick = () => go(b.dataset.go));
+  phone.querySelectorAll("[data-oral-pre]").forEach(b => b.onclick = () => { state.oralPre[b.dataset.oralPre] = true; render(); });
+  phone.querySelectorAll("[data-oral-post]").forEach(b => b.onclick = () => { state.oralPost[b.dataset.oralPost] = true; render(); });
+  phone.querySelectorAll("[data-oral-pic]").forEach(b => b.onclick = () => { state.oralPic[b.dataset.oralPic] = true; state.pics[b.dataset.oralPic] = state.pics[b.dataset.oralPic] || "（口头画面）"; render(); });
+  phone.querySelectorAll("[data-pre-chip]").forEach(b => b.onclick = () => { state.pre[b.dataset.preChip] = b.dataset.val; render(); });
+  phone.querySelectorAll("[data-post-chip]").forEach(b => b.onclick = () => { state.post[b.dataset.postChip] = b.dataset.val; render(); });
+  const demoOral = phone.querySelector("#demoOral");
+  if (demoOral) demoOral.onclick = () => { state.demoOral = true; state.demoRecall = state.demoRecall || "（口头）"; render(); };
+  const preReady = (w) => String(state.pre[w.en]||"").trim() || !!state.oralPre[w.en];
+  const postReady = (w) => String(state.post[w.en]||"").trim() || !!state.oralPost[w.en];
+  const picReady = (w) => String(state.pics[w.en]||"").trim() || !!state.oralPic[w.en];
+  const toDemo = phone.querySelector("#toDemo");
+  if (toDemo) toDemo.onclick = () => { sync(); if (ver().words.every(preReady)) go("demo"); };
+  const toDemoCheck = phone.querySelector("#toDemoCheck");
+  if (toDemoCheck) toDemoCheck.onclick = () => { sync(); if (String(state.demoRecall||"").trim() || state.demoOral) go("demo_check"); };
+  const nextMake = phone.querySelector("#nextMake");
+  if (nextMake) nextMake.onclick = () => {
+    sync();
+    const w = ver().words[state.wordIdx];
+    if (!picReady(w)) return;
+    if (state.wordIdx + 1 < ver().words.length) { state.wordIdx += 1; render(); }
+    else go("posttest");
+  };
+  const toCompare = phone.querySelector("#toCompare");
+  if (toCompare) toCompare.onclick = () => { sync(); if (ver().words.every(postReady)) go("compare"); };
+  const toApply = phone.querySelector("#toApply");
+  if (toApply) toApply.onclick = () => { sync(); if (String(state.splitLine||"").trim()) go("apply"); };
+  const again = phone.querySelector("#again");
+  if (again) again.onclick = () => { Object.assign(state, freshRun()); state.screen="start"; render(); };
+  bindInputs(phone);
+}
+
+function applyQuery(){
+  const q = new URLSearchParams(location.search);
+  if (q.get("ver") && VERSIONS[q.get("ver")]) state.ver = q.get("ver");
+  if (q.get("screen") && SCREENS.includes(q.get("screen"))) state.screen = q.get("screen");
+}
+function render(){ renderVersions(); renderPhone(); }
+applyQuery();
+render();
+</script>
+<section class="review" style="padding-bottom:40px">
+  <h2 style="font-size:18px;color:#204A38">审核说明（候选样板 · 未试教）</h2>
+  <p><strong>已确认标题：</strong>英语初试｜用画面线索说回词义。</p>
+  <p><strong>三版真切换：</strong>三四 cat／dog／bird（示范 fish）；五六 apple／banana／orange／grape（示范 pear）；初中 library／hospital／museum／station（示范 park）。按钮切换后孩子看到的英文词不同。</p>
+  <p><strong>关键规则：</strong>学前小测在任何画面／中文答案之前；学后盖住英文只看画面；只比较原本不会的词；学前全会则标明不算方法进步证据。</p>
+  <p><strong>缺口：</strong>教材归属待核；备用词待选；读音需老师／课堂；真实试教尚未开展。不做视频。</p>
+  <p>依据：现行教案 <code>/workspace/edu/trial-rd-p/p-trust-motivation/after3b/P07.txt</code> 文首。</p>
+<p><strong>判断校准另存（北京时间 2026-12-11）</strong>：①遮罩文案不再写入目标英文。②界面注明本关证据是「由画面唤回词义」，不能代替「独立认读英文词义」。③三四主路径仍有文字框＝未完全解除打字负担（下轮继续改点选／口头）；本文件先修遮挡与证据标签。历史文件未覆盖。未试教。</p>
+<p><strong>三四口头修正（北京时间 2026-12-11）</strong>：学前／学后／画面先口头自我核对，不强制打字；遮罩不露英文；画面唤回≠独立认读。未试教。历史版未覆盖。</p>
+</section>
+
+<section class="review" style="padding:18px;max-width:920px;margin:0 auto;font-size:14px;line-height:1.6;color:#3d463f"><p><b>追加｜t84u 最低可用｜孩子画面去「待应用」（只在手机外）</b>：应用／结束「待应用」改为「记下，下次再试」。不宣称已完成课本应用。候选，内部自测，未试教。</p></section>
+
+<section class="review" style="padding:18px;max-width:920px;margin:0 auto;font-size:14px;line-height:1.6;color:#3d463f"><p><b>追加｜t84u 最低可用｜三四不露中文（只在手机外）</b>：学前／学后口头路径改为「我会／我不会」「叫回来了／想不起」，打开比较屏前不显示目标中文意思。自报不记成独立掌握。候选，内部自测，未试教。历史文件未覆盖。</p></section>
+
+<section class="review" style="padding:18px;max-width:920px;margin:0 auto;font-size:14px;line-height:1.6;color:#3d463f"><p><b>追加｜t84u 最低可用｜做画面不露待测词（只在手机外）</b>：五六 makeHint 去掉「grape 是一串紫色的小圆球」类对本关待测词的中文描述；改为通用提示。保留三四不露中文。候选，内部自测，未试教。历史文件未覆盖。</p></section>
+
+<section class="review" style="padding:18px;max-width:920px;margin:0 auto;font-size:14px;line-height:1.6;color:#3d463f"><p><b>追加｜t84u｜结束计数同比较屏（只在手机外）</b>：三四年级结束记录原来用 matchZh 统计自报值「自报叫回」，结束写成「学后想起 0 个」，与比较屏不一致；改为结束与比较屏同用 postSelfOk，三四年级结束计数后标明「自报，不是独立核验」。学后小测「只看你的画面」原显示「（口头画面）」，改为「你刚才想的／说的画面」，不显示待测词或中文意思。五六、初中书写统计不变。候选，内部自测，未试教。历史文件未覆盖。</p></section>

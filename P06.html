@@ -1,0 +1,952 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>P06 召回考验｜叫不回，就改线索｜对话式候选｜遮挡修正｜2026-12-11</title>
+<style>
+  :root {
+    --bg: #F7F6F0; --ink: #252525; --green: #2F6B4F; --green-d: #204A38;
+    --sprout: #E8F1EA; --gold: #E6A23C; --card: #fffdf8; --line: #e4e0d4;
+    --warn: #fff6e4; --ok: #e7f3ea; --bad: #fdecea;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: "PingFang SC","Noto Sans SC","Microsoft YaHei",sans-serif; background: #e7e4da; color: var(--ink); }
+  .review { max-width: 980px; margin: 0 auto; padding: 16px 16px 8px; font-size: 14px; color: #3d463f; line-height: 1.55; }
+  .review strong { color: var(--green-d); }
+  .versions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
+  .versions button, .ghost, .primary, .choice, .chip {
+    font: inherit; cursor: pointer; border-radius: 999px; border: 1.5px solid var(--green);
+    background: white; color: var(--green-d); padding: 8px 14px;
+  }
+  .versions button.on, .choice.on, .chip.on { background: var(--green); color: white; }
+  .stage-wrap { display: flex; justify-content: center; padding: 8px 12px 28px; }
+  .phone {
+    width: 390px; min-height: 760px; background: var(--bg); border-radius: 28px;
+    border: 1px solid #d9d3c4; box-shadow: 0 12px 40px rgba(32,74,56,.12);
+    overflow: hidden; display: flex; flex-direction: column;
+  }
+  .top { padding: 16px 18px 8px; display: flex; justify-content: space-between; align-items: baseline; color: var(--green-d); }
+  .top .k { font-size: 13px; letter-spacing: .04em; }
+  .top .stepname { font-size: 13px; }
+  .progress { height: 6px; margin: 0 18px 8px; background: #e6e1d4; border-radius: 99px; overflow: hidden; }
+  .progress > i { display: block; height: 100%; background: var(--green); width: 8%; }
+  .screen { padding: 8px 18px 18px; flex: 1; display: flex; flex-direction: column; gap: 8px; }
+  .node-title h1 { font-size: 26px; line-height: 1.3; margin: 4px 0 2px; font-weight: 700; color: var(--green-d); }
+  .node-title .sub { font-size: 15px; color: #5c655e; }
+  .chat { display: flex; flex-direction: column; gap: 8px; margin: 4px 0; }
+  .msg { display: flex; gap: 8px; align-items: flex-end; }
+  .msg.me { flex-direction: row-reverse; }
+  .who { flex: 0 0 40px; width: 40px; height: 40px; border-radius: 8px; display: flex; align-items: center; justify-content: center;
+    font-size: 12px; font-weight: 700; color: white; line-height: 1.1; text-align: center; }
+  .who.t { background: var(--green); }
+  .who.c { background: #c4a46a; }
+  .bubble { max-width: 84%; padding: 10px 12px; border-radius: 14px; font-size: 17px; line-height: 1.45; background: white; border: 1px solid var(--line); }
+  .msg.teacher .bubble { border-bottom-left-radius: 4px; }
+  .msg.me .bubble { background: #dff0e4; border-color: #b7d4c2; border-bottom-right-radius: 4px; color: var(--green-d); cursor: pointer; font: inherit; font-size: 17px; text-align: left; }
+  .msg.me .bubble.on { background: var(--green); color: white; border-color: var(--green); }
+  .actions { margin-top: auto; display: flex; flex-direction: column; gap: 8px; padding-top: 10px; }
+  .primary { background: var(--green); color: white; border-color: var(--green); font-size: 17px; padding: 12px 16px; }
+  .primary:disabled { opacity: .4; cursor: default; }
+  .ghost { font-size: 15px; }
+  .choice { margin: 2px 0; text-align: left; width: 100%; }
+  .note { font-size: 13px; color: #5c655e; }
+  .gap-tag { background: #fff6e4; border: 1px dashed #d7b36a; border-radius: 12px; padding: 8px 10px; font-size: 13px; color: #6a5420; }
+  .cards { display: grid; gap: 8px; margin: 4px 0; }
+  .cards.two { grid-template-columns: 1fr 1fr; }
+  .cards.three { grid-template-columns: 1fr 1fr 1fr; }
+  .card {
+    background: white; border: 1px solid var(--line); border-radius: 16px; padding: 10px 8px;
+    text-align: center; position: relative; min-height: 120px;
+  }
+  .card .nm { font-size: 16px; font-weight: 700; color: var(--green-d); margin-top: 4px; }
+  .card .tag { font-size: 11px; color: #8a8476; }
+  .card svg { width: 72px; height: 72px; display: block; margin: 0 auto; }
+  .coverbox.covered { min-height: 120px; }
+  .coverbox.covered .cover-panel { z-index: 2; }
+  .coverbox { position: relative; border-radius: 16px; overflow: hidden; margin: 4px 0; min-height: 88px; background: #dfe8e2; }
+  .cover-panel {
+    position: absolute; inset: 0; background: repeating-linear-gradient(-45deg,#2F6B4F,#2F6B4F 12px,#204A38 12px,#204A38 24px);
+    display: flex; align-items: center; justify-content: center; color: white; font-size: 20px; font-weight: 700; letter-spacing: .06em;
+  }
+  .clue-card {
+    background: #fffdf8; border: 2px solid var(--green); border-radius: 16px; padding: 12px; margin: 4px 0; text-align: center;
+  }
+  .clue-card .lab { font-size: 13px; color: #5c655e; }
+  .clue-card .big { font-size: 22px; font-weight: 700; color: var(--green-d); margin: 6px 0; }
+  .clue-card.bad { border-color: #c46b5a; background: var(--bad); }
+  .clue-card.ok { border-color: var(--green); background: var(--ok); }
+  .ex { background: var(--sprout); border-radius: 14px; padding: 10px 12px; font-size: 16px; line-height: 1.45; color: var(--green-d); }
+  .feedback { border-radius: 14px; padding: 12px 14px; font-size: 16px; line-height: 1.5; }
+  .ok { background: var(--ok); }
+  .retry { background: var(--warn); }
+  .record { background: white; border: 1px solid var(--line); border-radius: 14px; padding: 12px; font-size: 15px; line-height: 1.55; }
+  .record b { color: var(--green-d); }
+  .xp { display: flex; gap: 12px; align-items: center; background: #fff8ea; border: 1.5px solid var(--gold); border-radius: 16px; padding: 12px; }
+  .badge { background: var(--gold); color: #3a2a08; font-weight: 700; border-radius: 12px; padding: 10px 12px; }
+  input[type=text], textarea {
+    width: 100%; font: inherit; font-size: 17px; padding: 10px 12px; border-radius: 12px;
+    border: 1.5px solid #cfc8b8; background: white;
+  }
+  textarea { min-height: 72px; resize: vertical; }
+  .cols { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .colbox { background: white; border: 1px solid var(--line); border-radius: 14px; padding: 10px; }
+  .colbox .h { font-size: 13px; font-weight: 700; color: var(--green-d); margin-bottom: 6px; }
+  .word-only {
+    background: var(--sprout); border-radius: 16px; padding: 18px 12px; text-align: center;
+    font-size: 28px; font-weight: 700; color: var(--green-d); margin: 4px 0;
+  }
+.evtag{display:inline-block;margin-left:6px;padding:2px 8px;border-radius:999px;background:#fff8ea;border:1px solid #E6A23C;font-size:12px;color:#7a5a12}
+.modebar button{font:inherit;padding:8px 10px;border-radius:12px;border:1.5px solid #cfc8b8;background:#fff;cursor:pointer}
+.modebar button.on{border-color:#2F6B4F;background:#E8F1EA;font-weight:700}
+</style>
+</head>
+<body>
+  <div class="review">
+    <div><strong>给元宁看的课程样板（三四口头）</strong>　P06｜召回考验｜叫不回就改线索　·　三四先口头／心里说再自我核对　·　不改成认答案　·　另存未覆盖。</div>
+    <div>依据现行教案文首（2026-12-09）：三四年级奶牛／斑马；五六年级奶牛／斑马／熊猫；初中勇敢／安静／诚实。老师先故意给叫不回的线索，孩子判断后再看怎么改。答案在独立回忆前保持隐藏。动物正式图待制作；本页为示意。</div>
+    <div class="versions" id="versions"></div>
+    <div id="gradeGap" class="gap-tag" style="display:none;margin-top:8px"></div>
+  </div>
+  <div class="stage-wrap"><div class="phone" id="phone"></div></div>
+
+<script>
+const VERSIONS = {
+  g34: {
+    label: "三四年级",
+    objects: ["奶牛", "斑马"],
+    alike: "都有黑白花纹",
+    demoTarget: "奶牛",
+    badClue: "黑白花",
+    badWhy: "只画黑白花，也可能想到斑马。这条线索叫不回奶牛。",
+    goodClue: "大块黑斑＋牛角",
+    kidTargets: ["斑马"],
+    kidHint: "挑一处只有斑马才有的地方。",
+    accept: { "斑马": ["条纹", "一道一道", "条纹状", "黑白条"] },
+    refBack: "斑马参考线索：一道一道的条纹（奶牛是一块一块）。",
+    endBridge: "下一关，我们把这个办法用到英语单词上。"
+  },
+  g56: {
+    label: "五六年级",
+    objects: ["奶牛", "斑马", "熊猫"],
+    alike: "都是黑白的",
+    demoTarget: "熊猫",
+    badClue: "黑白的动物",
+    badWhy: "「黑白的动物」三个都算，叫不回熊猫。",
+    goodClue: "黑眼圈＋黑耳朵",
+    kidTargets: ["奶牛", "斑马"],
+    kidHint: "每条线索带一个「只有它才有」的区分点。",
+    accept: {
+      "奶牛": ["大块黑斑", "牛角", "块状斑"],
+      "斑马": ["条纹", "一道一道", "条纹状"]
+    },
+    refBack: "参考：奶牛＝大块黑斑／牛角；斑马＝一道一道的条纹；熊猫示范＝黑眼圈＋黑耳朵。",
+    endBridge: "下一关，我们把这个办法用到英语单词上。"
+  },
+  gz: {
+    label: "初中",
+    objects: ["勇敢", "安静", "诚实"],
+    alike: "都是看不见外形的抽象词",
+    demoTarget: "勇敢",
+    badClue: "狮子",
+    badAsMeaning: true,
+    badWhy: "不对。狮子只是帮我想起「勇敢」的提示。「勇敢」的意思是遇到困难不退缩。",
+    meaning: "遇到困难不退缩",
+    goodClue: "狮子（线索）｜意思：遇到困难不退缩",
+    kidTargets: ["安静", "诚实"],
+    kidHint: "做线索，再把线索和意思分开写。",
+    accept: {
+      "安静": ["图书馆", "睡觉", "不说话", "安静的教室", "图书馆"],
+      "诚实": ["不说谎", "镜子", "说真话", "照出真话"]
+    },
+    meanings: {
+      "安静": "没有声音、不吵闹（词义待教师核）",
+      "诚实": "说真话、不骗人（词义待教师核）"
+    },
+    refBack: "线索只是提示，不等于词义。勇敢词义参考：遇到困难不退缩。",
+    endBridge: "下一关，我们把这个办法用到英语单词上。"
+  }
+};
+
+const STEP_NAME = {
+  start: "启动",
+  look: "观察｜看对象",
+  demo_bad: "观看｜故意叫不回",
+  judge: "操作｜先判断",
+  reveal: "理解｜叫不回",
+  demo_fix: "观看｜老师改线索",
+  recheck: "操作｜改后再验",
+  kid_make: "建立｜你来做",
+  kid_recall: "回忆｜只看线索",
+  kid_check: "回忆｜核对",
+  kid_fix: "练习｜改线索",
+  kid_retest: "回忆｜再验一次",
+  apply: "应用",
+  end: "结束"
+};
+
+const SCREENS = Object.keys(STEP_NAME);
+
+function freshRun() {
+  return {
+    judgePick: "",
+    recheckPick: "",
+    kidIdx: 0,
+    clues: {},
+    meanings: {},
+    recalls: {},
+    results: {}, // independent | hint | demo | miss
+    fixed: {},
+    beforeRecall: {},
+    afterRecall: {},
+    sawRef: false,
+    oralClue: {}, oralRecall: {}, oralAfter: {}, afterSelf: {},
+    clueMode: "oral", recallMode: "oral",
+    selfHit: null
+  };
+}
+function preferOral(){ return state.ver === "g34" || state.ver === "g56"; }
+const ORAL_PLACEHOLDERS = ["（口头线索）","（口头改后线索）","（口头旧线索）","（口头说的线索）"];
+function clueText(t){ const c = String(state.clues[t]||"").trim(); return ORAL_PLACEHOLDERS.includes(c) ? "" : c; }
+function clueShown(t){ const c = clueText(t); if (c) return escapeAttr(c); return (state.oralClue[t] || state.oralClue[t+"_fix"]) ? "你刚才口头说的线索" : "（空）"; }
+function evidenceOral(){ return ""; }
+
+const state = { ver: "g34", screen: "start", ...freshRun() };
+function ver() { return VERSIONS[state.ver]; }
+function progressPct() {
+  const i = SCREENS.indexOf(state.screen);
+  return Math.max(8, Math.round(((Math.max(i,0)+1)/SCREENS.length)*100));
+}
+function chatTeacher(t) {
+  return `<div class="msg teacher"><div class="who t">元宁<br>老师</div><div class="bubble">${t}</div></div>`;
+}
+function chatChild(t, go, on) {
+  return `<div class="msg me"><div class="who c">我</div><button type="button" class="bubble ${on?"on":""}" data-go="${go}">${t}</button></div>`;
+}
+
+/* —— 示意 SVG（非正式配图） —— */
+function svgCow() {
+  return `<svg viewBox="0 0 72 72" aria-hidden="true"><rect x="8" y="28" width="48" height="28" rx="10" fill="#f5f5f5" stroke="#333" stroke-width="2"/><ellipse cx="22" cy="40" rx="10" ry="8" fill="#222"/><ellipse cx="48" cy="48" rx="8" ry="7" fill="#222"/><circle cx="58" cy="24" r="12" fill="#f5f5f5" stroke="#333" stroke-width="2"/><path d="M50 14 L48 6 M66 14 L68 6" stroke="#333" stroke-width="2" fill="none"/><circle cx="54" cy="22" r="1.6" fill="#333"/><circle cx="62" cy="22" r="1.6" fill="#333"/><text x="36" y="70" text-anchor="middle" font-size="8" fill="#8a8476">示意</text></svg>`;
+}
+function svgZebra() {
+  return `<svg viewBox="0 0 72 72" aria-hidden="true"><rect x="10" y="30" width="44" height="24" rx="10" fill="#f5f5f5" stroke="#333" stroke-width="2"/><path d="M18 34 h8 M18 42 h8 M18 50 h8 M34 34 h8 M34 42 h8 M34 50 h8" stroke="#222" stroke-width="4"/><circle cx="56" cy="26" r="11" fill="#f5f5f5" stroke="#333" stroke-width="2"/><path d="M50 18 L46 8 M62 18 L66 10" stroke="#333" stroke-width="2"/><circle cx="53" cy="25" r="1.5" fill="#333"/><circle cx="60" cy="25" r="1.5" fill="#333"/><text x="36" y="70" text-anchor="middle" font-size="8" fill="#8a8476">示意</text></svg>`;
+}
+function svgPanda() {
+  return `<svg viewBox="0 0 72 72" aria-hidden="true"><circle cx="36" cy="38" r="22" fill="#f5f5f5" stroke="#333" stroke-width="2"/><ellipse cx="20" cy="20" rx="9" ry="11" fill="#222"/><ellipse cx="52" cy="20" rx="9" ry="11" fill="#222"/><ellipse cx="26" cy="36" rx="8" ry="7" fill="#222"/><ellipse cx="46" cy="36" rx="8" ry="7" fill="#222"/><circle cx="26" cy="36" r="2.5" fill="#fff"/><circle cx="46" cy="36" r="2.5" fill="#fff"/><ellipse cx="36" cy="48" rx="5" ry="3.5" fill="#222"/><text x="36" y="70" text-anchor="middle" font-size="8" fill="#8a8476">示意</text></svg>`;
+}
+function svgAbstract(word) {
+  const map = { "勇敢": "#c46b5a", "安静": "#5a8fc4", "诚实": "#2F6B4F" };
+  const c = map[word] || "#2F6B4F";
+  return `<svg viewBox="0 0 72 72" aria-hidden="true"><rect x="10" y="14" width="52" height="44" rx="12" fill="#fff" stroke="${c}" stroke-width="2"/><text x="36" y="42" text-anchor="middle" font-size="18" font-weight="700" fill="${c}">${word}</text><text x="36" y="68" text-anchor="middle" font-size="8" fill="#8a8476">词卡示意</text></svg>`;
+}
+function artFor(name) {
+  if (name === "奶牛") return svgCow();
+  if (name === "斑马") return svgZebra();
+  if (name === "熊猫") return svgPanda();
+  return svgAbstract(name);
+}
+function objectCards(list, covered) {
+  const n = list.length;
+  const cls = n === 2 ? "two" : "three";
+  if (covered) {
+    // 遮挡修正 2026-12-11：盖住时不渲染原对象的图和名字（原来用 opacity:.15 垫在遮罩下，仍可辨认）
+    // 不放任何卡位：卡位会盖在遮罩上面，也会露出对象个数
+    return `<div class="coverbox covered" data-covered="1"><div class="cover-panel">已盖住</div></div>`;
+  }
+  return `<div class="cards ${cls}">${list.map(w => `<div class="card">${artFor(w)}<div class="nm">${w}</div><div class="tag">示意</div></div>`).join("")}</div>`;
+}
+
+function clueLooksOk(target, text) {
+  const keys = (ver().accept[target] || []);
+  const t = String(text || "").trim();
+  if (!t) return false;
+  return keys.some(k => t.includes(k)) || t.length >= 2;
+}
+
+/* —— screens —— */
+function screenStart() {
+  const v = ver();
+  return `
+    <div class="node-title"><h1>召回考验</h1><div class="sub">叫不回，就改线索</div></div>
+    <div class="chat">
+      ${chatTeacher("上一关我们会做线索了。")}
+      ${chatTeacher("今天考验一下：线索能不能叫回原来那个？")}
+      ${chatTeacher("叫不回，不是我们不行——改一改线索，再试一次。")}
+      ${chatChild("好，开始", "look")}
+    </div>
+    <div class="note">本关对象：${v.objects.join("、")}</div>`;
+}
+
+function screenLook() {
+  const v = ver();
+  const ask = v.badAsMeaning
+    ? "先用自己的话说说每个词的意思。"
+    : `看看它们哪里像（${v.alike}）。`;
+  return `
+    ${objectCards(v.objects, false)}
+    
+    <div class="chat">
+      ${chatTeacher(ask)}
+      ${chatChild(v.badAsMeaning ? "我先想想意思" : "它们有点像", "demo_bad")}
+    </div>`;
+}
+
+function screenDemoBad() {
+  const v = ver();
+  if (v.badAsMeaning) {
+    return `
+      <div class="word-only">${v.demoTarget}</div>
+      <div class="clue-card bad">
+        <div class="lab">老师故意给的线索</div>
+        <div class="big">${v.badClue}</div>
+      </div>
+      <div class="chat">
+        ${chatTeacher(`我想到${v.badClue}，用它当「${v.demoTarget}」的线索。`)}
+        ${chatTeacher(`我说：「${v.demoTarget}的意思就是${v.badClue}。」——对吗？`)}
+        ${chatChild("先判断一下", "judge")}
+      </div>`;
+  }
+  return `
+    ${objectCards(v.objects, false)}
+    <div class="clue-card bad">
+      <div class="lab">老师给「${v.demoTarget}」做的线索</div>
+      <div class="big">${v.badClue}</div>
+    </div>
+    <div class="chat">
+      ${chatTeacher(`我给${v.demoTarget}画「${v.badClue}」，当线索。`)}
+      ${chatTeacher("现在两个都盖住，只看这条线索——它叫回谁？")}
+      ${chatChild("盖住，我来判断", "judge")}
+    </div>`;
+}
+
+function screenJudge() {
+  const v = ver();
+  const opts = v.badAsMeaning
+    ? [
+        { id: "wrong", label: "对，意思就是狮子" },
+        { id: "right", label: "不对，狮子只是提示" }
+      ]
+    : v.objects.map(w => ({ id: w, label: w })).concat([{ id: "unsure", label: "分不清／两个都像" }]);
+  const choices = opts.map(o =>
+    `<button type="button" class="choice ${state.judgePick===o.id?"on":""}" data-judge="${o.id}">${o.label}</button>`
+  ).join("");
+  return `
+    ${objectCards(v.objects, true)}
+    <div class="clue-card bad">
+      <div class="lab">只看这条线索（原对象已盖住）</div>
+      <div class="big">${v.badClue}</div>
+    </div>
+    <div class="chat">${chatTeacher(v.badAsMeaning ? "「勇敢就是狮子」——对吗？" : "只看线索，是哪一个？")}</div>
+    <div>${choices}</div>
+    <div class="note">先自己判断。答案还没打开。</div>
+    <div class="actions">
+      <button class="primary" id="toReveal" ${state.judgePick ? "" : "disabled"}>判断好了，打开看</button>
+    </div>`;
+}
+
+function screenReveal() {
+  const v = ver();
+  const kidSaid = state.judgePick;
+  let feedback;
+  if (v.badAsMeaning) {
+    feedback = kidSaid === "right"
+      ? `<div class="feedback ok">你判断对了：狮子是提示，不是「勇敢」的意思。</div>`
+      : `<div class="feedback retry">容易混。老师故意把线索当成意思，接下来分开说。</div>`;
+  } else {
+    const okConfusion = kidSaid === "unsure" || kidSaid === "斑马" || (v.demoTarget === "熊猫" && kidSaid !== "熊猫");
+    feedback = okConfusion
+      ? `<div class="feedback ok">你发现了：这条线索叫不回原来那个。</div>`
+      : `<div class="feedback retry">你答了「${kidSaid}」。看完打开再比一比——这条线索其实不够特别。</div>`;
+  }
+  return `
+    ${objectCards(v.objects, false)}
+    <div class="clue-card bad">
+      <div class="lab">改前线索</div>
+      <div class="big">${v.badClue}</div>
+    </div>
+    ${feedback}
+    <div class="chat">
+      ${chatTeacher(v.badWhy)}
+      ${chatTeacher("线索叫不回，不是我们不行，是线索还不够特别。")}
+      ${chatChild("看老师怎么改", "demo_fix")}
+    </div>`;
+}
+
+function screenDemoFix() {
+  const v = ver();
+  if (v.badAsMeaning) {
+    return `
+      <div class="cols">
+        <div class="colbox"><div class="h">线索（提示）</div><div>${v.badClue}</div></div>
+        <div class="colbox"><div class="h">意思</div><div>${v.meaning}</div></div>
+      </div>
+      <div class="chat">
+        ${chatTeacher("分开写两栏：线索是提示，意思是它本身的含义。")}
+        ${chatTeacher("盖住「勇敢」，只看狮子——能叫回「勇敢」吗？")}
+        ${chatChild("再验一次", "recheck")}
+      </div>`;
+  }
+  return `
+    <div class="clue-card bad"><div class="lab">改前</div><div class="big">${v.badClue}</div></div>
+    <div class="clue-card ok"><div class="lab">改后 · 给「${v.demoTarget}」</div><div class="big">${v.goodClue}</div></div>
+    <div class="chat">
+      ${chatTeacher(`我删掉绕的，加上只有${v.demoTarget}才有的：${v.goodClue}。`)}
+      ${chatTeacher("再盖住，只看改后的线索。")}
+      ${chatChild("再验一次", "recheck")}
+    </div>`;
+}
+
+function screenRecheck() {
+  const v = ver();
+  const opts = v.objects.map(w =>
+    `<button type="button" class="choice ${state.recheckPick===w?"on":""}" data-recheck="${w}">${w}</button>`
+  ).join("");
+  return `
+    ${objectCards(v.objects, true)}
+    <div class="clue-card ok">
+      <div class="lab">改后线索（原对象已盖住）</div>
+      <div class="big">${v.badAsMeaning ? v.badClue + "（已分清意思）" : v.goodClue}</div>
+    </div>
+    <div class="chat">${chatTeacher("现在能叫回原来那个吗？")}</div>
+    <div>${opts}</div>
+    <div class="note">先选，再打开。</div>
+    <div class="actions">
+      <button class="primary" id="afterRecheck" ${state.recheckPick ? "" : "disabled"}>打开核对</button>
+    </div>`;
+}
+
+function afterRecheckBody() {
+  const v = ver();
+  const hit = state.recheckPick === v.demoTarget;
+  const fb = hit
+    ? `<div class="feedback ok">叫回来了：${v.demoTarget}。</div>`
+    : `<div class="feedback retry">你选了「${state.recheckPick}」。再看改后线索：${v.goodClue} → ${v.demoTarget}。</div>`;
+  // This is intermediate UI injected via go handler - actually we'll use a flag
+  return fb;
+}
+
+function screenKidMake() {
+  const v = ver();
+  const target = v.kidTargets[state.kidIdx];
+  const clue = state.clues[target] || "";
+  const meaning = state.meanings[target] || "";
+  const oral = preferOral() || state.clueMode !== "type";
+  if (preferOral()) state.clueMode = "oral";
+  const ready = oral ? !!state.oralClue[target] : !!clue.trim();
+  const modeBar = preferOral() ? "" : `<div class="modebar" style="display:flex;gap:8px;flex-wrap:wrap;margin:6px 0">
+    <button type="button" data-mode="clueMode" data-val="oral" class="${oral?"on":""}">口头／心里说</button>
+    <button type="button" data-mode="clueMode" data-val="type" class="${!oral?"on":""}">自己写（可选）</button>
+  </div>`;
+  const meaningBox = v.badAsMeaning ? (
+    oral ? `<div class="ex">先口头说：线索是什么画面？意思是什么？说完点下面。${evidenceOral()}</div>
+      <div class="actions"><button class="primary" id="oralClueDone">${state.oralClue[target]?"已标记：线索我说完了":"我已说完线索与意思"}</button></div>
+      <div class="note">系统不替你判定线索对不对；后面用能不能叫回来检验。</div>`
+    : `<div class="cols" style="margin-top:8px">
+      <div class="colbox"><div class="h">线索是提示</div>
+        <input type="text" data-field="clue" placeholder="写一个画面或相关的东西" value="${escapeAttr(clue)}">
+      </div>
+      <div class="colbox"><div class="h">意思是</div>
+        <input type="text" data-field="meaning" placeholder="用自己的话说意思" value="${escapeAttr(meaning)}">
+      </div>
+    </div>`
+  ) : (
+    oral ? `<div class="ex">先口头或心里说一条线索。不要写成标准答案。${evidenceOral()}</div>
+      <div class="note">${v.kidHint}</div>
+      <div class="actions"><button class="primary" id="oralClueDone">${state.oralClue[target]?"已标记：线索我说完了":"我已说完线索"}</button></div>`
+    : `<input type="text" data-field="clue" placeholder="我的线索（画或写一句）" value="${escapeAttr(clue)}">
+    <div class="note">${v.kidHint}</div>`
+  );
+  return `
+    <div class="ex">轮到你：给「${target}」做线索　（${state.kidIdx+1}／${v.kidTargets.length}）</div>
+    ${v.badAsMeaning ? `<div class="word-only">${target}</div>` : objectCards([target], false)}
+    <div class="chat">${chatTeacher(v.kidHint)}</div>
+    ${modeBar}
+    ${meaningBox}
+    <div class="actions">
+      <button class="primary" id="toKidRecall" ${ready ? "" : "disabled"}>${oral ? "线索说好了，盖住还原" : "线索写好了，盖住还原"}</button>
+    </div>
+    <div class="note">先自己说，参考在后面，做完再看。</div>`;
+}
+
+function escapeAttr(s) {
+  return String(s||"").replace(/&/g,"&amp;").replace(/"/g,"&quot;").replace(/</g,"&lt;");
+}
+
+function screenKidRecall() {
+  const v = ver();
+  const target = v.kidTargets[state.kidIdx];
+  const clue = state.clues[target] || "";
+  const recall = state.recalls[target] || "";
+  const oral = preferOral() || state.recallMode !== "type";
+  if (preferOral()) state.recallMode = "oral";
+  const ready = oral ? !!state.oralRecall[target] : !!recall.trim();
+  const clueShow = clueShown(target);
+  const modeBar = preferOral() ? "" : `<div class="modebar" style="display:flex;gap:8px;flex-wrap:wrap;margin:6px 0">
+    <button type="button" data-mode="recallMode" data-val="oral" class="${oral?"on":""}">口头／心里说</button>
+    <button type="button" data-mode="recallMode" data-val="type" class="${!oral?"on":""}">自己写（可选）</button>
+  </div>`;
+  return `
+    ${objectCards(v.objects, true)}
+    <div class="clue-card">
+      <div class="lab">只看你的线索（原对象已盖住）</div>
+      <div class="big">${clueShow}</div>
+      ${v.badAsMeaning && state.meanings[target] ? `<div class="note">你写的意思栏先收起，这步只叫回原词。</div>` : ""}
+    </div>
+    <div class="chat">${chatTeacher(oral ? "它让你想到什么？先自己想／说，不要偷看。" : "它让你想到什么？先自己写，不要偷看。")}</div>
+    ${modeBar}
+    ${oral ? `<div class="ex">先口头叫回。打开核对前不给你选项名单。${evidenceOral()}</div>
+      <div class="actions"><button class="primary" id="oralRecallDone">${state.oralRecall[target]?"已标记：我说过了":"我已想过／说过了"}</button></div>`
+      : `<input type="text" data-field="recall" placeholder="我想到……" value="${escapeAttr(recall)}">`}
+    <div class="actions">
+      <button class="primary" id="toKidCheck" ${ready ? "" : "disabled"}>${oral ? "说好了，打开核对" : "写好了，打开核对"}</button>
+    </div>`;
+}
+
+function screenKidCheck() {
+  const v = ver();
+  const target = v.kidTargets[state.kidIdx];
+  const recall = (state.recalls[target] || "").trim();
+  const oral = !!state.oralRecall[target] && !recall;
+  if (oral && state.selfHit == null) {
+    return `
+    ${objectCards(v.objects, false)}
+    <div class="clue-card"><div class="lab">你的线索</div><div class="big">${clueShown(target)}</div></div>
+    <div class="ex">你刚才口头叫回了吗？先自己报，再继续。${evidenceOral()}</div>
+    <div class="actions">
+      <button class="primary" id="selfHitYes">叫回来了</button>
+      <button class="ghost" id="selfHitNo">还没叫回，去改线索</button>
+    </div>
+    `;
+  }
+  const hit = oral ? !!state.selfHit : (recall.includes(target) || recall === target);
+  const looks = clueLooksOk(target, state.clues[target]);
+  if (!state.beforeRecall[target]) state.beforeRecall[target] = oral ? (hit ? "口头叫回" : "口头未叫回") : recall;
+  let resultTag = state.results[target];
+  if (!resultTag) {
+    resultTag = hit ? (oral ? "oral_self" : "independent") : "miss";
+    state.results[target] = resultTag;
+  }
+  const fb = hit
+    ? `<div class="feedback ok">${oral ? `你自报叫回了「${target}」（口头自报，不是独立核验）。` : `独立叫回了「${target}」。`}${looks || oral ? "" : "线索还能再加一点区分点。"} ${oral ? evidenceOral() : ""}</div>`
+    : `<div class="feedback retry">${oral ? "你报告还没叫回。" : `你写的是「${recall || "（空）"}」。还没叫回「${target}」。`}删掉绕的，补一个区分点。</div>`;
+  const nextLabel = hit
+    ? (state.kidIdx + 1 < v.kidTargets.length ? "下一个对象" : "去做应用")
+    : "去改线索";
+  const nextGo = hit
+    ? (state.kidIdx + 1 < v.kidTargets.length ? "nextKid" : "apply")
+    : "kid_fix";
+  return `
+    ${objectCards(v.objects, false)}
+    <div class="clue-card"><div class="lab">你的线索</div><div class="big">${clueShown(target)}</div></div>
+    ${fb}
+    <div class="record">
+      <div><b>这一条记录</b></div>
+      <div>对象：${target}</div>
+      <div>改之前叫回：${state.beforeRecall[target] || "—"}</div>
+      <div>表现：${{independent:"首次独立答对", oral_self:"口头自报叫回（不是独立核验）"}[resultTag] || "还没叫回来"}</div>
+    </div>
+    <div class="chat">
+      ${chatTeacher(hit ? (oral ? "很好。记下：口头自报叫回，不是独立核验。" : "很好。记下：独立叫回。") : "叫不回就改。改完再验一次。")}
+      ${chatChild(nextLabel, nextGo)}
+    </div>
+    <div class="actions"><button class="ghost" id="showRef">看一眼参考（标提示后）</button></div>
+    ${state.sawRef ? `<div class="note">${v.refBack}</div>` : ""}`;
+}
+
+function screenKidFix() {
+  const v = ver();
+  const target = v.kidTargets[state.kidIdx];
+  const clue = state.clues[target] || "";
+  const oral = preferOral() || state.clueMode !== "type";
+  const ready = oral ? !!state.oralClue[target + "_fix"] : !!clue.trim();
+  return `
+    <div class="ex">改「${target}」的线索</div>
+    <div class="chat">
+      ${chatTeacher(v.badAsMeaning
+        ? "线索想到别的词，或和意思混了：加一个区分点，或把两栏分开写清。"
+        : "删掉绕的，加上只有它才有的地方。")}
+    </div>
+    <div class="clue-card bad"><div class="lab">改前</div><div class="big">${clueShown(target)}</div></div>
+    ${oral ? `<div class="ex">口头说出你改后的线索。${evidenceOral()}</div>
+      <div class="actions"><button class="primary" id="oralClueFixDone">${state.oralClue[target+"_fix"]?"已标记：改后线索我说完了":"我已说完改后线索"}</button></div>`
+      : `<input type="text" data-field="clue" placeholder="我改成……" value="${escapeAttr(clue)}">
+    ${v.badAsMeaning ? `<input type="text" data-field="meaning" placeholder="意思栏（可改）" value="${escapeAttr(state.meanings[target]||"")}" style="margin-top:8px">` : ""}`}
+    <div class="actions">
+      <button class="primary" id="toKidRetest" ${ready ? "" : "disabled"}>改好了，再盖住验一次</button>
+    </div>
+    <div class="note">参考仍先藏着。需要时再点「看参考」。</div>`;
+}
+
+function screenKidRetest() {
+  const v = ver();
+  const target = v.kidTargets[state.kidIdx];
+  const clue = state.clues[target] || "";
+  const recall = state.afterRecall[target] || "";
+  const oral = preferOral() || state.recallMode !== "type";
+  const ready = oral ? !!state.oralAfter[target] : !!recall.trim();
+  const clueShow = clueShown(target);
+  return `
+    ${objectCards(v.objects, true)}
+    <div class="clue-card ok">
+      <div class="lab">改后线索（已盖住原对象）</div>
+      <div class="big">${clueShow}</div>
+    </div>
+    <div class="chat">${chatTeacher("再试一次。只看线索，想到什么？")}</div>
+    ${oral ? `<div class="ex">先口头再说。${evidenceOral()}</div>
+      <div class="actions"><button class="primary" id="oralAfterDone">${state.oralAfter[target]?"已标记：我说过了":"我已想过／说过了"}</button></div>`
+      : `<input type="text" data-field="afterRecall" placeholder="改之后我想到……" value="${escapeAttr(recall)}">`}
+    <div class="actions">
+      <button class="primary" id="finishRetest" ${ready ? "" : "disabled"}>${oral ? "说好了，打开核对" : "写好了，打开核对"}</button>
+    </div>`;
+}
+
+function screenKidRetestResult() {
+  // handled inside kid_retest via a subflag - we'll use state.screen kid_retest with state.retestOpened
+}
+
+function screenApply() {
+  const v = ver();
+  return `
+    <div class="chat">
+      ${chatTeacher("应用：检查自己以前画过的一个提示，能不能叫回原词。")}
+      ${chatTeacher("这关先记下：下次拿旧提示再试一次。")}
+      ${chatChild("记下，下次再试", "end")}
+    </div>
+    <div class="record">
+      <div><b>本关小成功</b></div>
+      <div>我改了线索，现在它能叫回原词：□ 是　□ 还在练</div>
+      <div class="note">对象：${v.objects.join("、")}</div>
+    </div>`;
+}
+
+function screenEnd() {
+  const v = ver();
+  const rows = v.kidTargets.map(t => {
+    const r = state.results[t] || "还没试";
+    const label = {
+      independent: "首次独立答对",
+      oral_self: "口头自报叫回（不是独立核验）",
+      oral_self_fixed: "改线索后口头自报叫回（不是独立核验）",
+      hint: "提示后答对",
+      demo: "示范后继续",
+      fixed: "改线索后叫回",
+      miss: "还没叫回来",
+      ref_miss: "看过参考仍未叫回"
+    }[r] || r;
+    return `<div>${t}：改前「${state.beforeRecall[t]||"—"}」→ 改后「${state.afterRecall[t] || (state.afterSelf[t]==null ? "（未改或一次成功）" : (state.afterSelf[t] ? "口头自报叫回" : "口头自报未叫回"))}」｜${label}</div>`;
+  }).join("");
+  return `
+    <div class="xp"><div class="badge">＋10</div><div><div>做完了「召回考验」</div><div class="note">这 10 分表示你做完了这一关。</div></div></div>
+    <div class="record">
+      <div><b>我的小成功记录</b></div>
+      ${rows}
+      <div>下次再试：检查旧提示能不能叫回</div>
+    </div>
+    <div class="chat">
+      ${chatTeacher("遇到叫不回的时候，改一改线索，再试一次。")}
+      ${chatTeacher(v.endBridge)}
+    </div>
+    <div class="actions"><button class="ghost" id="again">再做一次</button></div>
+    <div class="note">${v.refBack}</div>`;
+}
+
+function renderRecheckOpened() {
+  const v = ver();
+  const hit = state.recheckPick === v.demoTarget;
+  const fb = hit
+    ? `<div class="feedback ok">叫回来了：${v.demoTarget}。</div>`
+    : `<div class="feedback retry">你选了「${state.recheckPick}」。改后线索指向：${v.demoTarget}。</div>`;
+  return `
+    ${objectCards(v.objects, false)}
+    <div class="clue-card ok"><div class="lab">改后线索</div><div class="big">${v.badAsMeaning ? v.badClue : v.goodClue}</div></div>
+    ${fb}
+    <div class="chat">
+      ${chatTeacher(hit ? "改完再验，就能叫回来。" : "再看一眼改后线索，记住区分点。")}
+      ${chatTeacher("示范只做一个。下一个轮到你。")}
+      ${chatChild("轮到我做", "kid_make")}
+    </div>`;
+}
+
+function renderRetestOpened() {
+  const v = ver();
+  const target = v.kidTargets[state.kidIdx];
+  const recall = (state.afterRecall[target] || "").trim();
+  const oralAfter = !!state.oralAfter[target] && !recall;
+  if (oralAfter && state.afterSelf[target] == null) {
+    return `
+    ${objectCards(v.objects, false)}
+    <div class="clue-card ok"><div class="lab">改后线索</div><div class="big">${clueShown(target)}</div></div>
+    <div class="ex">改了线索以后，你刚才口头叫回了吗？先自己报，再继续。自报不是独立核验。</div>
+    <div class="actions">
+      <button class="primary" id="afterSelfYes">叫回来了</button>
+      <button class="ghost" id="afterSelfNo">还没叫回</button>
+    </div>`;
+  }
+  const hit = oralAfter ? !!state.afterSelf[target] : (recall.includes(target) || recall === target);
+  if (hit && state.results[target] !== "independent" && state.results[target] !== "oral_self") {
+    state.results[target] = state.sawRef ? "hint" : (oralAfter ? "oral_self_fixed" : "fixed");
+  }
+  const label = hit
+    ? (state.results[target] === "hint" ? "提示后答对" : (oralAfter ? "改线索后口头自报叫回" : "改线索后叫回"))
+    : "仍未叫回";
+  const fb = hit
+    ? `<div class="feedback ok">${label}：「${target}」。${oralAfter ? "（口头自报，不是独立核验）" : ""}</div>`
+    : `<div class="feedback retry">${oralAfter ? "你自报还没叫回。" : `还是「${recall || "（空）"}」。`}可以再改，或看参考后继续（没有叫回就不记成答对）。</div>`;
+  const nextGo = state.kidIdx + 1 < v.kidTargets.length ? "nextKid" : "apply";
+  const nextLabel = state.kidIdx + 1 < v.kidTargets.length ? "下一个对象" : "去做应用";
+  const afterShow = oralAfter ? (hit ? "口头自报叫回" : "口头自报未叫回") : (recall || "—");
+  return `
+    ${objectCards(v.objects, false)}
+    <div class="clue-card ok"><div class="lab">改后线索</div><div class="big">${clueShown(target)}</div></div>
+    ${fb}
+    <div class="record">
+      <div>改之前叫回：${state.beforeRecall[target]||"—"}</div>
+      <div>改之后叫回：${afterShow}</div>
+      <div>表现：${label}</div>
+    </div>
+    <div class="chat">
+      ${chatTeacher(hit ? (oralAfter ? `你自报：改了线索以后，叫回了${target}。` : `我改了线索，现在它能叫回${target}。`) : "还能再改一次，或先看参考再继续。")}
+      ${hit ? chatChild(nextLabel, nextGo) : chatChild("再改一次", "kid_fix")}
+      ${!hit ? chatChild("看参考后继续（仍未叫回就如实记下）", "forceHintNext") : ""}
+    </div>`;
+}
+
+function syncFields() {
+  document.querySelectorAll("[data-field]").forEach(el => {
+    const f = el.dataset.field;
+    const target = ver().kidTargets[state.kidIdx];
+    if (f === "clue") state.clues[target] = el.value;
+    if (f === "meaning") state.meanings[target] = el.value;
+    if (f === "recall") state.recalls[target] = el.value;
+    if (f === "afterRecall") state.afterRecall[target] = el.value;
+  });
+}
+
+function go(s) {
+  syncFields();
+  if (s === "nextKid") {
+    state.kidIdx += 1;
+    state.sawRef = false;
+    state.retestOpened = false;
+    state.selfHit = null;
+    state.screen = "kid_make";
+    render();
+    return;
+  }
+  if (s === "forceHintNext") {
+    const target = ver().kidTargets[state.kidIdx];
+    // 看参考 ≠ 答对：仍未叫回时如实记 ref_miss，不得记成提示后答对
+    state.results[target] = "ref_miss";
+    state.sawRef = true;
+    if (state.kidIdx + 1 < ver().kidTargets.length) {
+      state.kidIdx += 1;
+      state.sawRef = false;
+      state.retestOpened = false;
+      state.selfHit = null;
+      state.screen = "kid_make";
+    } else {
+      state.screen = "apply";
+    }
+    render();
+    return;
+  }
+  if (s === "recheck" && state.screen === "recheck" && state.recheckOpened) {
+    // noop
+  }
+  state.screen = s;
+  if (s === "kid_make") { state.retestOpened = false; }
+  if (s === "kid_fix") { state.fixed[ver().kidTargets[state.kidIdx]] = true; }
+  render();
+}
+
+function renderVersions() {
+  const box = document.getElementById("versions");
+  box.innerHTML = Object.keys(VERSIONS).map(k =>
+    `<button class="${state.ver===k?"on":""}" data-ver="${k}">${VERSIONS[k].label}</button>`
+  ).join("");
+  box.querySelectorAll("[data-ver]").forEach(b => b.onclick = () => {
+    state.ver = b.dataset.ver;
+    Object.assign(state, freshRun());
+    state.screen = "start";
+    state.recheckOpened = false;
+    state.retestOpened = false;
+    render();
+  });
+  const gap = document.getElementById("gradeGap");
+  gap.style.display = "none";
+  gap.textContent = "";
+}
+
+function renderPhone() {
+  const phone = document.getElementById("phone");
+  let body = "";
+  switch (state.screen) {
+    case "start": body = screenStart(); break;
+    case "look": body = screenLook(); break;
+    case "demo_bad": body = screenDemoBad(); break;
+    case "judge": body = screenJudge(); break;
+    case "reveal": body = screenReveal(); break;
+    case "demo_fix": body = screenDemoFix(); break;
+    case "recheck":
+      body = state.recheckOpened ? renderRecheckOpened() : screenRecheck();
+      break;
+    case "kid_make": body = screenKidMake(); break;
+    case "kid_recall": body = screenKidRecall(); break;
+    case "kid_check": body = screenKidCheck(); break;
+    case "kid_fix": body = screenKidFix(); break;
+    case "kid_retest":
+      body = state.retestOpened ? renderRetestOpened() : screenKidRetest();
+      break;
+    case "apply": body = screenApply(); break;
+    case "end": body = screenEnd(); break;
+    default: body = screenStart();
+  }
+  phone.innerHTML = `
+    <div class="top"><div class="k">线索起步站</div><div class="stepname">${STEP_NAME[state.screen]||""}</div></div>
+    <div class="progress"><i style="width:${progressPct()}%"></i></div>
+    <div class="screen">${body}</div>`;
+
+  phone.querySelectorAll("[data-go]").forEach(b => b.onclick = () => go(b.dataset.go));
+  phone.querySelectorAll("[data-judge]").forEach(b => b.onclick = () => { state.judgePick = b.dataset.judge; render(); });
+  phone.querySelectorAll("[data-recheck]").forEach(b => b.onclick = () => { state.recheckPick = b.dataset.recheck; render(); });
+
+  const toReveal = phone.querySelector("#toReveal");
+  if (toReveal) toReveal.onclick = () => { if (state.judgePick) go("reveal"); };
+
+  const afterRecheck = phone.querySelector("#afterRecheck");
+  if (afterRecheck) afterRecheck.onclick = () => {
+    if (!state.recheckPick) return;
+    state.recheckOpened = true;
+    render();
+  };
+
+  const toKidRecall = phone.querySelector("#toKidRecall");
+  if (toKidRecall) toKidRecall.onclick = () => {
+    syncFields();
+    const t = ver().kidTargets[state.kidIdx];
+    const ok = preferOral() || state.clueMode !== "type" ? !!state.oralClue[t] : !!(state.clues[t]||"").trim();
+    if (ok) { state.selfHit = null; go("kid_recall"); }
+  };
+
+  const toKidCheck = phone.querySelector("#toKidCheck");
+  if (toKidCheck) toKidCheck.onclick = () => {
+    syncFields();
+    const t = ver().kidTargets[state.kidIdx];
+    const ok = preferOral() || state.recallMode !== "type" ? !!state.oralRecall[t] : !!(state.recalls[t]||"").trim();
+    if (ok) { state.selfHit = null; go("kid_check"); }
+  };
+
+  const toKidRetest = phone.querySelector("#toKidRetest");
+  if (toKidRetest) toKidRetest.onclick = () => {
+    syncFields();
+    const t = ver().kidTargets[state.kidIdx];
+    const ok = preferOral() || state.clueMode !== "type" ? !!state.oralClue[t+"_fix"] : !!(state.clues[t]||"").trim();
+    if (ok) { state.retestOpened = false; state.selfHit = null; state.afterSelf[t] = null; go("kid_retest"); }
+  };
+
+  const finishRetest = phone.querySelector("#finishRetest");
+  if (finishRetest) finishRetest.onclick = () => {
+    syncFields();
+    const t = ver().kidTargets[state.kidIdx];
+    const ok = preferOral() || state.recallMode !== "type" ? !!state.oralAfter[t] : !!(state.afterRecall[t]||"").trim();
+    if (!ok) return;
+    state.retestOpened = true;
+    render();
+  };
+
+  const oralClueDone = phone.querySelector("#oralClueDone");
+  if (oralClueDone) oralClueDone.onclick = () => {
+    const t = ver().kidTargets[state.kidIdx];
+    state.oralClue[t] = true;
+    render();
+  };
+  const oralClueFixDone = phone.querySelector("#oralClueFixDone");
+  if (oralClueFixDone) oralClueFixDone.onclick = () => {
+    const t = ver().kidTargets[state.kidIdx];
+    state.oralClue[t+"_fix"] = true;
+    render();
+  };
+  const oralRecallDone = phone.querySelector("#oralRecallDone");
+  if (oralRecallDone) oralRecallDone.onclick = () => {
+    state.oralRecall[ver().kidTargets[state.kidIdx]] = true; render();
+  };
+  const afterSelfYes = phone.querySelector("#afterSelfYes");
+  if (afterSelfYes) afterSelfYes.onclick = () => { state.afterSelf[ver().kidTargets[state.kidIdx]] = true; render(); };
+  const afterSelfNo = phone.querySelector("#afterSelfNo");
+  if (afterSelfNo) afterSelfNo.onclick = () => { state.afterSelf[ver().kidTargets[state.kidIdx]] = false; render(); };
+  const oralAfterDone = phone.querySelector("#oralAfterDone");
+  if (oralAfterDone) oralAfterDone.onclick = () => {
+    state.oralAfter[ver().kidTargets[state.kidIdx]] = true; render();
+  };
+  const selfHitYes = phone.querySelector("#selfHitYes");
+  if (selfHitYes) selfHitYes.onclick = () => { state.selfHit = true; render(); };
+  const selfHitNo = phone.querySelector("#selfHitNo");
+  if (selfHitNo) selfHitNo.onclick = () => { state.selfHit = false; render(); };
+  phone.querySelectorAll("[data-mode]").forEach(b => b.onclick = () => {
+    state[b.dataset.mode] = b.dataset.val; render();
+  });
+
+  const showRef = phone.querySelector("#showRef");
+  if (showRef) showRef.onclick = () => {
+    state.sawRef = true;
+    // 独立答对后看参考不降级；未叫回时，成功后再按 sawRef 记提示后
+    render();
+  };
+
+  const again = phone.querySelector("#again");
+  if (again) again.onclick = () => {
+    Object.assign(state, freshRun());
+    state.screen = "start";
+    state.recheckOpened = false;
+    state.retestOpened = false;
+    render();
+  };
+
+  phone.querySelectorAll("[data-field]").forEach(el => {
+    el.oninput = () => {
+      syncFields();
+      // light re-enable without full remount of caret: toggle buttons
+      const t = ver().kidTargets[state.kidIdx];
+      const oralC = preferOral() || state.clueMode !== "type";
+      const oralR = preferOral() || state.recallMode !== "type";
+      const clueOk = oralC ? !!state.oralClue[t] : !!(state.clues[t]||"").trim();
+      const recallOk = oralR ? !!state.oralRecall[t] : !!(state.recalls[t]||"").trim();
+      const fixOk = oralC ? !!state.oralClue[t+"_fix"] : !!(state.clues[t]||"").trim();
+      const afterOk = oralR ? !!state.oralAfter[t] : !!(state.afterRecall[t]||"").trim();
+      const a = phone.querySelector("#toKidRecall"); if (a) a.disabled = !clueOk;
+      const b = phone.querySelector("#toKidCheck"); if (b) b.disabled = !recallOk;
+      const c = phone.querySelector("#toKidRetest"); if (c) c.disabled = !fixOk;
+      const d = phone.querySelector("#finishRetest"); if (d) d.disabled = !afterOk;
+    };
+  });
+}
+
+function applyQuery() {
+  const q = new URLSearchParams(location.search);
+  if (q.get("ver") && VERSIONS[q.get("ver")]) state.ver = q.get("ver");
+  if (q.get("screen") && SCREENS.includes(q.get("screen"))) state.screen = q.get("screen");
+}
+
+function render() { renderVersions(); renderPhone(); }
+state.recheckOpened = false;
+state.retestOpened = false;
+applyQuery();
+render();
+</script>
+
+<section class="review" style="padding-bottom:40px">
+  <h2 style="font-size:18px;color:#204A38">审核说明（候选样板 · 未试教）</h2>
+  <p><strong>已确认标题：</strong>召回考验｜叫不回，就改线索。副题可理解为：线索能叫回原词吗。</p>
+  <p><strong>三版真切换：</strong>按钮切换后，孩子看到的对象与老师示范对象不同——三四：奶牛／斑马，示范奶牛「黑白花」→「大块黑斑＋牛角」，孩子做斑马；五六：奶牛／斑马／熊猫，示范熊猫「黑白的动物」→「黑眼圈＋黑耳朵」，孩子做奶牛＋斑马；初中：勇敢／安静／诚实，示范把「狮子」当意思再分栏，孩子做安静＋诚实。</p>
+  <p><strong>闭环：</strong>观察对象 → 理解叫不回 → 判断（答案隐藏）→ 看老师改 → 再验 → 自己做线索 → 盖住回忆 → 核对 → 叫不回就改 → 应用待办。</p>
+  <p><strong>反馈：</strong>区分首次独立答对／提示后答对／改后叫回／尚未叫回。不把完成写成独立掌握。＋10 只表示做完。</p>
+  <p><strong>本版修正：</strong>盖住时（判断、改后再验、孩子只看线索回忆、改后再验）遮罩下不再渲染原对象的图和名字，遮罩下不放任何卡位；原候选 <code>P06_召回考验｜叫不回就改线索｜对话式候选｜三版｜2026-12-11.html</code> 保留未改。</p>
+  <p><strong>缺口：</strong>奶牛／斑马／熊猫正式配图待制作；初中词义「待教师核」；真实试教尚未开展。不做视频。</p>
+  <p>依据：现行教案 <code>/workspace/edu/trial-rd-p/p-trust-motivation/after3b/P06.txt</code> 文首；冲突以现行教案为准。不覆盖旧文件。</p>
+</section>
+</body>
+</html>
+<section class="review" style="padding:18px;max-width:920px;margin:0 auto;font-size:14px;line-height:1.6;color:#3d463f"><p><b>追加｜t84u 最低可用｜孩子画面去「待应用」（只在手机外）</b>：应用／结束屏「待应用」改为孩子能懂的「记下，下次再试／下次再试：…」。教学动作不变，不宣称已完成应用。候选，内部自测，未试教。</p></section>
+<section class="review" style="padding:18px;max-width:920px;margin:0 auto;font-size:14px;line-height:1.6;color:#3d463f"><p><b>追加｜t84u｜口头自报不写独立＋改后再验自报＋线索占位</b>：三四／五六口头自报叫回 result 改为 oral_self，反馈／老师话／记录／结束记录写「口头自报叫回（不是独立核验）」；初中书写答对仍「首次独立答对」。口头改后再验打开核对后先自报，按自报记「改线索后口头自报叫回」或「仍未叫回」，未叫回仍可再改或看参考后继续。口头线索不再写入「（口头线索）」「（口头改后线索）」，线索卡显示「你刚才口头说的线索」。另存，不覆盖 3ee9b7a6。内部自测，未试教。</p></section>
+
+<section class="review" style="padding:18px;max-width:920px;margin:0 auto;font-size:14px;line-height:1.6;color:#3d463f"><p><b>追加｜t97u｜看参考未叫回不记答对（记录修复）</b>：自报「还没叫回」后点「看参考后继续」改为记「看过参考仍未叫回」（ref_miss），不再写成「提示后答对」。仅当之后确实叫回且 sawRef 时仍记 hint。另存候选，不覆盖旧版。内部程序走通，未试教。</p></section>

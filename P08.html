@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>P08｜一句变世界｜三四点选口头拆问｜三版｜2026-12-11</title>
+<style>
+  :root { --bg:#F7F6F0; --ink:#252525; --green:#2F6B4F; --green-d:#204A38; --sprout:#E8F1EA; --gold:#E6A23C; --line:#e4e0d4; --ok:#e7f3ea; --warn:#fff6e4; }
+  *{box-sizing:border-box} body{margin:0;font-family:"PingFang SC","Noto Sans SC","Microsoft YaHei",sans-serif;background:#e7e4da;color:var(--ink)}
+  .review{max-width:980px;margin:0 auto;padding:16px;font-size:14px;color:#3d463f;line-height:1.55}
+  .review strong{color:var(--green-d)}
+  .versions{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+  .versions button,.ghost,.primary,.choice{font:inherit;cursor:pointer;border-radius:999px;border:1.5px solid var(--green);background:#fff;color:var(--green-d);padding:8px 14px}
+  .versions button.on,.choice.on{background:var(--green);color:#fff}
+  .stage-wrap{display:flex;justify-content:center;padding:8px 12px 28px}
+  .phone{width:390px;min-height:760px;background:var(--bg);border-radius:28px;border:1px solid #d9d3c4;box-shadow:0 12px 40px rgba(32,74,56,.12);overflow:hidden;display:flex;flex-direction:column}
+  .top{padding:16px 18px 8px;display:flex;justify-content:space-between;color:var(--green-d);font-size:13px}
+  .progress{height:6px;margin:0 18px 8px;background:#e6e1d4;border-radius:99px;overflow:hidden}
+  .progress>i{display:block;height:100%;background:var(--green)}
+  .screen{padding:8px 18px 18px;flex:1;display:flex;flex-direction:column;gap:8px}
+  .node-title h1{font-size:26px;margin:4px 0 2px;color:var(--green-d)}
+  .node-title .sub{font-size:15px;color:#5c655e}
+  .chat{display:flex;flex-direction:column;gap:8px}
+  .msg{display:flex;gap:8px;align-items:flex-end}
+  .msg.me{flex-direction:row-reverse}
+  .who{flex:0 0 40px;width:40px;height:40px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;color:#fff;text-align:center;line-height:1.1}
+  .who.t{background:var(--green)}.who.c{background:#c4a46a}
+  .bubble{max-width:84%;padding:10px 12px;border-radius:14px;font-size:17px;line-height:1.45;background:#fff;border:1px solid var(--line)}
+  .msg.me .bubble{background:#dff0e4;border-color:#b7d4c2;color:var(--green-d);cursor:pointer;font:inherit;font-size:17px;text-align:left}
+  .actions{margin-top:auto;display:flex;flex-direction:column;gap:8px;padding-top:10px}
+  .primary{background:var(--green);color:#fff;border-color:var(--green);font-size:17px;padding:12px 16px}
+  .primary:disabled{opacity:.4;cursor:default}
+  .choice{width:100%;text-align:left;margin:2px 0}
+  .note{font-size:13px;color:#5c655e}
+  .ex{background:var(--sprout);border-radius:14px;padding:10px 12px;font-size:16px;color:var(--green-d);line-height:1.45}
+  .sentence{background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px;font-size:20px;font-weight:700;color:var(--green-d);line-height:1.4}
+  .coverbox{position:relative;border-radius:16px;overflow:hidden;min-height:72px;background:#dfe8e2}
+  .cover-panel{position:absolute;inset:0;background:repeating-linear-gradient(-45deg,#2F6B4F,#2F6B4F 12px,#204A38 12px,#204A38 24px);display:flex;align-items:center;justify-content:center;color:#fff;font-size:18px;font-weight:700}
+  .qcard{background:#fff;border:1px solid var(--line);border-radius:14px;padding:10px;margin:4px 0}
+  .qcard .qh{font-size:13px;font-weight:700;color:var(--green-d);margin-bottom:6px}
+  .scene{background:#fffdf8;border:2px solid var(--green);border-radius:16px;padding:12px}
+  .scene .lab{font-size:13px;color:#5c655e}
+  .feedback{border-radius:14px;padding:12px;font-size:16px;line-height:1.5}
+  .ok{background:var(--ok)}.retry{background:var(--warn)}
+  .record{background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px;font-size:15px;line-height:1.55}
+  .xp{display:flex;gap:12px;align-items:center;background:#fff8ea;border:1.5px solid var(--gold);border-radius:16px;padding:12px}
+  .badge{background:var(--gold);color:#3a2a08;font-weight:700;border-radius:12px;padding:10px 12px}
+  input[type=text],textarea{width:100%;font:inherit;font-size:16px;padding:10px 12px;border-radius:12px;border:1.5px solid #cfc8b8;background:#fff}
+  textarea{min-height:70px;resize:vertical}
+  .marks{display:flex;gap:6px;flex-wrap:wrap}
+  .marks button{font:inherit;cursor:pointer;border-radius:999px;border:1.5px solid #cfc9b8;background:#fbfaf5;padding:6px 10px;font-size:14px}
+  .marks button.on{background:var(--green);border-color:var(--green);color:#fff}
+.chipq{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.chipq button{border-radius:999px;border:1.5px solid #2F6B4F;background:#fff;color:#204A38;padding:6px 10px;font:inherit;cursor:pointer}.chipq button.on{background:#2F6B4F;color:#fff}.judge{background:#fffdf8;border:1px dashed #b7c7bc;border-radius:12px;padding:8px 10px;font-size:12px;color:#4a554e;margin:8px 0;line-height:1.45}
+</style>
+</head>
+<body>
+<div class="review">
+  <div><strong>给元宁看的课程样板（三四拆问交互修正候选）</strong>　P08｜一句变世界｜自己拆开，自己说回　·　对话式候选　·　另存，未改总表／教案／源图库。</div>
+  <div>依据现行教案：孩子先自己拆三问，老师只示范前半且用不同句子；盖住原句由场景说回；漏的画圈再盖住补说。三四年级「小猫跳上了桌子。」／示范「小狗钻进了纸箱。」；五六年级「一只白鸽子落在屋顶上。」／示范「一只黄蝴蝶停在花上。」；初中「清晨的湖面上漂着一片落叶。」／示范「傍晚的山路上走着一个背竹篓的老人。」</div>
+  <div class="versions" id="versions"></div>
+</div>
+<div class="stage-wrap"><div class="phone" id="phone"></div></div>
+<script>
+const VERSIONS = {
+  g34: {
+    label:"三四年级",
+    kid:"小猫跳上了桌子。",
+    demo:"小狗钻进了纸箱。",
+    demoScene:"小狗正钻进纸箱",
+    demoWrong:"狗在纸箱旁边",
+    demoAction:"钻进",
+    qNeed:2,
+    prompts:["句子里有谁、有什么？","做了什么？","还有什么特别的？（三四可先答前两问）"],
+    expect:["小猫","桌子","跳"],
+    detailAsk:null,
+    endBridge:"下一关开始时，我们先回忆今天这句话——隔了一次再想。"
+  },
+  g56: {
+    label:"五六年级",
+    kid:"一只白鸽子落在屋顶上。",
+    demo:"一只黄蝴蝶停在花上。",
+    demoScene:"黄色蝴蝶停在一朵花上",
+    demoWrong:"黄蝴蝶在花旁边",
+    demoAction:"停在",
+    qNeed:3,
+    prompts:["句子里有谁、有什么？","做了什么？","还有什么特别的颜色？"],
+    expect:["白","鸽子","屋顶","落"],
+    detailAsk:null,
+    endBridge:"下一关开始时，我们先回忆今天这句话——隔了一次再想。"
+  },
+  gz: {
+    label:"初中",
+    kid:"清晨的湖面上漂着一片落叶。",
+    demo:"傍晚的山路上走着一个背竹篓的老人。",
+    demoScene:"橙色天空、山路、背竹篓的老人在走",
+    demoWrong:"老人站在山路上",
+    demoAction:"走着",
+    qNeed:3,
+    prompts:["句子里有什么？","它在做什么？","还有什么特别的时间？"],
+    expect:["清晨","湖","落叶","漂"],
+    detailAsk:"场景里哪一处帮我记住了「清晨」？",
+    endBridge:"下一关开始时，我们先回忆今天这句话——隔了一次再想。"
+  }
+};
+const STEP_NAME = {
+  start:"启动", split:"建立｜自己拆三问", demo:"观看｜老师示范前半", demo_judge:"操作｜动作对吗",
+  kid_scene:"练习｜做场景", recall:"回忆｜盖住说回", check:"回忆｜核对", patch:"练习｜补漏",
+  retest:"回忆｜再盖住补说", detail:"应用｜细节", apply:"应用", end:"结束"
+};
+const SCREENS = Object.keys(STEP_NAME);
+function fresh(){return {q1:"",q2:"",q3:"",scene:"",recall:"",marks:{},patchRecall:"",detail:"",demoJudge:"",result:"",patched:false,qMode:"tap",qOral:false,oralRecall:false,oralScene:false,oralPatch:false,recallMode:"oral",oralSelf:"",oralPatchSelf:""};}
+const state={ver:"g34",screen:"start",...fresh()};
+function ver(){return VERSIONS[state.ver];}
+function pct(){const i=SCREENS.indexOf(state.screen);return Math.max(8,Math.round(((Math.max(i,0)+1)/SCREENS.length)*100));}
+function T(t){return `<div class="msg teacher"><div class="who t">元宁<br>老师</div><div class="bubble">${t}</div></div>`;}
+function C(t,g){return `<div class="msg me"><div class="who c">我</div><button type="button" class="bubble" data-go="${g}">${t}</button></div>`;}
+function esc(s){return String(s||"").replace(/&/g,"&amp;").replace(/"/g,"&quot;").replace(/</g,"&lt;");}
+function scoreRecall(text){
+  const t=String(text||"");
+  return ver().expect.filter(k=>t.includes(k));
+}
+
+function screenStart(){
+  return `<div class="node-title"><h1>一句变世界</h1><div class="sub">自己拆开，自己说回</div></div>
+  <div class="chat">${T("今天把一句话变成一个小场景。这次你先自己拆一拆。")}
+  ${T("我卡住时再问你下一问，不替你做。")}${C("看我的句子","split")}</div>
+  <div class="note">本关句子：${ver().kid}</div>`;
+}
+function screenSplit(){
+  const v=ver();
+  const need=v.qNeed;
+  if (!state.qMode) state.qMode = state.ver==="gz" ? "type" : "tap";
+  const mode = state.ver==="gz" ? "type" : state.qMode;
+  const chips = (field) => `<div class="chipq">${v.expect.map(o=>`<button type="button" data-qchip="${field}" data-val="${o}" class="${(state[field]||"").split(/[、,，]/).map(x=>x.trim()).includes(o)?"on":""}">${o}</button>`).join("")}</div>`;
+  const qBlock = (n, field, ph) => {
+    if (mode==="type") return `<div class="qcard"><div class="qh">${n} ${v.prompts[n-1]}</div><input type="text" data-f="${field}" value="${esc(state[field])}" placeholder="${ph}"></div>`;
+    if (mode==="oral") return `<div class="qcard"><div class="qh">${n} ${v.prompts[n-1]}</div><div class="note">口头答这一问。</div></div>`;
+    return `<div class="qcard"><div class="qh">${n} ${v.prompts[n-1]}</div>${chips(field)}<div class="note">点选（可多选）。清单只是提示，不是唯一标准答案。</div></div>`;
+  };
+  const ready = mode==="oral" ? !!state.qOral : (!!(state.q1||"").trim() && !!(state.q2||"").trim());
+  return `<div class="sentence">${v.kid}</div>
+  <div class="ex">自己拆三问（老师不先拆）。点选或口头都可以。</div>
+  ${state.ver!=="gz"?`<div class="chipq">
+    <button type="button" data-qmode="tap" class="${mode==="tap"?"on":""}">点选</button>
+    <button type="button" data-qmode="oral" class="${mode==="oral"?"on":""}">口头</button>
+    ${state.ver==="g34"?"":`<button type="button" data-qmode="type" class="${mode==="type"?"on":""}">自己写</button>`}
+  </div>`:""}
+  ${qBlock(1,"q1","有谁／有什么")}
+  ${qBlock(2,"q2","做了什么")}
+  ${need>=3?qBlock(3,"q3","特别的地方"):`<div class="note">三四可以只答前两问；第三问选做。</div>${mode==="type"?qBlock(3,"q3","选做"):""}`}
+  ${mode==="oral"?`<div class="actions"><button class="primary" id="qOralDone">${state.qOral?"已标记口头答完":"两问我都说完了"}</button></div>`:""}
+  <div class="actions"><button class="primary" id="toDemo" ${ready?"":"disabled"}>拆好了，看老师示范前半</button></div>`;
+}
+
+function screenDemo(){
+  const v=ver();
+  return `<div class="sentence">${v.demo}</div>
+  <div class="scene"><div class="lab">老师场景（示意）</div><div style="font-size:18px;font-weight:700;color:var(--green-d);margin-top:6px">${v.demoScene}</div></div>
+  <div class="chat">${T("示范句和你的句子不一样，避免照抄。")}
+  ${T("我只示范前半：找对象和动作，画进场景。")}
+  ${T("盖住示范句，只看场景——原句是什么？先自己想。")}
+  ${C("盖住判断动作","demo_judge")}</div>`;
+}
+function screenDemoJudge(){
+  const v=ver();
+  return `<div class="coverbox"><div class="cover-panel">示范句已盖住</div></div>
+  <div class="scene"><div class="lab">只看场景</div><div style="font-size:18px;font-weight:700;margin-top:6px">${v.demoScene}</div></div>
+  <div class="chat">${T(`有人说：「${v.demoWrong}」——动作对吗？`)}</div>
+  <button class="choice ${state.demoJudge==="no"?"on":""}" data-dj="no">不对，动作不是这个</button>
+  <button class="choice ${state.demoJudge==="yes"?"on":""}" data-dj="yes">对的</button>
+  <div class="note">答案还没打开。</div>
+  <div class="actions"><button class="primary" id="openDemo" ${state.demoJudge?"":"disabled"}>判断好了，打开</button></div>`;
+}
+function screenDemoOpened(){
+  const v=ver();
+  const ok=state.demoJudge==="no";
+  return `<div class="sentence">${v.demo}</div>
+  <div class="feedback ${ok?"ok":"retry"}">${ok?"你抓住了：动作是「"+v.demoAction+"」，不是旁边／站着。":"再看原句动作：「"+v.demoAction+"」。"}</div>
+  <div class="chat">${T("轮到你：把你拆出来的放进小场景。")}${C("做我的场景","kid_scene")}</div>`;
+}
+function screenKidScene(){
+  const v=ver();
+  const oral = state.ver==="g34";
+  const ready = oral ? !!state.oralScene : !!(state.scene||"").trim();
+  return `<div class="sentence">${v.kid}</div>
+  <div class="ex">我拆出的：①${esc(state.q1)||"—"}　②${esc(state.q2)||"—"}　③${esc(state.q3)||"—"}</div>
+  <div class="chat">${T(v.label==="五六年级"?"把「白」也放进场景。":v.label==="初中"?"想想「清晨」怎么放进场景。":"把对象和动作放进小场景。可以说出来，或画在纸上。")}</div>
+  ${oral ? `<div class="ex">三四年级：可以说／画，不必打字。</div>
+  <div class="actions"><button class="primary" id="oralSceneDone">${state.oralScene?"已标记：场景说完／画完了":"场景我说完／画完了"}</button></div>`
+  : `<textarea data-f="scene" placeholder="我的小场景（画或写一句）">${esc(state.scene)}</textarea>`}
+  <div class="actions"><button class="primary" id="toRecall" ${ready?"":"disabled"}>${oral?"场景好了，盖住原句":"场景好了，盖住原句"}</button></div>`;
+}
+function sceneShown(){ const s=String(state.scene||"").trim(); if(s && s!=="（口头／纸上场景）") return esc(s); return (state.ver==="g34"||state.oralScene) ? "你刚才想的／说的场景" : "（你的场景）"; }
+function screenRecall(){
+  if (state.ver==="g34") state.recallMode = "oral";
+  const oral = state.ver==="g34" || state.recallMode==="oral";
+  const ready = oral ? !!state.oralRecall : !!(state.recall||"").trim();
+  const modeBar = state.ver==="g34" ? "" : `<div class="modebar" style="display:flex;gap:8px;flex-wrap:wrap;margin:6px 0">
+    <button type="button" data-rmode="oral" class="${oral?"on":""}">口头／心里说</button>
+    <button type="button" data-rmode="type" class="${!oral?"on":""}">自己写（可选）</button>
+  </div>`;
+  return `<div class="coverbox"><div class="cover-panel">原句已盖住</div></div>
+  <div class="scene"><div class="lab">只看你的场景</div><div style="font-size:18px;font-weight:700;margin-top:6px">${sceneShown()}</div></div>
+  <div class="chat">${T(oral ? "看场景，说回原句。先自己想／说。" : "看场景，说回原句。先自己写。")}</div>
+  ${modeBar}
+  ${oral ? `<div class="ex">先口头说回。打开核对前不给你原句。</div>
+  <div class="actions"><button class="primary" id="oralRecallDone">${state.oralRecall?"已标记：我说完了":"我说完了"}</button></div>`
+  : `<textarea data-f="recall" placeholder="原句是……">${esc(state.recall)}</textarea>`}
+  <div class="note">答案还没打开。</div>
+  <div class="actions"><button class="primary" id="toCheck" ${ready?"":"disabled"}>${oral?"说好了，打开核对":"写好了，打开核对"}</button></div>`;
+}
+function screenCheck(){
+  const v=ver();
+  const oral = !!state.oralRecall && !(state.recall||"").trim();
+  if (oral && !state.oralSelf) {
+    return `<div class="sentence">${v.kid}</div>
+    <div class="ex">原句已打开。你刚才口头说回了吗？先自己报，不自动算独立掌握。</div>
+    <div class="actions">
+      <button class="primary" data-oralself="full">说得较完整</button>
+      <button class="ghost" data-oralself="miss">还有漏</button>
+      <button class="ghost" data-oralself="unsure">还没说清</button>
+    </div>`;
+  }
+  let hit, miss;
+  if (oral) {
+    if (state.oralSelf==="full") { hit=v.expect.slice(); miss=[]; if(!state.result) state.result="oral_self_full"; }
+    else if (state.oralSelf==="unsure") { hit=[]; miss=v.expect.slice(); if(!state.result) state.result="unreported"; }
+    else { hit=[]; miss=v.expect.slice(); if(!state.result) state.result="miss"; }
+  } else {
+    hit=scoreRecall(state.recall);
+    miss=v.expect.filter(k=>!hit.includes(k));
+    if(!state.result) state.result = miss.length? "miss":"independent";
+  }
+  const marks=miss.map(k=>`<button type="button" data-mark="${k}" class="${state.marks[k]?"on":""}">漏：${k}</button>`).join("");
+  const okMsg = oral && state.oralSelf==="full" ? "你报：说得较完整（口头自报，待老师听过才算核验）。" : "首次独立说回较完整。";
+  const missMsg = state.result==="unreported" ? "你报：还没说清。先不计成 0 分掌握，可以再盖住试一次。" : `还漏了：${miss.join("、")}。把漏的画圈，再盖住补说。`;
+  return `<div class="sentence">${v.kid}</div>
+  <div class="feedback ${miss.length?"retry":"ok"}">${miss.length?missMsg:okMsg}</div>
+  ${miss.length?`<div class="marks">${marks}</div><div class="note">每个漏项点一下画圈（${Object.keys(state.marks).length}／${miss.length}）</div>`:""}
+  <div class="chat">${T(miss.length?(state.result==="unreported"?"想再试就盖住补说；也可以先去应用。":"漏的画圈后，再盖住只补漏的。"):"很棒。记下说回。")}
+  ${(!miss.length || miss.every(k=>state.marks[k]) || state.result==="unreported")?C(miss.length?"再盖住补说":"去应用", miss.length?"patch":"afterCheck"):""}</div>`;
+}
+function screenPatch(){
+  const oralFirst = !!state.oralRecall && !(state.recall||"").trim();
+  const miss = oralFirst
+    ? (state.oralSelf==="full" ? [] : ver().expect.slice())
+    : ver().expect.filter(k=>!scoreRecall(state.recall).includes(k));
+  const oral = state.ver==="g34" || oralFirst;
+  const ready = oral ? !!state.oralPatch : !!(state.patchRecall||"").trim();
+  return `<div class="coverbox"><div class="cover-panel">再盖住 · 只补漏的</div></div>
+  <div class="scene"><div class="lab">场景还在</div><div style="font-size:18px;font-weight:700;margin-top:6px">${sceneShown()}</div></div>
+  <div class="ex">${oral ? "只补刚才漏掉的部分。先想／说，不必打字。" : ("要补的：" + (miss.join("、") || "—"))}</div>
+  ${oral ? `<div class="actions"><button class="primary" id="oralPatchDone">${state.oralPatch?"已标记：补说过了":"我补说过了"}</button></div>`
+  : `<textarea data-f="patchRecall" placeholder="补说完整原句">${esc(state.patchRecall)}</textarea>`}
+  <div class="actions"><button class="primary" id="toRetest" ${ready?"":"disabled"}>${oral?"补说过了，打开看":"补好了，打开看"}</button></div>`;
+}
+function screenRetest(){
+  const v=ver();
+  const oral = !!state.oralPatch && !(state.patchRecall||"").trim();
+  if (oral && !state.oralPatchSelf) {
+    return `<div class="sentence">${v.kid}</div>
+    <div class="ex">原句已打开。你补说之后怎么样？先自己报，不自动算掌握。</div>
+    <div class="actions">
+      <button class="primary" data-oralpatchself="full">补后较完整</button>
+      <button class="ghost" data-oralpatchself="miss">还有漏</button>
+      <button class="ghost" data-oralpatchself="unsure">还没说清</button>
+    </div>`;
+  }
+  let miss;
+  if (oral) {
+    miss = state.oralPatchSelf==="full" ? [] : v.expect.slice();
+    if (state.oralPatchSelf==="full" && state.result!=="independent") state.result = "oral_self_fixed";
+    if (state.oralPatchSelf==="unsure" && state.result!=="independent") state.result = "unreported";
+    if (state.oralPatchSelf==="miss" && state.result!=="independent") state.result = "miss";
+  } else {
+    const hit=scoreRecall(state.patchRecall);
+    miss=v.expect.filter(k=>!hit.includes(k));
+    state.result = miss.length? (state.result==="independent"?state.result:"miss") : (state.result==="independent"?"independent":"fixed");
+  }
+  const fb = !miss.length ? (oral ? "你报：补后较完整（口头自报，待老师听过才算核验）。" : "补后说回更完整。") : (state.result==="unreported" ? "你报：还没说清。先不计成 0 分掌握。" : `仍可能漏：${miss.join("、")}。可以再补，或先继续。`);
+  return `<div class="sentence">${v.kid}</div>
+  <div class="feedback ${miss.length?"retry":"ok"}">${fb}</div>
+  <div class="chat">${T("你自己拆开了这句话，又用场景把它说回来了。")}
+  ${C(v.detailAsk?"写一句细节":"去应用", v.detailAsk?"detail":"apply")}</div>`;
+}
+function screenDetail(){
+  return `<div class="chat">${T(ver().detailAsk)}</div>
+  <input type="text" data-f="detail" value="${esc(state.detail)}" placeholder="例如：刚升起的太阳／淡色天空">
+  <div class="actions"><button class="primary" id="toApply2" ${state.detail.trim()?"":"disabled"}>写好了</button></div>`;
+}
+function screenApply(){
+  return `<div class="chat">${T("应用：圈一句课本句子，先记下来，下次再试。")}${C("记下，下次再试","end")}</div>`;
+}
+function screenEnd(){
+  const v=ver();
+  const label={independent:"首次独立说回",oral_self_full:"口头自报较完整（待老师听过才算核验）",oral_self_fixed:"补漏后口头自报较完整（待老师听过才算核验）",fixed:"补漏后说回",miss:"还有漏掉的",unreported:"还没说清（不计成掌握）"}[state.result]||state.result||"这次没做";
+  return `<div class="xp"><div class="badge">＋10</div><div><div>做完了「一句变世界」</div><div class="note">这 10 分表示你做完了这一关。</div></div></div>
+  <div class="record"><div><b>我的小成功记录</b></div>
+  <div>自己拆出：①${esc(state.q1)||"—"} ②${esc(state.q2)||"—"} ③${esc(state.q3)||"—"}</div>
+  <div>盖住原句说回：${label}</div>
+  ${v.detailAsk?`<div>${esc(state.detail)||"—"}</div>`:""}
+  <div>下次再试：课本句子</div></div>
+  <div class="chat">${T(v.endBridge)}</div>
+  <div class="actions"><button class="ghost" id="again">再做一次</button></div>
+  `;
+}
+
+function sync(){document.querySelectorAll("[data-f]").forEach(el=>state[el.dataset.f]=el.value);}
+function go(s){
+  sync();
+  if(s==="afterCheck"){ state.screen = ver().detailAsk?"detail":"apply"; render(); return; }
+  if(s==="demo_judge"){ state.demoOpened=false; }
+  state.screen=s; render();
+}
+function renderVersions(){
+  const box=document.getElementById("versions");
+  box.innerHTML=Object.keys(VERSIONS).map(k=>`<button class="${state.ver===k?"on":""}" data-ver="${k}">${VERSIONS[k].label}</button>`).join("");
+  box.querySelectorAll("[data-ver]").forEach(b=>b.onclick=()=>{state.ver=b.dataset.ver;Object.assign(state,fresh());state.screen="start";state.demoOpened=false;render();});
+}
+function renderPhone(){
+  const phone=document.getElementById("phone");
+  let body="";
+  switch(state.screen){
+    case "start": body=screenStart(); break;
+    case "split": body=screenSplit(); break;
+    case "demo": body=screenDemo(); break;
+    case "demo_judge": body=state.demoOpened?screenDemoOpened():screenDemoJudge(); break;
+    case "kid_scene": body=screenKidScene(); break;
+    case "recall": body=screenRecall(); break;
+    case "check": body=screenCheck(); break;
+    case "patch": body=screenPatch(); break;
+    case "retest": body=screenRetest(); break;
+    case "detail": body=screenDetail(); break;
+    case "apply": body=screenApply(); break;
+    case "end": body=screenEnd(); break;
+    default: body=screenStart();
+  }
+  phone.innerHTML=`<div class="top"><div class="k">线索起步站</div><div class="stepname">${STEP_NAME[state.screen]||""}</div></div>
+  <div class="progress"><i style="width:${pct()}%"></i></div><div class="screen">${body}</div>`;
+  phone.querySelectorAll("[data-go]").forEach(b=>b.onclick=()=>go(b.dataset.go));
+  phone.querySelectorAll("[data-dj]").forEach(b=>b.onclick=()=>{state.demoJudge=b.dataset.dj;render();});
+  phone.querySelectorAll("[data-mark]").forEach(b=>b.onclick=()=>{state.marks[b.dataset.mark]=true;render();});
+  phone.querySelectorAll("[data-qmode]").forEach(b=>b.onclick=()=>{state.qMode=b.dataset.qmode; if(state.qMode!=="oral") state.qOral=false; render();});
+  phone.querySelectorAll("[data-qchip]").forEach(b=>b.onclick=()=>{
+    const field=b.dataset.qchip; const val=b.dataset.val;
+    const arr=(state[field]||"").split(/[、,，]/).map(x=>x.trim()).filter(Boolean);
+    const i=arr.indexOf(val); if(i>=0) arr.splice(i,1); else arr.push(val);
+    state[field]=arr.join("、"); render();
+  });
+  const qOral=phone.querySelector("#qOralDone"); if(qOral) qOral.onclick=()=>{state.qOral=true; render();};
+  const bind=()=>{sync();
+    const mode=state.ver==="gz"?"type":(state.qMode||"tap");
+    const ready=mode==="oral"?!!state.qOral:!!((state.q1||"").trim()&&(state.q2||"").trim());
+    const a=phone.querySelector("#toDemo"); if(a) a.disabled=!ready;
+    const b=phone.querySelector("#openDemo"); if(b) b.disabled=!state.demoJudge;
+    const c=phone.querySelector("#toRecall"); if(c){ const oral=state.ver==="g34"; c.disabled=oral?!state.oralScene:!state.scene.trim(); }
+    const d=phone.querySelector("#toCheck"); if(d){ const oral=state.ver==="g34"||state.recallMode==="oral"; d.disabled=oral?!state.oralRecall:!state.recall.trim(); }
+    const e=phone.querySelector("#toRetest"); if(e){ const oral=state.ver==="g34"||(!!state.oralRecall&&!(state.recall||"").trim()); e.disabled=oral?!state.oralPatch:!state.patchRecall.trim(); }
+    const f=phone.querySelector("#toApply2"); if(f) f.disabled=!state.detail.trim();
+  };
+  phone.querySelectorAll("input,textarea").forEach(el=>el.oninput=bind);
+  const toDemo=phone.querySelector("#toDemo"); if(toDemo) toDemo.onclick=()=>{sync(); const mode=state.ver==="gz"?"type":(state.qMode||"tap"); const ready=mode==="oral"?!!state.qOral:!!((state.q1||"").trim()&&(state.q2||"").trim()); if(ready) go("demo");};
+  const openDemo=phone.querySelector("#openDemo"); if(openDemo) openDemo.onclick=()=>{if(state.demoJudge){state.demoOpened=true;render();}};
+  const toRecall=phone.querySelector("#toRecall"); if(toRecall) toRecall.onclick=()=>{sync(); const oral=state.ver==="g34"; if(oral){ if(state.oralScene) go("recall"); } else if(state.scene.trim()) go("recall"); };
+  const oralSceneDone=phone.querySelector("#oralSceneDone"); if(oralSceneDone) oralSceneDone.onclick=()=>{ state.oralScene=true; render(); };
+  const toCheck=phone.querySelector("#toCheck"); if(toCheck) toCheck.onclick=()=>{sync(); const oral=state.ver==="g34"||state.recallMode==="oral"; if(oral?state.oralRecall:state.recall.trim()) go("check");};
+  const oralRecallDone=phone.querySelector("#oralRecallDone"); if(oralRecallDone) oralRecallDone.onclick=()=>{ state.oralRecall=true; render(); };
+  phone.querySelectorAll("[data-rmode]").forEach(b=>b.onclick=()=>{ state.recallMode=b.dataset.rmode; if(state.recallMode==="oral") state.recall=""; else state.oralRecall=false; render(); });
+  phone.querySelectorAll("[data-oralself]").forEach(b=>b.onclick=()=>{ state.oralSelf=b.dataset.oralself; state.result=""; render(); });
+  const toRetest=phone.querySelector("#toRetest"); if(toRetest) toRetest.onclick=()=>{sync(); const oral=state.ver==="g34"||(!!state.oralRecall&&!(state.recall||"").trim()); if(oral?state.oralPatch:state.patchRecall.trim()) go("retest");};
+  const oralPatchDone=phone.querySelector("#oralPatchDone"); if(oralPatchDone) oralPatchDone.onclick=()=>{ state.oralPatch=true; render(); };
+  phone.querySelectorAll("[data-oralpatchself]").forEach(b=>b.onclick=()=>{ state.oralPatchSelf=b.dataset.oralpatchself; render(); });
+  const toApply2=phone.querySelector("#toApply2"); if(toApply2) toApply2.onclick=()=>{sync(); if(state.detail.trim()) go("apply");};
+  const again=phone.querySelector("#again"); if(again) again.onclick=()=>{Object.assign(state,fresh());state.screen="start";state.demoOpened=false;render();};
+}
+function render(){renderVersions();renderPhone();}
+state.demoOpened=false;
+const q=new URLSearchParams(location.search);
+if(q.get("ver")&&VERSIONS[q.get("ver")]) state.ver=q.get("ver");
+if(q.get("screen")&&SCREENS.includes(q.get("screen"))) state.screen=q.get("screen");
+render();
+</script>
+<section class="review" style="padding-bottom:40px">
+  <h2 style="font-size:18px;color:#204A38">审核说明（候选 · 未试教）</h2>
+  <p><strong>已确认标题：</strong>一句变世界｜自己拆开，自己说回。</p>
+  <p><strong>三版真切换：</strong>孩子句与示范句均按现行教案分开；按钮切换后句子不同。</p>
+  <p><strong>闭环：</strong>自己拆三问→老师示范前半（不同句）→判断错误动作→做场景→盖住说回→漏项画圈→再盖住补说→应用。</p>
+  <p><strong>缺口：</strong>教材短句及页码待核；场景正式图待制作；真实试教未开展。</p>
+  <p><strong>判断校准另存（北京时间 2026-12-11）</strong>：三四／五六拆问改为点选或口头主路径，不强制前两问打字；初中仍可写。点选清单是提示不是唯一标准答案。口头＝自我核对／待教师核验。历史文件未覆盖。未试教。</p>
+</section>
+</body>
+</html>
+<section class="review" style="padding:18px;max-width:920px;margin:0 auto;font-size:14px;line-height:1.6;color:#3d463f"><p><b>追加｜t84u 最低可用｜孩子画面去「待应用」（只在手机外）</b>：应用／结束「待应用」改为「记下，下次再试」。不宣称已完成课本句子应用。候选，内部自测，未试教。</p></section>
+<section class="review" style="padding:18px;max-width:920px;margin:0 auto;font-size:14px;line-height:1.6;color:#3d463f"><p><b>追加｜t84u 最低可用｜三四回忆不强制打字（只在手机外）</b>：回忆屏三四年级改为口头／心里说（「我说完了」→「说好了，打开核对」），不再强制 textarea。五六／初中默认可写，也可改口头。核对：口头路径先自报「较完整／还有漏／还没说清」；还没说清不计成 0 分掌握；点选漏项与补漏仍保留。候选，内部自测，未试教。</p></section>
+<section class="review" style="padding:18px;max-width:920px;margin:0 auto;font-size:14px;line-height:1.6;color:#3d463f"><p><b>追加｜t84u 最低可用｜三四场景也不强制打字（只在手机外）</b>：kid_scene 三四年级可点「场景我说完／画完了」进入回忆，不必 textarea。回忆与核对口径同上一追加。候选，内部自测，未试教。</p></section>
+<section class="review" style="padding:18px;max-width:920px;margin:0 auto;font-size:14px;line-height:1.6;color:#3d463f"><p><b>追加｜t84u 最低可用｜三四补漏不强制打字（只在手机外）</b>：screenPatch 三四年级（及口头首回路径）可点「我补说过了」→「补说过了，打开看」，不再依赖 patchRecall textarea。补后核对先自报，还没说清不计 0 掌握。候选，内部自测，未试教。</p></section>
+<section class="review" style="padding:18px;max-width:920px;margin:0 auto;font-size:14px;line-height:1.6;color:#3d463f"><p><b>追加｜t84u 最低可用｜拆问屏去「判断取舍」审核语（只在手机外）</b>：原孩子画面「判断取舍：三四／五六可用点选或口头…」移出 #phone。孩子侧改短句「点选或口头都可以」。候选，内部自测，未试教。</p></section>
+<section class="review" style="padding:18px;max-width:920px;margin:0 auto;font-size:14px;line-height:1.6;color:#3d463f"><p><b>追加｜t84u｜口头自报不写独立＋场景占位</b>：口头自报「说得较完整」result 改为 oral_self_full，结束记录写「口头自报较完整（待老师听过才算核验）」；口头补漏后改为 oral_self_fixed 并标自报；书写独立仍为「首次独立说回」。三四口头场景不再写「（口头／纸上场景）」，回忆／补漏屏显示「你刚才想的／说的场景」。另存，不覆盖 4c96a6ad。内部自测，未试教。</p></section>

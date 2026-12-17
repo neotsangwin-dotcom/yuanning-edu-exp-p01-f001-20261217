@@ -1,0 +1,560 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>P09｜自己走一圈｜t84u最低可用｜隔次不伪造｜三版｜2026-12-12</title>
+<style>
+  :root { --bg:#F7F6F0; --ink:#252525; --green:#2F6B4F; --green-d:#204A38; --sprout:#E8F1EA; --gold:#E6A23C; --line:#e4e0d4; --ok:#e7f3ea; --warn:#fff6e4; --bad:#fdecea; }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:"PingFang SC","Noto Sans SC","Microsoft YaHei",sans-serif;background:#e7e4da;color:var(--ink)}
+  .review{max-width:980px;margin:0 auto;padding:16px 16px 8px;font-size:14px;color:#3d463f;line-height:1.55}
+  .review strong{color:var(--green-d)}
+  .versions{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+  .versions button,.ghost,.primary,.choice,.chip{font:inherit;cursor:pointer;border-radius:999px;border:1.5px solid var(--green);background:#fff;color:var(--green-d);padding:8px 14px}
+  .versions button.on,.choice.on,.chip.on{background:var(--green);color:#fff}
+  .stage-wrap{display:flex;justify-content:center;padding:8px 12px 28px}
+  .phone{width:390px;min-height:760px;background:var(--bg);border-radius:28px;border:1px solid #d9d3c4;box-shadow:0 12px 40px rgba(32,74,56,.12);overflow:hidden;display:flex;flex-direction:column}
+  .top{padding:16px 18px 8px;display:flex;justify-content:space-between;align-items:baseline;color:var(--green-d);font-size:13px}
+  .progress{height:6px;margin:0 18px 8px;background:#e6e1d4;border-radius:99px;overflow:hidden}
+  .progress>i{display:block;height:100%;background:var(--green)}
+  .screen{padding:8px 18px 18px;flex:1;display:flex;flex-direction:column;gap:8px}
+  .node-title h1{font-size:26px;margin:4px 0 2px;color:var(--green-d)}
+  .node-title .sub{font-size:15px;color:#5c655e}
+  .chat{display:flex;flex-direction:column;gap:8px}
+  .msg{display:flex;gap:8px;align-items:flex-end}
+  .msg.me{flex-direction:row-reverse}
+  .who{flex:0 0 40px;width:40px;height:40px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;color:#fff;text-align:center;line-height:1.1}
+  .who.t{background:var(--green)} .who.c{background:#c4a46a}
+  .bubble{max-width:84%;padding:10px 12px;border-radius:14px;font-size:17px;line-height:1.45;background:#fff;border:1px solid var(--line)}
+  .msg.teacher .bubble{border-bottom-left-radius:4px}
+  .msg.me .bubble{background:#dff0e4;border-color:#b7d4c2;border-bottom-right-radius:4px;color:var(--green-d);cursor:pointer;font:inherit;font-size:17px;text-align:left}
+  .actions{margin-top:auto;display:flex;flex-direction:column;gap:8px;padding-top:10px}
+  .primary{background:var(--green);color:#fff;border-color:var(--green);font-size:17px;padding:12px 16px}
+  .primary:disabled{opacity:.4;cursor:default}
+  .ghost,.choice{font-size:15px}
+  .choice{width:100%;text-align:left;margin:2px 0}
+  .note{font-size:13px;color:#5c655e}
+  .ex{background:var(--sprout);border-radius:14px;padding:10px 12px;font-size:16px;line-height:1.45;color:var(--green-d)}
+  .feedback{border-radius:14px;padding:12px 14px;font-size:16px;line-height:1.5}
+  .ok{background:var(--ok)} .retry{background:var(--warn)}
+  .record{background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px;font-size:15px;line-height:1.6}
+  .record b{color:var(--green-d)}
+  .xp{display:flex;gap:12px;align-items:center;background:#fff8ea;border:1.5px solid var(--gold);border-radius:16px;padding:12px}
+  .badge{background:var(--gold);color:#3a2a08;font-weight:700;border-radius:12px;padding:10px 12px}
+  input[type=text],input[type=date],textarea{width:100%;font:inherit;font-size:16px;padding:10px 12px;border-radius:12px;border:1.5px solid #cfc8b8;background:#fff}
+  textarea{min-height:70px;resize:vertical}
+  label.chk{display:flex;gap:8px;align-items:center;font-size:15px;color:#3d463f}
+  .cards{display:grid;gap:8px;margin:4px 0}
+  .cards.four{grid-template-columns:1fr 1fr}
+  .cards.five{grid-template-columns:1fr 1fr 1fr}
+  .card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:8px 6px;text-align:center;position:relative}
+  .card .nm{font-size:16px;font-weight:700;color:var(--green-d);margin-top:2px}
+  .card .tag{font-size:11px;color:#8a8476}
+  .card svg{width:64px;height:64px;display:block;margin:0 auto}
+  .card.miss{border:2.5px dashed #c46b5a;background:var(--bad)}
+  .card.miss::after{content:"○ 漏";position:absolute;top:4px;right:6px;font-size:12px;color:#a2453a;font-weight:700}
+  .card.mix{border:2.5px dashed #c79a2b;background:var(--warn)}
+  .card.mix::after{content:"△ 混";position:absolute;top:4px;right:6px;font-size:12px;color:#8a6a12;font-weight:700}
+  .coverbox{position:relative;border-radius:16px;overflow:hidden;min-height:120px;background:#dfe8e2;margin:4px 0}
+  .cover-panel{position:absolute;inset:0;z-index:2;background:repeating-linear-gradient(-45deg,#2F6B4F,#2F6B4F 12px,#204A38 12px,#204A38 24px);display:flex;align-items:center;justify-content:center;color:#fff;font-size:20px;font-weight:700;letter-spacing:.06em}
+  .steps{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .step{background:#fff;border:1.5px solid var(--green);border-radius:14px;padding:10px;min-height:64px}
+  .step .n{font-size:18px;font-weight:700;color:var(--green-d)}
+  .step .d{font-size:14px;color:#3d463f;margin-top:2px}
+  .step.next{background:#fff8ea;border-color:var(--gold)}
+  .step.done{background:var(--sprout)}
+  .stuck{background:#fff;border:1px dashed #b9b19c;border-radius:14px;padding:8px 10px;font-size:14px}
+  .stuck button{font:inherit;font-size:14px;border:none;background:none;color:var(--green-d);text-decoration:underline;cursor:pointer;padding:0}
+  .stuck ol{margin:6px 0 0 18px;padding:0;line-height:1.6}
+  .chips{display:flex;gap:6px;flex-wrap:wrap}
+  .chip{font-size:14px;padding:6px 10px}
+  .sentence{background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px;font-size:20px;font-weight:700;color:var(--green-d);line-height:1.4}
+</style>
+</head>
+<body>
+<div class="review">
+  <div><strong>给元宁看的课程样板（三四口头＋隔次缺口标明）</strong>　P09｜自己走一圈｜隔了一会儿，先自己想　·　对话式候选　·　三版　·　另存，未改总表／教案／源图库／共用 JSON。材料与依据见页底审核说明。</div>
+  <div class="versions" id="versions"></div>
+</div>
+<div class="stage-wrap"><div class="phone" id="phone"></div></div>
+
+<script>
+const VERSIONS = {
+  g34: {
+    label:"三四年级",
+    p08:"小猫跳上了桌子。", p08Keys:["小猫","跳","桌子"], p08Ask:"上一关那句话",
+    items:["勺子","碗","筷子","盘子"],
+    alias:{ "调羹":"勺子", "汤匙":"勺子" },
+    steps:[["① 遮","看完，盖住"],["② 答","自己说出记得的"],["③ 对","打开核对，漏的画圈"],["④ 补","再盖住，补说漏的"]],
+    markMix:false, features:false, compare:false,
+    lookSay:"我不会告诉你有什么。你自己看材料，自己做。",
+    endBridge:"下一关，我们一起看看你这段时间的小成功记录。"
+  },
+  g56: {
+    label:"五六年级",
+    p08:"一只白鸽子落在屋顶上。", p08Keys:["白","鸽子","落","屋顶"], p08Ask:"上一关那句话",
+    items:["钢琴","小提琴","鼓","笛子","吉他"],
+    alias:{},
+    steps:[["① 遮","看完，盖住"],["② 答","写第一次"],["③ 对","漏的标 ○、混的标 △"],["④ 补","只补错处"]],
+    markMix:true, features:false, compare:false,
+    lookSay:"我不会告诉你有什么。你自己看5样乐器，自己做。",
+    endBridge:"下一关，我们一起看看你这段时间的小成功记录。"
+  },
+  gz: {
+    label:"初中",
+    p08:"清晨的湖面上漂着一片落叶。", p08Keys:["清晨","湖","漂","落叶"], p08Ask:"上一关那句话",
+    items:["三角形","圆形","正方形","梯形","菱形"],
+    alias:{},
+    featRef:{ "三角形":"三条边", "圆形":"没有角", "正方形":"四条边一样长、四个直角", "梯形":"只有一组对边平行", "菱形":"四条边一样长、对边平行" },
+    steps:[["① 遮","看完，盖住"],["② 答","写第一次＋一项特征"],["③ 对","打开核对，漏的画圈"],["④ 补","再盖住，补说漏的"]],
+    markMix:true, features:true, compare:true,
+    lookSay:"我不会告诉你有什么。你自己看5个图形，自己做。",
+    endBridge:"下一关，我们一起看看你这段时间的小成功记录。"
+  }
+};
+
+const STEP_NAME = {
+  start:"启动", delay:"启动｜隔次先回忆", delay_check:"启动｜隔次核对", delay_patch:"启动｜只补漏的",
+  card:"观看｜步骤卡", look:"建立｜自己看", recall:"回忆｜盖住自己答", check:"练习｜打开核对",
+  patch:"练习｜再盖住补", patch_check:"练习｜补后看", compare:"应用｜比一比", apply:"应用｜小成功记录", end:"结束"
+};
+const SCREENS = Object.keys(STEP_NAME);
+
+function fresh(){ return {
+  delayAns:"", delayDate:"", delaySeen:false, delayResult:"", delayPatch:"", delayAfter:"",
+  delayPicked:[], reportDelay:false, delayPatchPicked:[], reportDelayPatch:false,
+  cardStep:0, first:"", featText:"", firstHits:[], firstResult:"", firstPicked:[], reportFirst:false, mixMarks:{},
+  patchAns:"", patchHits:[], patchResult:"", patchPicked:[], reportPatch:false, stuckOpen:false, stuckUsed:false,
+  compareText:"", selfDone:false, oralFlag:{}
+};}
+const state = { ver:"g34", screen:"start", ...fresh() };
+function ver(){ return VERSIONS[state.ver]; }
+function pct(){ const i=SCREENS.indexOf(state.screen); return Math.max(8, Math.round(((Math.max(i,0)+1)/SCREENS.length)*100)); }
+function T(t){ return `<div class="msg teacher"><div class="who t">元宁<br>老师</div><div class="bubble">${t}</div></div>`; }
+function C(t,g){ return `<div class="msg me"><div class="who c">我</div><button type="button" class="bubble" data-go="${g}">${t}</button></div>`; }
+function esc(s){ return String(s||"").replace(/&/g,"&amp;").replace(/"/g,"&quot;").replace(/</g,"&lt;"); }
+
+/* 示意 SVG（非正式配图） */
+function svg(inner){ return `<svg viewBox="0 0 64 64" aria-hidden="true">${inner}<text x="32" y="62" text-anchor="middle" font-size="7" fill="#8a8476">示意</text></svg>`; }
+const ART = {
+  "勺子": svg(`<path d="M30 33 C36 36 42 42 48 50" stroke="#333" stroke-width="7" stroke-linecap="round" fill="none"/><path d="M30 33 C36 36 42 42 48 50" stroke="#d6b27a" stroke-width="3.5" stroke-linecap="round" fill="none"/><ellipse cx="22" cy="22" rx="15" ry="12" fill="#e3c28c" stroke="#333" stroke-width="2" transform="rotate(-35 22 22)"/><ellipse cx="22" cy="22" rx="10" ry="7.5" fill="#f6e3bd" stroke="#a8844e" stroke-width="1.2" transform="rotate(-35 22 22)"/>`),
+  "碗": svg(`<path d="M10 26 H54 A22 22 0 0 1 10 26 Z" fill="#f3e3c3" stroke="#333" stroke-width="2"/><rect x="26" y="48" width="12" height="4" fill="#333"/>`),
+  "筷子": svg(`<path d="M22 8 L30 52 M40 8 L36 52" stroke="#a8703a" stroke-width="4" stroke-linecap="round"/>`),
+  "盘子": svg(`<ellipse cx="32" cy="32" rx="26" ry="14" fill="#fff" stroke="#333" stroke-width="2"/><ellipse cx="32" cy="32" rx="16" ry="8" fill="none" stroke="#9aa7b5" stroke-width="2"/>`),
+  "钢琴": svg(`<rect x="8" y="16" width="48" height="34" rx="3" fill="#222"/><rect x="12" y="30" width="40" height="16" fill="#fff" stroke="#333"/><path d="M20 30 v10 M28 30 v10 M36 30 v10 M44 30 v10" stroke="#333"/><rect x="17" y="30" width="5" height="6" fill="#222"/><rect x="25" y="30" width="5" height="6" fill="#222"/><rect x="41" y="30" width="5" height="6" fill="#222"/>`),
+  "小提琴": svg(`<path d="M32 14 C22 14 20 24 26 28 C18 32 20 46 32 48 C44 46 46 32 38 28 C44 24 42 14 32 14 Z" fill="#b5703a" stroke="#333" stroke-width="2"/><path d="M32 6 v44" stroke="#333" stroke-width="1.5"/>`),
+  "鼓": svg(`<ellipse cx="32" cy="20" rx="20" ry="7" fill="#f5f0e0" stroke="#333" stroke-width="2"/><path d="M12 20 v20 a20 7 0 0 0 40 0 V20" fill="#c4453a" stroke="#333" stroke-width="2"/><path d="M14 8 L30 18 M50 8 L34 18" stroke="#333" stroke-width="2"/>`),
+  "笛子": svg(`<rect x="6" y="28" width="52" height="7" rx="3" fill="#d8c27a" stroke="#333" stroke-width="2"/><circle cx="24" cy="31.5" r="1.6" fill="#333"/><circle cx="32" cy="31.5" r="1.6" fill="#333"/><circle cx="40" cy="31.5" r="1.6" fill="#333"/><circle cx="48" cy="31.5" r="1.6" fill="#333"/>`),
+  "吉他": svg(`<circle cx="32" cy="38" r="13" fill="#d9a45a" stroke="#333" stroke-width="2"/><circle cx="32" cy="24" r="9" fill="#d9a45a" stroke="#333" stroke-width="2"/><circle cx="32" cy="31" r="4" fill="#5a3a1a"/><rect x="29" y="4" width="6" height="14" fill="#7a5230" stroke="#333"/>`),
+  "三角形": svg(`<path d="M32 8 L56 50 H8 Z" fill="#e8f1ea" stroke="#2F6B4F" stroke-width="3"/>`),
+  "圆形": svg(`<circle cx="32" cy="30" r="22" fill="#e8f1ea" stroke="#2F6B4F" stroke-width="3"/>`),
+  "正方形": svg(`<rect x="10" y="8" width="44" height="44" fill="#e8f1ea" stroke="#2F6B4F" stroke-width="3"/>`),
+  "梯形": svg(`<path d="M20 10 H44 L56 50 H8 Z" fill="#e8f1ea" stroke="#2F6B4F" stroke-width="3"/>`),
+  "菱形": svg(`<path d="M32 6 L56 30 L32 54 L8 30 Z" fill="#e8f1ea" stroke="#2F6B4F" stroke-width="3"/>`)
+};
+function artFor(n){ return ART[n] || ""; }
+
+function itemCards(opts){
+  opts = opts || {};
+  const v = ver();
+  const cls = v.items.length === 4 ? "four" : "five";
+  return `<div class="cards ${cls}">${v.items.map(n=>{
+    let k = "";
+    if (opts.marks) {
+      if (opts.miss && opts.miss.includes(n)) k = " miss";
+      else if (state.mixMarks[n]) k = " mix";
+    }
+    return `<div class="card${k}">${artFor(n)}<div class="nm">${n}</div><div class="tag">示意</div></div>`;
+  }).join("")}</div>`;
+}
+/* 盖住：遮罩下不渲染任何对象图或名字 */
+function covered(label){ return `<div class="coverbox" data-covered="1"><div class="cover-panel">${label||"已盖住"}</div></div>`; }
+
+function hitsOf(text, items){
+  let t = String(text||"");
+  const al = ver().alias || {};
+  Object.keys(al).forEach(a=>{ if (t.includes(a)) t += " " + al[a]; });
+  return items.filter(n => t.includes(n));
+}
+function oralReady(f){ return !!(state.oralFlag && state.oralFlag[f]); }
+function fieldReady(f){ return oralReady(f) || !!(state[f] && String(state[f]).trim() && state[f] !== "（口头）"); }
+function delayBaseHits(){
+  const v = ver();
+  if (oralReady("delayAns") && state.ver==="g34") return state.delayPicked || [];
+  return p08Hits(state.delayAns);
+}
+
+function p08Hits(text){ const t=String(text||""); return ver().p08Keys.filter(k=>t.includes(k)); }
+
+function stepsCard(highlightNext, doneCount){
+  const v = ver();
+  return `<div class="steps">${v.steps.map((s,i)=>{
+    const k = highlightNext===i ? " next" : (doneCount>i ? " done" : "");
+    return `<div class="step${k}"><div class="n">${s[0]}</div><div class="d">${s[1]}</div></div>`;
+  }).join("")}</div>`;
+}
+function stuckBox(nextIdx){
+  const v = ver();
+  const nxt = nextIdx < v.steps.length ? v.steps[nextIdx][0] + " " + v.steps[nextIdx][1] : "这一圈走完了";
+  return `<div class="stuck"><button type="button" id="stuckBtn">卡住了怎么办？</button>
+    ${state.stuckOpen ? `<ol><li>看步骤卡下一步：<b>${nxt}</b></li><li>看看是漏、混，还是没懂？</li><li>只补那一处。</li></ol><div class="note">三步只提醒步骤，不告诉你内容。</div>` : ""}</div>`;
+}
+
+/* ---------- screens ---------- */
+function screenStart(){
+  return `<div class="node-title"><h1>自己走一圈</h1><div class="sub">隔了一会儿，先自己想</div></div>
+  <div class="chat">${T("欢迎回来。今天一开始，我们先不看，想想上一关那句话。")}
+  ${ver().label==="初中" ? T("隔了一段时间再想，是检查自己记住了没有的好办法。") : ""}
+  ${C("好，我先想一想","delay")}</div>`;
+}
+function screenDelay(){
+  const canOpen = fieldReady("delayAns") && !!state.delayDate;
+  return `<div class="ex">开头：隔次回忆（不看原句和场景）</div>
+  <div class="chat">${T(`${ver().p08Ask}，你还记得吗？先自己想一想，可以说出来。`)}</div>
+  ${state.ver==="g34" ? `<div class="ex">隔次回忆：先想／说</div>
+  <div class="actions"><button type="button" class="primary" data-oral-f="delayAns">${oralReady("delayAns")?"已想过／说过":"我已想过／说过"}</button></div>
+  <div class="note">可以说出来，不用写。打开核对前不给答案名单。</div>` : `<textarea data-f="delayAns" placeholder="上一关那句话，我记得……">${esc(state.delayAns)}</textarea>`}
+  <div class="note">今天日期</div>
+  <input type="date" data-f="delayDate" value="${esc(state.delayDate)}">
+  <label class="chk"><input type="checkbox" data-f="delaySeen" ${state.delaySeen?"checked":""}> 中途看过原句／场景</label>
+  <div class="note">答案还没打开。</div>
+  <div class="actions"><button class="primary" id="delayOpen" ${canOpen?"":"disabled"}>${state.ver==="g34"?"说好了，打开核对":"写好了，打开核对"}</button></div>`;
+}
+function screenDelayCheck(){
+  const v = ver();
+  const oral = oralReady("delayAns") && state.ver==="g34";
+  if (oral && !state.reportDelay) {
+    const picked = state.delayPicked || [];
+    return `<div class="chat">${T("你刚才口头想／说了。先勾选你真正说出的部分，再打开原句核对。")}</div>
+  <div class="ex">自报：勾出刚才说出的（不自动算独立掌握）</div>
+  <div class="chips">${v.p08Keys.map(k=>`<button type="button" class="chip ${picked.includes(k)?"on":""}" data-dpick="${k}">${k}</button>`).join("")}</div>
+  <div class="note">这是打开核对后的自报：勾出你刚才说出的。这里只记自报，不是独立核验。</div>
+  <div class="actions"><button class="primary" id="confirmDelayReport">${picked.length?"按我勾选，打开原句":"一个都没说清，确认后打开原句"}</button></div>
+  <div class="note">日期只作记录；间隔还没验证。</div>`;
+  }
+  const hits = oral ? (state.delayPicked || []) : p08Hits(state.delayAns);
+  const miss = v.p08Keys.filter(k=>!hits.includes(k));
+  if (!state.delayResult) {
+    if (state.delaySeen) state.delayResult = "seen";
+    else if (oral) state.delayResult = miss.length ? (hits.length ? "self_part" : "self_none") : "self_full";
+    else state.delayResult = miss.length ? "todo" : "independent";
+  }
+  const lab = {
+    independent:"开头自己想起了（间隔还没验证）",
+    self_full:"开头自报说出了（不是独立核验）（间隔还没验证）",
+    self_part:"开头自报有漏（间隔还没验证）",
+    self_none:"开头自报没说清（不记 0）（间隔还没验证）",
+    seen:"中途看过（不算自己想起）",
+    todo:"还有没想起的",
+    hint:"提示后想起",
+    fixed:"补后说回"
+  }[state.delayResult] || "这次还没测";
+  let fb;
+  if (state.delaySeen) {
+    fb = `<div class="feedback ok">标了中途看过，这次记「看过」。间隔还没验证。</div>`;
+  } else if (oral) {
+    if (!miss.length) fb = `<div class="feedback ok">你开头自报说出了上一关那句话的各部分（口头自报，不是独立核验）。（间隔还没验证）</div>`;
+    else if (hits.length) fb = `<div class="feedback retry">你开头自报想起了：${hits.join("、")}。还有没想起的部分。一时想不起来也没关系，只补那一部分。（间隔还没验证）</div>`;
+    else fb = `<div class="feedback retry">你开头自报：一个都没说清。如实记下，不写成 0 分掌握。（间隔还没验证）</div>`;
+  } else {
+    fb = miss.length
+      ? `<div class="feedback retry">你写的是「${esc(state.delayAns)}」。还有没想起的部分。一时想不起来也没关系。我们看看哪一部分还要想，只补那一部分。（间隔还没验证）</div>`
+      : `<div class="feedback ok">你开头自己想起了上一关那句话。（间隔还没验证）</div>`;
+  }
+  const recordDetail = oral
+    ? (`口头自报：${hits.length?hits.join("、"):"一个都没说清"}`)
+    : (`书写：${esc(state.delayAns)||"—"}`);
+  return `<div class="sentence">${v.p08}</div>
+  ${fb}
+  <div class="record"><b>隔次回忆</b>：${lab}　｜　${recordDetail}　｜　日期：${esc(state.delayDate)||"—"}　｜　${state.delaySeen?"☑":"☐"} 中途看过<br><span class="note">口头自报≠独立掌握。若和上一关同一天连续完成，记「同日连续，不算隔次」。</span></div>
+  <div class="chat">${miss.length ? C("只补漏的那部分","delay_patch") : C("看步骤卡","card")}</div>`;
+}
+function screenDelayPatch(){
+  const v = ver();
+  const miss = v.p08Keys.filter(k=>!delayBaseHits().includes(k));
+  const canOpen = fieldReady("delayPatch");
+  return `${covered("原句先收起")}
+  <div class="ex">漏的部分：${miss.join("、")}</div>
+  <div class="chat">${T("只补漏的那一部分，再说一次整句。")}</div>
+  ${state.ver==="g34" ? `<div class="ex">补说：先想／说</div>
+  <div class="actions"><button type="button" class="primary" data-oral-f="delayPatch">${oralReady("delayPatch")?"已想过／说过":"我已想过／说过"}</button></div>
+  <div class="note">可以说出来，不用写。</div>` : `<textarea data-f="delayPatch" placeholder="补上以后，整句是……">${esc(state.delayPatch)}</textarea>`}
+  <div class="actions"><button class="primary" id="delayPatchOpen" ${canOpen?"":"disabled"}>${state.ver==="g34"?"补说过了，打开看":"补好了，打开看"}</button></div>`;
+}
+function screenDelayPatchAfter(){
+  const v = ver();
+  const oral = oralReady("delayPatch") && state.ver==="g34";
+  const miss0 = v.p08Keys.filter(k=>!delayBaseHits().includes(k));
+  if (oral && !state.reportDelayPatch) {
+    const picked = state.delayPatchPicked || [];
+    return `<div class="ex">补漏自报：勾出你刚才补说出的部分</div>
+  <div class="chips">${miss0.map(k=>`<button type="button" class="chip ${picked.includes(k)?"on":""}" data-dppick="${k}">${k}</button>`).join("")}</div>
+  <div class="note">只记你自己报的，不算独立核验。</div>
+  <div class="actions"><button class="primary" id="confirmDelayPatchReport">${picked.length?"按我勾选继续":"补漏也没说清，确认"}</button></div>`;
+  }
+  const base = delayBaseHits();
+  const extra = oral ? (state.delayPatchPicked || []) : p08Hits(state.delayPatch);
+  const hits = [...new Set([...base, ...extra])];
+  const miss = v.p08Keys.filter(k=>!hits.includes(k));
+  if (!["independent","self_full"].includes(state.delayResult)) state.delayAfter = miss.length ? "todo" : "fixed";
+  const headLab = {seen:"中途看过", self_part:"自报有漏", self_none:"自报没说清", todo:"待补", independent:"开头想起", self_full:"开头想起"}[state.delayResult] || "待补";
+  const recordExtra = oral ? (`补漏自报：${extra.length?extra.join("、"):"没说清"}`) : (`补漏写的：${esc(state.delayPatch)||"—"}`);
+  return `<div class="sentence">${v.p08}</div>
+  <div class="feedback ${miss.length?"retry":"ok"}">${miss.length ? "还有没补上的："+miss.join("、")+"。先如实记下，下次再试。" : "补后说回了。这是补后的表现，和开头第一次分开记。"}</div>
+  <div class="record"><b>隔次回忆</b>：开头 ${headLab}　｜　补后 ${miss.length?"仍待补":"说回"}　｜　${recordExtra}</div>
+  <div class="chat">${C("看步骤卡","card")}</div>`;
+}
+function screenCard(){
+  const v = ver();
+  const shown = v.steps.slice(0, state.cardStep);
+  return `<div class="ex">步骤卡（点一下，露出下一步）</div>
+  <div class="steps">${v.steps.map((s,i)=> i < state.cardStep
+      ? `<div class="step done"><div class="n">${s[0]}</div><div class="d">${s[1]}</div></div>`
+      : `<button type="button" class="step" data-step="${i}" ${i===state.cardStep?"":"disabled"} style="text-align:left;font:inherit;cursor:pointer"><div class="n">${i===state.cardStep?"？":"·"}</div><div class="d">${i===state.cardStep?"点开这一步":"还没到"}</div></button>`).join("")}</div>
+  <div class="chat">${T("前面几关有老师带着。今天你自己按步骤卡走完一圈。")}
+  ${state.cardStep>=4 ? T(v.lookSay) : ""}
+  ${state.cardStep>=4 ? C("我自己看材料","look") : ""}</div>`;
+}
+function screenLook(){
+  return `${stepsCard(-1,0)}
+  ${itemCards()}
+  <div class="chat">${T("看清楚了，就自己盖住。")}${C("看完了，盖住（①遮）","recall")}</div>
+  ${stuckBox(0)}`;
+}
+function screenRecall(){
+  const v = ver();
+  const canOpen = fieldReady("first") && (!v.features || fieldReady("featText") || !!(state.featText&&String(state.featText).trim()));
+  // g34 有 features 时 feat 也口头；gz 才有 features。g34 features=false
+  const openOk = state.ver==="g34" ? fieldReady("first") : !!(state.first&&state.first.trim());
+  return `${stepsCard(1,1)}
+  ${covered("已盖住")}
+  <div class="ex">② 答：在「第一次」格写下你记得的${v.features?"，每项再说一个特征":""}</div>
+  ${state.ver==="g34" ? `<div class="ex">第一次：盖住后先想／说</div>
+  <div class="actions"><button type="button" class="primary" data-oral-f="first">${oralReady("first")?"已想过／说过":"我已想过／说过"}</button></div>
+  <div class="note">可以说出来，不用写。打开核对前不给答案名单。</div>` : `<textarea data-f="first" placeholder="第一次：我记得……">${esc(state.first)}</textarea>`}
+  ${v.features ? `<div class="note">给想起的每一项说一个特征。不用术语也可以。</div>
+    ${state.ver==="g34" ? `<div class="ex">特征：先口头说</div>
+  <div class="actions"><button type="button" class="primary" data-oral-f="featText">${oralReady("featText")?"已想过／说过":"我已想过／说过"}</button></div>
+  <div class="note">可以说出来，不用写。</div>` : `<textarea data-f="featText" placeholder="我说出的特征：……">${esc(state.featText)}</textarea>`}` : ""}
+  <div class="note">第一次的答案先留下来，后面补的另记。</div>
+  <div class="actions"><button class="primary" id="firstOpen" ${openOk?"":"disabled"}>${state.ver==="g34"?"说好了，打开核对（③对）":"写好了，打开核对（③对）"}</button></div>
+  ${stuckBox(1)}`;
+}
+function screenCheck(){
+  const v = ver();
+  const oral = oralReady("first") && state.ver==="g34";
+  if (oral && !state.reportFirst) {
+    const picked = state.firstPicked || [];
+    return `${stepsCard(2,2)}
+  <div class="chat">${T("材料已打开。你刚才口头说了哪些？先勾选自报，不自动算独立掌握。")}</div>
+  <div class="ex">第一次自报：勾出刚才说出的</div>
+  <div class="chips">${v.items.map(n=>`<button type="button" class="chip ${picked.includes(n)?"on":""}" data-fpick="${n}">${n}</button>`).join("")}</div>
+  <div class="note">这是打开核对后的自报：勾出你刚才说出的。自报结果单独记，不是独立掌握证明。</div>
+  <div class="actions"><button class="primary" id="confirmFirstReport">${picked.length?"按我勾选继续":"一个都没说清，确认"}</button></div>
+  ${stuckBox(3)}`;
+  }
+  const hits = oral ? (state.firstPicked || []) : hitsOf(state.first, v.items);
+  state.firstHits = hits;
+  const miss = v.items.filter(n=>!hits.includes(n));
+  const featMissing = v.features && !(oralReady("featText") || String(state.featText||"").trim());
+  if (!state.firstResult) {
+    if (oral) state.firstResult = (miss.length===0 && !featMissing) ? "self_full" : (hits.length ? "self_part" : "self_none");
+    else state.firstResult = (miss.length===0 && !featMissing) ? "independent" : "part";
+  }
+  const allOk = miss.length===0 && !featMissing;
+  const recordFirst = oral
+    ? (`口头自报：${hits.length?hits.join("、"):"一个都没说清"}`)
+    : esc(state.first);
+  const fb = allOk
+    ? (oral ? `第一次自报全想起了：${hits.length}／${v.items.length}（自报，非独立核验）。` : `第一次就全想起来了：${hits.length}／${v.items.length}。`)
+    : (oral
+      ? `第一次自报想起 ${hits.length}／${v.items.length}。${miss.length?"漏的已画圈："+miss.join("、")+"。":""}${featMissing?" 还没说特征。":""}自报≠独立掌握。`
+      : `第一次想起 ${hits.length}／${v.items.length}。${miss.length?"漏的已画圈："+miss.join("、")+"。":""}${featMissing?" 还没写特征：给每项说一个特征。":""}`);
+  return `${stepsCard(2,2)}
+  ${itemCards({marks:true, miss})}
+  <div class="record"><b>第一次</b>：${recordFirst}
+    ${v.features ? "<br><b>我说出的特征</b>：" + (esc(state.featText)|| (oralReady("featText")?"（口头自报）":"—")) : ""}</div>
+  <div class="feedback ${allOk?"ok":"retry"}">${fb}</div>
+  ${v.markMix ? `<div class="note">有没有混的？点一下标 △（只标你自己觉得混的）</div><div class="chips">${v.items.map(n=>`<button type="button" class="chip ${state.mixMarks[n]?"on":""}" data-mix="${n}">${n}</button>`).join("")}</div>` : ""}
+  <div class="chat">${T(allOk ? "你自己按步骤卡走到了核对。" : "漏的画圈，再盖住，只补漏的。")}
+  ${allOk ? C(v.compare?"比一比":"记小成功","afterCheck") : C("再盖住，补漏的（④补）","patch")}</div>
+  ${stuckBox(3)}`;
+}
+function screenPatch(){
+  const v = ver();
+  const miss = v.items.filter(n=>!(state.firstHits||[]).includes(n));
+  const canOpen = fieldReady("patchAns");
+  return `${stepsCard(3,3)}
+  ${covered("再盖住")}
+  <div class="ex">④ 补：只补刚才漏掉的</div>
+  ${state.ver==="g34" ? `<div class="ex">补漏：先想／说</div>
+  <div class="actions"><button type="button" class="primary" data-oral-f="patchAns">${oralReady("patchAns")?"已想过／说过":"我已想过／说过"}</button></div>
+  <div class="note">可以说出来，不用写。</div>` : `<textarea data-f="patchAns" placeholder="补：我再想起……">${esc(state.patchAns)}</textarea>`}
+  <div class="actions"><button class="primary" id="patchOpen" ${canOpen?"":"disabled"}>${state.ver==="g34"?"补说过了，打开看":"补好了，打开看"}</button></div>
+  ${stuckBox(3)}`;
+}
+function screenPatchCheck(){
+  const v = ver();
+  const oral = oralReady("patchAns") && state.ver==="g34";
+  const miss0 = v.items.filter(n=>!(state.firstHits||[]).includes(n));
+  if (oral && !state.reportPatch) {
+    const picked = state.patchPicked || [];
+    return `<div class="ex">补漏自报：勾出你刚才补说出的</div>
+  <div class="chips">${miss0.map(n=>`<button type="button" class="chip ${picked.includes(n)?"on":""}" data-ppick="${n}">${n}</button>`).join("")}</div>
+  <div class="note">只记你自己报的，不算独立核验。</div>
+  <div class="actions"><button class="primary" id="confirmPatchReport">${picked.length?"按我勾选继续":"补漏也没说清，确认"}</button></div>`;
+  }
+  const all = oral
+    ? [...new Set([...(state.firstHits||[]), ...(state.patchPicked||[])])]
+    : hitsOf(state.first + " " + state.patchAns, v.items);
+  state.patchHits = all;
+  const miss = v.items.filter(n=>!all.includes(n));
+  state.patchResult = miss.length ? "still" : "fixed";
+  const recFirst = oral ? (`口头自报 ${state.firstHits.length}／${v.items.length}`) : (`${esc(state.first)}（${state.firstHits.length}／${v.items.length}）`);
+  const recPatch = oral ? (`口头自报：${(state.patchPicked||[]).length?(state.patchPicked||[]).join("、"):"没说清"}`) : esc(state.patchAns);
+  return `${itemCards({marks:true, miss})}
+  <div class="record"><b>第一次</b>：${recFirst}<br><b>补</b>：${recPatch}<br>补后合计：${all.length}／${v.items.length}</div>
+  <div class="feedback ${miss.length?"retry":"ok"}">${miss.length ? "还漏："+miss.join("、")+"。如实记下，下次再试。" : "补后都想起来了。补后的表现和第一次分开记。"}</div>
+  <div class="chat">${C(v.compare?"比一比":"记小成功","afterCheck")}</div>`;
+}
+function screenCompare(){
+  return `<div class="chat">${T("隔次回忆和当堂回忆比，你发现了什么？")}</div>
+  ${state.ver==="g34" ? `<div class="ex">比较：口头说发现即可</div>
+  <div class="actions"><button type="button" class="primary" data-oral-f="compareText">${oralReady("compareText")?"已想过／说过":"我已想过／说过"}</button></div>
+  <div class="note">可以说出来，不用写。</div>` : `<textarea data-f="compareText" placeholder="隔次回忆和当堂回忆比，我发现……">${esc(state.compareText)}</textarea>`}
+  <div class="actions"><button class="primary" id="toApply" ${fieldReady("compareText")?"":"disabled"}>${state.ver==="g34"?"说好了":"写好了"}</button></div>`;
+}
+function screenApply(){
+  const v = ver();
+  const d = {
+    independent:"☑ 开头自己想起了（间隔还没验证）",
+    self_full:"☑ 开头自报说出了（不是独立核验）（间隔还没验证）",
+    self_part:"☑ 开头自报有漏（间隔还没验证）",
+    self_none:"☑ 开头自报没说清（不记 0）（间隔还没验证）",
+    hint:"☑ 提示后想起",
+    todo:"☑ 还有没想起的",
+    seen:"☑ 中途看过",
+    fixed:"☑ 补后说回"
+  }[state.delayResult] || "这次还没测";
+  const dd = state.delayAfter ? `　补后：${state.delayAfter==="fixed"?"说回":"仍待补"}` : "";
+  const firstLab = {self_full:"自报全想起", self_part:"自报有漏", self_none:"自报没说清", independent:"第一次全对", part:"第一次有漏"}[state.firstResult] || "第一次";
+  return `<div class="record"><b>我的小成功记录</b><br>
+    开头回想上一关句子：${d}${dd}<br>
+    当堂自己走完：☑（${firstLab} ${state.firstHits.length}／${v.items.length}${state.patchResult ? "，补后 "+state.patchHits.length+"／"+v.items.length : ""}）<br>
+    <span class="note">这 10 分只表示做完这一关，不表示已经验证隔次掌握。口头自报≠独立掌握。线上还没法确认是不是隔了一段时间。</span></div>
+  <div class="chat">${T("你按步骤卡自己走了一圈，开头也先试着回想了上一关那句话。回想起多少，都是你这一次的真实情况，我们如实记下来。")}
+  ${C("记好了","end")}</div>`;
+}
+function screenEnd(){
+  return `<div class="xp"><div class="badge">＋10</div><div><div>做完了「自己走一圈」</div><div class="note">＋10 只表示做完，不表示独立掌握。</div></div></div>
+  <div class="chat">${T(ver().endBridge)}</div>
+  <div class="actions"><button class="ghost" id="again">再走一次</button></div>`;
+}
+
+/* ---------- render ---------- */
+const phone = document.getElementById("phone");
+function renderVersions(){
+  const box = document.getElementById("versions");
+  box.innerHTML = Object.keys(VERSIONS).map(k=>`<button class="${state.ver===k?"on":""}" data-ver="${k}">${VERSIONS[k].label}</button>`).join("");
+  box.querySelectorAll("[data-ver]").forEach(b=>b.onclick=()=>{ state.ver=b.dataset.ver; Object.assign(state,fresh()); state.screen="start"; state.delayPatchAfter=false; render(); });
+}
+function sync(){
+  phone.querySelectorAll("[data-f]").forEach(el=>{ const f=el.dataset.f; state[f] = el.type==="checkbox" ? el.checked : el.value; });
+  phone.querySelectorAll("[data-feat]").forEach(el=>{ state.feats[el.dataset.feat]=el.value; });
+}
+function go(s){ sync(); state.screen=s; state.stuckOpen=false; render(); }
+function renderPhone(){
+  let body="";
+  switch(state.screen){
+    case "start": body=screenStart(); break;
+    case "delay": body=screenDelay(); break;
+    case "delay_check": body= state.delayPatchAfter ? screenDelayPatchAfter() : screenDelayCheck(); break;
+    case "delay_patch": body=screenDelayPatch(); break;
+    case "card": body=screenCard(); break;
+    case "look": body=screenLook(); break;
+    case "recall": body=screenRecall(); break;
+    case "check": body=screenCheck(); break;
+    case "patch": body=screenPatch(); break;
+    case "patch_check": body=screenPatchCheck(); break;
+    case "compare": body=screenCompare(); break;
+    case "apply": body=screenApply(); break;
+    case "end": body=screenEnd(); break;
+  }
+  phone.innerHTML = `<div class="top"><span>线索起步站</span><span>${STEP_NAME[state.screen]||""}</span></div>
+    <div class="progress"><i style="width:${pct()}%"></i></div><div class="screen">${body}</div>`;
+  bind();
+}
+function bind(){
+  phone.querySelectorAll("[data-go]").forEach(b=>b.onclick=()=>{
+    const g=b.dataset.go;
+    if (g==="afterCheck") { go(ver().compare ? "compare" : "apply"); return; }
+    if (g==="delay_patch") { state.delayPatchAfter=false; }
+    go(g);
+  });
+  phone.querySelectorAll("[data-oral-f]").forEach(b=>b.onclick=()=>{
+    state.oralFlag=state.oralFlag||{};
+    state.oralFlag[b.dataset.oralF]=true;
+    // 不把「（口头）」写入作答字段，避免被 hitsOf / p08Hits 判成全漏
+    if (state[b.dataset.oralF] === "（口头）") state[b.dataset.oralF] = "";
+    render();
+  });
+  phone.querySelectorAll("[data-step]").forEach(b=>b.onclick=()=>{ const i=+b.dataset.step; if(i===state.cardStep){ state.cardStep++; render(); } });
+  phone.querySelectorAll("[data-mix]").forEach(b=>b.onclick=()=>{ const n=b.dataset.mix; state.mixMarks[n]=!state.mixMarks[n]; render(); });
+  const togglePick = (arrName, key) => {
+    const arr = state[arrName] || [];
+    const i = arr.indexOf(key);
+    if (i>=0) arr.splice(i,1); else arr.push(key);
+    state[arrName] = arr;
+    render();
+  };
+  phone.querySelectorAll("[data-dpick]").forEach(b=>b.onclick=()=>togglePick("delayPicked", b.dataset.dpick));
+  phone.querySelectorAll("[data-dppick]").forEach(b=>b.onclick=()=>togglePick("delayPatchPicked", b.dataset.dppick));
+  phone.querySelectorAll("[data-fpick]").forEach(b=>b.onclick=()=>togglePick("firstPicked", b.dataset.fpick));
+  phone.querySelectorAll("[data-ppick]").forEach(b=>b.onclick=()=>togglePick("patchPicked", b.dataset.ppick));
+  const cDR=phone.querySelector("#confirmDelayReport"); if(cDR) cDR.onclick=()=>{ state.reportDelay=true; state.delayResult=""; render(); };
+  const cDPR=phone.querySelector("#confirmDelayPatchReport"); if(cDPR) cDPR.onclick=()=>{ state.reportDelayPatch=true; render(); };
+  const cFR=phone.querySelector("#confirmFirstReport"); if(cFR) cFR.onclick=()=>{ state.reportFirst=true; state.firstResult=""; render(); };
+  const cPR=phone.querySelector("#confirmPatchReport"); if(cPR) cPR.onclick=()=>{ state.reportPatch=true; render(); };
+  const sb=phone.querySelector("#stuckBtn"); if(sb) sb.onclick=()=>{ sync(); state.stuckOpen=!state.stuckOpen; if(state.stuckOpen) state.stuckUsed=true; render(); };
+  const dO=phone.querySelector("#delayOpen"); if(dO) dO.onclick=()=>{ sync(); if(fieldReady("delayAns")&&state.delayDate){ state.delayPatchAfter=false; state.reportDelay=false; state.screen="delay_check"; render(); } };
+  const dP=phone.querySelector("#delayPatchOpen"); if(dP) dP.onclick=()=>{ sync(); if(fieldReady("delayPatch")){ state.delayPatchAfter=true; state.reportDelayPatch=false; state.screen="delay_check"; render(); } };
+  const fO=phone.querySelector("#firstOpen"); if(fO) fO.onclick=()=>{ sync(); if(fieldReady("first")){ state.reportFirst=false; go("check"); } };
+  const pO=phone.querySelector("#patchOpen"); if(pO) pO.onclick=()=>{ sync(); if(fieldReady("patchAns")){ state.reportPatch=false; go("patch_check"); } };
+  const tA=phone.querySelector("#toApply"); if(tA) tA.onclick=()=>{ sync(); if(fieldReady("compareText")||state.compareText.trim()) go("apply"); };
+  const again=phone.querySelector("#again"); if(again) again.onclick=()=>{ Object.assign(state,fresh()); state.delayPatchAfter=false; state.screen="start"; render(); };
+  const upd=()=>{ sync();
+    const a=phone.querySelector("#delayOpen"); if(a) a.disabled=!(fieldReady("delayAns")&&state.delayDate);
+    const b=phone.querySelector("#delayPatchOpen"); if(b) b.disabled=!fieldReady("delayPatch");
+    const c=phone.querySelector("#firstOpen"); if(c) c.disabled=!fieldReady("first");
+    const d=phone.querySelector("#patchOpen"); if(d) d.disabled=!fieldReady("patchAns");
+    const e=phone.querySelector("#toApply"); if(e) e.disabled=!(fieldReady("compareText")||!!(state.compareText&&state.compareText.trim()));
+  };
+  phone.querySelectorAll("input,textarea").forEach(el=>{ el.oninput=upd; el.onchange=upd; });
+}
+function render(){ renderVersions(); renderPhone(); }
+state.delayPatchAfter=false;
+const q=new URLSearchParams(location.search);
+if(q.get("ver")&&VERSIONS[q.get("ver")]) state.ver=q.get("ver");
+if(q.get("screen")&&SCREENS.includes(q.get("screen"))) state.screen=q.get("screen");
+render();
+</script>
+<section class="review" style="padding-bottom:40px">
+  <h2 style="font-size:18px;color:#204A38">审核说明（候选样板 · 未试教）</h2>
+  <p><strong>已确认标题：</strong>自己走一圈｜隔了一会儿，先自己想。</p>
+  <p><strong>三版真切换：</strong>隔次回忆句与当堂新组都按现行教案分开；五六步骤卡③写明漏标○、混标△，核对后可自己标△；初中加每项一个特征、核对后可标混，结束前写「隔次回忆和当堂回忆比，我发现……」。</p>
+  <p><strong>闭环：</strong>启动（隔次回忆 P08 句，答案隐藏）→ 观看（步骤卡逐步点开）→ 建立（自己看新组）→ 回忆（盖住写第一次）→ 练习（打开核对、漏的画圈、再盖住只补漏的）→ 应用（小成功记录）→ 衔接 P10。</p>
+  <p><strong>遮挡：</strong>盖住处遮罩下不渲染任何对象图或名字。</p>
+  <p><strong>反馈：</strong>隔次回忆记 独立／待补／中途看过，补后另记；当堂第一次与补后分开记。补后想起来不算第一次独立。</p>
+  <p><strong>缺口：</strong>线上样板无法知道孩子是否与 P08 同一天连续完成，需老师按日期判断「同日连续，不算隔次」；线上无法识别「没盖住就写」，纸页规则「标提示后」需老师记录；正式配图待制作；真实试教尚未开展。不做视频。</p>
+  <p>依据现行教案文首（2026-12-09）：开头不看任何材料，先隔次回忆 P08 那句话并写日期；再自己按步骤卡「遮—答—对—补」走完一圈，老师不示范内容和答案；卡住时：看步骤卡下一步 → 是漏、混还是没懂 → 只补那一处。隔次回忆句：三四「小猫跳上了桌子。」／五六「一只白鸽子落在屋顶上。」／初中「清晨的湖面上漂着一片落叶。」。当堂新组：三四 勺子、碗、筷子、盘子｜五六 钢琴、小提琴、鼓、笛子、吉他｜初中 三角形、圆形、正方形、梯形、菱形（每项说一个特征）。配图均为示意，非正式配图。不做视频。</p>
+  <p>依据：现行教案 <code>/workspace/edu/trial-rd-p/p-trust-motivation/after3b/P09.txt</code> 文首；旧脚本 <code>week2/P09_自己走完一圈_遮答对补.md</code> 只作历史对照。</p>
+<p><strong>三四口头修正（北京时间 2026-12-11）</strong>：主路径先想／说，不强制大量打字。隔次仍靠手填日期＝缺口，不是系统已验证间隔。未试教。历史版未覆盖。</p>
+</section>
+</body>
+</html>
+<section class="review" style="padding:18px;max-width:920px;margin:0 auto;font-size:14px;line-height:1.6;color:#3d463f"><p><b>追加｜t84u 最低可用｜隔次不伪造＋三四文案（只在手机外）</b>：1）小成功／隔次记录不再写「☑ 独立」式隔次掌握；改为「开头自己想起了（间隔还没验证）」或「这次还没测」。2）三四年级启动句「先自己写」改为「先自己想一想，可以说出来」，与「可以说出来，不用写」一致。3）补漏屏去掉「不提前列出名称作答卷」与「漏了 N 项」提前数量。4）＋10 说明强调只表示做完、不表示隔次已验证。字段 delayResult 仍用 independent／todo／seen 内部值。候选，内部自测，未试教。</p></section>
+<section class="review" style="padding:18px;max-width:920px;margin:0 auto;font-size:14px;line-height:1.6;color:#3d463f"><p><b>追加｜t84u 最低可用｜修复口头按钮绑定（程序）</b>：bind() 里 data-oral-f 误嵌在 data-go 的 onclick 内，导致「我已想过／说过」点击无效、三四年级无法打开核对。已把 oral 绑定移出独立注册。打开按钮文案在三四年级改为「说好了／补说过了」。日期仍需填写（非中文打字）。候选，内部自测，未试教。</p></section>
+
+<section class="review" style="padding:18px;max-width:920px;margin:0 auto;font-size:14px;line-height:1.6;color:#3d463f"><p><b>追加｜t84u｜三四口头自报核对（程序）</b>：1）口头按钮不再写入「（口头）」占位，避免 p08Hits／hitsOf 判全漏并反馈「你写的是（口头）」。2）打开核对后先勾选自报（隔次关键词／当堂物品／补漏），打开前不露答案名单。3）自报记 self_full／self_part／self_none，不升格独立掌握，未报告不记 0。4）反馈改为「你开头自己想起了…（间隔还没验证）」，去掉「隔了一会儿」已验证措辞。5）五六／初中书写路径保留。候选，内部自测，未试教。不覆盖旧文件。</p></section>
+<section class="review" style="padding:18px;max-width:920px;margin:0 auto;font-size:14px;line-height:1.6;color:#3d463f"><p><b>追加｜t84u｜三四口头自报文案（孩子画面）</b>：自报勾选屏去掉「（口头）」与「打开核对前没有答案名单」，改为「这是打开核对后的自报…只记自报」；补漏自报去掉「口头占位」；自报全勾后反馈／记录／小成功记录标明口头自报、不是独立核验，保留间隔还没验证。另存，不覆盖 59ab87fa。内部自测，未试教。</p></section>

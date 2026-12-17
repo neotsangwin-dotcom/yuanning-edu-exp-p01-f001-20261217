@@ -1,0 +1,1167 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>P02 课程样板｜我选这一招</title>
+<style>
+  :root {
+    --bg: #F7F6F0;
+    --ink: #252525;
+    --green: #2F6B4F;
+    --green-d: #204A38;
+    --sprout: #E8F1EA;
+    --gold: #E6A23C;
+    --card: #fffdf8;
+    --line: #e4e0d4;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: "PingFang SC", "Noto Sans SC", "Microsoft YaHei", sans-serif;
+    background: #e7e4da;
+    color: var(--ink);
+  }
+  .review {
+    max-width: 980px;
+    margin: 0 auto;
+    padding: 16px 16px 8px;
+    font-size: 14px;
+    color: #3d463f;
+  }
+  .review strong { color: var(--green-d); }
+  .versions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
+  .versions button, .ghost, .primary, .choice, .chip, .mark {
+    font: inherit;
+    cursor: pointer;
+    border-radius: 999px;
+    border: 1.5px solid var(--green);
+    background: white;
+    color: var(--green-d);
+    padding: 8px 14px;
+  }
+  .versions button.on { background: var(--green); color: white; }
+  .stage-wrap {
+    display: flex;
+    justify-content: center;
+    padding: 8px 12px 28px;
+  }
+  .phone {
+    width: 390px;
+    min-height: 0;
+    height: auto;
+    background: var(--bg);
+    border-radius: 28px;
+    border: 1px solid #d9d3c4;
+    box-shadow: 0 12px 40px rgba(32,74,56,.12);
+    overflow: visible;
+    display: flex;
+    flex-direction: column;
+  }
+  .top {
+    padding: 16px 18px 8px;
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    color: var(--green-d);
+  }
+  .top .k { font-size: 13px; letter-spacing: .04em; }
+  .top .stepname { font-size: 13px; }
+  .progress {
+    height: 6px;
+    margin: 0 18px 8px;
+    background: #e6e1d4;
+    border-radius: 99px;
+    overflow: hidden;
+  }
+  .progress > i { display: block; height: 100%; background: var(--green); width: 10%; transition: width .2s; }
+  .screen { padding: 8px 18px 18px; flex: 1; display: flex; flex-direction: column; }
+  .node-title { margin: 4px 0 8px; }
+  .node-title h1 { font-size: 28px; margin: 0; color: var(--green-d); }
+  .node-title .sub { font-size: 16px; color: #5c655e; margin-top: 2px; }
+  h1 { font-size: 26px; line-height: 1.35; margin: 8px 0 6px; font-weight: 700; }
+  .sub { font-size: 16px; color: #5c655e; margin: 0 0 10px; }
+  p { font-size: 17px; line-height: 1.55; margin: 8px 0; }
+  .actions { margin-top: 12px; display: flex; flex-direction: column; gap: 8px; padding-top: 4px; }
+  .primary { background: var(--green); color: white; border-color: var(--green); font-size: 18px; padding: 12px 16px; }
+  .primary:disabled { opacity: .4; cursor: default; }
+  .ghost { font-size: 16px; }
+  .choice { margin: 4px 0; width: 100%; text-align: left; }
+  .choice.on { background: var(--green); color: white; }
+  .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .mini {
+    background: white;
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 10px;
+    text-align: center;
+    font-size: 14px;
+  }
+  .mini .num { font-size: 28px; font-weight: 700; color: var(--green-d); margin: 6px 0; }
+  .feedback {
+    border-radius: 16px;
+    padding: 12px 14px;
+    font-size: 16px;
+    line-height: 1.5;
+    margin-top: 8px;
+  }
+  .ok { background: #e7f3ea; }
+  .soft { background: #fff6e4; }
+  .xp {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background: #fff8ea;
+    border: 1.5px solid var(--gold);
+    border-radius: 16px;
+    padding: 12px 14px;
+    margin: 10px 0;
+  }
+  .xp .badge {
+    background: var(--gold);
+    color: #3a2a08;
+    font-weight: 700;
+    border-radius: 12px;
+    padding: 8px 10px;
+    font-size: 18px;
+    white-space: nowrap;
+  }
+  .note { font-size: 13px; color: #5c655e; margin-top: 6px; }
+  .chat { display: flex; flex-direction: column; gap: 12px; margin: 6px 0 4px; }
+  .msg { display: flex; gap: 8px; align-items: flex-end; }
+  .msg.me { flex-direction: row-reverse; }
+  .who {
+    flex: 0 0 40px; width: 40px; height: 40px; border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 12px; font-weight: 700; color: white; line-height: 1.1; text-align: center;
+  }
+  .who.t { background: var(--green); }
+  .who.c { background: #c4a46a; }
+  .bubble {
+    max-width: 84%;
+    padding: 10px 12px;
+    border-radius: 14px;
+    font-size: 18px;
+    line-height: 1.45;
+    background: white;
+    border: 1px solid var(--line);
+  }
+  .msg.teacher .bubble { border-bottom-left-radius: 4px; }
+  .msg.me .bubble {
+    background: #dff0e4;
+    border-color: #b7d4c2;
+    border-bottom-right-radius: 4px;
+    color: var(--green-d);
+    cursor: pointer;
+    font: inherit;
+    font-size: 18px;
+    text-align: left;
+  }
+  .cover-panel {
+    position: absolute;
+    inset: 0;
+    background: repeating-linear-gradient(-45deg, #2F6B4F, #2F6B4F 12px, #204A38 12px, #204A38 24px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    font-size: 20px;
+    font-weight: 700;
+    letter-spacing: .06em;
+  }
+  .cover-label {
+    position: absolute;
+    top: 10px; left: 10px;
+    background: var(--green);
+    color: white;
+    font-size: 13px;
+    border-radius: 999px;
+    padding: 3px 8px;
+    z-index: 2;
+  }
+  .board {
+    flex: 1 1 auto;
+    min-height: 220px;
+    background: white;
+    border: 1px solid var(--line);
+    border-radius: 20px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 8px 0;
+    position: relative;
+    overflow: hidden;
+  }
+  .board.slim { flex: 0 0 72px; min-height: 72px; }
+  .board.mid { flex: 1 1 auto; min-height: 140px; flex-direction: column; }
+  .cap { position: absolute; top: 8px; left: 12px; font-size: 13px; color: #204A38; font-weight: 700; z-index: 1; }
+  .stack-boards { display: flex; flex-direction: column; gap: 8px; flex: 1 1 auto; margin: 8px 0; }
+  .digits {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-content: center;
+    gap: 8px;
+    padding: 16px 10px;
+    width: 100%;
+  }
+  .digit {
+    width: 42px;
+    height: 54px;
+    border-radius: 10px;
+    background: white;
+    border: 1.5px solid #d9d3c4;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 28px;
+    font-weight: 700;
+    color: #204A38;
+  }
+  .digit.ok { background: #e7f3ea; border-color: #2F6B4F; }
+  .digit.bad { background: #fdecea; border-color: #c46b5a; color: #8a3b2e; }
+  /* 复检修正 2026-12-11：核对后漏位画圈；补漏时对的先留着 */
+  .digit.miss-circle { outline: 3px solid #E6A23C; outline-offset: 2px; border-radius: 10px; position: relative; }
+  .digit.miss-circle::after { content: "○"; position: absolute; top: -14px; right: -6px; font-size: 14px; color: #E6A23C; font-weight: 700; }
+  .pi-card.miss-card { outline: 3px solid #E6A23C; outline-offset: 2px; }
+  .pi-card .miss-o { position: absolute; top: 2px; right: 6px; color: #E6A23C; font-weight: 700; font-size: 16px; }
+  .pi-card { position: relative; }
+  .digit.locked-ok { background: #e7f3ea; border-color: #2F6B4F; }
+  .patch-kept { font-size: 13px; color: #5c655e; }
+  .digit.empty { color: #c8c2b4; }
+  .digit.locked {
+    background: #eef2ef;
+    border-color: #a8b5ad;
+    color: #204A38;
+  }
+  .keypad {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    margin-top: 8px;
+  }
+  .keypad button {
+    font-size: 18px;
+    font-weight: 700;
+    padding: 7px 0;
+    border-radius: 14px;
+  }
+  .digits.flat {
+    display: grid;
+    grid-template-columns: repeat(4, 72px);
+    gap: 12px;
+    justify-content: center;
+    width: 100%;
+  }
+  .board > .digits { width: 100%; height: 100%; box-sizing: border-box; }
+  .board .digits.flat {
+    grid-template-columns: repeat(4, 1fr);
+    grid-template-rows: repeat(3, 1fr);
+    align-content: stretch;
+    padding: 28px 22px;
+    gap: 14px;
+  }
+  .board .digits.flat .digit {
+    width: auto;
+    height: auto;
+    min-height: 72px;
+    font-size: 46px;
+  }
+  .cover-slots .digit { width: 52px !important; height: 60px !important; font-size: 28px !important; }
+  .cover-slots.digits.flat, .cover-slots .digits.flat {
+    grid-template-columns: repeat(4, 52px) !important;
+    gap: 6px !important;
+  }
+  .digits.pairs {
+    display: grid;
+    grid-template-columns: repeat(3, auto);
+    gap: 10px 12px;
+    justify-content: center;
+    padding: 16px 12px;
+  }
+  .digits.pairs .chunk {
+    display: grid;
+    grid-template-columns: repeat(2, 52px);
+    gap: 6px;
+    margin: 0;
+    padding: 6px;
+    border: 2px solid #2F6B4F;
+    background: #e7f0ea;
+    border-radius: 14px;
+  }
+  .digits.pairs.cover-slots {
+    width: 100%;
+    box-sizing: border-box;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .digits.pairs.cover-slots .chunk {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    width: 100%;
+  }
+  .digits.pairs.cover-slots .digit {
+    width: auto !important;
+    height: 52px !important;
+    font-size: 26px !important;
+  }
+  .stack-boards .digit, .board.mid .digit { width: 40px; height: 48px; font-size: 24px; }
+  .stack-boards .digits.flat { grid-template-columns: repeat(6, 40px); gap: 6px; }
+  .pi-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    width: 100%;
+    padding: 18px 14px 14px;
+    box-sizing: border-box;
+    align-content: start;
+    height: auto;
+  }
+  .pi-card {
+    background: #fffdf8;
+    border: 2px solid #2F6B4F;
+    border-radius: 16px;
+    padding: 8px 4px;
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+  .pi-card .pairnums { display: flex; justify-content: center; gap: 4px; }
+  .pi-card .digit {
+    width: 36px !important;
+    height: 44px !important;
+    min-height: 44px !important;
+    font-size: 26px !important;
+  }
+  .pi-card .pic {
+    height: 46px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-top: 4px;
+  }
+  .pi-card .pic svg { width: 42px; height: 42px; }
+  .pi-card .imgname {
+    margin-top: 2px;
+    font-size: 16px;
+    font-weight: 700;
+    color: #204A38;
+  }
+  .board:has(.pi-grid) { align-items: stretch; }
+  .board.mid .pi-grid { padding-top: 36px; }
+  .answer-rows { display: flex; flex-direction: column; gap: 8px; margin: 6px 0; }
+  .row-block {
+    background: white;
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 8px 10px 10px;
+  }
+  .row-block .row-label {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--green-d);
+    margin-bottom: 6px;
+  }
+  .row-block.locked-row {
+    background: #eef2ef;
+    border-color: #b7c4bc;
+  }
+  .row-block.locked-row .row-label span.locktag {
+    background: #a8b5ad;
+    color: white;
+    font-size: 11px;
+    border-radius: 999px;
+    padding: 2px 8px;
+    font-weight: 700;
+  }
+  .row-block.after-row {
+    border-color: var(--green);
+    background: #f7fbf8;
+  }
+  .row-block .digits { padding: 4px 0; }
+  .record {
+    background: white;
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    padding: 12px 14px;
+    font-size: 15px;
+    line-height: 1.55;
+    margin: 8px 0;
+  }
+  .record b { color: var(--green-d); }
+  .method-pick {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin: 10px 0;
+  }
+  .method-pick .choice {
+    padding: 14px 16px;
+    font-size: 17px;
+    border-radius: 16px;
+  }
+  .method-pick .choice small {
+    display: block;
+    margin-top: 4px;
+    font-size: 13px;
+    opacity: .85;
+    font-weight: 400;
+  }
+
+  .board.answer-compact { flex: 0 0 auto; min-height: 0; }
+  .board.answer-compact .digits.flat {
+    grid-template-columns: repeat(6, 1fr);
+    grid-template-rows: repeat(2, 1fr);
+    padding: 14px 12px;
+    gap: 8px;
+  }
+  .board.answer-compact .digits.flat .digit {
+    min-height: 44px;
+    font-size: 26px;
+  }
+  .board.answer-compact .pi-grid {
+    padding: 10px 8px;
+    gap: 6px;
+  }
+  .board.answer-compact .pi-card { padding: 4px 2px; }
+  .board.answer-compact .pi-card .digit {
+    width: 28px !important;
+    height: 34px !important;
+    min-height: 34px !important;
+    font-size: 18px !important;
+  }
+  .board.answer-compact .pi-card .pic { height: 32px; margin-top: 2px; }
+  .board.answer-compact .pi-card .pic svg { width: 28px; height: 28px; }
+  .board.answer-compact .pi-card .imgname { font-size: 13px; }
+  .row-block .digits.flat.cover-slots { gap: 4px !important; }
+  .row-block .cover-slots .digit {
+    width: 44px !important;
+    height: 48px !important;
+    font-size: 22px !important;
+  }
+  .row-block .digits.pairs.cover-slots { gap: 6px 8px; padding: 4px 0; }
+  .row-block .digits.pairs.cover-slots .digit {
+    height: 44px !important;
+    font-size: 22px !important;
+  }
+  .hint-board {
+    background: white;
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    padding: 12px;
+    margin: 8px 0 4px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+  .hint-board .hb {
+    background: var(--sprout);
+    border-radius: 12px;
+    padding: 10px;
+    font-size: 14px;
+    line-height: 1.4;
+    color: var(--green-d);
+  }
+  .hint-board .hb b { display: block; font-size: 15px; margin-bottom: 4px; }
+
+
+  button.bubble { appearance: none; -webkit-appearance: none; }
+  .board.gate { flex: 0 0 220px; min-height: 220px; }
+</style>
+</head>
+<body>
+  <div class="review">
+    <div><strong>给元宁看的课程样板（候选）</strong>　P02｜我选这一招　·　可操作内容样板，不是现网，也没有改总表或教案。</div>
+    <div>上面三个按钮切换年级。三版都是 12 个数字，内容相同。孩子只看下面手机里的画面。</div>
+    <div class="versions" id="versions"></div>
+  </div>
+  <div class="stage-wrap">
+    <div class="phone" id="phone"></div>
+  </div>
+
+<script>
+const VERSIONS = {
+  g34: { label: "三四年级", total: 12 },
+  g56: { label: "五六年级", total: 12 },
+  gz:  { label: "初中", total: 12 }
+};
+
+// 办法一：平铺数字（第 37–48 位），不配图像
+const PI_M1 = "197169399375";
+// 办法二：带图像（第 25–36 位），书中第七至九组图像名
+const PI_M2 = "383279502884";
+const PI_M2_IMAGES = [
+  { pair: "38", name: "妇女" },
+  { pair: "32", name: "扇儿" },
+  { pair: "79", name: "气球" },
+  { pair: "50", name: "五环" },
+  { pair: "28", name: "恶霸" },
+  { pair: "84", name: "巴士" }
+];
+
+const SCREENS_BASE = [
+  "start",
+  "r1_look", "r1_cover", "r1_check",
+  "r2_gate", "r2_look", "r2_cover", "r2_check",
+  "compare", "end"
+];
+
+const STEP_NAME = {
+  start: "启动｜自己选",
+  r1_look: "建立｜第一轮看",
+  r1_cover: "练习｜第一次",
+  r1_check: "练习｜核对",
+  r2_gate: "回忆｜第二串还遮着",
+  r2_look: "回忆｜第二轮看",
+  r2_cover: "回忆｜第一次",
+  r2_check: "回忆｜核对",
+  compare: "应用｜比一比",
+  end: "应用｜小成功"
+};
+
+const state = {
+  ver: "g34",
+  screen: "start",
+  firstMethod: "", // "m1" | "m2"
+  m1First: "",
+  m1After: "",
+  m2First: "",
+  m2After: "",
+  m1Count: null,
+  m2Count: null,
+  compare: "",
+  editAfter: false, // on check screen, keypad edits 核对后
+  // 复检修正：核对后修补阶段
+  m1Phase: "reveal", m2Phase: "reveal",
+  m1Patch: "", m2Patch: "",
+  m1PatchCount: null, m2PatchCount: null
+};
+
+function ver() { return VERSIONS[state.ver]; }
+function screens() { return SCREENS_BASE; }
+function progressPct() {
+  const list = screens();
+  const i = list.indexOf(state.screen);
+  return Math.max(8, Math.round(((Math.max(i, 0) + 1) / list.length) * 100));
+}
+function roundMethod(round) {
+  // round 1 or 2
+  if (!state.firstMethod) return "m1";
+  if (round === 1) return state.firstMethod;
+  return state.firstMethod === "m1" ? "m2" : "m1";
+}
+function methodLabel(m) {
+  return m === "m1" ? "办法一" : "办法二";
+}
+function methodHint(m) {
+  return m === "m1" ? "看一遍，心里念" : "两个两个，对上图像";
+}
+function seqOf(m) { return m === "m1" ? PI_M1 : PI_M2; }
+function firstField(m) { return m === "m1" ? "m1First" : "m2First"; }
+function afterField(m) { return m === "m1" ? "m1After" : "m2After"; }
+function countField(m) { return m === "m1" ? "m1Count" : "m2Count"; }
+
+function chatTeacher(text) {
+  return `<div class="msg teacher"><div class="who t">元宁<br>老师</div><div class="bubble">${text}</div></div>`;
+}
+function chatChild(text, go) {
+  return `<div class="msg me"><div class="who c">我</div><button type="button" class="bubble" data-go="${go}">${text}</button></div>`;
+}
+
+function piIcon(name) {
+  const icons = {
+    "妇女": `<svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="14" r="8" fill="#f0c7a0"/><path d="M10 40 C12 26 36 26 38 40 Z" fill="#7C2946"/><path d="M16 12 Q24 4 32 12" fill="none" stroke="#3b2a22" stroke-width="3"/><circle cx="21" cy="14" r="1.2" fill="#3b2a22"/><circle cx="27" cy="14" r="1.2" fill="#3b2a22"/></svg>`,
+    "扇儿": `<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 40 L10 18 Q24 8 38 18 Z" fill="#E8F1EA" stroke="#2F6B4F" stroke-width="2"/><path d="M24 40 L16 20 M24 40 L24 16 M24 40 L32 20" stroke="#2F6B4F" stroke-width="1.5"/><circle cx="24" cy="40" r="3" fill="#204A38"/></svg>`,
+    "气球": `<svg viewBox="0 0 48 48" aria-hidden="true"><ellipse cx="24" cy="18" rx="12" ry="14" fill="#c46b5a"/><path d="M24 32 L24 42" stroke="#5c655e" stroke-width="2"/><path d="M20 30 Q24 34 28 30" fill="#a85548"/></svg>`,
+    "五环": `<svg viewBox="0 0 48 48" aria-hidden="true"><g fill="none" stroke-width="2.5"><circle cx="14" cy="20" r="7" stroke="#254B91"/><circle cx="24" cy="20" r="7" stroke="#252525"/><circle cx="34" cy="20" r="7" stroke="#c46b5a"/><circle cx="19" cy="28" r="7" stroke="#E6A23C"/><circle cx="29" cy="28" r="7" stroke="#2F6B4F"/></g></svg>`,
+    "恶霸": `<svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="16" r="9" fill="#f0c7a0"/><rect x="12" y="26" width="24" height="16" rx="6" fill="#5a4636"/><path d="M15 12 L20 8 M33 12 L28 8" stroke="#3b2a22" stroke-width="3"/><path d="M18 18 H22 M26 18 H30" stroke="#3b2a22" stroke-width="2"/><path d="M20 22 Q24 25 28 22" fill="none" stroke="#3b2a22" stroke-width="2"/></svg>`,
+    "巴士": `<svg viewBox="0 0 48 48" aria-hidden="true"><rect x="6" y="14" width="36" height="18" rx="4" fill="#E6A23C" stroke="#b07a20" stroke-width="2"/><rect x="10" y="18" width="8" height="6" fill="#d7e6f2"/><rect x="20" y="18" width="8" height="6" fill="#d7e6f2"/><rect x="30" y="18" width="8" height="6" fill="#d7e6f2"/><circle cx="14" cy="34" r="4" fill="#252525"/><circle cx="34" cy="34" r="4" fill="#252525"/></svg>`
+  };
+  return icons[name] || "";
+}
+
+function piImageBoard(typed) {
+  return `<div class="pi-grid">${PI_M2_IMAGES.map((it, gi) => {
+    const nums = it.pair.split("").map((ch, j) => {
+      const i = gi * 2 + j;
+      let cls = "digit";
+      if (typed != null) {
+        const mine = typed[i];
+        if (mine != null && mine !== "" && mine !== " ") cls += mine === ch ? " ok" : " bad";
+      }
+      return `<div class="${cls}">${ch}</div>`;
+    }).join("");
+    return `<div class="pi-card">
+      <div class="pairnums">${nums}</div>
+      <div class="pic">${piIcon(it.name)}</div>
+      <div class="imgname">${it.name}</div>
+    </div>`;
+  }).join("")}</div>`;
+}
+
+function digitBoard(seq, revealInput) {
+  const chars = String(seq || "").split("");
+  const cell = (ch, i) => {
+    let cls = "digit";
+    if (revealInput != null) {
+      const mine = revealInput[i];
+      if (mine != null && mine !== "" && mine !== " ") {
+        cls += mine === ch ? " ok" : " bad";
+      }
+    }
+    return `<div class="${cls}">${ch}</div>`;
+  };
+  return `<div class="digits flat">${chars.map((ch, i) => cell(ch, i)).join("")}</div>`;
+}
+
+function keypad(which, mode) {
+  // which: "m1" | "m2"; mode: "first" | "after"
+  const keys = ["1","2","3","4","5","6","7","8","9","删","0","好"];
+  return `<div class="keypad">${keys.map(k =>
+    `<button type="button" data-key="${k}" data-which="${which}" data-mode="${mode}">${k}</button>`
+  ).join("")}</div>`;
+}
+
+function scoreSeq(answer, typed) {
+  const a = String(answer || "");
+  const t = String(typed || "");
+  let n = 0;
+  for (let i = 0; i < a.length; i++) if (t[i] === a[i]) n++;
+  return n;
+}
+
+function inputSlots(m, fieldName, locked) {
+  const answer = seqOf(m);
+  const typed = state[fieldName] || "";
+  const grouped = m === "m2";
+  const cells = answer.split("").map((ch, i) => {
+    const mine = typed[i];
+    const show = mine ? mine : "";
+    let cls = "digit";
+    if (!show) cls += " empty";
+    if (locked) cls += " locked";
+    return `<div class="${cls}">${show || "·"}</div>`;
+  });
+  if (!grouped) return `<div class="digits flat cover-slots">${cells.join("")}</div>`;
+  const groups = [];
+  for (let i = 0; i < cells.length; i += 2) {
+    groups.push(`<div class="chunk">${cells.slice(i, i + 2).join("")}</div>`);
+  }
+  return `<div class="digits pairs cover-slots">${groups.join("")}</div>`;
+}
+
+function lookBoard(m) {
+  if (m === "m1") return `<div class="board" data-testid="m1-digits">${digitBoard(PI_M1)}</div>`;
+  return `<div class="board" data-testid="m2-digits">${piImageBoard()}</div>`;
+}
+
+function checkBoard(m, typed) {
+  if (m === "m1") return `<div class="board answer-compact">${digitBoard(PI_M1, typed)}</div>`;
+  return `<div class="board answer-compact">${piImageBoard(typed)}</div>`;
+}
+
+// ---------- 复检修正 2026-12-11：核对后「漏的画圈 → 再盖住，只补漏的」 ----------
+function missIndices(answer, typed) {
+  const a = String(answer || ""), t = String(typed || "");
+  const miss = [];
+  for (let i = 0; i < a.length; i++) if (t[i] !== a[i]) miss.push(i);
+  return miss;
+}
+function phaseField(m) { return m === "m1" ? "m1Phase" : "m2Phase"; }
+function patchField(m) { return m === "m1" ? "m1Patch" : "m2Patch"; }
+function patchCountField(m) { return m === "m1" ? "m1PatchCount" : "m2PatchCount"; }
+function digitBoardMiss(seq, typed) {
+  const miss = new Set(missIndices(seq, typed));
+  const cells = String(seq).split("").map((ch, i) => {
+    const mine = typed[i];
+    let cls = "digit";
+    if (mine) cls += mine === ch ? " ok" : " bad";
+    if (miss.has(i)) cls += " miss-circle";
+    return `<div class="${cls}">${ch}</div>`;
+  });
+  return `<div class="digits flat">${cells.join("")}</div>`;
+}
+function piImageBoardMiss(typed) {
+  const miss = new Set(missIndices(PI_M2, typed));
+  return `<div class="pi-grid">${PI_M2_IMAGES.map((it, gi) => {
+    const nums = it.pair.split("").map((ch, j) => {
+      const i = gi * 2 + j;
+      const mine = typed[i];
+      let cls = "digit";
+      if (mine) cls += mine === ch ? " ok" : " bad";
+      if (miss.has(i)) cls += " miss-circle";
+      return `<div class="${cls}">${ch}</div>`;
+    }).join("");
+    const cardMiss = miss.has(gi * 2) || miss.has(gi * 2 + 1);
+    return `<div class="pi-card ${cardMiss ? "miss-card" : ""}">
+      ${cardMiss ? `<span class="miss-o">○</span>` : ""}
+      <div class="pairnums">${nums}</div>
+      <div class="pic">${piIcon(it.name)}</div>
+      <div class="imgname">${it.name}</div>
+    </div>`;
+  }).join("")}</div>`;
+}
+function checkBoardMiss(m, typed) {
+  if (m === "m1") return `<div class="board answer-compact">${digitBoardMiss(PI_M1, typed)}</div>`;
+  return `<div class="board answer-compact">${piImageBoardMiss(typed)}</div>`;
+}
+function patchArr(m) {
+  const answer = seqOf(m);
+  const buf = state[patchField(m)] || "";
+  return answer.split("").map((_, i) => (buf[i] && buf[i] !== " ") ? buf[i] : " ");
+}
+function patchSlots(m) {
+  const answer = seqOf(m);
+  const first = state[firstField(m)] || "";
+  const arr = patchArr(m);
+  const miss = new Set(missIndices(answer, first));
+  const cells = answer.split("").map((ch, i) => {
+    if (!miss.has(i)) return `<div class="digit locked-ok">${first[i]}</div>`;
+    const show = arr[i] !== " " ? arr[i] : "";
+    return `<div class="digit ${show ? "" : "empty"} miss-circle">${show || "·"}</div>`;
+  });
+  if (m === "m1") return `<div class="digits flat cover-slots">${cells.join("")}</div>`;
+  const groups = [];
+  for (let i = 0; i < cells.length; i += 2) groups.push(`<div class="chunk">${cells.slice(i, i + 2).join("")}</div>`);
+  return `<div class="digits pairs cover-slots">${groups.join("")}</div>`;
+}
+function mergePatch(m) {
+  const answer = seqOf(m);
+  const first = state[firstField(m)] || "";
+  const arr = patchArr(m);
+  const miss = new Set(missIndices(answer, first));
+  let out = "";
+  for (let i = 0; i < answer.length; i++) out += miss.has(i) ? (arr[i] !== " " ? arr[i] : " ") : (first[i] || " ");
+  return out;
+}
+function patchKey(m, key) {
+  const answer = seqOf(m);
+  const miss = missIndices(answer, state[firstField(m)] || "");
+  if (!miss.length) return;
+  const arr = patchArr(m);
+  if (key === "删") {
+    for (let i = miss.length - 1; i >= 0; i--) { if (arr[miss[i]] !== " ") { arr[miss[i]] = " "; break; } }
+    state[patchField(m)] = arr.join("");
+  } else if (key === "好") {
+    if (!miss.every(i => arr[i] !== " ")) return;
+    state[patchField(m)] = arr.join("");
+    state[patchCountField(m)] = scoreSeq(answer, mergePatch(m));
+    state[phaseField(m)] = "patch_done";
+  } else {
+    const next = miss.find(i => arr[i] === " ");
+    if (next == null) return;
+    arr[next] = key;
+    state[patchField(m)] = arr.join("");
+  }
+}
+function screenPatchCover(m) {
+  const miss = missIndices(seqOf(m), state[firstField(m)] || "");
+  return `
+    <div class="board slim"><div class="cover-panel">已盖住</div></div>
+    <div class="row-block">
+      <div class="row-label"><span>补漏的</span><span class="patch-kept">对的先留着 · 圈出的 ${miss.length} 位补上</span></div>
+      ${patchSlots(m)}
+    </div>
+    ${keypad(m, "patch")}
+    <div class="chat">
+      ${chatTeacher("再盖住，把圈出来漏掉的那几位再说一次。对的先留着。")}
+    </div>`;
+}
+function screenPatchDone(m, nextGo, nextText) {
+  const n = state[countField(m)];
+  const total = seqOf(m).length;
+  const pn = state[patchCountField(m)] == null ? scoreSeq(seqOf(m), mergePatch(m)) : state[patchCountField(m)];
+  return `
+    ${checkBoard(m, mergePatch(m))}
+    <div class="chat">
+      ${chatTeacher(pn >= total ? "漏掉的补上了。第一次还是记 " + n + " 个。" : "这一次补回了一部分。第一次还是记 " + n + " 个。")}
+      ${chatChild(nextText, nextGo)}
+    </div>`;
+}
+
+function screenStart() {
+  return `
+    <div class="node-title"><h1>我选这一招</h1><div class="sub">留下第一次，再比一次</div></div>
+    <div class="chat">
+      ${chatTeacher("回来啦。")}
+      ${chatTeacher("上一关比过两种办法。")}
+      ${chatTeacher("今天你来选，先用哪一种？")}
+    </div>
+    <div class="method-pick">
+      <button type="button" class="choice ${state.firstMethod === "m1" ? "on" : ""}" data-pick="m1">
+        先用办法一
+        <small>看一遍，心里念 · 一整排数字</small>
+      </button>
+      <button type="button" class="choice ${state.firstMethod === "m2" ? "on" : ""}" data-pick="m2">
+        先用办法二
+        <small>两个两个，对上图像</small>
+      </button>
+    </div>
+    <div class="actions">
+      <button class="primary" id="toR1" ${state.firstMethod ? "" : "disabled"}>开始第一轮</button>
+    </div>`;
+}
+
+function screenR1Look() {
+  const m = roundMethod(1);
+  return `
+    ${lookBoard(m)}
+    <div class="chat">
+      ${chatTeacher(methodLabel(m) + "：" + methodHint(m) + "。")}
+      ${chatChild("看完了，盖住", "r1_cover")}
+    </div>`;
+}
+
+function screenR1Cover() {
+  const m = roundMethod(1);
+  const f = firstField(m);
+  return `
+    <div class="board slim"><div class="cover-panel">已盖住</div></div>
+    <div class="row-block">
+      <div class="row-label"><span>第一次</span><span>点出你记得的</span></div>
+      ${inputSlots(m, f, false)}
+    </div>
+    ${keypad(m, "first")}
+    <div class="chat">
+      ${chatTeacher("盖住了。按顺序点出你记得的。")}
+    </div>`;
+}
+
+function screenR1Check() {
+  const m = roundMethod(1);
+  const f = firstField(m);
+  const a = afterField(m);
+  const n = scoreSeq(seqOf(m), state[f]);
+  state[countField(m)] = n;
+  const miss = missIndices(seqOf(m), state[f]);
+  const phase = state[phaseField(m)] || "reveal";
+  if (phase === "patch_cover") return screenPatchCover(m);
+  if (phase === "patch_done") return screenPatchDone(m, "r2_gate", "去试另一种");
+  if (miss.length === 0) {
+    return `
+    ${checkBoard(m, state[f])}
+    <div class="answer-rows">
+      <div class="row-block locked-row">
+        <div class="row-label"><span>第一次</span><span class="locktag">已锁住</span></div>
+        ${inputSlots(m, f, true)}
+      </div>
+    </div>
+    <div class="chat">
+      ${chatTeacher("这一次，" + seqOf(m).length + " 个都对上了。")}
+      ${chatChild("去试另一种", "r2_gate")}
+    </div>`;
+  }
+  return `
+    ${checkBoardMiss(m, state[f])}
+    <div class="answer-rows">
+      <div class="row-block locked-row">
+        <div class="row-label"><span>第一次</span><span class="locktag">已锁住</span></div>
+        ${inputSlots(m, f, true)}
+      </div>
+      <div class="row-block after-row">
+        <div class="row-label"><span>核对后</span><span>可补写，不算第一次</span></div>
+        ${inputSlots(m, a, false)}
+      </div>
+    </div>
+    ${keypad(m, "after")}
+    <div class="chat">
+      ${chatTeacher(methodLabel(m) + "，第一次对了 " + n + " 个。")}
+      ${chatTeacher("漏掉的画个圈。")}
+      <div class="msg me"><div class="who c">我</div><button class="bubble" data-patch="${m}">再盖住，补说漏的</button></div>
+    </div>`;
+}
+
+function screenR2Gate() {
+  const m = roundMethod(2);
+  return `
+    <div class="board gate">
+      <span class="cover-label">第二串还遮着</span>
+      <div class="cover-panel">还不能看</div>
+    </div>
+    <div class="chat">
+      ${chatTeacher(methodLabel(m) + "：" + methodHint(m) + "。")}
+      ${chatChild("打开第二串", "r2_look")}
+    </div>`;
+}
+
+function screenR2Look() {
+  const m = roundMethod(2);
+  return `
+    ${lookBoard(m)}
+    <div class="chat">
+      ${chatTeacher(methodLabel(m) + "：" + methodHint(m) + "。")}
+      ${chatChild("看完了，盖住", "r2_cover")}
+    </div>`;
+}
+
+function screenR2Cover() {
+  const m = roundMethod(2);
+  const f = firstField(m);
+  return `
+    <div class="board slim"><div class="cover-panel">已盖住</div></div>
+    <div class="row-block">
+      <div class="row-label"><span>第一次</span><span>点出你记得的</span></div>
+      ${inputSlots(m, f, false)}
+    </div>
+    ${keypad(m, "first")}
+    <div class="chat">
+      ${chatTeacher("盖住了。按顺序点出你记得的。")}
+    </div>`;
+}
+
+function screenR2Check() {
+  const m = roundMethod(2);
+  const f = firstField(m);
+  const a = afterField(m);
+  const n = scoreSeq(seqOf(m), state[f]);
+  state[countField(m)] = n;
+  const miss = missIndices(seqOf(m), state[f]);
+  const phase = state[phaseField(m)] || "reveal";
+  if (phase === "patch_cover") return screenPatchCover(m);
+  if (phase === "patch_done") return screenPatchDone(m, "compare", "比一比");
+  if (miss.length === 0) {
+    return `
+    ${checkBoard(m, state[f])}
+    <div class="answer-rows">
+      <div class="row-block locked-row">
+        <div class="row-label"><span>第一次</span><span class="locktag">已锁住</span></div>
+        ${inputSlots(m, f, true)}
+      </div>
+    </div>
+    <div class="chat">
+      ${chatTeacher("这一次，" + seqOf(m).length + " 个都对上了。")}
+      ${chatChild("比一比", "compare")}
+    </div>`;
+  }
+  return `
+    ${checkBoardMiss(m, state[f])}
+    <div class="answer-rows">
+      <div class="row-block locked-row">
+        <div class="row-label"><span>第一次</span><span class="locktag">已锁住</span></div>
+        ${inputSlots(m, f, true)}
+      </div>
+      <div class="row-block after-row">
+        <div class="row-label"><span>核对后</span><span>可补写，不算第一次</span></div>
+        ${inputSlots(m, a, false)}
+      </div>
+    </div>
+    ${keypad(m, "after")}
+    <div class="chat">
+      ${chatTeacher(methodLabel(m) + "，第一次对了 " + n + " 个。")}
+      ${chatTeacher("漏掉的画个圈。")}
+      <div class="msg me"><div class="who c">我</div><button class="bubble" data-patch="${m}">再盖住，补说漏的</button></div>
+    </div>`;
+}
+
+function screenCompare() {
+  const aN = state.m1Count == null ? scoreSeq(PI_M1, state.m1First) : state.m1Count;
+  const bN = state.m2Count == null ? scoreSeq(PI_M2, state.m2First) : state.m2Count;
+  state.m1Count = aN;
+  state.m2Count = bN;
+  const choices = [
+    { id: "a", label: "这次办法一多" },
+    { id: "b", label: "这次办法二多" },
+    { id: "eq", label: "这次一样多" }
+  ].map(c => `<button class="choice ${state.compare === c.id ? "on" : ""}" data-cmp="${c.id}">${c.label}</button>`).join("");
+  let fb = "";
+  if (state.compare) {
+    // 复检修正：比一比按这一次实际个数回应，选得和个数不一致时不说「没有选错」
+    const truth = bN > aN ? "b" : (aN > bN ? "a" : "eq");
+    const truthText = truth === "a" ? "办法一多" : truth === "b" ? "办法二多" : "两种一样多";
+    fb = state.compare === truth
+      ? chatTeacher("对，这次" + truthText + "。只看这一次。")
+      : chatTeacher("再看一眼上面的个数：这次" + truthText + "。只看这一次。");
+  }
+  return `
+    <div class="pair">
+      <div class="mini">办法一<div class="num">${aN}／${PI_M1.length}</div>心里念</div>
+      <div class="mini">办法二<div class="num">${bN}／${PI_M2.length}</div>对上图像</div>
+    </div>
+    <div class="chat">
+      ${chatTeacher("你先用的是" + methodLabel(state.firstMethod) + "。")}
+      ${chatTeacher("这次，哪种办法多一点？")}
+      <div style="display:flex;flex-direction:column;gap:8px">${choices}</div>
+      ${fb}
+    </div>
+    <div class="actions"><button class="primary" id="toEnd" ${state.compare ? "" : "disabled"}>记下这一次</button></div>`;
+}
+
+function screenEnd() {
+  const aN = state.m1Count ?? 0;
+  const bN = state.m2Count ?? 0;
+  const firstName = state.firstMethod === "m2" ? "办法二" : "办法一";
+  return `
+    <div class="xp">
+      <div class="badge">＋10</div>
+      <div>
+        <div>做完了「我选这一招」</div>
+        <div class="note">这 10 分表示你做完了这一关。</div>
+      </div>
+    </div>
+    <div class="record">
+      <div><b>我的小成功记录</b></div>
+      <div>上一关：比过两种办法</div>
+      <div>这一次：办法一 ${aN} 个，办法二 ${bN} 个（按第一次）</div>
+      <div>我先选的是：${firstName}</div>
+    </div>
+    <div class="chat">
+      ${chatTeacher("第一次写的，留下了。")}
+      ${chatTeacher("下一关，用你觉得更顺手的办法。")}
+    </div>
+    <div class="actions"><button class="ghost" id="again">再做一次</button></div>`;
+}
+
+function resetRun() {
+  state.screen = "start";
+  state.firstMethod = "";
+  state.m1First = "";
+  state.m1After = "";
+  state.m2First = "";
+  state.m2After = "";
+  state.m1Count = null;
+  state.m2Count = null;
+  state.compare = "";
+  state.editAfter = false;
+  state.m1Phase = "reveal"; state.m2Phase = "reveal";
+  state.m1Patch = ""; state.m2Patch = "";
+  state.m1PatchCount = null; state.m2PatchCount = null;
+}
+
+function renderVersions() {
+  const box = document.getElementById("versions");
+  box.innerHTML = Object.keys(VERSIONS).map(k =>
+    `<button class="${state.ver === k ? "on" : ""}" data-ver="${k}">${VERSIONS[k].label}</button>`
+  ).join("");
+  box.querySelectorAll("[data-ver]").forEach(b => b.onclick = () => {
+    state.ver = b.dataset.ver;
+    resetRun();
+    render();
+  });
+}
+
+function renderPhone() {
+  const phone = document.getElementById("phone");
+  let body = "";
+  switch (state.screen) {
+    case "start": body = screenStart(); break;
+    case "r1_look": body = screenR1Look(); break;
+    case "r1_cover": body = screenR1Cover(); break;
+    case "r1_check": body = screenR1Check(); break;
+    case "r2_gate": body = screenR2Gate(); break;
+    case "r2_look": body = screenR2Look(); break;
+    case "r2_cover": body = screenR2Cover(); break;
+    case "r2_check": body = screenR2Check(); break;
+    case "compare": body = screenCompare(); break;
+    case "end": body = screenEnd(); break;
+    default: body = screenStart();
+  }
+  phone.innerHTML = `
+    <div class="top"><div class="k">线索起步站</div><div class="stepname">${STEP_NAME[state.screen] || ""}</div></div>
+    <div class="progress"><i style="width:${progressPct()}%"></i></div>
+    <div class="screen">${body}</div>`;
+
+  phone.querySelectorAll("[data-go]").forEach(b => b.onclick = () => {
+    state.screen = b.dataset.go;
+    render();
+  });
+  phone.querySelectorAll("[data-pick]").forEach(b => b.onclick = () => {
+    state.firstMethod = b.dataset.pick;
+    render();
+  });
+  const toR1 = phone.querySelector("#toR1");
+  if (toR1) toR1.onclick = () => {
+    if (!state.firstMethod) return;
+    state.screen = "r1_look";
+    render();
+  };
+  phone.querySelectorAll("[data-cmp]").forEach(b => b.onclick = () => {
+    state.compare = b.dataset.cmp;
+    render();
+  });
+  const toEnd = phone.querySelector("#toEnd");
+  if (toEnd) toEnd.onclick = () => {
+    if (!state.compare) return;
+    state.screen = "end";
+    render();
+  };
+  const again = phone.querySelector("#again");
+  if (again) again.onclick = () => { resetRun(); render(); };
+
+  phone.querySelectorAll("[data-patch]").forEach(b => b.onclick = () => {
+    const m = b.dataset.patch;
+    state[phaseField(m)] = "patch_cover";
+    state[patchField(m)] = "";
+    render();
+  });
+
+  phone.querySelectorAll("[data-key]").forEach(b => b.onclick = () => {
+    const which = b.dataset.which; // m1 | m2
+    const mode = b.dataset.mode;   // first | after | patch
+    const key = b.dataset.key;
+    if (mode === "patch") { patchKey(which, key); render(); return; }
+    const field = mode === "first" ? firstField(which) : afterField(which);
+    const limit = seqOf(which).length;
+
+    // 第一次在核对页不可改
+    if (mode === "first" && (state.screen === "r1_check" || state.screen === "r2_check")) {
+      return;
+    }
+
+    if (key === "删") {
+      state[field] = state[field].slice(0, -1);
+    } else if (key === "好") {
+      if (mode === "first") {
+        // 锁住第一次，进入核对
+        if (state.screen === "r1_cover") state.screen = "r1_check";
+        else if (state.screen === "r2_cover") state.screen = "r2_check";
+      }
+      // after 模式的「好」只是确认补写，停留在核对页；继续靠聊天气泡
+    } else if (state[field].length < limit) {
+      state[field] += key;
+    }
+    render();
+  });
+}
+
+function applyQuery() {
+  const q = new URLSearchParams(location.search);
+  if (q.get("ver") && VERSIONS[q.get("ver")]) state.ver = q.get("ver");
+  if (q.get("screen") && SCREENS_BASE.includes(q.get("screen"))) state.screen = q.get("screen");
+  if (q.get("first") === "m1" || q.get("first") === "m2") state.firstMethod = q.get("first");
+  if (q.get("m1First")) state.m1First = q.get("m1First");
+  if (q.get("m2First")) state.m2First = q.get("m2First");
+  if (q.get("m1After")) state.m1After = q.get("m1After");
+  if (q.get("m2After")) state.m2After = q.get("m2After");
+  if (q.get("m1Count")) state.m1Count = Number(q.get("m1Count"));
+  if (q.get("m2Count")) state.m2Count = Number(q.get("m2Count"));
+  if (q.get("compare")) state.compare = q.get("compare");
+  ["m1", "m2"].forEach(m => {
+    if (q.get(m + "Phase")) state[phaseField(m)] = q.get(m + "Phase");
+    if (q.get(m + "Patch")) state[patchField(m)] = q.get(m + "Patch");
+  });
+}
+
+function render() {
+  renderVersions();
+  renderPhone();
+}
+applyQuery();
+render();
+</script>
+
+  <section class="review" style="padding-bottom:40px">
+    <h2 style="font-size:18px;color:#204A38">审核说明（候选样板）</h2>
+    <p><strong>候选。</strong>未替换现行教案、总表、唯一入口。P01 文件未改。已放在 P01 样板同一个 Drive 文件夹。</p>
+    <p>节点微型闭环：启动（自己选）→ 观看／建立（第一轮看）→ 练习（第一次点出并核对，第一次锁住）→ 回忆（第二串遮挡至轮到，再第一次＋核对）→ 应用（比这一次、记小成功）。约 6–8 分钟。不是单词六步。</p>
+    <p>圆周率只作教学案例，不按「五个图像一组」的圆周率教法来教。数量 12 个数字＝6 个图像。</p>
+    <p><strong>两串位置：</strong>办法二＝小数点后第 25–36 位 <code>383279502884</code>，两个两个对上图像：38 妇女、32 扇儿、79 气球、50 五环、28 恶霸、84 巴士（书中第七至九组图像名，未画地点桩，未画书中暴力联想故事）。办法一＝第 37–48 位 <code>197169399375</code>，一整排，不配图像。两串都不是 P01 用过的 <code>141592653589</code>／<code>793238462643</code>。办法二永远绑带图像那串，办法一永远绑平铺那串；孩子选的是先做哪一种办法。</p>
+    <p>计分只算「第一次」。核对页打开答案后，「第一次」锁住不可改；「核对后」可补写，不算第一次。</p>
+    <p>小成功记录只写 P02 这一次两种办法各对了几个（按第一次）和先选了哪一种；上一关只写「比过两种办法」，不编造 P01 分数。</p>
+    <p>图是本样板内 SVG 示意图，带文字标签。元宁老师没有真人照片，用文字「元宁老师」标识。</p>
+    <p><strong>待元宁看：</strong>「恶霸」是书里 28 的图像名，儿童画面是否合适，请元宁定。示意图风格与 P01 一致，非正式配图。</p>
+    <p><strong>复检修正候选（北京时间 2026-12-11，按 P01 第三轮标准）</strong>：①盖住屏逐屏核查：原串不在页面里，遮罩下没有垫原图（合格，未改）。②新增核对后修补：有漏位时，漏掉的位数画圈（办法二连同图像卡画圈）→「再盖住，补说漏的」→ 盖住后只补圈出的位，对的先留着 → 再打开看补回多少；第一次计数不变。全对则不修补。原来的「核对后」补写在答案可见时进行，不算修补，予以保留。③比一比：孩子选的和实际个数不一致时，不再说「没有选错」，改为指出这一次实际哪种多。④起始屏补上已确认标题「我选这一招｜留下第一次，再比一次」。⑤三版仍是同一组 12 位数字：现行教案 P02 文首写三版素材通用；两串绑定不变（办法二 383279502884 图像串，办法一 197169399375 平铺串）；28「恶霸」只记录，未改。原 index.html 未覆盖。未试教。</p>
+</section>
+</body>
+</html>
