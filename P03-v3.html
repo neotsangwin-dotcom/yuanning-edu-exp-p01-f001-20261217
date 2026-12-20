@@ -1,0 +1,2064 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>第3关｜让画面动起来</title>
+<style>
+  :root {
+    --bg: #F7F6F0;
+    --card: #FFFFFF;
+    --ink: #252525;
+    --ink-sub: #58655E;
+    --green: #2F6B4F;
+    --green-d: #204A38;
+    --sprout: #E8F1EA;
+    --gold: #E6A23C;
+    --gold-bg: #FDF6E7;
+    --warn: #B85437;
+    --warn-bg: #FBECE8;
+    --line: #E2DFD3;
+    --shadow: 0 1px 2px rgba(37, 37, 37, 0.06);
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: system-ui, -apple-system, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+    font-size: 16px;
+    line-height: 1.55;
+  }
+  .app {
+    max-width: 440px;
+    margin: 0 auto;
+    min-height: 100dvh;
+    padding: 12px 14px 28px;
+    display: flex;
+    flex-direction: column;
+    gap: 11px;
+  }
+  .topbar {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .topbar-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .lesson-title {
+    margin: 0;
+    font-size: 1.2rem;
+    font-weight: 700;
+    color: var(--green-d);
+    letter-spacing: 0.01em;
+  }
+  .skill-pill {
+    font-size: 0.8rem;
+    background: var(--sprout);
+    color: var(--green-d);
+    padding: 3px 10px;
+    border-radius: 999px;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+  .grade-bar {
+    display: flex;
+    gap: 5px;
+    background: #ECEAE0;
+    padding: 3px;
+    border-radius: 10px;
+  }
+  .grade-btn {
+    flex: 1;
+    border: 0;
+    background: transparent;
+    color: var(--ink-sub);
+    font: inherit;
+    font-size: 0.88rem;
+    font-weight: 600;
+    padding: 7px 6px;
+    border-radius: 8px;
+    cursor: pointer;
+    min-height: 36px;
+  }
+  .grade-btn.active {
+    background: var(--card);
+    color: var(--green-d);
+    box-shadow: var(--shadow);
+  }
+  .grade-btn:focus-visible, .btn:focus-visible, .choice-card:focus-visible, .opt-btn:focus-visible, .actor-btn:focus-visible, .tweak-btn:focus-visible {
+    outline: 2px solid var(--green);
+    outline-offset: 2px;
+  }
+  .step-rail {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 4px;
+  }
+  .step-node {
+    text-align: center;
+    font-size: 0.76rem;
+    font-weight: 600;
+    padding: 5px 2px;
+    border-radius: 8px;
+    background: #ECEAE0;
+    color: var(--ink-sub);
+    white-space: nowrap;
+  }
+  .step-node.done {
+    background: var(--sprout);
+    color: var(--green-d);
+  }
+  .step-node.now {
+    background: var(--green);
+    color: #FFFFFF;
+  }
+  .card {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 14px;
+    box-shadow: var(--shadow);
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .coach {
+    background: var(--sprout);
+    color: var(--green-d);
+    border-radius: 12px;
+    padding: 10px 12px;
+    font-size: 0.96rem;
+    font-weight: 500;
+  }
+  .coach strong { color: var(--green-d); font-weight: 700; }
+  .sub-note {
+    font-size: 0.86rem;
+    color: var(--ink-sub);
+    margin: 0;
+  }
+  .scene-box {
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    background: #FAF9F4;
+    padding: 10px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+  }
+  .scene-box.highlight {
+    border-color: var(--green);
+    background: #F3F8F5;
+  }
+  .scene-box.static-box {
+    background: #F5F4EE;
+    border-style: dashed;
+  }
+  .scene-tag {
+    align-self: flex-start;
+    font-size: 0.78rem;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: #ECEAE0;
+    color: var(--ink-sub);
+  }
+  .scene-box.highlight .scene-tag {
+    background: var(--green);
+    color: #FFFFFF;
+  }
+  .scene-svg-wrap {
+    width: 100%;
+    max-width: 320px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+  }
+  .scene-svg-wrap svg {
+    width: 100%;
+    height: auto;
+    display: block;
+  }
+  .scene-cap {
+    font-size: 0.88rem;
+    color: var(--ink);
+    text-align: center;
+    margin: 0;
+    font-weight: 500;
+  }
+  .pair-stage {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: center;
+    gap: 8px;
+    background: #FAF9F4;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 12px 10px;
+  }
+  .item-tile {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+  }
+  .item-tile svg {
+    width: 78px;
+    height: 78px;
+    display: block;
+  }
+  .item-name {
+    font-size: 0.95rem;
+    font-weight: 700;
+    color: var(--ink);
+  }
+  .pair-mid {
+    font-size: 0.84rem;
+    font-weight: 700;
+    color: var(--green);
+    background: var(--sprout);
+    padding: 4px 8px;
+    border-radius: 999px;
+  }
+  .choice-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .choice-card {
+    width: 100%;
+    text-align: left;
+    border: 1.5px solid var(--line);
+    background: #FFFFFF;
+    color: var(--ink);
+    border-radius: 12px;
+    padding: 11px 12px;
+    font: inherit;
+    font-size: 0.94rem;
+    cursor: pointer;
+    min-height: 46px;
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+  }
+  .choice-card:hover { border-color: var(--green); }
+  .choice-card.selected {
+    border-color: var(--green);
+    background: var(--sprout);
+    color: var(--green-d);
+    font-weight: 600;
+  }
+  .choice-card.wrong {
+    border-color: var(--warn);
+    background: var(--warn-bg);
+    color: var(--warn);
+  }
+  .choice-card.correct {
+    border-color: var(--green);
+    background: var(--sprout);
+    color: var(--green-d);
+    font-weight: 600;
+  }
+  .choice-badge {
+    flex-shrink: 0;
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    background: #ECEAE0;
+    color: var(--ink-sub);
+    font-size: 0.78rem;
+    font-weight: 700;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    margin-top: 1px;
+  }
+  .choice-card.selected .choice-badge, .choice-card.correct .choice-badge {
+    background: var(--green);
+    color: #FFFFFF;
+  }
+  .choice-card.wrong .choice-badge {
+    background: var(--warn);
+    color: #FFFFFF;
+  }
+  .fb-box {
+    border-radius: 11px;
+    padding: 10px 12px;
+    font-size: 0.92rem;
+    line-height: 1.5;
+  }
+  .fb-ok { background: var(--sprout); color: var(--green-d); border: 1px solid #C6DEC9; }
+  .fb-warn { background: var(--warn-bg); color: #8A3922; border: 1px solid #ECC8BE; }
+  .fb-gold { background: var(--gold-bg); color: #7A5212; border: 1px solid #F0D9A8; }
+  .fb-info { background: #F4F3EC; color: var(--ink); border: 1px solid var(--line); }
+
+  .btn {
+    width: 100%;
+    border: 0;
+    border-radius: 12px;
+    padding: 12px 14px;
+    font: inherit;
+    font-size: 1rem;
+    font-weight: 600;
+    cursor: pointer;
+    min-height: 46px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+  }
+  .btn-primary {
+    background: var(--green);
+    color: #FFFFFF;
+  }
+  .btn-primary:hover { background: var(--green-d); }
+  .btn-secondary {
+    background: #FFFFFF;
+    color: var(--green-d);
+    border: 1.5px solid var(--green);
+  }
+  .btn-ghost {
+    background: #F2F0E6;
+    color: var(--ink);
+  }
+  .btn-row {
+    display: flex;
+    gap: 8px;
+  }
+  .btn-row .btn { flex: 1; }
+
+  .cue-stage {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    padding: 14px 10px;
+    border-radius: 12px;
+    background: #FAF9F4;
+    border: 1px solid var(--line);
+  }
+  .cue-stage svg {
+    width: 96px;
+    height: 96px;
+  }
+  .cue-label {
+    font-size: 1.12rem;
+    font-weight: 700;
+    color: var(--green-d);
+  }
+  .dir-pill {
+    font-size: 0.78rem;
+    font-weight: 600;
+    padding: 2px 9px;
+    border-radius: 999px;
+    background: var(--gold-bg);
+    color: #7A5212;
+  }
+  .opt-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 8px;
+  }
+  .opt-btn {
+    border: 1.5px solid var(--line);
+    background: #FFFFFF;
+    border-radius: 12px;
+    padding: 8px 6px;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    font: inherit;
+    color: var(--ink);
+    min-height: 92px;
+  }
+  .opt-btn:hover { border-color: var(--green); }
+  .opt-btn svg { width: 58px; height: 58px; }
+  .opt-btn .opt-name { font-size: 0.9rem; font-weight: 600; }
+  .opt-btn.picked-ok { border-color: var(--green); background: var(--sprout); color: var(--green-d); }
+  .opt-btn.picked-no { border-color: var(--warn); background: var(--warn-bg); color: var(--warn); }
+
+  .actor-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+  .actor-btn {
+    border: 1.5px solid var(--line);
+    background: #FFFFFF;
+    border-radius: 12px;
+    padding: 10px 8px;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    font: inherit;
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: var(--ink);
+    min-height: 96px;
+  }
+  .actor-btn svg { width: 52px; height: 52px; }
+  .actor-btn.active {
+    border-color: var(--green);
+    background: var(--sprout);
+    color: var(--green-d);
+  }
+  .chip-wrap {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .chip-btn {
+    border: 1px solid var(--line);
+    background: #FAF9F4;
+    color: var(--ink);
+    border-radius: 999px;
+    padding: 6px 11px;
+    font: inherit;
+    font-size: 0.85rem;
+    cursor: pointer;
+    min-height: 36px;
+  }
+  .chip-btn.active {
+    border-color: var(--green);
+    background: var(--sprout);
+    color: var(--green-d);
+    font-weight: 600;
+  }
+  .text-input {
+    width: 100%;
+    border: 1.5px solid var(--line);
+    border-radius: 10px;
+    padding: 10px 12px;
+    font: inherit;
+    font-size: 0.95rem;
+    color: var(--ink);
+    background: #FFFFFF;
+    resize: none;
+  }
+  .text-input:focus {
+    outline: none;
+    border-color: var(--green);
+  }
+  .tweak-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+  .tweak-btn {
+    border: 1.5px solid var(--green);
+    background: #FFFFFF;
+    color: var(--green-d);
+    border-radius: 12px;
+    padding: 10px;
+    font: inherit;
+    font-size: 0.9rem;
+    font-weight: 600;
+    cursor: pointer;
+    min-height: 56px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    text-align: center;
+  }
+  .tweak-btn span.tweak-sub {
+    font-size: 0.78rem;
+    font-weight: 400;
+    color: var(--ink-sub);
+  }
+  .tweak-btn.active {
+    background: var(--sprout);
+  }
+
+  .stat-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+  }
+  .stat-tile {
+    background: #FAF9F4;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 9px 6px;
+    text-align: center;
+  }
+  .stat-num {
+    font-size: 1.4rem;
+    font-weight: 700;
+    color: var(--green-d);
+    line-height: 1.2;
+  }
+  .stat-num.gold { color: #B87914; }
+  .stat-num.warn { color: var(--warn); }
+  .stat-lbl {
+    font-size: 0.76rem;
+    color: var(--ink-sub);
+    margin-top: 2px;
+  }
+  .rec-list {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .rec-row {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding: 9px 10px;
+    border-radius: 10px;
+    border: 1px solid var(--line);
+    background: #FAF9F4;
+  }
+  .rec-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    font-size: 0.92rem;
+    font-weight: 600;
+  }
+  .rec-meta {
+    font-size: 0.8rem;
+    color: var(--ink-sub);
+  }
+  .badge {
+    font-size: 0.74rem;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 999px;
+    white-space: nowrap;
+  }
+  .badge-ok { background: var(--sprout); color: var(--green-d); }
+  .badge-hint { background: var(--gold-bg); color: #7A5212; }
+  .badge-need { background: var(--warn-bg); color: var(--warn); }
+  .badge-remed { background: #E4F0FA; color: #1F5B84; }
+
+  .hidden { display: none !important; }
+  .section-title {
+    margin: 0;
+    font-size: 1.02rem;
+    font-weight: 700;
+    color: var(--green-d);
+  }
+  .mini-meta {
+    font-size: 0.8rem;
+    color: var(--ink-sub);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .effect-bright { filter: saturate(1.55) contrast(1.08); }
+  .effect-big svg { transform: scale(1.07); transform-origin: center; }
+  @media (prefers-reduced-motion: reduce) {
+    .effect-big svg { transform: none; }
+  }
+</style>
+</head>
+<body>
+<div class="app" id="app">
+  <header class="topbar">
+    <div class="topbar-row">
+      <h1 class="lesson-title">第3关｜让画面动起来</h1>
+      <span class="skill-pill" id="skillPill">画面撞击技</span>
+    </div>
+    <div class="grade-bar" role="tablist" aria-label="选择年级">
+      <button type="button" class="grade-btn active" data-grade="g34" role="tab" aria-selected="true">三四年级</button>
+      <button type="button" class="grade-btn" data-grade="g56" role="tab" aria-selected="false">五六年级</button>
+      <button type="button" class="grade-btn" data-grade="junior" role="tab" aria-selected="false">初中</button>
+    </div>
+    <nav class="step-rail" id="stepRail" aria-label="本关进度"></nav>
+  </header>
+
+  <main id="stage"></main>
+</div>
+
+<script>
+(function () {
+  "use strict";
+
+  // =========================================================================
+  // 1. 原创统一基础具象物品库（三学段完全共用，16 个生活高频、轮廓清晰物品）
+  //    绝不沿用《记忆魔法师》原书词对；单物 SVG 纯净无其他物品线索
+  // =========================================================================
+  const ITEMS = {
+    towel: {
+      name: "毛巾",
+      svg: '<svg viewBox="0 0 120 120" aria-hidden="true"><rect x="24" y="24" width="72" height="72" rx="10" fill="#5BA8D6" stroke="#2B678B" stroke-width="3.5"/><path d="M24 44 H96 M24 76 H96" stroke="#FFFFFF" stroke-width="4" opacity="0.8"/><path d="M30 96 v8 M42 96 v8 M54 96 v8 M66 96 v8 M78 96 v8 M90 96 v8" stroke="#2B678B" stroke-width="3" stroke-linecap="round"/><path d="M36 58 Q48 52 60 58 T84 58" fill="none" stroke="#E8F6FF" stroke-width="3" stroke-linecap="round"/></svg>'
+    },
+    toothpaste: {
+      name: "牙膏",
+      svg: '<svg viewBox="0 0 120 120" aria-hidden="true"><g transform="rotate(-22 60 60)"><polygon points="18,46 84,42 84,78 18,74" fill="#FFFFFF" stroke="#2F6B4F" stroke-width="3.5" stroke-linejoin="round"/><rect x="12" y="45" width="9" height="30" rx="2" fill="#D9E7DF" stroke="#2F6B4F" stroke-width="3"/><rect x="84" y="51" width="12" height="18" rx="3" fill="#2F6B4F"/><rect x="96" y="47" width="12" height="26" rx="4" fill="#E65A4F" stroke="#9B2D25" stroke-width="2.5"/><path d="M28 56 H74" stroke="#E65A4F" stroke-width="6" stroke-linecap="round"/><path d="M28 66 H74" stroke="#3B82C4" stroke-width="5" stroke-linecap="round"/></g></svg>'
+    },
+    umbrella: {
+      name: "雨伞",
+      svg: '<svg viewBox="0 0 120 120" aria-hidden="true"><path d="M18 58 C22 26, 98 26, 102 58 Q88 50 74 58 Q60 50 46 58 Q32 50 18 58 Z" fill="#E86A58" stroke="#9B3326" stroke-width="3.5" stroke-linejoin="round"/><path d="M60 24 V92 C60 102, 74 102, 74 92" fill="none" stroke="#4D3B2C" stroke-width="4.5" stroke-linecap="round"/><path d="M60 32 C48 40 46 50 46 58 M60 32 C72 40 74 50 74 58" fill="none" stroke="#FAD4CE" stroke-width="2.5"/></svg>'
+    },
+    cake: {
+      name: "蛋糕",
+      svg: '<svg viewBox="0 0 120 120" aria-hidden="true"><rect x="22" y="58" width="76" height="36" rx="8" fill="#F5C97B" stroke="#9E6A22" stroke-width="3.5"/><path d="M22 62 Q34 74 46 62 Q58 74 70 62 Q82 74 98 62 L98 54 C98 48 92 44 86 44 H34 C28 44 22 48 22 54 Z" fill="#FFFDF7" stroke="#9E6A22" stroke-width="3"/><circle cx="60" cy="36" r="10" fill="#E04848" stroke="#8F2222" stroke-width="3"/><path d="M56 26 Q60 20 65 25" fill="none" stroke="#2F6B4F" stroke-width="3" stroke-linecap="round"/><rect x="22" y="76" width="76" height="6" fill="#F294A5"/></svg>'
+    },
+    alarm: {
+      name: "闹钟",
+      svg: '<svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="32" cy="32" r="14" fill="#E6A23C" stroke="#8F5D14" stroke-width="3.5"/><circle cx="88" cy="32" r="14" fill="#E6A23C" stroke="#8F5D14" stroke-width="3.5"/><line x1="36" y1="94" x2="28" y2="104" stroke="#8F5D14" stroke-width="5" stroke-linecap="round"/><line x1="84" y1="94" x2="92" y2="104" stroke="#8F5D14" stroke-width="5" stroke-linecap="round"/><circle cx="60" cy="64" r="34" fill="#E85A4F" stroke="#8F2A22" stroke-width="3.5"/><circle cx="60" cy="64" r="25" fill="#FFFDF7"/><line x1="60" y1="64" x2="60" y2="47" stroke="#252525" stroke-width="4" stroke-linecap="round"/><line x1="60" y1="64" x2="74" y2="68" stroke="#2F6B4F" stroke-width="3.5" stroke-linecap="round"/><circle cx="60" cy="64" r="3.5" fill="#252525"/></svg>'
+    },
+    watermelon: {
+      name: "西瓜",
+      svg: '<svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="62" r="38" fill="#439A58" stroke="#1E5A2E" stroke-width="3.5"/><path d="M40 28 Q32 62 42 96 M60 24 Q55 62 60 100 M80 28 Q88 62 78 96" fill="none" stroke="#1E5A2E" stroke-width="4.5" stroke-linecap="round"/><path d="M60 24 Q64 14 72 16" fill="none" stroke="#6E4B28" stroke-width="4" stroke-linecap="round"/></svg>'
+    },
+    balloon: {
+      name: "气球",
+      svg: '<svg viewBox="0 0 120 120" aria-hidden="true"><ellipse cx="60" cy="48" rx="30" ry="34" fill="#EE5D6C" stroke="#9B2331" stroke-width="3.5"/><ellipse cx="48" cy="36" rx="7" ry="11" fill="#FFFFFF" opacity="0.45" transform="rotate(-18 48 36)"/><polygon points="55,82 65,82 60,90" fill="#EE5D6C" stroke="#9B2331" stroke-width="2.5"/><path d="M60 90 Q52 100 62 110" fill="none" stroke="#58655E" stroke-width="3" stroke-linecap="round"/></svg>'
+    },
+    cactus: {
+      name: "仙人掌",
+      svg: '<svg viewBox="0 0 120 120" aria-hidden="true"><path d="M48 84 V32 C48 22 72 22 72 32 V84 Z" fill="#4DA167" stroke="#1F5932" stroke-width="3.5"/><path d="M48 64 H34 C26 64 26 42 34 42 C40 42 40 52 40 54 H48" fill="#4DA167" stroke="#1F5932" stroke-width="3.5" stroke-linejoin="round"/><path d="M72 56 H86 C94 56 94 36 86 36 C80 36 80 45 80 47 H72" fill="#4DA167" stroke="#1F5932" stroke-width="3.5" stroke-linejoin="round"/><polygon points="36,84 84,84 78,104 42,104" fill="#C97A4B" stroke="#7D4320" stroke-width="3.5" stroke-linejoin="round"/><path d="M44 36 L40 34 M76 42 L81 40 M56 46 L52 44 M66 64 L70 62" stroke="#1F5932" stroke-width="2.5" stroke-linecap="round"/></svg>'
+    },
+    banana: {
+      name: "香蕉",
+      svg: '<svg viewBox="0 0 120 120" aria-hidden="true"><path d="M24 76 C36 96, 86 92, 96 42 C98 32, 90 26, 84 32 C76 62, 46 72, 28 66 C22 64, 20 70, 24 76 Z" fill="#F4CE4C" stroke="#9B7514" stroke-width="3.5" stroke-linejoin="round"/><path d="M86 30 L94 22" stroke="#6E4B28" stroke-width="4.5" stroke-linecap="round"/><path d="M40 78 Q66 78 82 50" fill="none" stroke="#FFF4B8" stroke-width="3" stroke-linecap="round"/></svg>'
+    },
+    hat: {
+      name: "帽子",
+      svg: '<svg viewBox="0 0 120 120" aria-hidden="true"><path d="M30 68 C30 34, 90 34, 90 68 Z" fill="#3B82C4" stroke="#1D4B78" stroke-width="3.5"/><path d="M16 68 Q60 80 106 68 Q106 78 96 80 Q60 90 22 78 Q16 76 16 68 Z" fill="#2A659E" stroke="#1D4B78" stroke-width="3.5"/><rect x="30" y="60" width="60" height="8" fill="#E6A23C"/></svg>'
+    },
+    glasses: {
+      name: "眼镜",
+      svg: '<svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="36" cy="64" r="20" fill="#E3F2FA" stroke="#26312B" stroke-width="4.5"/><circle cx="84" cy="64" r="20" fill="#E3F2FA" stroke="#26312B" stroke-width="4.5"/><path d="M56 62 Q60 56 64 62" fill="none" stroke="#26312B" stroke-width="4.5"/><path d="M16 60 L10 54 M104 60 L110 54" stroke="#26312B" stroke-width="4.5" stroke-linecap="round"/><path d="M28 56 L36 52 M76 56 L84 52" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round"/></svg>'
+    },
+    icecream: {
+      name: "冰淇淋",
+      svg: '<svg viewBox="0 0 120 120" aria-hidden="true"><polygon points="38,60 82,60 60,106" fill="#E8B268" stroke="#8F5E21" stroke-width="3.5" stroke-linejoin="round"/><path d="M46 72 L70 72 M52 84 L66 84" stroke="#B87F36" stroke-width="2.5"/><circle cx="46" cy="52" r="16" fill="#F7A1B5" stroke="#A1445B" stroke-width="3"/><circle cx="74" cy="52" r="16" fill="#FFF3C4" stroke="#A17B2B" stroke-width="3"/><circle cx="60" cy="36" r="16" fill="#8ED1A8" stroke="#2F6B4F" stroke-width="3"/></svg>'
+    },
+    backpack: {
+      name: "书包",
+      svg: '<svg viewBox="0 0 120 120" aria-hidden="true"><path d="M46 28 C46 18 74 18 74 28" fill="none" stroke="#204A38" stroke-width="4.5" stroke-linecap="round"/><rect x="28" y="28" width="64" height="72" rx="16" fill="#3B8C66" stroke="#204A38" stroke-width="3.5"/><rect x="38" y="58" width="44" height="30" rx="8" fill="#E8F1EA" stroke="#204A38" stroke-width="3"/><line x1="46" y1="68" x2="74" y2="68" stroke="#E6A23C" stroke-width="4" stroke-linecap="round"/></svg>'
+    },
+    teapot: {
+      name: "水壶",
+      svg: '<svg viewBox="0 0 120 120" aria-hidden="true"><rect x="44" y="20" width="32" height="14" rx="5" fill="#2F6B4F" stroke="#1B4230" stroke-width="3"/><rect x="34" y="34" width="52" height="66" rx="14" fill="#5FA9D6" stroke="#235C80" stroke-width="3.5"/><path d="M86 46 C100 46 100 76 86 76" fill="none" stroke="#235C80" stroke-width="4.5" stroke-linecap="round"/><rect x="34" y="58" width="52" height="14" fill="#FFFFFF" opacity="0.7"/></svg>'
+    },
+    toothbrush: {
+      name: "牙刷",
+      svg: '<svg viewBox="0 0 120 120" aria-hidden="true"><g transform="rotate(-35 60 60)"><rect x="14" y="56" width="90" height="12" rx="6" fill="#F08B49" stroke="#9C4D1A" stroke-width="3"/><rect x="74" y="40" width="26" height="16" rx="3" fill="#FFFFFF" stroke="#58655E" stroke-width="2.5"/><path d="M80 40 V56 M86 40 V56 M92 40 V56" stroke="#5FA9D6" stroke-width="2.5"/></g></svg>'
+    },
+    soccer: {
+      name: "足球",
+      svg: '<svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="38" fill="#FFFFFF" stroke="#252525" stroke-width="3.5"/><polygon points="60,44 74,54 68,70 52,70 46,54" fill="#252525"/><path d="M60 44 V24 M74 54 L94 48 M68 70 L82 90 M52 70 L38 90 M46 54 L26 48" stroke="#252525" stroke-width="3"/></svg>'
+    }
+  };
+
+  // =========================================================================
+  // 2. 真正的夸张联动碰撞 SVG 场景（非「两图+箭头」！）
+  //    支持 4 种「画面调强卡」真实视觉变化：bright / sound / big / zoom
+  // =========================================================================
+  function getActionSceneSvg(sceneId, tweak) {
+    const t = tweak || "none";
+    const soundBubble = function (text, x, y) {
+      if (t !== "sound") return "";
+      return '<g><polygon points="' + (x - 36) + ',' + (y - 16) + ' ' + (x - 10) + ',' + (y - 24) + ' ' + (x + 12) + ',' + (y - 26) + ' ' + (x + 38) + ',' + (y - 12) + ' ' + (x + 30) + ',' + (y + 10) + ' ' + (x + 8) + ',' + (y + 16) + ' ' + (x - 24) + ',' + (y + 14) + '" fill="#FFE156" stroke="#B85437" stroke-width="3"/><text x="' + x + '" y="' + (y + 3) + '" text-anchor="middle" font-size="16" font-weight="900" fill="#B85437">' + text + '</text></g>';
+    };
+    const zoomRing = function (cx, cy, r) {
+      if (t !== "zoom") return "";
+      return '<g><circle cx="' + cx + '" cy="' + cy + '" r="' + r + '" fill="none" stroke="#E6A23C" stroke-width="4" stroke-dasharray="7 5"/><circle cx="' + cx + '" cy="' + cy + '" r="' + (r + 7) + '" fill="none" stroke="#2F6B4F" stroke-width="2" opacity="0.6"/></g>';
+    };
+    const bigRays = t === "big"
+      ? '<g stroke="#E6A23C" stroke-width="3.5" stroke-linecap="round"><line x1="16" y1="22" x2="36" y2="34"/><line x1="304" y1="22" x2="284" y2="34"/><line x1="16" y1="148" x2="36" y2="136"/><line x1="304" y1="148" x2="284" y2="136"/><line x1="160" y1="6" x2="160" y2="20"/></g>'
+      : "";
+    const bgFill = t === "bright" ? "#FFF7D6" : "#FAF9F4";
+
+    if (sceneId === "static_towel_toothpaste") {
+      // 静态反例：干巴巴并排
+      return '<svg viewBox="0 0 320 130" aria-label="毛巾和牙膏干巴巴并排">' +
+        '<rect x="2" y="2" width="316" height="126" rx="10" fill="#F5F4EE"/>' +
+        '<g transform="translate(26,12) scale(0.88)">' + ITEMS.towel.svg.replace(/<\/?svg[^>]*>/g, "") + '</g>' +
+        '<line x1="160" y1="28" x2="160" y2="102" stroke="#D5D2C5" stroke-width="2" stroke-dasharray="5 5"/>' +
+        '<g transform="translate(188,12) scale(0.88)">' + ITEMS.toothpaste.svg.replace(/<\/?svg[^>]*>/g, "") + '</g>' +
+        '</svg>';
+    }
+
+    if (sceneId === "towel_toothpaste") {
+      // 夸张联动：蓝色毛巾像巨蟒一圈圈死死缠住牙膏管，牙膏管鼓胀弯曲，红蓝白牙膏喷射炸开！
+      const towelCol = t === "bright" ? "#1E9BF0" : "#4EA3D6";
+      return '<svg viewBox="0 0 320 170" aria-label="毛巾死死缠住牙膏把彩色牙膏挤爆喷出来">' +
+        '<rect x="2" y="2" width="316" height="166" rx="12" fill="' + bgFill + '"/>' +
+        bigRays +
+        // 牙膏管本体（被缠得鼓胀变形）
+        '<path d="M44 108 Q80 96 122 92 Q156 88 188 76 L194 114 Q152 126 116 126 Q74 128 42 126 Z" fill="#FFFFFF" stroke="#2F6B4F" stroke-width="3.5"/>' +
+        '<rect x="30" y="106" width="14" height="24" rx="3" fill="#D9E7DF" stroke="#2F6B4F" stroke-width="3"/>' +
+        // 牙膏口（盖子被顶飞）
+        '<rect x="190" y="84" width="14" height="22" rx="3" fill="#2F6B4F"/>' +
+        '<rect x="242" y="24" width="18" height="24" rx="4" fill="#E65A4F" stroke="#9B2D25" stroke-width="2.5" transform="rotate(34 251 36)"/>' +
+        // 毛巾巨蟒般三圈死死缠住牙膏管
+        '<path d="M68 82 C88 64, 110 132, 92 142 C74 152, 60 124, 80 112" fill="' + towelCol + '" stroke="#1F5678" stroke-width="3.5"/>' +
+        '<path d="M104 72 C128 56, 148 134, 128 144 C108 154, 96 124, 114 110" fill="' + towelCol + '" stroke="#1F5678" stroke-width="3.5"/>' +
+        '<path d="M140 66 C164 52, 184 126, 162 138 C142 148, 134 118, 150 104" fill="' + towelCol + '" stroke="#1F5678" stroke-width="3.5"/>' +
+        // 毛巾两端挥舞的流苏
+        '<path d="M68 82 Q44 58 60 40 Q82 48 92 66" fill="' + towelCol + '" stroke="#1F5678" stroke-width="3.5"/>' +
+        '<path d="M162 138 Q186 156 206 144 Q196 128 176 126" fill="' + towelCol + '" stroke="#1F5678" stroke-width="3.5"/>' +
+        // 喷爆出来的红蓝白条纹牙膏洪流！
+        '<path d="M204 94 C230 88, 242 60, 272 68 C294 74, 298 104, 276 112 C256 120, 236 102, 204 102 Z" fill="#FFFFFF" stroke="#2F6B4F" stroke-width="2.5"/>' +
+        '<path d="M206 94 C232 86, 246 66, 274 74" fill="none" stroke="#E65A4F" stroke-width="7" stroke-linecap="round"/>' +
+        '<path d="M206 100 C234 98, 250 84, 282 94" fill="none" stroke="#3B82C4" stroke-width="6" stroke-linecap="round"/>' +
+        // 飞溅的牙膏沫点
+        '<circle cx="294" cy="56" r="6" fill="#E65A4F"/><circle cx="298" cy="118" r="5" fill="#3B82C4"/><circle cx="232" cy="54" r="5" fill="#E65A4F"/>' +
+        zoomRing(152, 98, 44) +
+        soundBubble("噗哧！", 244, 140) +
+        '</svg>';
+    }
+
+    if (sceneId === "umbrella_cake") {
+      // 夸张联动：雨伞猛地向上弹开，把双层草莓蛋糕整个顶飞，奶油和草莓溅满伞面！
+      const umbCol = t === "bright" ? "#FF4733" : "#E86A58";
+      return '<svg viewBox="0 0 320 170" aria-label="雨伞猛地撑开把草莓蛋糕顶飞奶油溅满伞面">' +
+        '<rect x="2" y="2" width="316" height="166" rx="12" fill="' + bgFill + '"/>' +
+        bigRays +
+        // 向上冲出的速度线
+        '<path d="M110 156 V126 M210 156 V126 M160 162 V140" stroke="#2F6B4F" stroke-width="3" stroke-dasharray="5 4" opacity="0.55"/>' +
+        // 雨伞猛地撑开
+        '<path d="M74 114 C86 68, 234 68, 246 114 Q216 102 188 114 Q160 102 132 114 Q104 102 74 114 Z" fill="' + umbCol + '" stroke="#9B3326" stroke-width="3.5" stroke-linejoin="round"/>' +
+        '<path d="M160 72 V146 C160 156, 176 156, 176 146" fill="none" stroke="#4D3B2C" stroke-width="5" stroke-linecap="round"/>' +
+        // 伞面上溅满的白色奶油坨
+        '<path d="M108 92 Q126 78 144 92 Q160 80 182 94 Q202 84 214 96 Q194 106 160 102 Q124 106 108 92 Z" fill="#FFFDF7" stroke="#D1B27A" stroke-width="2"/>' +
+        // 被伞尖顶飞斜歪在空中的奶油蛋糕
+        '<g transform="translate(166,46) rotate(-18)">' +
+          '<rect x="-44" y="-12" width="88" height="34" rx="8" fill="#F5C97B" stroke="#9E6A22" stroke-width="3.5"/>' +
+          '<path d="M-44 -8 Q-28 4 -12 -8 Q4 4 20 -8 Q34 4 44 -8 L44 -18 H-44 Z" fill="#FFFDF7" stroke="#9E6A22" stroke-width="3"/>' +
+          '<rect x="-44" y="6" width="88" height="6" fill="#F294A5"/>' +
+        '</g>' +
+        // 飞出去的草莓和奶油滴
+        '<circle cx="94" cy="40" r="9" fill="#E04848" stroke="#8F2222" stroke-width="2.5"/>' +
+        '<circle cx="242" cy="44" r="8" fill="#E04848" stroke="#8F2222" stroke-width="2.5"/>' +
+        '<circle cx="256" cy="74" r="6" fill="#FFFDF7" stroke="#D1B27A" stroke-width="2"/>' +
+        '<circle cx="72" cy="72" r="5" fill="#FFFDF7" stroke="#D1B27A" stroke-width="2"/>' +
+        zoomRing(160, 74, 40) +
+        soundBubble("砰！顶飞！", 252, 134) +
+        '</svg>';
+    }
+
+    if (sceneId === "alarm_watermelon") {
+      // 夸张联动：大闹钟双铃狂震冒出声波，把大西瓜咔嚓震裂成两半，红汁和黑籽四处飞溅！
+      const bellCol = t === "bright" ? "#FFB703" : "#E6A23C";
+      return '<svg viewBox="0 0 320 170" aria-label="闹钟狂响把大西瓜震裂成两半喷出红汁">' +
+        '<rect x="2" y="2" width="316" height="166" rx="12" fill="' + bgFill + '"/>' +
+        bigRays +
+        // 狂震的闹钟（微微倾斜）
+        '<g transform="translate(82,92) rotate(-10)">' +
+          '<circle cx="-26" cy="-32" r="14" fill="' + bellCol + '" stroke="#8F5D14" stroke-width="3"/>' +
+          '<circle cx="26" cy="-32" r="14" fill="' + bellCol + '" stroke="#8F5D14" stroke-width="3"/>' +
+          '<circle cx="0" cy="0" r="34" fill="#E85A4F" stroke="#8F2A22" stroke-width="3.5"/>' +
+          '<circle cx="0" cy="0" r="24" fill="#FFFDF7"/>' +
+          '<line x1="0" y1="0" x2="0" y2="-16" stroke="#252525" stroke-width="4" stroke-linecap="round"/>' +
+          '<line x1="0" y1="0" x2="14" y2="5" stroke="#2F6B4F" stroke-width="3.5" stroke-linecap="round"/>' +
+        '</g>' +
+        // 强劲声波冲击弧
+        '<path d="M124 68 Q138 92 124 116 M138 56 Q156 92 138 128" fill="none" stroke="#E6A23C" stroke-width="4.5" stroke-linecap="round"/>' +
+        // 震裂的左半西瓜
+        '<g transform="translate(194,94) rotate(-16)">' +
+          '<path d="M0 -42 A42 42 0 0 0 0 42 L8 22 L-4 4 L10 -14 Z" fill="#E85353" stroke="#1E5A2E" stroke-width="6" stroke-linejoin="round"/>' +
+          '<circle cx="-16" cy="-12" r="3" fill="#252525"/><circle cx="-22" cy="8" r="3" fill="#252525"/><circle cx="-10" cy="20" r="3" fill="#252525"/>' +
+        '</g>' +
+        // 震裂的右半西瓜
+        '<g transform="translate(236,94) rotate(18)">' +
+          '<path d="M0 -42 A42 42 0 0 1 0 42 L-8 22 L4 4 L-10 -14 Z" fill="#E85353" stroke="#1E5A2E" stroke-width="6" stroke-linejoin="round"/>' +
+          '<circle cx="16" cy="-10" r="3" fill="#252525"/><circle cx="20" cy="10" r="3" fill="#252525"/><circle cx="10" cy="22" r="3" fill="#252525"/>' +
+        '</g>' +
+        // 喷出的红西瓜汁与黑籽
+        '<path d="M208 50 Q216 26 226 48" fill="#E85353"/><circle cx="216" cy="22" r="5" fill="#E85353"/>' +
+        '<circle cx="196" cy="30" r="3" fill="#252525"/><circle cx="240" cy="28" r="3" fill="#252525"/>' +
+        zoomRing(212, 90, 44) +
+        soundBubble("叮铃咔嚓！", 146, 36) +
+        '</svg>';
+    }
+
+    if (sceneId === "balloon_cactus") {
+      // 夸张联动：大红气球撞上仙人掌尖刺，砰地炸成碎片，彩色气球皮挂满尖刺！
+      const balCol = t === "bright" ? "#FF2E63" : "#EE5D6C";
+      return '<svg viewBox="0 0 320 170" aria-label="气球撞上仙人掌尖刺砰地炸成彩色碎片挂满刺">' +
+        '<rect x="2" y="2" width="316" height="166" rx="12" fill="' + bgFill + '"/>' +
+        bigRays +
+        // 右侧带刺仙人掌
+        '<g transform="translate(186,26)">' +
+          '<path d="M36 96 V28 C36 16 64 16 64 28 V96 Z" fill="#4DA167" stroke="#1F5932" stroke-width="3.5"/>' +
+          '<path d="M36 68 H16 C6 68 6 42 16 42 C24 42 24 54 24 56 H36" fill="#4DA167" stroke="#1F5932" stroke-width="3.5"/>' +
+          '<path d="M64 60 H84 C94 60 94 36 84 36 C76 36 76 48 76 50 H64" fill="#4DA167" stroke="#1F5932" stroke-width="3.5"/>' +
+          '<polygon points="22,96 78,96 70,122 30,122" fill="#C97A4B" stroke="#7D4320" stroke-width="3.5"/>' +
+          // 显眼的尖刺
+          '<path d="M12 48 L0 44 M10 60 L-2 62 M36 34 L24 30 M64 28 L76 24" stroke="#1F5932" stroke-width="3" stroke-linecap="round"/>' +
+        '</g>' +
+        // 撞击爆裂火花中心
+        '<polygon points="154,78 172,56 178,74 202,68 186,88 206,104 180,102 170,124 160,102 138,108 152,88 134,70" fill="#FFE156" stroke="#D96B27" stroke-width="3"/>' +
+        // 炸开的半个红气球与飞散碎片
+        '<path d="M62 76 C66 44, 118 38, 136 66 L118 76 L132 88 L112 96 L124 112 C94 118, 60 104, 62 76 Z" fill="' + balCol + '" stroke="#9B2331" stroke-width="3.5" stroke-linejoin="round"/>' +
+        '<path d="M84 112 Q74 134 92 146" fill="none" stroke="#58655E" stroke-width="3" stroke-linecap="round"/>' +
+        // 挂在仙人掌刺上的气球碎片
+        '<polygon points="184,64 198,58 194,74" fill="' + balCol + '" stroke="#9B2331" stroke-width="2"/>' +
+        '<polygon points="212,46 226,40 220,56" fill="' + balCol + '" stroke="#9B2331" stroke-width="2"/>' +
+        '<polygon points="144,34 158,28 154,44" fill="' + balCol + '" stroke="#9B2331" stroke-width="2"/>' +
+        '<polygon points="140,124 154,118 148,134" fill="' + balCol + '" stroke="#9B2331" stroke-width="2"/>' +
+        zoomRing(176, 86, 42) +
+        soundBubble("砰！炸开！", 104, 34) +
+        '</svg>';
+    }
+
+    return "";
+  }
+
+  // =========================================================================
+  // 3. 轻量 Web Audio 拟声效（仅用于「配个响声」调强卡，静音设备也完全可视）
+  // =========================================================================
+  function playPopSound() {
+    try {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return;
+      const ctx = new AC();
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = "triangle";
+      osc.frequency.setValueAtTime(340, ctx.currentTime);
+      osc.frequency.exponentialRampToValueAtTime(110, ctx.currentTime + 0.16);
+      gain.gain.setValueAtTime(0.16, ctx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.18);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start();
+      osc.stop(ctx.currentTime + 0.18);
+    } catch (e) { /* 静默降级 */ }
+  }
+
+  // =========================================================================
+  // 4. 统一原创词对与三学段梯度配置
+  //    核心原则：
+  //    - 三学段共用同一原创具象词池，仅靠词对数、反向题比例、选项数、支架撤除拉开梯度
+  //    - 每对显式定义 forwardCueHint（已知a找b，不含b名）与 reverseCueHint（已知b找a，不含a名）
+  //    - 彻底消除原书词对与术语
+  // =========================================================================
+  const GUIDED_POOL = {
+    g1: {
+      id: "g1",
+      a: "umbrella",
+      b: "cake",
+      sceneId: "umbrella_cake",
+      bestText: "雨伞猛地向上撑开，把奶油蛋糕整个顶飞，奶油溅满伞面",
+      forwardCueHint: "回想雨伞猛地向上撑开那一刻：它把哪样甜甜的点心顶飞、还溅了一伞奶油？",
+      reverseCueHint: "回想奶油蛋糕飞起来溅出奶油那一刻：是谁在下面猛地撑开把它顶飞的？",
+      optionsByGrade: {
+        g34: [
+          { type: "static", text: "左边放一把雨伞，右边放一块蛋糕，安静摆在桌上。", fb: "这样只是干巴巴并排，两个东西没碰到一起，等会儿容易忘哦。再挑一个真正撞出变化的！" },
+          { type: "loose", text: "下雨天在家吃蛋糕，心情很不错。", fb: "这个说法听起来合理，但雨伞和蛋糕其实没有撞到一起，换个有碰撞动作的！" },
+          { type: "hit", text: "雨伞猛地向上撑开，把蛋糕整个顶飞，奶油溅满伞面！", fb: "挑中了！雨伞和蛋糕撞在一起，还溅出满伞奶油，画面一下子就活了。" }
+        ],
+        g56: [
+          { type: "static", text: "雨伞收起来立在墙边，蛋糕装在盒子里放桌角。", fb: "各待各的、毫无碰撞，脑海里很难把它们绑成一对。再挑一个撞出变化的！" },
+          { type: "loose", text: "过生日那天刚好下雨，出门需要带雨伞。", fb: "这是松散的场景说明，雨伞没真的碰到蛋糕。我们要让两样东西直接发生碰撞！" },
+          { type: "hit", text: "雨伞猛地撑开，把蛋糕顶飞上天，奶油和草莓溅满伞面！", fb: "精准！既有碰撞动作又有飞溅变化，提取线索一下子就清楚了。" }
+        ],
+        junior: [
+          { type: "static", text: "把雨伞和蛋糕并排摆在展示台上反复看两遍。", fb: "只靠静态并排和重复看，词一多就会串位。需要让两者发生真实作用！" },
+          { type: "loose", text: "雨伞能遮雨，蛋糕能吃，都是出门聚会常见的东西。", fb: "靠用途或归类硬凑，看似有逻辑，其实没把两个形象锁在一起。挑一个直接碰撞变化的！" },
+          { type: "hit", text: "雨伞猛然弹开，把双层蛋糕顶飞，奶油和草莓糊满整个伞面！", fb: "就是这样！接触＋夸张变化，比干背词表牢固得多。" }
+        ]
+      }
+    },
+    g2: {
+      id: "g2",
+      a: "alarm",
+      b: "watermelon",
+      sceneId: "alarm_watermelon",
+      bestText: "闹钟双铃狂响，把旁边的大西瓜震裂成两半，红汁和黑籽喷出来",
+      forwardCueHint: "回想闹钟双铃狂响那一刻：旁边哪一个圆滚滚的大水果被震裂喷出红汁了？",
+      reverseCueHint: "回想大西瓜咔嚓震裂喷出红汁那一刻：是谁在旁边狂响把它震裂的？",
+      optionsByGrade: {
+        g34: [
+          { type: "static", text: "闹钟在桌上，西瓜也在桌上，互相不挨着。", fb: "两个东西各自待着没撞上，画面太安静了。换一个动起来的！" },
+          { type: "loose", text: "夏天闹钟响了，起床后可以吃西瓜。", fb: "这只是先后发生的两件事，闹钟没碰着西瓜。让它们直接撞出变化吧！" },
+          { type: "hit", text: "闹钟狂响不停，把大西瓜咔嚓震裂成两半，红汁喷出来！", fb: "太有画面感了！闹钟把西瓜震裂喷汁，一会儿遮住也能马上想起。" }
+        ],
+        g56: [
+          { type: "static", text: "红色闹钟和绿色西瓜并排放在一起，颜色对比很明显。", fb: "只看颜色并排，没有动作和变化，很容易跟别的水果搞混。再选一个！" },
+          { type: "loose", text: "闹钟和西瓜都是圆圆的，形状很像。", fb: "只靠「都是圆的」归类太松散，遇到别的圆东西就会张冠李戴。换一个真正碰撞的！" },
+          { type: "hit", text: "闹钟双铃狂震，声波把大西瓜咔嚓震裂成两半，红汁黑籽四溅！", fb: "抓住了关键！动作冲击加明显变化，记忆抓手就稳了。" }
+        ],
+        junior: [
+          { type: "static", text: "在纸上把「闹钟—西瓜」连写三遍记住配对。", fb: "机械重复没有画面挂钩，换题量一大就容易掉链子。试试让两个形象直接相互作用！" },
+          { type: "loose", text: "闹钟和西瓜都是圆形物体，可以归为同一类记住。", fb: "按共同属性归类看似省事，实则容易和其他圆形物混淆。挑一个直接碰撞产生变化的！" },
+          { type: "hit", text: "闹钟双铃高频狂响，把旁边的大西瓜震裂成锯齿两半，红汁四溅！", fb: "漂亮！声音冲击＋西瓜爆裂的变化，正反向提取都极好抓。" }
+        ]
+      }
+    },
+    g3: {
+      id: "g3",
+      a: "balloon",
+      b: "cactus",
+      sceneId: "balloon_cactus",
+      bestText: "大红气球一头撞上仙人掌尖刺，砰地炸成碎片挂满尖刺",
+      forwardCueHint: "回想大红气球一头撞上去砰地炸开那一刻：它撞在了哪种满身尖刺的植物上？",
+      reverseCueHint: "回想仙人掌尖刺上挂满彩色碎片那一刻：是谁一头撞上来砰地炸开的？",
+      optionsByGrade: {
+        g56: [
+          { type: "static", text: "气球飘在屋顶，仙人掌摆在窗台，离得很远。", fb: "离得太远没碰上，画面连不到一起。挑一个直接撞上的！" },
+          { type: "loose", text: "气球和仙人掌一个软、一个硬，正好相反。", fb: "只说性格相反没产生具体碰撞画面，还是容易忘。换个撞出变化的！" },
+          { type: "hit", text: "大红气球一头撞上仙人掌尖刺，砰地炸成碎片挂满尖刺！", fb: "太鲜明了！撞刺炸裂＋碎片挂刺，画面一下子锁死。" }
+        ],
+        junior: [
+          { type: "static", text: "把气球画在仙人掌旁边，提醒自己它们是一组。", fb: "静态挨着没有作用力，很容易被同批干扰项带偏。需要明确的碰撞与结果！" },
+          { type: "loose", text: "气球怕尖刺，仙人掌有尖刺，两者存在克制关系。", fb: "这是在讲道理，还没把「砰地炸开挂满刺」的瞬间演出来。直接挑有夸张变化的！" },
+          { type: "hit", text: "大红气球猛撞仙人掌尖刺，瞬间炸成红碎片，全挂在刺尖上！", fb: "到位！撞击＋爆裂残留细节，反过来看到仙人掌也能秒回气球。" }
+        ]
+      }
+    }
+  };
+
+  // 新词实战迁移词对（三学段共用同一原创池）
+  const TRANSFER_POOL = {
+    t1: {
+      id: "t1",
+      a: "banana",
+      b: "hat",
+      presets: [
+        { id: "p1", verb: "一头扎穿了", result: "把对方顶成一顶弯弯的香蕉大皇冠" },
+        { id: "p2", verb: "狠狠砸扁了", result: "溅出满身黏糊糊的黄香蕉泥" },
+        { id: "p3", verb: "像回旋镖一样飞撞过去，套住了", result: "两个一起打着转飞上天" }
+      ]
+    },
+    t2: {
+      id: "t2",
+      a: "glasses",
+      b: "icecream",
+      presets: [
+        { id: "p1", verb: "猛地扣进并糊住了", result: "两个镜片全粘满五颜六色的融化奶油" },
+        { id: "p2", verb: "一脚踢翻了", result: "把对方撞得满地打滚溅出彩球" },
+        { id: "p3", verb: "咔嚓夹扁了", result: "挤出三股彩色冷饮直往外喷" }
+      ]
+    },
+    t3: {
+      id: "t3",
+      a: "backpack",
+      b: "teapot",
+      presets: [
+        { id: "p1", verb: "张开大拉链一口吞下了", result: "里面咕嘟咕嘟喷出大股水花" },
+        { id: "p2", verb: "重重撞翻了", result: "把对方撞瘪并溅得浑身湿透" },
+        { id: "p3", verb: "像发射筒一样顶飞了", result: "在空中划出一道长长的水柱" }
+      ]
+    },
+    t4: {
+      id: "t4",
+      a: "toothbrush",
+      b: "soccer",
+      presets: [
+        { id: "p1", verb: "疯狂猛刷并裹住了", result: "冒出漫天白泡泡把对方裹成大雪球" },
+        { id: "p2", verb: "一记大力撞飞了", result: "把对方撞得打转、刷毛和泡泡满天飞" },
+        { id: "p3", verb: "死死卡住并带着狂滚", result: "在草地上滚出一条亮闪闪的白泡跑道" }
+      ]
+    }
+  };
+
+  // 三学段梯度配置（完全共用词池，仅梯度递增）
+  const GRADES = {
+    g34: {
+      label: "三四年级",
+      guidedIds: ["g1", "g2"],
+      guidedReverseIds: [],
+      guidedOptionCount: 4,
+      transferIds: ["t1", "t2"],
+      transferReverseIds: [],
+      transferOptionCount: 4,
+      allowText: false,
+      preferText: false,
+      introLead: "今天我们来学一个好玩又好用的记忆招式——<strong>画面撞击技</strong>。先看下面这两幅图，哪一幅让你一眼记住「毛巾」和「牙膏」是一对？"
+    },
+    g56: {
+      label: "五六年级",
+      guidedIds: ["g1", "g2", "g3"],
+      guidedReverseIds: ["g2"],
+      guidedOptionCount: 4,
+      transferIds: ["t1", "t2", "t3"],
+      transferReverseIds: ["t1", "t3"],
+      transferOptionCount: 5,
+      allowText: true,
+      preferText: false,
+      introLead: "本关解锁<strong>画面撞击技</strong>：让两个具象物品真正撞出变化，而不是干巴巴并排。对比下面两幅画面，哪一幅更难忘？"
+    },
+    junior: {
+      label: "初中",
+      guidedIds: ["g1", "g2", "g3"],
+      guidedReverseIds: ["g3"],
+      guidedOptionCount: 5,
+      transferIds: ["t1", "t2", "t3", "t4"],
+      transferReverseIds: ["t2", "t4"],
+      transferOptionCount: 6,
+      allowText: true,
+      preferText: true,
+      introLead: "本关核心训练<strong>画面撞击技</strong>：用两个具象物的直接碰撞与夸张变化建立强记忆抓手，并挑战同批高干扰与反向提取。先看这组对比："
+    }
+  };
+
+  // 忘记时的「画面调强卡」（每次轮换呈现 2 张，不一次全塞）
+  const TWEAK_CARDS = [
+    { id: "bright", title: "加点亮色", sub: "把主角涂亮、更显眼", note: "把画面调得更亮、更抢眼，再在脑子里看一遍！" },
+    { id: "sound", title: "配个响声", sub: "加上「砰／咔嚓」音效", note: "配上响亮的声音，画面会更容易蹦出来！" },
+    { id: "big", title: "放大夸张", sub: "把撞击瞬间拉大变形", note: "把撞出来的变化再放大一点，试着重新记一记！" },
+    { id: "zoom", title: "拉近看细节", sub: "盯住撞在一起的那一刻", note: "拉近盯住两个东西碰到的那一瞬，再试一次！" }
+  ];
+
+  const STEPS = [
+    { id: "intro", label: "看差别" },
+    { id: "guided", label: "挑动作" },
+    { id: "guided_recall", label: "遮住想" },
+    { id: "transfer_build", label: "自己造" },
+    { id: "transfer_recall", label: "新词战" }
+  ];
+
+  // =========================================================================
+  // 5. 工具函数（Fisher-Yates 真洗牌、无目标词泄露检测、善意敷衍词识别）
+  // =========================================================================
+  function shuffle(arr) {
+    const a = arr.slice();
+    for (let i = a.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      const tmp = a[i];
+      a[i] = a[j];
+      a[j] = tmp;
+    }
+    return a;
+  }
+
+  function escapeHtml(s) {
+    return String(s || "").replace(/[&<>"']/g, function (c) {
+      return ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c];
+    });
+  }
+
+  function isLowEffortText(raw) {
+    const clean = String(raw || "").trim().replace(/[\s，。！？、,.!?~～\-—_]+/g, "");
+    if (clean.length < 2) return true;
+    if (/^(不知道|不会|没有|无|没想|没想法|随便|忘了|不想写|不会写|哈哈+|呵呵+|额+|嗯+|哦+|测试|123+|abc+|asdf+)$/i.test(clean)) {
+      return true;
+    }
+    return false;
+  }
+
+  // =========================================================================
+  // 6. 状态管理（双层不可覆写记录架构）
+  // =========================================================================
+  let state = null;
+
+  function createInitialState(gradeKey) {
+    return {
+      grade: gradeKey,
+      step: "intro", // intro | guided | guided_recall | transfer_build | transfer_recall | summary | remediation
+      introPick: null,
+      guidedIdx: 0,
+      guidedWrongCount: 0,
+      guidedSolved: false,
+      guidedPickedIdx: null,
+      guidedFeedback: null,
+      guidedShuffledOpts: null,
+
+      // 迁移造动作
+      transferBuildIdx: 0,
+      transferDrafts: {}, // { [pairId]: { actorKey, targetKey, actionSource: 'preset'|'custom_typed'|'mental_only', presetId, verb, result, customText } }
+      transferError: "",
+
+      // 回忆队列（引导回忆 / 新词回忆 / 总结页定点再挑战共用）
+      recallMode: "guided", // 'guided' | 'transfer' | 'remediation'
+      recallQueue: [], // [{ id, phase, a, b, reverse, cueKey, targetKey, options }]
+      recallIdx: 0,
+      recallPhase: "masked", // 'masked' | 'choosing' | 'tweaking' | 'answered'
+      recallOpenTime: 0,
+      recallUsedHint: false,
+      recallWrongThisItem: 0,
+      recallPickedKey: null,
+      recallFeedback: null,
+      recallTweakSelected: null, // 当前选择的调强卡 id
+      tweakRotation: 0,
+      fastWrongStreak: 0, // 仅记录连续极快答错次数，用于温和提醒，绝不篡改成绩！
+      paceNudgeVisible: false,
+
+      // 双层不可覆写记录表：{ [pairId]: { pairId, phase, a, b, reverse, firstAttempt, remediationAttempts, latestOutcome } }
+      records: {}
+    };
+  }
+
+  function getLearnedItemPool(phase) {
+    const cfg = GRADES[state.grade];
+    const set = new Set();
+    // 引导组回忆：100% 来自本关已学物（引导组全部物品；若不足 4 选 1 所需 5 物，则补入破冰已学物 towel/toothpaste）
+    if (phase === "guided") {
+      cfg.guidedIds.forEach(function (id) {
+        set.add(GUIDED_POOL[id].a);
+        set.add(GUIDED_POOL[id].b);
+      });
+      if (set.size < cfg.guidedOptionCount + 1) {
+        set.add("towel");
+        set.add("toothpaste");
+      }
+      return Array.from(set);
+    }
+    // 新词实战与再挑战：优先全部同批新词物品，不足时合并本关引导组已学物品（绝无任何未出现过的陌生词！）
+    cfg.transferIds.forEach(function (id) {
+      set.add(TRANSFER_POOL[id].a);
+      set.add(TRANSFER_POOL[id].b);
+    });
+    if (set.size < cfg.transferOptionCount + 1) {
+      cfg.guidedIds.forEach(function (id) {
+        set.add(GUIDED_POOL[id].a);
+        set.add(GUIDED_POOL[id].b);
+      });
+    }
+    return Array.from(set);
+  }
+
+  function buildOptions(cueKey, targetKey, phase, optCount) {
+    const pool = getLearnedItemPool(phase).filter(function (k) {
+      return k !== cueKey && k !== targetKey;
+    });
+    const distractors = shuffle(pool).slice(0, optCount - 1);
+    return shuffle([targetKey].concat(distractors));
+  }
+
+  function startRecall(mode) {
+    const cfg = GRADES[state.grade];
+    state.recallMode = mode;
+    let items = [];
+
+    if (mode === "guided") {
+      items = cfg.guidedIds.map(function (id) {
+        const p = GUIDED_POOL[id];
+        const rev = cfg.guidedReverseIds.indexOf(id) >= 0;
+        const cueKey = rev ? p.b : p.a;
+        const targetKey = rev ? p.a : p.b;
+        return {
+          id: p.id,
+          phase: "guided",
+          a: p.a,
+          b: p.b,
+          reverse: rev,
+          cueKey: cueKey,
+          targetKey: targetKey,
+          options: buildOptions(cueKey, targetKey, "guided", cfg.guidedOptionCount)
+        };
+      });
+      state.step = "guided_recall";
+    } else if (mode === "transfer") {
+      items = cfg.transferIds.map(function (id) {
+        const p = TRANSFER_POOL[id];
+        const rev = cfg.transferReverseIds.indexOf(id) >= 0;
+        const cueKey = rev ? p.b : p.a;
+        const targetKey = rev ? p.a : p.b;
+        return {
+          id: p.id,
+          phase: "transfer",
+          a: p.a,
+          b: p.b,
+          reverse: rev,
+          cueKey: cueKey,
+          targetKey: targetKey,
+          options: buildOptions(cueKey, targetKey, "transfer", cfg.transferOptionCount)
+        };
+      });
+      state.step = "transfer_recall";
+    } else if (mode === "remediation") {
+      // 严格保留原题 reverse 方向！绝不偷换为正向
+      Object.keys(state.records).forEach(function (id) {
+        const rec = state.records[id];
+        if (rec.latestOutcome === "needs_practice" || rec.latestOutcome === "still_needs_practice") {
+          const rev = !!rec.reverse;
+          const cueKey = rev ? rec.b : rec.a;
+          const targetKey = rev ? rec.a : rec.b;
+          const optCount = rec.phase === "guided" ? cfg.guidedOptionCount : cfg.transferOptionCount;
+          items.push({
+            id: rec.pairId,
+            phase: rec.phase,
+            a: rec.a,
+            b: rec.b,
+            reverse: rev,
+            cueKey: cueKey,
+            targetKey: targetKey,
+            options: buildOptions(cueKey, targetKey, rec.phase, optCount)
+          });
+        }
+      });
+      state.step = "remediation";
+    }
+
+    state.recallQueue = shuffle(items);
+    state.recallIdx = 0;
+    state.fastWrongStreak = 0;
+    resetCurrentRecallItem();
+  }
+
+  function resetCurrentRecallItem() {
+    state.recallPhase = "masked";
+    state.recallOpenTime = 0;
+    state.recallUsedHint = false;
+    state.recallWrongThisItem = 0;
+    state.recallPickedKey = null;
+    state.recallFeedback = null;
+    state.recallTweakSelected = null;
+    state.paceNudgeVisible = state.fastWrongStreak >= 2;
+    // 如果是总结页进入的「调画再挑战」，先让孩子挑一张画面调强卡，再遮住提取
+    if (state.recallMode === "remediation") {
+      state.recallPhase = "tweaking";
+    }
+  }
+
+  // 四向一致性提示生成：严格以 cueKey 为锚点指向 targetKey，绝不泄露 targetKey 词名
+  function buildRecallHint(item) {
+    const cueName = ITEMS[item.cueKey].name;
+    const targetName = ITEMS[item.targetKey].name;
+    let hintText = "";
+
+    if (item.phase === "guided") {
+      const p = GUIDED_POOL[item.id];
+      hintText = item.reverse ? p.reverseCueHint : p.forwardCueHint;
+    } else {
+      const draft = state.transferDrafts[item.id];
+      if (!draft || draft.actionSource === "mental_only") {
+        // 绝不拼接按钮标签！如实引导回忆脑海里的画面
+        hintText = "回想一下你刚才在脑海里给「" + cueName + "」安排的撞击画面：它和谁撞在了一起、变出了什么？";
+      } else if (draft.actionSource === "preset") {
+        if (item.cueKey === draft.actorKey) {
+          hintText = "回想你选的画面：「" + cueName + "」" + draft.verb + "【？】，结果" + draft.result + "。这个【？】是谁？";
+        } else {
+          hintText = "回想你选的画面：是谁" + draft.verb + "「" + cueName + "」，结果" + draft.result + "？";
+        }
+      } else if (draft.actionSource === "custom_typed") {
+        const masked = draft.customText.split(targetName).join("【？】");
+        if (masked.indexOf(cueName) >= 0) {
+          hintText = "回想你写下的画面：「" + masked + "」——和「" + cueName + "」撞在一起的是谁？";
+        } else {
+          hintText = "回想你给「" + cueName + "」写的动作：「" + masked + "」——它的配对对象是谁？";
+        }
+      }
+    }
+
+    // 运行时最终防泄密安全网：确保 targetName 绝不出现在提示文本中
+    if (hintText.indexOf(targetName) >= 0) {
+      hintText = hintText.split(targetName).join("【？】");
+    }
+    return hintText;
+  }
+
+  function describeUserAction(pairId) {
+    const draft = state.transferDrafts[pairId];
+    if (!draft) return "未记录";
+    if (draft.actionSource === "mental_only") {
+      return "自己脑海里想的画面（记在心里）";
+    }
+    if (draft.actionSource === "custom_typed") {
+      return "自创画面：" + draft.customText;
+    }
+    const actorName = ITEMS[draft.actorKey].name;
+    const targetName = ITEMS[draft.targetKey].name;
+    return actorName + draft.verb + targetName + "，" + draft.result;
+  }
+
+  // 双层不可覆写记录写入
+  function commitOutcome(item, outcome) {
+    if (!state.records[item.id]) {
+      state.records[item.id] = {
+        pairId: item.id,
+        phase: item.phase,
+        a: item.a,
+        b: item.b,
+        reverse: !!item.reverse,
+        firstAttempt: null,
+        remediationAttempts: [],
+        latestOutcome: null
+      };
+    }
+    const rec = state.records[item.id];
+    const elapsed = state.recallOpenTime ? Math.max(0, Date.now() - state.recallOpenTime) : 0;
+
+    if (state.recallMode !== "remediation" && !rec.firstAttempt) {
+      // 首次作答：永久锁定，绝不覆写
+      rec.firstAttempt = {
+        outcome: outcome, // 'first_correct' | 'hinted_correct' | 'needs_practice'
+        usedHint: !!state.recallUsedHint,
+        wrongCount: state.recallWrongThisItem,
+        elapsedMs: elapsed
+      };
+      rec.latestOutcome = outcome;
+    } else if (state.recallMode === "remediation") {
+      // 补练：仅追加到 remediationAttempts，绝不动 firstAttempt！
+      const tweakObj = TWEAK_CARDS.find(function (c) { return c.id === state.recallTweakSelected; });
+      const remOutcome = outcome === "needs_practice" ? "still_needs_practice" : "remediated_correct";
+      rec.remediationAttempts.push({
+        tweakId: state.recallTweakSelected || "none",
+        tweakLabel: tweakObj ? tweakObj.title : "重看画面",
+        outcome: remOutcome,
+        reverse: !!item.reverse,
+        usedHint: !!state.recallUsedHint
+      });
+      rec.latestOutcome = remOutcome;
+    }
+  }
+
+  // =========================================================================
+  // 7. 渲染函数
+  // =========================================================================
+  const stageEl = document.getElementById("stage");
+  const railEl = document.getElementById("stepRail");
+
+  function renderStepRail() {
+    const stepOrder = ["intro", "guided", "guided_recall", "transfer_build", "transfer_recall"];
+    const curIdx = stepOrder.indexOf(state.step);
+    railEl.innerHTML = STEPS.map(function (s, idx) {
+      let cls = "step-node";
+      if (state.step === "summary" || state.step === "remediation" || (curIdx > idx)) {
+        cls += " done";
+      } else if (curIdx === idx) {
+        cls += " now";
+      }
+      return '<div class="' + cls + '">' + s.label + '</div>';
+    }).join("");
+  }
+
+  function renderGradeTabs() {
+    document.querySelectorAll(".grade-btn").forEach(function (btn) {
+      const active = btn.getAttribute("data-grade") === state.grade;
+      btn.classList.toggle("active", active);
+      btn.setAttribute("aria-selected", active ? "true" : "false");
+    });
+  }
+
+  function render() {
+    renderGradeTabs();
+    renderStepRail();
+    if (state.step === "intro") renderIntro();
+    else if (state.step === "guided") renderGuided();
+    else if (state.step === "guided_recall" || state.step === "transfer_recall" || state.step === "remediation") renderRecall();
+    else if (state.step === "transfer_build") renderTransferBuild();
+    else if (state.step === "summary") renderSummary();
+  }
+
+  // --- 步骤 1：看差别（真正夸张联动对比图） ---
+  function renderIntro() {
+    const cfg = GRADES[state.grade];
+    const introChoices = [
+      { id: "hit", label: "第二幅：毛巾缠住牙膏挤爆喷出来，画面一下就印进脑子了", fb: "没错！当两样东西直接撞在一起、还发生夸张变化时，大脑就像拍了一段小短片，想忘都难。" },
+      { id: "static", label: "第一幅：规规矩矩并排摆着，看起来更整齐", fb: "整齐是整齐，但两样东西各待各的，过两分钟就容易跟别的物品搞混。试试把它们撞出变化，记住会轻松很多！" },
+      { id: "both", label: "两幅都差不多，多看几遍应该都能记住", fb: "只有 1 对词时确实看不出太大差别；一会儿词对一多、还有干扰项，你就会亲身感觉到「撞出变化」的厉害！" }
+    ];
+
+    let fbHtml = "";
+    if (state.introPick) {
+      const picked = introChoices.find(function (c) { return c.id === state.introPick; });
+      fbHtml = '<div class="fb-box ' + (state.introPick === "hit" ? "fb-ok" : "fb-gold") + '" id="introFb">' + picked.fb + '</div>' +
+        '<button type="button" class="btn btn-primary" id="btnStartGuided">解锁画面撞击技，开始挑战</button>';
+    }
+
+    stageEl.innerHTML =
+      '<section class="card">' +
+        '<div class="coach">' + cfg.introLead + '</div>' +
+        '<div class="scene-box static-box">' +
+          '<span class="scene-tag">画面 A｜干巴巴并排</span>' +
+          '<div class="scene-svg-wrap">' + getActionSceneSvg("static_towel_toothpaste") + '</div>' +
+          '<p class="scene-cap">毛巾和牙膏各放一边，谁也没碰谁</p>' +
+        '</div>' +
+        '<div class="scene-box highlight">' +
+          '<span class="scene-tag">画面 B｜画面撞击技</span>' +
+          '<div class="scene-svg-wrap">' + getActionSceneSvg("towel_toothpaste") + '</div>' +
+          '<p class="scene-cap">毛巾死死缠住牙膏管，把彩色牙膏挤爆喷出来！</p>' +
+        '</div>' +
+        '<p class="section-title">你的第一感觉是？</p>' +
+        '<div class="choice-list">' +
+          introChoices.map(function (c, i) {
+            const cls = "choice-card" + (state.introPick === c.id ? " selected" : "");
+            return '<button type="button" class="' + cls + '" data-intro="' + c.id + '">' +
+              '<span class="choice-badge">' + String.fromCharCode(65 + i) + '</span>' +
+              '<span>' + c.label + '</span></button>';
+          }).join("") +
+        '</div>' +
+        fbHtml +
+      '</section>';
+
+    stageEl.querySelectorAll("[data-intro]").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        state.introPick = btn.getAttribute("data-intro");
+        render();
+      });
+    });
+    const goBtn = document.getElementById("btnStartGuided");
+    if (goBtn) {
+      goBtn.addEventListener("click", function () {
+        state.step = "guided";
+        state.guidedIdx = 0;
+        state.guidedWrongCount = 0;
+        state.guidedSolved = false;
+        state.guidedPickedIdx = null;
+        state.guidedFeedback = null;
+        state.guidedShuffledOpts = null;
+        render();
+      });
+    }
+  }
+
+  // --- 步骤 2：挑动作（引导建联 + 选中后直接展示夸张联动碰撞图） ---
+  function renderGuided() {
+    const cfg = GRADES[state.grade];
+    const pairId = cfg.guidedIds[state.guidedIdx];
+    const pair = GUIDED_POOL[pairId];
+    if (!state.guidedShuffledOpts) { state.guidedShuffledOpts = shuffle(pair.optionsByGrade[state.grade]); }
+    const opts = state.guidedShuffledOpts;
+    const itemA = ITEMS[pair.a];
+    const itemB = ITEMS[pair.b];
+
+    let visualHtml = "";
+    if (state.guidedSolved) {
+      visualHtml =
+        '<div class="scene-box highlight">' +
+          '<span class="scene-tag">撞击画面已锁定</span>' +
+          '<div class="scene-svg-wrap">' + getActionSceneSvg(pair.sceneId) + '</div>' +
+          '<p class="scene-cap">' + pair.bestText + '</p>' +
+        '</div>';
+    } else {
+      visualHtml =
+        '<div class="pair-stage">' +
+          '<div class="item-tile">' + itemA.svg + '<span class="item-name">' + itemA.name + '</span></div>' +
+          '<span class="pair-mid">撞起来</span>' +
+          '<div class="item-tile">' + itemB.svg + '<span class="item-name">' + itemB.name + '</span></div>' +
+        '</div>';
+    }
+
+    let fbHtml = "";
+    if (state.guidedFeedback) {
+      fbHtml = '<div class="fb-box ' + (state.guidedSolved ? "fb-ok" : "fb-warn") + '" id="guidedFb">' + state.guidedFeedback + '</div>';
+    }
+
+    let nextHtml = "";
+    if (state.guidedSolved) {
+      const isLast = state.guidedIdx >= cfg.guidedIds.length - 1;
+      nextHtml = '<button type="button" class="btn btn-primary" id="btnNextGuided">' +
+        (isLast ? "画面都记住了，遮住来考考自己" : "记住这幅画，看下一对") + '</button>';
+    }
+
+    stageEl.innerHTML =
+      '<section class="card">' +
+        '<div class="mini-meta"><span>挑出真正的撞击画面</span><span>第 ' + (state.guidedIdx + 1) + ' / ' + cfg.guidedIds.length + ' 对</span></div>' +
+        '<div class="coach">要记住<strong>「' + itemA.name + '」和「' + itemB.name + '」</strong>是一对，下面哪一种最能撞出明显变化？</div>' +
+        visualHtml +
+        '<div class="choice-list">' +
+          opts.map(function (o, idx) {
+            let cls = "choice-card";
+            if (state.guidedPickedIdx === idx) {
+              cls += (o.type === "hit" ? " correct" : " wrong");
+            } else if (state.guidedSolved && o.type === "hit") {
+              cls += " correct";
+            }
+            return '<button type="button" class="' + cls + '" data-gopt="' + idx + '"' + (state.guidedSolved ? " disabled" : "") + '>' +
+              '<span class="choice-badge">' + String.fromCharCode(65 + idx) + '</span>' +
+              '<span>' + o.text + '</span></button>';
+          }).join("") +
+        '</div>' +
+        fbHtml +
+        nextHtml +
+      '</section>';
+
+    stageEl.querySelectorAll("[data-gopt]").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        if (state.guidedSolved) return;
+        const idx = Number(btn.getAttribute("data-gopt"));
+        const picked = opts[idx];
+        state.guidedPickedIdx = idx;
+        if (picked.type === "hit") {
+          state.guidedSolved = true;
+          state.guidedFeedback = picked.fb;
+        } else {
+          state.guidedWrongCount += 1;
+          if (state.guidedWrongCount >= 2) {
+            state.guidedSolved = true;
+            state.guidedFeedback = picked.fb + " 别急，直接看看上面这幅夸张撞击示范图，记住它就能继续！";
+          } else {
+            state.guidedFeedback = picked.fb;
+          }
+        }
+        render();
+      });
+    });
+
+    const nextBtn = document.getElementById("btnNextGuided");
+    if (nextBtn) {
+      nextBtn.addEventListener("click", function () {
+        if (state.guidedIdx < cfg.guidedIds.length - 1) {
+          state.guidedIdx += 1;
+          state.guidedWrongCount = 0;
+          state.guidedSolved = false;
+          state.guidedPickedIdx = null;
+          state.guidedFeedback = null;
+          state.guidedShuffledOpts = null;
+          render();
+        } else {
+          startRecall("guided");
+          render();
+        }
+      });
+    }
+  }
+
+  // --- 步骤 3 / 5 / 再挑战：遮住想 & 忘记后的轻量「画面调强卡」 ---
+  function renderRecall() {
+    const item = state.recallQueue[state.recallIdx];
+    const cue = ITEMS[item.cueKey];
+    const target = ITEMS[item.targetKey];
+    const isRemed = state.recallMode === "remediation";
+    const modeTitle = state.recallMode === "guided"
+      ? "遮住想｜引导组检验"
+      : (state.recallMode === "transfer" ? "新词实战｜用自己的画面找回" : "画面调强｜再挑战");
+
+    let bodyHtml = "";
+
+    if (state.recallPhase === "masked") {
+      bodyHtml =
+        '<div class="cue-stage">' +
+          (item.reverse ? '<span class="dir-pill">反向提取</span>' : '') +
+          cue.svg +
+          '<div class="cue-label">' + cue.name + '</div>' +
+        '</div>' +
+        '<div class="coach">先别急着看选项：闭眼或盯着<strong>「' + cue.name + '」</strong>想 2 秒——刚才和它撞在一起的是谁？</div>' +
+        '<button type="button" class="btn btn-primary" id="btnRevealOpts">我想好了，打开选项来找</button>';
+    } else if (state.recallPhase === "choosing") {
+      const hintHtml = state.recallUsedHint
+        ? '<div class="fb-box fb-gold" id="hintBox">' + escapeHtml(buildRecallHint(item)) + '</div>'
+        : "";
+      const nudgeHtml = state.paceNudgeVisible
+        ? '<div class="fb-box fb-info" id="paceNudge">慢半拍，先把刚才撞出来的画面在脑子里放一遍再点，不赶时间。</div>'
+        : "";
+      const fbHtml = state.recallFeedback
+        ? '<div class="fb-box fb-warn" id="recallErrFb">' + escapeHtml(state.recallFeedback) + '</div>'
+        : "";
+
+      bodyHtml =
+        '<div class="cue-stage">' +
+          (item.reverse ? '<span class="dir-pill">反向提取</span>' : '') +
+          cue.svg +
+          '<div class="cue-label">和「' + cue.name + '」撞在一起的是谁？</div>' +
+        '</div>' +
+        nudgeHtml +
+        hintHtml +
+        fbHtml +
+        '<div class="opt-grid" id="optGrid">' +
+          item.options.map(function (key) {
+            const it = ITEMS[key];
+            return '<button type="button" class="opt-btn" data-opt="' + key + '">' +
+              it.svg +
+              '<span class="opt-name">' + it.name + '</span></button>';
+          }).join("") +
+        '</div>' +
+        '<div class="btn-row">' +
+          (!state.recallUsedHint ? '<button type="button" class="btn btn-secondary" id="btnNeedHint">看一条线索提示</button>' : '') +
+          '<button type="button" class="btn btn-ghost" id="btnForgot">一时想不起来</button>' +
+        '</div>';
+    } else if (state.recallPhase === "tweaking") {
+      // 忘记后的轻量调画引导：每次轮换呈现 2 张「画面调强卡」，不机械重复、不武断归因
+      const c1 = TWEAK_CARDS[state.tweakRotation % TWEAK_CARDS.length];
+      const c2 = TWEAK_CARDS[(state.tweakRotation + 1) % TWEAK_CARDS.length];
+      const pairCards = [c1, c2];
+      const chosen = TWEAK_CARDS.find(function (c) { return c.id === state.recallTweakSelected; });
+
+      let previewHtml = "";
+      if (item.phase === "guided") {
+        const p = GUIDED_POOL[item.id];
+        const effCls = state.recallTweakSelected === "bright" ? " effect-bright" : (state.recallTweakSelected === "big" ? " effect-big" : "");
+        previewHtml =
+          '<div class="scene-box highlight' + effCls + '">' +
+            '<span class="scene-tag">' + (chosen ? "已施加：" + chosen.title : "重温撞击画面") + '</span>' +
+            '<div class="scene-svg-wrap">' + getActionSceneSvg(p.sceneId, state.recallTweakSelected) + '</div>' +
+            '<p class="scene-cap">' + p.bestText + '</p>' +
+          '</div>';
+      } else {
+        const effCls = state.recallTweakSelected === "bright" ? " effect-bright" : (state.recallTweakSelected === "big" ? " effect-big" : "");
+        previewHtml =
+          '<div class="pair-stage' + effCls + '">' +
+            '<div class="item-tile">' + ITEMS[item.a].svg + '<span class="item-name">' + ITEMS[item.a].name + '</span></div>' +
+            '<span class="pair-mid">' + (chosen ? chosen.title : "调强画面") + '</span>' +
+            '<div class="item-tile">' + ITEMS[item.b].svg + '<span class="item-name">' + ITEMS[item.b].name + '</span></div>' +
+          '</div>' +
+          '<p class="sub-note" style="text-align:center;">你的画面：' + escapeHtml(describeUserAction(item.id)) + '</p>';
+      }
+
+      bodyHtml =
+        '<div class="coach">一时没想起来很正常，不代表记性差。选一张<strong>画面调强卡</strong>把刚才的画面换个方式调清楚，再试一次！</div>' +
+        previewHtml +
+        '<div class="tweak-grid">' +
+          pairCards.map(function (c) {
+            const cls = "tweak-btn" + (state.recallTweakSelected === c.id ? " active" : "");
+            return '<button type="button" class="' + cls + '" data-tweak="' + c.id + '">' +
+              '<span>' + c.title + '</span><span class="tweak-sub">' + c.sub + '</span></button>';
+          }).join("") +
+        '</div>' +
+        (chosen ? '<div class="fb-box fb-ok" id="tweakNote">' + chosen.note + '</div>' : '') +
+        '<button type="button" class="btn btn-primary" id="btnRetryAfterTweak">' +
+          (chosen ? "调清楚了，遮住再找一次" : "先选一张调强卡，或直接再试一次") + '</button>';
+    } else if (state.recallPhase === "answered") {
+      const isOk = state.recallPickedKey === item.targetKey;
+      const isLast = state.recallIdx >= state.recallQueue.length - 1;
+      let nextLabel = "下一题";
+      if (isLast) {
+        if (state.recallMode === "guided") nextLabel = "引导关完成，换全新词对自己造";
+        else if (state.recallMode === "transfer") nextLabel = "查看本关真实战绩";
+        else nextLabel = "回到本关战绩";
+      }
+
+      bodyHtml =
+        '<div class="cue-stage">' +
+          (item.reverse ? '<span class="dir-pill">反向提取</span>' : '') +
+          '<div class="pair-stage" style="width:100%;border:0;padding:4px 0;background:transparent;">' +
+            '<div class="item-tile">' + cue.svg + '<span class="item-name">' + cue.name + '</span></div>' +
+            '<span class="pair-mid">配对</span>' +
+            '<div class="item-tile">' + target.svg + '<span class="item-name">' + target.name + '</span></div>' +
+          '</div>' +
+        '</div>' +
+        '<div class="fb-box ' + (isOk ? "fb-ok" : "fb-gold") + '" id="recallDoneFb">' + escapeHtml(state.recallFeedback) + '</div>' +
+        '<button type="button" class="btn btn-primary" id="btnNextRecall">' + nextLabel + '</button>';
+    }
+
+    stageEl.innerHTML =
+      '<section class="card">' +
+        '<div class="mini-meta"><span>' + modeTitle + '</span><span>第 ' + (state.recallIdx + 1) + ' / ' + state.recallQueue.length + ' 题</span></div>' +
+        bodyHtml +
+      '</section>';
+
+    const revBtn = document.getElementById("btnRevealOpts");
+    if (revBtn) {
+      revBtn.addEventListener("click", function () {
+        state.recallPhase = "choosing";
+        state.recallOpenTime = Date.now();
+        render();
+      });
+    }
+
+    const hintBtn = document.getElementById("btnNeedHint");
+    if (hintBtn) {
+      hintBtn.addEventListener("click", function () {
+        state.recallUsedHint = true;
+        render();
+      });
+    }
+
+    const forgotBtn = document.getElementById("btnForgot");
+    if (forgotBtn) {
+      forgotBtn.addEventListener("click", function () {
+        state.recallWrongThisItem += 1;
+        if (state.recallWrongThisItem >= 2 || isRemed) {
+          // 防死循环出口：记录 needs_practice / still_needs_practice 并展示配对
+          commitOutcome(item, "needs_practice");
+          state.recallPickedKey = null;
+          state.recallFeedback = "这一对先记为「待强化」：配对是「" + cue.name + " ↔ " + target.name + "」。等会儿可以在战绩页用调强卡单独再挑战！";
+          state.recallPhase = "answered";
+        } else {
+          state.tweakRotation += 2;
+          state.recallTweakSelected = null;
+          state.recallPhase = "tweaking";
+        }
+        render();
+      });
+    }
+
+    stageEl.querySelectorAll("[data-opt]").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        const key = btn.getAttribute("data-opt");
+        const elapsed = state.recallOpenTime ? (Date.now() - state.recallOpenTime) : 9999;
+
+        if (key === item.targetKey) {
+          // 无论答得多快，只要答对就如实记录！绝不用点击速度降级成绩！
+          state.fastWrongStreak = 0;
+          state.paceNudgeVisible = false;
+          state.recallPickedKey = key;
+          if (isRemed) {
+            commitOutcome(item, "remediated_correct");
+            state.recallFeedback = "调清楚画面后再挑战，成功找回「" + target.name + "」！你刚才的进步已单独记下。";
+          } else if (state.recallWrongThisItem > 0) {
+            // 本题首轮曾出错、经调强后同题重选找回：如实记为 needs_practice（首次未直接找回），不冒充首次独立
+            commitOutcome(item, "needs_practice");
+            state.recallFeedback = "调强画面后找回「" + target.name + "」了！因为第一次没直接想起，先把它留作「待强化」，方便之后巩固。";
+          } else if (state.recallUsedHint) {
+            commitOutcome(item, "hinted_correct");
+            state.recallFeedback = "借助线索提示找回了「" + target.name + "」！画面线索起作用了。";
+          } else {
+            commitOutcome(item, "first_correct");
+            state.recallFeedback = "首次直接找回「" + target.name + "」！在同批干扰项里一眼抓住了它。";
+          }
+          state.recallPhase = "answered";
+          render();
+        } else {
+          // 选错：记录连续快错以温和提醒（绝不篡改成绩）
+          if (elapsed < 900) {
+            state.fastWrongStreak += 1;
+            if (state.fastWrongStreak >= 2) {
+              state.paceNudgeVisible = true;
+            }
+          } else {
+            state.fastWrongStreak = 0;
+          }
+
+          state.recallWrongThisItem += 1;
+          if (state.recallWrongThisItem >= 2) {
+            // 第 2 次答错：给温和出口，绝不死循环
+            commitOutcome(item, "needs_practice");
+            state.recallPickedKey = key;
+            state.recallFeedback = "这一题先放过不硬卡：和「" + cue.name + "」配对的是「" + target.name + "」。已记入「待强化」，稍后可以换种方式调亮画面再挑战。";
+            state.recallPhase = "answered";
+          } else if (isRemed) {
+            state.recallFeedback = "「" + ITEMS[key].name + "」不是这一对的搭档，再回想刚才调强后的画面选一次！";
+          } else {
+            // 首错进入「画面调强卡」轻量引导
+            state.tweakRotation += 2;
+            state.recallTweakSelected = null;
+            state.recallFeedback = null;
+            state.recallPhase = "tweaking";
+          }
+          render();
+        }
+      });
+    });
+
+    stageEl.querySelectorAll("[data-tweak]").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        const tid = btn.getAttribute("data-tweak");
+        state.recallTweakSelected = tid;
+        if (tid === "sound") playPopSound();
+        render();
+      });
+    });
+
+    const retryBtn = document.getElementById("btnRetryAfterTweak");
+    if (retryBtn) {
+      retryBtn.addEventListener("click", function () {
+        // 重新洗牌选项，避免记住位置
+        const cfg = GRADES[state.grade];
+        const optCount = item.phase === "guided" ? cfg.guidedOptionCount : cfg.transferOptionCount;
+        item.options = buildOptions(item.cueKey, item.targetKey, item.phase, optCount);
+        state.recallPhase = "choosing";
+        state.recallOpenTime = Date.now();
+        state.recallFeedback = null;
+        render();
+      });
+    }
+
+    const nextRecallBtn = document.getElementById("btnNextRecall");
+    if (nextRecallBtn) {
+      nextRecallBtn.addEventListener("click", function () {
+        if (state.recallIdx < state.recallQueue.length - 1) {
+          state.recallIdx += 1;
+          resetCurrentRecallItem();
+          render();
+        } else if (state.recallMode === "guided") {
+          state.step = "transfer_build";
+          state.transferBuildIdx = 0;
+          state.transferError = "";
+          render();
+        } else {
+          state.step = "summary";
+          render();
+        }
+      });
+    }
+  }
+
+  // --- 步骤 4：自己造动作（撤掉现成联动图，完全脱离示范） ---
+  function renderTransferBuild() {
+    const cfg = GRADES[state.grade];
+    const pairId = cfg.transferIds[state.transferBuildIdx];
+    const pair = TRANSFER_POOL[pairId];
+    const itemA = ITEMS[pair.a];
+    const itemB = ITEMS[pair.b];
+
+    if (!state.transferDrafts[pairId]) {
+      state.transferDrafts[pairId] = {
+        actorKey: pair.a,
+        targetKey: pair.b,
+        actionSource: cfg.preferText ? "custom_typed" : null,
+        presetId: null,
+        verb: "",
+        result: "",
+        customText: ""
+      };
+    }
+    const draft = state.transferDrafts[pairId];
+    const actorItem = ITEMS[draft.actorKey];
+    const targetItem = ITEMS[draft.targetKey];
+
+    let actionAreaHtml = "";
+    if (!cfg.allowText) {
+      // 三四年级：纯点选零打字，且「脑海里想好了」独立结构化为 mental_only，绝不错误拼接！
+      actionAreaHtml =
+        '<p class="section-title">第 2 步：选一个撞击动作</p>' +
+        '<div class="choice-list">' +
+          pair.presets.map(function (pr, idx) {
+            const sel = draft.actionSource === "preset" && draft.presetId === pr.id;
+            return '<button type="button" class="choice-card' + (sel ? " selected" : "") + '" data-preset="' + pr.id + '">' +
+              '<span class="choice-badge">' + (idx + 1) + '</span>' +
+              '<span><strong>' + actorItem.name + '</strong>' + pr.verb + '<strong>' + targetItem.name + '</strong>，' + pr.result + '</span></button>';
+          }).join("") +
+          '<button type="button" class="choice-card' + (draft.actionSource === "mental_only" ? " selected" : "") + '" data-mental="1">' +
+            '<span class="choice-badge">★</span>' +
+            '<span>我自己想了一个更搞笑的撞击画面（记在心里）</span></button>' +
+        '</div>';
+    } else {
+      // 五六年级 & 初中：支持动作灵感卡 + 自填一句（温和拦截空输入/「不知道」，不强迫长文）
+      actionAreaHtml =
+        '<p class="section-title">第 2 步：' + (cfg.preferText ? "写一句撞击画面，或点下方灵感卡" : "选一张灵感卡，也可以自己改写") + '</p>' +
+        '<div class="chip-wrap">' +
+          pair.presets.map(function (pr) {
+            const sel = draft.actionSource === "preset" && draft.presetId === pr.id;
+            return '<button type="button" class="chip-btn' + (sel ? " active" : "") + '" data-preset="' + pr.id + '">' +
+              actorItem.name + pr.verb + targetItem.name + '</button>';
+          }).join("") +
+          '<button type="button" class="chip-btn' + (draft.actionSource === "mental_only" ? " active" : "") + '" data-mental="1">我在脑海里想好了（不打字）</button>' +
+        '</div>' +
+        '<textarea class="text-input" id="customActionInput" rows="2" placeholder="例如：' + actorItem.name + '狠狠撞向' + targetItem.name + '，结果……">' +
+          escapeHtml(draft.actionSource === "custom_typed" ? draft.customText : (draft.actionSource === "preset" ? (actorItem.name + draft.verb + targetItem.name + "，" + draft.result) : "")) +
+        '</textarea>';
+    }
+
+    const errHtml = state.transferError
+      ? '<div class="fb-box fb-gold" id="transferErr">' + escapeHtml(state.transferError) + '</div>'
+      : "";
+
+    const isLast = state.transferBuildIdx >= cfg.transferIds.length - 1;
+
+    stageEl.innerHTML =
+      '<section class="card">' +
+        '<div class="mini-meta"><span>新词迁移｜自己造撞击画面</span><span>第 ' + (state.transferBuildIdx + 1) + ' / ' + cfg.transferIds.length + ' 对</span></div>' +
+        '<div class="coach">现在撤掉现成示范图！轮到你用<strong>画面撞击技</strong>，把<strong>「' + itemA.name + '」和「' + itemB.name + '」</strong>撞出变化。</div>' +
+        '<p class="section-title">第 1 步：谁先动？</p>' +
+        '<div class="actor-row">' +
+          '<button type="button" class="actor-btn' + (draft.actorKey === pair.a ? " active" : "") + '" data-actor="' + pair.a + '">' +
+            itemA.svg + '<span>' + itemA.name + '先冲过去</span></button>' +
+          '<button type="button" class="actor-btn' + (draft.actorKey === pair.b ? " active" : "") + '" data-actor="' + pair.b + '">' +
+            itemB.svg + '<span>' + itemB.name + '先冲过去</span></button>' +
+        '</div>' +
+        actionAreaHtml +
+        errHtml +
+        '<button type="button" class="btn btn-primary" id="btnNextTransferBuild">' +
+          (isLast ? "全部造好了，进入新词实战" : "记好这幅画，造下一对") + '</button>' +
+      '</section>';
+
+    stageEl.querySelectorAll("[data-actor]").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        const ak = btn.getAttribute("data-actor");
+        draft.actorKey = ak;
+        draft.targetKey = ak === pair.a ? pair.b : pair.a;
+        state.transferError = "";
+        render();
+      });
+    });
+
+    stageEl.querySelectorAll("[data-preset]").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        const pid = btn.getAttribute("data-preset");
+        const pr = pair.presets.find(function (x) { return x.id === pid; });
+        draft.actionSource = "preset";
+        draft.presetId = pr.id;
+        draft.verb = pr.verb;
+        draft.result = pr.result;
+        draft.customText = "";
+        state.transferError = "";
+        render();
+      });
+    });
+
+    const mentalBtn = stageEl.querySelector("[data-mental]");
+    if (mentalBtn) {
+      mentalBtn.addEventListener("click", function () {
+        draft.actionSource = "mental_only";
+        draft.presetId = null;
+        draft.verb = "";
+        draft.result = "";
+        draft.customText = "";
+        state.transferError = "";
+        render();
+      });
+    }
+
+    const inputEl = document.getElementById("customActionInput");
+    if (inputEl) {
+      inputEl.addEventListener("input", function () {
+        draft.actionSource = "custom_typed";
+        draft.presetId = null;
+        draft.customText = inputEl.value;
+        if (state.transferError) {
+          state.transferError = "";
+          const errNode = document.getElementById("transferErr");
+          if (errNode) errNode.classList.add("hidden");
+        }
+      });
+    }
+
+    document.getElementById("btnNextTransferBuild").addEventListener("click", function () {
+      if (!draft.actionSource) {
+        state.transferError = "先挑一个撞击动作，或者选「记在心里」再继续哦。";
+        render();
+        return;
+      }
+      if (draft.actionSource === "custom_typed" && isLowEffortText(draft.customText)) {
+        state.transferError = "还没写下具体的撞击画面哦——随便编一个搞笑碰撞，或者点上面的动作灵感卡也可以！";
+        render();
+        return;
+      }
+      if (state.transferBuildIdx < cfg.transferIds.length - 1) {
+        state.transferBuildIdx += 1;
+        state.transferError = "";
+        render();
+      } else {
+        startRecall("transfer");
+        render();
+      }
+    });
+  }
+
+  // --- 总结页：双层真实战绩（首次表现不可覆写 + 调强后再挑战进度单独展示） ---
+  function renderSummary() {
+    const cfg = GRADES[state.grade];
+    const allIds = cfg.guidedIds.concat(cfg.transferIds);
+    const recs = allIds.map(function (id) { return state.records[id]; }).filter(Boolean);
+    const transferRecs = cfg.transferIds.map(function (id) { return state.records[id]; }).filter(Boolean);
+
+    // 严格按首次表现统计（绝不被补练覆盖！）
+    let firstDirect = 0;
+    let firstHinted = 0;
+    let firstNeeds = 0;
+    recs.forEach(function (r) {
+      if (!r.firstAttempt) return;
+      if (r.firstAttempt.outcome === "first_correct") firstDirect += 1;
+      else if (r.firstAttempt.outcome === "hinted_correct") firstHinted += 1;
+      else firstNeeds += 1;
+    });
+
+    let transferFirstDirect = 0;
+    transferRecs.forEach(function (r) {
+      if (r.firstAttempt && r.firstAttempt.outcome === "first_correct") transferFirstDirect += 1;
+    });
+
+    // 单独统计调强再挑战的进步
+    let remedSuccess = 0;
+    let stillPending = 0;
+    recs.forEach(function (r) {
+      if (r.remediationAttempts.length > 0 && r.latestOutcome === "remediated_correct") {
+        remedSuccess += 1;
+      }
+      if (r.latestOutcome === "needs_practice" || r.latestOutcome === "still_needs_practice") {
+        stillPending += 1;
+      }
+    });
+
+    // 检查是否有「记在心里」未采集具体动作的迁移对
+    const mentalCount = cfg.transferIds.filter(function (id) {
+      return state.transferDrafts[id] && state.transferDrafts[id].actionSource === "mental_only";
+    }).length;
+
+    // 诚实、积极、不夸大的能力分层反馈（只依据首次表现 + 证据边界）
+    let headline = "";
+    let bannerCls = "fb-ok";
+    if (transferFirstDirect === transferRecs.length && transferRecs.length > 0) {
+      headline = "新词首次直接找回 " + transferFirstDirect + "/" + transferRecs.length + " 对！你在有同批干扰选项的情况下用上了「画面撞击技」。";
+    } else if (transferFirstDirect > 0 || firstDirect > 0) {
+      headline = "你已经开始用上「画面撞击技」了：新词首次直接找回 " + transferFirstDirect + "/" + transferRecs.length + " 对" +
+        (remedSuccess > 0 ? "，调强画面后再挑战又找回了 " + remedSuccess + " 对！" : "。");
+      bannerCls = "fb-gold";
+    } else {
+      headline = "这一关我们先把「画面撞击技」的招式看懂了；第一次没直接想起很正常，试着用调强卡把画面变亮、变响再挑战！";
+      bannerCls = "fb-gold";
+    }
+
+    const honestyNote =
+      "本关核验的是「在同批干扰选项里辨认找回」的表现" +
+      (mentalCount > 0 ? "（其中 " + mentalCount + " 对新词为你脑海自想画面，系统未读取具体内容）" : "") +
+      "。真正的硬本领，是明天不看选项也能直接把配对说出来！";
+
+    const rowsHtml = recs.map(function (r) {
+      const aName = ITEMS[r.a].name;
+      const bName = ITEMS[r.b].name;
+      const pairLabel = (r.reverse ? (bName + " → " + aName + "（反向）") : (aName + " → " + bName));
+      const fa = r.firstAttempt ? r.firstAttempt.outcome : "needs_practice";
+      let firstBadge = '<span class="badge badge-need">首次待强化</span>';
+      if (fa === "first_correct") firstBadge = '<span class="badge badge-ok">首次直接找回</span>';
+      else if (fa === "hinted_correct") firstBadge = '<span class="badge badge-hint">提示后找回</span>';
+
+      let remLine = "";
+      if (r.remediationAttempts.length > 0) {
+        const lastRem = r.remediationAttempts[r.remediationAttempts.length - 1];
+        remLine = '<div class="rec-meta">调强再挑战（' + escapeHtml(lastRem.tweakLabel) + '）：' +
+          (lastRem.outcome === "remediated_correct" ? '<strong style="color:#1F5B84;">已找回</strong>' : '仍待巩固') + '</div>';
+      }
+
+      const actionLine = r.phase === "transfer"
+        ? '<div class="rec-meta">' + escapeHtml(describeUserAction(r.pairId)) + '</div>'
+        : "";
+
+      return '<div class="rec-row">' +
+        '<div class="rec-head"><span>' + pairLabel + '</span>' + firstBadge + '</div>' +
+        actionLine +
+        remLine +
+      '</div>';
+    }).join("");
+
+    stageEl.innerHTML =
+      '<section class="card">' +
+        '<div class="mini-meta"><span>本关真实战绩｜' + cfg.label + '</span><span>首次记录永久保留</span></div>' +
+        '<div class="fb-box ' + bannerCls + '" id="summaryBanner">' + headline + '</div>' +
+        '<div class="stat-grid">' +
+          '<div class="stat-tile"><div class="stat-num" id="statFirstDirect">' + firstDirect + '</div><div class="stat-lbl">首次直接找回</div></div>' +
+          '<div class="stat-tile"><div class="stat-num gold" id="statFirstHint">' + firstHinted + '</div><div class="stat-lbl">首次提示找回</div></div>' +
+          '<div class="stat-tile"><div class="stat-num warn" id="statFirstNeed">' + firstNeeds + '</div><div class="stat-lbl">首次待强化</div></div>' +
+        '</div>' +
+        (remedSuccess > 0 ? '<div class="fb-box fb-info" id="remedProgressBox">调强再挑战进步：已把 <strong>' + remedSuccess + '</strong> 对首次待强化的词对重新找回！（上方首次数字仍如实保留）</div>' : '') +
+        '<p class="sub-note">' + honestyNote + '</p>' +
+        '<div class="rec-list">' + rowsHtml + '</div>' +
+        (stillPending > 0 ? '<button type="button" class="btn btn-primary" id="btnRemediate">用画面调强卡，再挑战 ' + stillPending + ' 对待强化词</button>' : '') +
+        '<button type="button" class="btn ' + (stillPending > 0 ? "btn-secondary" : "btn-primary") + '" id="btnRestart">重新挑战本关</button>' +
+      '</section>';
+
+    const remBtn = document.getElementById("btnRemediate");
+    if (remBtn) {
+      remBtn.addEventListener("click", function () {
+        startRecall("remediation");
+        render();
+      });
+    }
+    document.getElementById("btnRestart").addEventListener("click", function () {
+      state = createInitialState(state.grade);
+      render();
+    });
+  }
+
+  // 年级切换
+  document.querySelectorAll(".grade-btn").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      const g = btn.getAttribute("data-grade");
+      if (g !== state.grade) {
+        state = createInitialState(g);
+        render();
+      }
+    });
+  });
+
+  // 暴露只读调试句柄供自动化测试核验内部状态与数据结构
+  window.__P03V3__ = {
+    getState: function () { return state; },
+    getItems: function () { return Object.keys(ITEMS); },
+    getGuidedPool: function () { return GUIDED_POOL; },
+    getTransferPool: function () { return TRANSFER_POOL; },
+    getGrades: function () { return GRADES; },
+    buildRecallHint: buildRecallHint,
+    describeUserAction: describeUserAction
+  };
+
+  state = createInitialState("g34");
+  render();
+})();
+</script>
+</body>
+</html>
