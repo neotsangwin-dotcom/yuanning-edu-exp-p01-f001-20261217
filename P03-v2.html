@@ -1,0 +1,1629 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>第3关｜让画面动起来</title>
+<style>
+  :root {
+    --bg: #F7F6F0;
+    --card: #FFFFFF;
+    --ink: #26312B;
+    --ink-sub: #58655E;
+    --green: #2F6B4F;
+    --green-d: #204A38;
+    --sprout: #E8F1EA;
+    --gold: #E6A23C;
+    --gold-bg: #FDF6E7;
+    --warn: #B85437;
+    --warn-bg: #FBECE8;
+    --line: #E2DFD3;
+    --shadow: 0 1px 2px rgba(37, 37, 37, 0.06);
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: system-ui, -apple-system, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+    font-size: 16px;
+    line-height: 1.55;
+  }
+  .app {
+    max-width: 440px;
+    margin: 0 auto;
+    min-height: 100dvh;
+    padding: 12px 14px 28px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .topbar {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .topbar-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .lesson-title {
+    margin: 0;
+    font-size: 1.15rem;
+    font-weight: 700;
+    color: var(--green-d);
+    letter-spacing: 0.01em;
+  }
+  .step-tag {
+    font-size: 0.82rem;
+    background: var(--sprout);
+    color: var(--green-d);
+    padding: 3px 9px;
+    border-radius: 999px;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+  .grade-bar {
+    display: flex;
+    gap: 6px;
+    background: #ECEAE0;
+    padding: 3px;
+    border-radius: 10px;
+  }
+  .grade-btn {
+    flex: 1;
+    border: 0;
+    background: transparent;
+    color: var(--ink-sub);
+    font: inherit;
+    font-size: 0.85rem;
+    font-weight: 600;
+    padding: 6px 8px;
+    border-radius: 8px;
+    cursor: pointer;
+    min-height: 36px;
+  }
+  .grade-btn[aria-pressed="true"] {
+    background: var(--card);
+    color: var(--green-d);
+    box-shadow: var(--shadow);
+  }
+  .grade-btn:focus-visible, button:focus-visible, input:focus-visible {
+    outline: 2px solid var(--green);
+    outline-offset: 2px;
+  }
+  .progress-track {
+    height: 6px;
+    background: #E5E2D6;
+    border-radius: 999px;
+    overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%;
+    background: var(--green);
+    border-radius: 999px;
+    transition: width 0.25s ease;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .progress-fill { transition: none; }
+  }
+  .teacher-row {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+  }
+  .avatar {
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    background: var(--green);
+    color: #fff;
+    font-size: 0.78rem;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    line-height: 1.1;
+    text-align: center;
+  }
+  .bubble {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 4px 14px 14px 14px;
+    padding: 10px 13px;
+    font-size: 0.96rem;
+    color: var(--ink);
+    box-shadow: var(--shadow);
+    flex: 1;
+  }
+  .bubble strong { color: var(--green-d); }
+  .bubble.feedback-good {
+    background: var(--sprout);
+    border-color: #C3DBC9;
+  }
+  .bubble.feedback-fix {
+    background: var(--gold-bg);
+    border-color: #ECD3A1;
+  }
+  .bubble.feedback-warn {
+    background: var(--warn-bg);
+    border-color: #E7BFB4;
+  }
+  .card {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 14px;
+    box-shadow: var(--shadow);
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .card-title {
+    margin: 0;
+    font-size: 1rem;
+    font-weight: 700;
+    color: var(--ink);
+  }
+  .meta {
+    font-size: 0.85rem;
+    color: var(--ink-sub);
+    margin: 0;
+  }
+  .compare-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+  .compare-box {
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 10px 8px;
+    background: #FCFBF7;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    text-align: center;
+  }
+  .compare-box.active-demo {
+    background: var(--sprout);
+    border-color: #B7D3BF;
+  }
+  .compare-label {
+    font-size: 0.8rem;
+    font-weight: 700;
+    color: var(--ink-sub);
+  }
+  .compare-box.active-demo .compare-label {
+    color: var(--green-d);
+  }
+  .compare-caption {
+    font-size: 0.84rem;
+    color: var(--ink);
+    margin: 0;
+    line-height: 1.4;
+  }
+  .pair-stage {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 14px;
+    padding: 12px 8px;
+    background: #FAF9F4;
+    border-radius: 12px;
+    border: 1px solid var(--line);
+  }
+  .item-tile {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    min-width: 92px;
+  }
+  .item-tile svg {
+    width: 68px;
+    height: 68px;
+    display: block;
+  }
+  .item-name {
+    font-size: 1rem;
+    font-weight: 700;
+    color: var(--ink);
+  }
+  .pair-mid {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+    color: var(--green-d);
+    font-weight: 700;
+    font-size: 0.85rem;
+  }
+  .action-scene-box {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    padding: 12px;
+    background: var(--sprout);
+    border: 1px solid #B5D2BD;
+    border-radius: 12px;
+    text-align: center;
+  }
+  .action-scene-box svg {
+    width: 196px;
+    height: 108px;
+    display: block;
+  }
+  .action-scene-text {
+    font-size: 0.96rem;
+    font-weight: 700;
+    color: var(--green-d);
+    margin: 0;
+  }
+  .recall-stage {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 16px;
+    padding: 14px 10px;
+    background: #FAF9F4;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+  }
+  .mystery-box {
+    width: 82px;
+    height: 82px;
+    border-radius: 12px;
+    border: 2px dashed #B9C7BE;
+    background: var(--card);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    color: var(--green-d);
+    font-weight: 700;
+    font-size: 1.5rem;
+    gap: 2px;
+  }
+  .mystery-box span {
+    font-size: 0.72rem;
+    font-weight: 600;
+    color: var(--ink-sub);
+  }
+  .hint-box {
+    background: var(--gold-bg);
+    border: 1px solid #ECD3A1;
+    border-radius: 10px;
+    padding: 9px 12px;
+    font-size: 0.9rem;
+    color: #5C4212;
+  }
+  .btn-primary {
+    width: 100%;
+    min-height: 46px;
+    border: 0;
+    border-radius: 12px;
+    background: var(--green);
+    color: #FFFFFF;
+    font: inherit;
+    font-size: 1.02rem;
+    font-weight: 700;
+    padding: 10px 16px;
+    cursor: pointer;
+    box-shadow: var(--shadow);
+  }
+  .btn-primary:hover { background: var(--green-d); }
+  .btn-primary:disabled {
+    background: #A9BCB2;
+    cursor: not-allowed;
+  }
+  .btn-secondary {
+    width: 100%;
+    min-height: 44px;
+    border: 1.5px solid var(--green);
+    border-radius: 12px;
+    background: var(--card);
+    color: var(--green-d);
+    font: inherit;
+    font-size: 0.95rem;
+    font-weight: 600;
+    padding: 9px 14px;
+    cursor: pointer;
+  }
+  .btn-secondary:hover { background: var(--sprout); }
+  .btn-ghost {
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    background: transparent;
+    color: var(--ink-sub);
+    font: inherit;
+    font-size: 0.88rem;
+    font-weight: 600;
+    padding: 8px 12px;
+    min-height: 40px;
+    cursor: pointer;
+  }
+  .btn-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .choice-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .choice-btn {
+    width: 100%;
+    min-height: 46px;
+    text-align: left;
+    border: 1.5px solid var(--line);
+    border-radius: 12px;
+    background: var(--card);
+    color: var(--ink);
+    font: inherit;
+    font-size: 0.94rem;
+    padding: 10px 12px;
+    cursor: pointer;
+    line-height: 1.45;
+  }
+  .choice-btn:hover { border-color: var(--green); background: #FAFCF9; }
+  .choice-btn.selected {
+    border-color: var(--green);
+    background: var(--sprout);
+    color: var(--green-d);
+    font-weight: 600;
+  }
+  .choice-btn.wrong {
+    border-color: var(--warn);
+    background: var(--warn-bg);
+    color: var(--warn);
+  }
+  .choice-btn.correct {
+    border-color: var(--green);
+    background: var(--sprout);
+    color: var(--green-d);
+    font-weight: 700;
+  }
+  .option-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 8px;
+  }
+  .option-card {
+    min-height: 76px;
+    border: 1.5px solid var(--line);
+    border-radius: 12px;
+    background: var(--card);
+    color: var(--ink);
+    font: inherit;
+    padding: 8px 6px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    cursor: pointer;
+    text-align: left;
+  }
+  .option-card:hover { border-color: var(--green); background: #FAFCF9; }
+  .option-card svg {
+    width: 44px;
+    height: 44px;
+    flex-shrink: 0;
+  }
+  .option-card span {
+    font-size: 0.95rem;
+    font-weight: 700;
+  }
+  .option-card.wrong {
+    border-color: var(--warn);
+    background: var(--warn-bg);
+    color: var(--warn);
+  }
+  .option-card.correct {
+    border-color: var(--green);
+    background: var(--sprout);
+    color: var(--green-d);
+  }
+  .actor-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+  .actor-btn {
+    min-height: 44px;
+    border: 1.5px solid var(--line);
+    border-radius: 10px;
+    background: var(--card);
+    color: var(--ink);
+    font: inherit;
+    font-size: 0.92rem;
+    font-weight: 600;
+    padding: 8px 10px;
+    cursor: pointer;
+  }
+  .actor-btn.on {
+    border-color: var(--green);
+    background: var(--sprout);
+    color: var(--green-d);
+  }
+  .chip-wrap {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 7px;
+  }
+  .chip-btn {
+    min-height: 40px;
+    border: 1.5px solid var(--line);
+    border-radius: 999px;
+    background: var(--card);
+    color: var(--ink);
+    font: inherit;
+    font-size: 0.88rem;
+    font-weight: 600;
+    padding: 6px 12px;
+    cursor: pointer;
+  }
+  .chip-btn.on {
+    border-color: var(--green);
+    background: var(--green);
+    color: #fff;
+  }
+  .text-input {
+    width: 100%;
+    min-height: 44px;
+    border: 1.5px solid var(--line);
+    border-radius: 10px;
+    padding: 9px 12px;
+    font: inherit;
+    font-size: 0.94rem;
+    color: var(--ink);
+    background: #FFF;
+  }
+  .text-input:focus { border-color: var(--green); }
+  .preview-line {
+    background: var(--sprout);
+    border-radius: 10px;
+    padding: 9px 12px;
+    font-size: 0.92rem;
+    color: var(--green-d);
+    font-weight: 600;
+  }
+  .status-banner {
+    border-radius: 12px;
+    padding: 12px 14px;
+    background: var(--sprout);
+    border: 1px solid #B7D3BF;
+  }
+  .status-banner.gold {
+    background: var(--gold-bg);
+    border-color: #ECD3A1;
+  }
+  .status-banner.warn {
+    background: var(--warn-bg);
+    border-color: #E7BFB4;
+  }
+  .status-banner h2 {
+    margin: 0 0 4px;
+    font-size: 1.08rem;
+    color: var(--green-d);
+  }
+  .status-banner.gold h2 { color: #8A5A0A; }
+  .status-banner.warn h2 { color: var(--warn); }
+  .status-banner p {
+    margin: 0;
+    font-size: 0.9rem;
+    color: var(--ink);
+  }
+  .stat-row {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+  }
+  .stat-box {
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 9px 6px;
+    text-align: center;
+    background: #FCFBF7;
+  }
+  .stat-num {
+    font-size: 1.45rem;
+    font-weight: 700;
+    color: var(--green-d);
+    line-height: 1.2;
+  }
+  .stat-num.gold { color: #B87914; }
+  .stat-num.warn { color: var(--warn); }
+  .stat-label {
+    font-size: 0.78rem;
+    color: var(--ink-sub);
+    margin-top: 2px;
+  }
+  .result-list {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .result-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 8px 10px;
+    border-radius: 10px;
+    background: #FAF9F4;
+    border: 1px solid var(--line);
+    font-size: 0.9rem;
+  }
+  .badge {
+    font-size: 0.78rem;
+    font-weight: 700;
+    padding: 3px 8px;
+    border-radius: 999px;
+    white-space: nowrap;
+  }
+  .badge.ind { background: var(--sprout); color: var(--green-d); }
+  .badge.hint { background: var(--gold-bg); color: #8A5A0A; }
+  .badge.fix { background: #EBF1F5; color: #2F556B; }
+  .badge.need { background: var(--warn-bg); color: var(--warn); }
+  .overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(38, 49, 43, 0.56);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 18px;
+    z-index: 50;
+  }
+  .overlay-card {
+    max-width: 360px;
+    width: 100%;
+    background: var(--card);
+    border-radius: 16px;
+    padding: 18px 16px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.18);
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    text-align: center;
+  }
+  .overlay-card h3 {
+    margin: 0;
+    font-size: 1.08rem;
+    color: var(--green-d);
+  }
+  .overlay-card p {
+    margin: 0;
+    font-size: 0.93rem;
+    color: var(--ink);
+  }
+  .hidden { display: none !important; }
+</style>
+</head>
+<body>
+<div class="app" id="app"></div>
+<div class="overlay hidden" id="blindOverlay" role="dialog" aria-modal="true" aria-labelledby="blindTitle">
+  <div class="overlay-card">
+    <h3 id="blindTitle">慢一点，画面还没撞起来呢</h3>
+    <p id="blindMsg">点得太快，大脑来不及把两个东西拍成画面。先停两秒，在脑海里看清它们的动作再继续。</p>
+    <button type="button" class="btn-primary" id="blindCloseBtn" disabled>先想画面（2秒）</button>
+  </div>
+</div>
+
+<script>
+const ITEM_SVG = {
+  umbrella: '<svg viewBox="0 0 64 64" aria-hidden="true"><path d="M8 32a24 22 0 0 1 48 0Z" fill="#2F6B4F"/><path d="M20 32a12 22 0 0 1 24 0Z" fill="#4E9472"/><path d="M32 10v38a6 6 0 0 1-12 0" fill="none" stroke="#6B4C35" stroke-width="3.5" stroke-linecap="round"/></svg>',
+  cake: '<svg viewBox="0 0 64 64" aria-hidden="true"><rect x="12" y="30" width="40" height="22" rx="4" fill="#F2C97D"/><path d="M12 32c5 5 10 5 15 0s10 5 15 0 10 5 10 0v-4a4 4 0 0 0-4-4H16a4 4 0 0 0-4 4Z" fill="#FFFDF8" stroke="#E2D5BE" stroke-width="1.5"/><circle cx="32" cy="20" r="4.5" fill="#D9534F"/><rect x="18" y="40" width="28" height="4" rx="2" fill="#E6A23C"/></svg>',
+  pencil: '<svg viewBox="0 0 64 64" aria-hidden="true"><g transform="rotate(-35 32 32)"><rect x="25" y="10" width="14" height="36" rx="2" fill="#E6A23C"/><rect x="25" y="10" width="14" height="7" rx="2" fill="#E38B82"/><polygon points="25,46 39,46 32,57" fill="#F4DFC0"/><polygon points="30,53 34,53 32,57" fill="#26312B"/></g></svg>',
+  balloon: '<svg viewBox="0 0 64 64" aria-hidden="true"><ellipse cx="32" cy="25" rx="16" ry="19" fill="#D96857"/><ellipse cx="26" cy="18" rx="4" ry="7" fill="#F3A69A" opacity="0.7"/><polygon points="29,44 35,44 32,48" fill="#D96857"/><path d="M32 48c-3 4 3 6 0 11" fill="none" stroke="#6B655B" stroke-width="2" stroke-linecap="round"/></svg>',
+  football: '<svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="22" fill="#FFFFFF" stroke="#26312B" stroke-width="2.5"/><polygon points="32,22 40,28 37,37 27,37 24,28" fill="#26312B"/><path d="M32 10v12M52 25l-12 3M44 50l-7-13M20 50l7-13M12 25l12 3" stroke="#26312B" stroke-width="2"/></svg>',
+  alarm: '<svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="17" cy="18" r="7" fill="#E6A23C"/><circle cx="47" cy="18" r="7" fill="#E6A23C"/><circle cx="32" cy="35" r="19" fill="#2F6B4F"/><circle cx="32" cy="35" r="14" fill="#FFFDF8"/><path d="M32 26v9l6 4" fill="none" stroke="#26312B" stroke-width="2.8" stroke-linecap="round"/><path d="M19 52l-4 5M45 52l4 5" stroke="#26312B" stroke-width="3" stroke-linecap="round"/></svg>',
+  banana: '<svg viewBox="0 0 64 64" aria-hidden="true"><path d="M15 44c14 6 33-4 37-26 2 14-6 33-25 35-7 1-12-3-12-9Z" fill="#F2C94C" stroke="#C99A1E" stroke-width="2"/><path d="M50 15l3 4" stroke="#6B4C35" stroke-width="3.5" stroke-linecap="round"/></svg>',
+  hat: '<svg viewBox="0 0 64 64" aria-hidden="true"><ellipse cx="32" cy="43" rx="25" ry="7" fill="#C9A26B"/><path d="M17 42c0-14 6-22 15-22s15 8 15 22Z" fill="#DDB882"/><rect x="17" y="35" width="30" height="5" rx="2" fill="#2F6B4F"/></svg>',
+  glasses: '<svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="19" cy="34" r="11" fill="#DCECF2" stroke="#26312B" stroke-width="3"/><circle cx="45" cy="34" r="11" fill="#DCECF2" stroke="#26312B" stroke-width="3"/><path d="M30 34h4M8 32l4-8M56 32l-4-8" stroke="#26312B" stroke-width="3" stroke-linecap="round"/></svg>',
+  icecream: '<svg viewBox="0 0 64 64" aria-hidden="true"><polygon points="22,34 42,34 32,58" fill="#D9A05B"/><circle cx="25" cy="28" r="9" fill="#F2A7B3"/><circle cx="39" cy="28" r="9" fill="#FFF3D6"/><circle cx="32" cy="19" r="9" fill="#8CC5A3"/></svg>',
+  broom: '<svg viewBox="0 0 64 64" aria-hidden="true"><path d="M44 10L24 38" stroke="#8C6239" stroke-width="4.5" stroke-linecap="round"/><path d="M15 36l17 10-8 12-16-9Z" fill="#E6B85C" stroke="#B6872E" stroke-width="2"/><path d="M15 41l15 9" stroke="#2F6B4F" stroke-width="3"/></svg>',
+  knife: '<svg viewBox="0 0 64 64" aria-hidden="true"><rect x="10" y="22" width="30" height="19" rx="2" fill="#C7D0D4" stroke="#6F7D82" stroke-width="2"/><rect x="40" y="27" width="15" height="9" rx="3" fill="#6B4C35"/><circle cx="15" cy="27" r="2" fill="#FFF"/></svg>',
+  hammer: '<svg viewBox="0 0 64 64" aria-hidden="true"><path d="M22 48L40 26" stroke="#8C6239" stroke-width="5" stroke-linecap="round"/><rect x="26" y="12" width="24" height="12" rx="3" transform="rotate(35 38 18)" fill="#58655E"/></svg>',
+  glass: '<svg viewBox="0 0 64 64" aria-hidden="true"><polygon points="18,14 46,14 41,54 23,54" fill="#DCECF2" stroke="#5D8799" stroke-width="2.5"/><path d="M21 26h22" stroke="#8EBBD0" stroke-width="2" stroke-dasharray="3 2"/></svg>',
+  hair: '<svg viewBox="0 0 64 64" aria-hidden="true"><path d="M16 48c-2-22 6-34 16-34s18 12 16 34c-5-8-9-20-16-20s-11 12-16 20Z" fill="#3B2E28"/><path d="M24 22c4 8 12 8 16 0" fill="none" stroke="#6E584E" stroke-width="2"/></svg>',
+  stopwatch: '<svg viewBox="0 0 64 64" aria-hidden="true"><rect x="28" y="8" width="8" height="6" rx="2" fill="#58655E"/><circle cx="32" cy="36" r="19" fill="#E6A23C"/><circle cx="32" cy="36" r="14" fill="#FFFDF8"/><path d="M32 36V25M32 36l7 4" stroke="#26312B" stroke-width="2.6" stroke-linecap="round"/></svg>',
+  lamp: '<svg viewBox="0 0 64 64" aria-hidden="true"><polygon points="18,14 46,14 52,32 12,32" fill="#E6A23C"/><path d="M32 32v18M20 50h24" stroke="#26312B" stroke-width="3.5" stroke-linecap="round"/></svg>',
+  soysauce: '<svg viewBox="0 0 64 64" aria-hidden="true"><rect x="27" y="10" width="10" height="8" rx="2" fill="#B85437"/><path d="M24 18h16l4 10v24a4 4 0 0 1-4 4H24a4 4 0 0 1-4-4V28Z" fill="#3D261C"/><rect x="23" y="31" width="18" height="12" rx="2" fill="#F2DFC1"/></svg>',
+  chalk: '<svg viewBox="0 0 64 64" aria-hidden="true"><g transform="rotate(-25 32 32)"><rect x="14" y="24" width="36" height="12" rx="3" fill="#FFFDF8" stroke="#B6B3A8" stroke-width="2"/><rect x="14" y="24" width="10" height="12" rx="2" fill="#E8F1EA"/></g></svg>',
+  keyboard: '<svg viewBox="0 0 64 64" aria-hidden="true"><rect x="8" y="20" width="48" height="26" rx="4" fill="#58655E"/><g fill="#FFFDF8"><rect x="13" y="25" width="6" height="5" rx="1"/><rect x="22" y="25" width="6" height="5" rx="1"/><rect x="31" y="25" width="6" height="5" rx="1"/><rect x="40" y="25" width="11" height="5" rx="1"/><rect x="13" y="34" width="10" height="5" rx="1"/><rect x="26" y="34" width="16" height="5" rx="1"/><rect x="45" y="34" width="6" height="5" rx="1"/></g></svg>',
+  towel: '<svg viewBox="0 0 64 64" aria-hidden="true"><rect x="16" y="14" width="32" height="38" rx="4" fill="#7AB39B"/><path d="M16 42h32M16 46h32" stroke="#FFFDF8" stroke-width="2.5"/></svg>',
+  syringe: '<svg viewBox="0 0 64 64" aria-hidden="true"><g transform="rotate(-35 32 32)"><rect x="26" y="16" width="12" height="28" rx="2" fill="#DCECF2" stroke="#4D788A" stroke-width="2"/><path d="M32 44v12M23 16h18M32 8v8M27 8h10" stroke="#4D788A" stroke-width="2.5" stroke-linecap="round"/><rect x="28" y="28" width="8" height="12" fill="#7CC0A3"/></g></svg>',
+  toygun: '<svg viewBox="0 0 64 64" aria-hidden="true"><rect x="12" y="20" width="38" height="12" rx="3" fill="#4E6E5E"/><rect x="16" y="32" width="11" height="18" rx="3" fill="#2F6B4F"/><rect x="48" y="22" width="6" height="8" rx="2" fill="#E6A23C"/></svg>',
+  paint: '<svg viewBox="0 0 64 64" aria-hidden="true"><rect x="16" y="20" width="32" height="32" rx="4" fill="#D4D8D5" stroke="#58655E" stroke-width="2"/><path d="M16 20h32v9c-6 5-10-4-16 2s-10-4-16-2Z" fill="#2F6B4F"/><path d="M22 20a10 8 0 0 1 20 0" fill="none" stroke="#58655E" stroke-width="2.5"/></svg>',
+  phone: '<svg viewBox="0 0 64 64" aria-hidden="true"><rect x="19" y="10" width="26" height="44" rx="5" fill="#26312B"/><rect x="22" y="15" width="20" height="32" rx="2" fill="#DCECF2"/><circle cx="32" cy="50" r="2" fill="#FFF"/></svg>',
+  noodles: '<svg viewBox="0 0 64 64" aria-hidden="true"><path d="M12 32h40l-5 18a4 4 0 0 1-4 3H21a4 4 0 0 1-4-3Z" fill="#D96857"/><path d="M16 30c4-6 8-6 12 0s8-6 12 0 8-6 10 0" fill="none" stroke="#F2C94C" stroke-width="3.5" stroke-linecap="round"/><path d="M24 14l16 14M30 12l14 16" stroke="#8C6239" stroke-width="2.5" stroke-linecap="round"/></svg>',
+  carpet: '<svg viewBox="0 0 64 64" aria-hidden="true"><rect x="10" y="18" width="44" height="28" rx="3" fill="#B85437"/><rect x="16" y="23" width="32" height="18" rx="2" fill="#E6A23C"/><polygon points="32,26 40,32 32,38 24,32" fill="#2F6B4F"/></svg>',
+  bull: '<svg viewBox="0 0 64 64" aria-hidden="true"><path d="M14 18c2 8 8 10 10 10M50 18c-2 8-8 10-10 10" fill="none" stroke="#E2D5BE" stroke-width="4" stroke-linecap="round"/><circle cx="32" cy="34" r="15" fill="#7D4E38"/><ellipse cx="32" cy="42" rx="9" ry="6" fill="#C99A7E"/><circle cx="26" cy="30" r="2" fill="#26312B"/><circle cx="38" cy="30" r="2" fill="#26312B"/></svg>',
+  necklace: '<svg viewBox="0 0 64 64" aria-hidden="true"><path d="M16 16c0 22 32 22 32 0" fill="none" stroke="#E6A23C" stroke-width="3.5" stroke-dasharray="1 6" stroke-linecap="round"/><polygon points="32,34 38,44 32,52 26,44" fill="#2F6B4F"/></svg>',
+  bowling: '<svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="34" r="20" fill="#26312B"/><circle cx="28" cy="24" r="2.6" fill="#FFF"/><circle cx="36" cy="24" r="2.6" fill="#FFF"/><circle cx="32" cy="30" r="2.6" fill="#FFF"/></svg>',
+  stone: '<svg viewBox="0 0 64 64" aria-hidden="true"><path d="M12 42l8-18 16-6 16 10 2 16-14 8H20Z" fill="#8C9490" stroke="#58655E" stroke-width="2"/><path d="M22 28l12-4 10 8" fill="none" stroke="#B7BEBA" stroke-width="2"/></svg>',
+  durian: '<svg viewBox="0 0 64 64" aria-hidden="true"><polygon points="32,10 38,16 46,14 48,22 54,28 50,36 52,44 44,48 38,54 32,50 26,54 20,48 12,44 14,36 10,28 16,22 18,14 26,16" fill="#8AA84F" stroke="#5B732D" stroke-width="2"/><ellipse cx="32" cy="33" rx="9" ry="12" fill="#F2C94C"/></svg>',
+  cup: '<svg viewBox="0 0 64 64" aria-hidden="true"><rect x="14" y="20" width="28" height="28" rx="4" fill="#7AB39B"/><path d="M42 26h6a6 6 0 0 1 0 12h-6" fill="none" stroke="#7AB39B" stroke-width="4"/></svg>',
+  book: '<svg viewBox="0 0 64 64" aria-hidden="true"><rect x="14" y="12" width="36" height="40" rx="4" fill="#2F6B4F"/><rect x="20" y="12" width="26" height="40" rx="2" fill="#4E9472"/><path d="M25 24h16M25 32h12" stroke="#FFF" stroke-width="2.5" stroke-linecap="round"/></svg>',
+  apple: '<svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="36" r="17" fill="#D9534F"/><path d="M32 19c0-5 4-8 8-8" fill="none" stroke="#6B4C35" stroke-width="3" stroke-linecap="round"/><ellipse cx="39" cy="17" rx="6" ry="3.5" fill="#4E9472"/></svg>',
+  shoe: '<svg viewBox="0 0 64 64" aria-hidden="true"><path d="M12 40v-8l12-8 10 8h16a4 4 0 0 1 4 4v4Z" fill="#5D8799"/><rect x="10" y="40" width="46" height="6" rx="3" fill="#FFFDF8" stroke="#58655E" stroke-width="1.5"/></svg>',
+  key: '<svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="22" cy="32" r="10" fill="none" stroke="#E6A23C" stroke-width="4.5"/><path d="M32 32h22M44 32v8M51 32v6" stroke="#E6A23C" stroke-width="4.5" stroke-linecap="round"/></svg>',
+  scissors: '<svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="18" cy="22" r="7" fill="none" stroke="#B85437" stroke-width="3.5"/><circle cx="18" cy="42" r="7" fill="none" stroke="#B85437" stroke-width="3.5"/><path d="M24 26l28 14M24 38l28-14" stroke="#58655E" stroke-width="3.5" stroke-linecap="round"/></svg>'
+};
+
+const ITEM_NAME = {
+  umbrella: "雨伞", cake: "蛋糕", pencil: "铅笔", balloon: "气球",
+  football: "足球", alarm: "闹钟", banana: "香蕉", hat: "帽子",
+  glasses: "眼镜", icecream: "冰淇淋", broom: "扫帚", knife: "菜刀",
+  hammer: "锤子", glass: "玻璃杯", hair: "头发", stopwatch: "秒表",
+  lamp: "台灯", soysauce: "酱油", chalk: "粉笔", keyboard: "键盘",
+  towel: "毛巾", syringe: "注射器", toygun: "玩具水枪", paint: "油漆桶",
+  phone: "手机", noodles: "方便面", carpet: "地毯", bull: "公牛",
+  necklace: "项链", bowling: "保龄球", stone: "石头", durian: "榴莲",
+  cup: "水杯", book: "课本", apple: "苹果", shoe: "球鞋", key: "钥匙", scissors: "剪刀"
+};
+
+function makeActionSvg(aKey, bKey) {
+  const aInner = ITEM_SVG[aKey].replace(/^<svg[^>]*>/, "").replace(/<\/svg>$/, "");
+  const bInner = ITEM_SVG[bKey].replace(/^<svg[^>]*>/, "").replace(/<\/svg>$/, "");
+  return '<svg viewBox="0 0 196 108" aria-hidden="true">' +
+    '<rect x="2" y="2" width="192" height="104" rx="12" fill="#FFFFFF" stroke="#C3DBC9" stroke-width="2"/>' +
+    '<g transform="translate(14,22) scale(1.0)">' + aInner + '</g>' +
+    '<g transform="translate(116,22) scale(1.0)">' + bInner + '</g>' +
+    '<path d="M74 52 C88 34, 108 34, 118 48" fill="none" stroke="#E6A23C" stroke-width="4" stroke-linecap="round"/>' +
+    '<polygon points="118,48 109,43 113,53" fill="#E6A23C"/>' +
+    '<g stroke="#E6A23C" stroke-width="2.5" stroke-linecap="round">' +
+    '<path d="M98 24v-7M108 28l5-5M88 28l-5-5M98 76v7M109 70l5 5"/>' +
+    '</g>' +
+    '<circle cx="98" cy="54" r="7" fill="#E6A23C" opacity="0.25"/>' +
+    '</svg>';
+}
+
+const GRADES = {
+  g34: {
+    id: "g34",
+    label: "三四年级",
+    introTeacher: "前面我们试过把数字变成画面。今天练一个更好用的本领：让两个东西在脑子里<strong>撞出动作</strong>！",
+    demo: {
+      a: "umbrella", b: "cake",
+      staticText: "雨伞和蛋糕并排放在桌上，谁也没碰谁",
+      actionText: "雨伞尖一下戳进蛋糕，奶油喷了满伞面！",
+      choices: [
+        { id: "action", text: "右边动起来的更好记", tone: "good", reply: "抓得很准！两个东西<strong>碰在一起、有了变化</strong>，大脑一下就记牢了。" },
+        { id: "static", text: "左边安静放着更好看", tone: "fix", reply: "刚看确实整整齐齐，不过一会儿遮住时，没碰在一起的东西很容易分家，咱们马上试试看！" },
+        { id: "same", text: "感觉两个差不多", tone: "fix", reply: "没关系，先凭感觉猜，等下遮住回忆时，看看大脑更容易抓回哪一种！" }
+      ]
+    },
+    guided: [
+      {
+        id: "g1", a: "pencil", b: "balloon",
+        actionText: "铅笔尖一下扎破气球，“啪”一声气球飞走了！",
+        hint: "想一想：刚才谁被扎得“啪”一声飞走了？",
+        options: [
+          { type: "static", text: "铅笔和气球安静地躺在桌子上", reply: "它们只是挨着躺着，没有碰到一起，一会儿很容易忘记谁配谁。换一个让它们撞起来的！" },
+          { type: "action", text: "铅笔尖一下扎破气球，“啪”一声飞走了", reply: "太棒了！铅笔主动扎过去，气球爆开变样，这个画面一眼就锁住了。" },
+          { type: "loose", text: "铅笔和气球都是小朋友喜欢的物品", reply: "小朋友喜欢的东西太多啦，书包、糖果都算，这样容易记混。选一个直接碰在一起的动作！" }
+        ],
+        distractors: ["apple", "cup", "shoe"]
+      },
+      {
+        id: "g2", a: "football", b: "alarm",
+        actionText: "足球“砰”地砸中闹钟，把闹钟砸得叮铃铃乱响！",
+        hint: "想一想：刚才谁被砸中后叮铃铃乱响？",
+        options: [
+          { type: "loose", text: "足球和闹钟都是圆圆的", reply: "圆圆的东西有太阳、盘子、西瓜，光靠形状一样很容易猜错。让它们发生一个动作！" },
+          { type: "static", text: "足球摆在床边，闹钟摆在桌上", reply: "一个在床边一个在桌上，离得太远没碰着。让一个主动撞向另一个！" },
+          { type: "action", text: "足球“砰”地砸中闹钟，砸得叮铃铃乱响", reply: "画面感拉满！有动作还有声音变化，等会儿看到足球就能立刻想起它。" }
+        ],
+        distractors: ["book", "key", "apple"]
+      }
+    ],
+    transfer: [
+      { id: "t1", a: "banana", b: "hat", distractors: ["cup", "shoe", "book"], reverse: false },
+      { id: "t2", a: "glasses", b: "icecream", distractors: ["apple", "key", "scissors"], reverse: false }
+    ],
+    actionChips: ["一头撞飞了", "紧紧缠住了", "压得扁扁的", "溅得满身都是", "我想了别的动作（记在心里）"],
+    allowInput: false,
+    passMinTransfer: 1,
+    recallOptionCount: 4
+  },
+  g56: {
+    id: "g56",
+    label: "五六年级",
+    introTeacher: "想让两个毫不相干的词粘在一起，秘诀不是多读几遍，而是用<strong>主动出击法</strong>——让一个主动对另一个做动作、撞出变化。",
+    demo: {
+      a: "broom", b: "knife",
+      staticText: "扫帚和菜刀都是家里常见的日用品",
+      actionText: "扫帚把菜刀当垃圾一扫帚扫飞出去！",
+      choices: [
+        { id: "action", text: "右边“扫飞”的画面更好记", tone: "good", reply: "说中了要害！只记“都是日用品”太松散，换成拖把水桶都说得通；让它们<strong>动手接触、产生变化</strong>才锁得牢。" },
+        { id: "static", text: "左边归类记更规整", tone: "fix", reply: "归类能帮理解，但家里日用品几十种，回忆时很容易张冠李戴。等下试试用动作锁住它们！" },
+        { id: "same", text: "觉得两种都能记住", tone: "fix", reply: "词少时确实看不出太大差距，等会儿词对一多、顺序一打乱，咱们再看动作画面有多管用。" }
+      ]
+    },
+    guided: [
+      {
+        id: "g1", a: "hammer", b: "glass",
+        actionText: "锤子狠狠砸向玻璃杯，结果玻璃杯完好无损，锤子碎成渣！",
+        hint: "想一想：刚才那个反常的画面里，谁完好无损、反而把对方震碎了？",
+        options: [
+          { type: "static", text: "锤子旁边立着一个透明玻璃杯", reply: "只是并排摆着，缺少动作接触，过一分钟就容易把杯子记成碗。挑一个撞出变化的！" },
+          { type: "loose", text: "锤子很硬，玻璃杯很脆", reply: "这是在说它们的性质，没把这两个东西真正连成一个画面。试试让它们动手碰一下！" },
+          { type: "action", text: "锤子狠砸玻璃杯，玻璃杯没碎，锤子反而碎成渣", reply: "漂亮！加一点反常的变化，大脑觉得稀奇，记得比普通画面还要牢。" }
+        ],
+        distractors: ["cup", "scissors", "key", "shoe"]
+      },
+      {
+        id: "g2", a: "pencil", b: "hair",
+        actionText: "长头发紧紧缠住正在写字的铅笔，把它缠得动弹不得！",
+        hint: "想一想：刚才谁把正在写字的家伙紧紧缠住了？",
+        options: [
+          { type: "action", text: "长头发紧紧缠住写字的铅笔，缠得动弹不得", reply: "抓住动作了！“缠住+动弹不得”既有接触又有后果，反向回忆也能轻松拽出来。" },
+          { type: "static", text: "书桌上有铅笔，旁边落着几根头发", reply: "各待各的没互动，记忆锚点太弱。选一个它们彼此纠缠的画面！" },
+          { type: "loose", text: "铅笔和头发都很细长", reply: "细长的东西还有筷子、吸管、绳子，这种共同点太松散，容易串味。" }
+        ],
+        distractors: ["book", "apple", "cup", "key"]
+      },
+      {
+        id: "g3", a: "football", b: "stopwatch",
+        actionText: "足球一脚射出去，精准击飞了裁判手里的秒表！",
+        hint: "想一想：刚才谁被一脚精准射中、直接击飞了？",
+        options: [
+          { type: "loose", text: "足球和秒表都会在运动场上出现", reply: "运动场上有哨子、球鞋、跑道，光靠同一场景太宽泛，回忆时容易乱配。让它们直接撞上！" },
+          { type: "action", text: "足球一脚射出去，精准击飞了秒表", reply: "利落！主动出击+明显结果，脑海里像放了一秒短视频。" },
+          { type: "static", text: "足球上面平放着一块秒表", reply: "只是静态叠放，画面太安静，大脑一转眼就会忘。换成有冲击力的动作！" }
+        ],
+        distractors: ["shoe", "alarm", "book", "scissors"]
+      }
+    ],
+    transfer: [
+      { id: "t1", a: "lamp", b: "soysauce", distractors: ["cup", "apple", "key", "shoe"], reverse: false },
+      { id: "t2", a: "chalk", b: "keyboard", distractors: ["book", "scissors", "cup", "apple"], reverse: true },
+      { id: "t3", a: "towel", b: "syringe", distractors: ["key", "shoe", "book", "scissors"], reverse: false }
+    ],
+    actionChips: ["一头撞飞了", "紧紧缠住了", "浇得满身黑", "扎穿喷了出来", "压碎变形了"],
+    allowInput: "optional",
+    passMinTransfer: 2,
+    recallOptionCount: 5
+  },
+  junior: {
+    id: "junior",
+    label: "初中",
+    introTeacher: "不管记随机词还是背学科条目，最基础的功底都是<strong>具象词动作联结</strong>。先用纯具象词把“主动出击+避开假配对”练稳，再往抽象词升级。",
+    demo: {
+      a: "toygun", b: "paint",
+      staticText: "把玩具水枪和油漆桶写进同一句陈述里",
+      actionText: "水枪一枪打穿油漆桶，绿漆喷满整个枪身！",
+      choices: [
+        { id: "action", text: "右边“打穿+喷漆”更不容易混", tone: "good", reply: "准确。陈词滥调式的“并列陈述”在词量上来后极易串行，<strong>主动接触+不可逆变化</strong>才能在反向提取时稳稳勾回对方。" },
+        { id: "static", text: "左边写句话就够记住了", tone: "fix", reply: "单看一对确实不难，但如果一次记 7 对还要打乱顺序反向抽测，没有动作冲突的陈述很容易张冠李戴，马上实测看看。" },
+        { id: "same", text: "对我来说差别不大", tone: "fix", reply: "好，保持怀疑最靠谱——一会儿我们用打乱顺序+反向提取真实测一下差别。" }
+      ]
+    },
+    guided: [
+      {
+        id: "g1", a: "hammer", b: "glass",
+        actionText: "锤子猛砸玻璃杯，玻璃杯纹丝不动，锤子反而震成粉末！",
+        hint: "想一想：刚才那个反常识的画面里，谁纹丝不动、把对方震成了粉末？",
+        options: [
+          { type: "loose", text: "锤子用来敲打，玻璃杯用来喝水", reply: "这属于典型“假配对”——只是解释各自用途，把玻璃杯换成碗或水壶也完全成立，回忆时锁不住。" },
+          { type: "action", text: "锤子猛砸玻璃杯，玻璃杯纹丝不动，锤子碎成粉末", reply: "精准！“主动接触 + 反常结果”能制造强视觉反差，正反提取都不易丢。" },
+          { type: "static", text: "工具箱里的锤子挨着玻璃杯", reply: "纯静态位置摆放缺少动态因果，词一多就会和其他物品混在一起。" }
+        ],
+        distractors: ["cup", "scissors", "key", "shoe", "book"]
+      },
+      {
+        id: "g2", a: "phone", b: "noodles",
+        actionText: "把手机当重物狠狠压碎干脆面饼，碎面渣沾满屏幕！",
+        hint: "想一想：刚才谁被当成压碎对象，渣子沾满了对方的屏幕？",
+        options: [
+          { type: "static", text: "吃方便面时手机放在旁边", reply: "日常太常见的静景反而没有辨识度——吃米饭、吃火锅时手机也在旁边，这叫弱联结。" },
+          { type: "loose", text: "手机和方便面都是现代人常接触的", reply: "太泛的“假配对”，几乎可以套在任何两样东西上。换成具体碰撞动作！" },
+          { type: "action", text: "用手机狠狠压碎方便面饼，面渣沾满屏幕", reply: "到位！打破日常用法、产生具体沾染结果，画面瞬间有了专属锚点。" }
+        ],
+        distractors: ["apple", "cup", "book", "key", "shoe"]
+      },
+      {
+        id: "g3", a: "carpet", b: "bull",
+        actionText: "公牛一头冲进红地毯，把地毯顶翻卷成一大卷滚出门！",
+        hint: "想一想：刚才谁发狂冲过来，把对方顶翻卷成一卷滚出门？",
+        options: [
+          { type: "action", text: "公牛冲进地毯，把地毯顶翻卷成一大卷滚走", reply: "强动作+强结果！既有方向性又有形态改变，等下反向抽测也能秒回。" },
+          { type: "loose", text: "红地毯和公牛都和红色有关", reply: "只抓颜色共同点属于松散配对，苹果、消防车也红，容易串词。" },
+          { type: "static", text: "公牛静静站在地毯上", reply: "站着不动画面太平，缺少“碰撞变化”，换成让它真正动起来的动作！" }
+        ],
+        distractors: ["scissors", "apple", "shoe", "book", "cup"]
+      }
+    ],
+    transfer: [
+      { id: "t1", a: "lamp", b: "soysauce", distractors: ["cup", "apple", "key", "shoe", "book"], reverse: false },
+      { id: "t2", a: "chalk", b: "keyboard", distractors: ["scissors", "cup", "apple", "key", "shoe"], reverse: true },
+      { id: "t3", a: "necklace", b: "bowling", distractors: ["book", "scissors", "cup", "apple", "key"], reverse: false },
+      { id: "t4", a: "stone", b: "durian", distractors: ["shoe", "book", "scissors", "cup", "apple"], reverse: true }
+    ],
+    actionChips: ["一头砸穿了", "倒满沾了一身", "死死勒住拖走", "弹飞震得粉碎", "卷成一团滚走"],
+    allowInput: "preferred",
+    passMinTransfer: 3,
+    recallOptionCount: 6
+  }
+};
+
+let state = {};
+let blindTimer = null;
+
+function initGrade(gradeId) {
+  state = {
+    gradeId: gradeId,
+    screen: "intro",
+    introChoice: null,
+    gIdx: 0,
+    gAttempts: 0,
+    gSelectedOpt: null,
+    gFeedback: null,
+    gDone: false,
+    gBuildMode: {},
+    recallGroup: "guided",
+    recallQueue: [],
+    rIdx: 0,
+    rPhase: "think",
+    rHintUsed: false,
+    rRetries: 0,
+    rWrongChoice: null,
+    rFeedback: null,
+    rOptions: [],
+    tIdx: 0,
+    tActor: "a",
+    tChip: "",
+    tText: "",
+    tError: "",
+    userLinks: {},
+    records: {},
+    phaseAt: Date.now(),
+    fastClickCount: 0,
+    consecutiveFast: 0,
+    blindTriggeredCount: 0,
+    currentItemBlind: false
+  };
+  render();
+}
+
+function getGrade() { return GRADES[state.gradeId]; }
+
+function shuffleWithSeed(arr, seedStr) {
+  const a = arr.slice();
+  let h = 2166136261;
+  for (let i = 0; i < seedStr.length; i++) {
+    h ^= seedStr.charCodeAt(i);
+    h = Math.imul(h, 16777619);
+  }
+  for (let i = a.length - 1; i > 0; i--) {
+    h = Math.imul(h ^ (h >>> 15), 2246822507);
+    const j = Math.abs(h) % (i + 1);
+    const tmp = a[i];
+    a[i] = a[j];
+    a[j] = tmp;
+  }
+  return a;
+}
+
+function maskTargetWord(text, targetKey) {
+  if (!text) return "";
+  const word = ITEM_NAME[targetKey] || "";
+  if (!word) return text;
+  return text.split(word).join("【？】");
+}
+
+function escapeAttr(str) {
+  return String(str).replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+}
+
+function escapeHtml(str) {
+  return String(str).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+}
+
+function checkBlindClick(thresholdMs, reasonMsg) {
+  const elapsed = Date.now() - state.phaseAt;
+  if (elapsed < thresholdMs) {
+    state.fastClickCount += 1;
+    state.consecutiveFast += 1;
+    state.currentItemBlind = true;
+    if (state.consecutiveFast >= 2) {
+      state.blindTriggeredCount += 1;
+      state.consecutiveFast = 0;
+      openBlindOverlay(reasonMsg || "刚才连着点得太快，大脑来不及把两个东西撞成画面。先停两秒，在脑子里看清画面再继续。");
+      return true;
+    }
+  } else {
+    state.consecutiveFast = 0;
+  }
+  return false;
+}
+
+function openBlindOverlay(msg) {
+  const ov = document.getElementById("blindOverlay");
+  const btn = document.getElementById("blindCloseBtn");
+  document.getElementById("blindMsg").textContent = msg;
+  ov.classList.remove("hidden");
+  btn.disabled = true;
+  let sec = 2;
+  btn.textContent = "先想画面（" + sec + "秒）";
+  if (blindTimer) clearInterval(blindTimer);
+  blindTimer = setInterval(function () {
+    sec -= 1;
+    if (sec <= 0) {
+      clearInterval(blindTimer);
+      blindTimer = null;
+      btn.disabled = false;
+      btn.textContent = "我想好画面了，慢慢来";
+    } else {
+      btn.textContent = "先想画面（" + sec + "秒）";
+    }
+  }, 1000);
+}
+
+document.getElementById("blindCloseBtn").addEventListener("click", function () {
+  document.getElementById("blindOverlay").classList.add("hidden");
+  state.phaseAt = Date.now();
+});
+
+function startRecall(group) {
+  const g = getGrade();
+  state.recallGroup = group;
+  let items = [];
+  if (group === "guided") {
+    items = g.guided.map(function (p, idx) {
+      return Object.assign({}, p, {
+        group: "guided",
+        reverse: (state.gradeId !== "g34" && idx === g.guided.length - 1)
+      });
+    });
+  } else if (group === "transfer") {
+    items = g.transfer.map(function (p) {
+      return Object.assign({}, p, { group: "transfer" });
+    });
+  } else if (group === "retry_need") {
+    const all = g.guided.map(function (p) {
+      return Object.assign({}, p, { group: "guided", reverse: false });
+    }).concat(g.transfer.map(function (p) {
+      return Object.assign({}, p, { group: "transfer" });
+    }));
+    items = all.filter(function (p) {
+      return state.records[p.id] && state.records[p.id].status === "needs_practice";
+    });
+  }
+  state.recallQueue = shuffleWithSeed(items, state.gradeId + "-" + group + "-q");
+  state.rIdx = 0;
+  state.screen = group === "guided" ? "guided_recall" : (group === "transfer" ? "transfer_recall" : "retry_need");
+  setupRecallItem();
+  render();
+}
+
+function setupRecallItem() {
+  const item = state.recallQueue[state.rIdx];
+  if (!item) return;
+  state.rPhase = "think";
+  state.rHintUsed = false;
+  state.rRetries = 0;
+  state.rWrongChoice = null;
+  state.rFeedback = null;
+  state.currentItemBlind = false;
+  state.phaseAt = Date.now();
+  const targetKey = item.reverse ? item.a : item.b;
+  const g = getGrade();
+  const pool = [targetKey].concat(item.distractors.slice(0, g.recallOptionCount - 1));
+  state.rOptions = shuffleWithSeed(pool, item.id + "-" + state.gradeId + "-opt");
+}
+
+function calcProgress() {
+  const g = getGrade();
+  const total = 1 + g.guided.length * 2 + g.transfer.length * 2 + 1;
+  let done = 0;
+  if (state.screen === "intro") done = 1;
+  else if (state.screen === "guided_build") done = 1 + state.gIdx + (state.gDone ? 0.5 : 0);
+  else if (state.screen === "guided_recall") done = 1 + g.guided.length + state.rIdx;
+  else if (state.screen === "transfer_build") done = 1 + g.guided.length * 2 + state.tIdx;
+  else if (state.screen === "transfer_recall") done = 1 + g.guided.length * 2 + g.transfer.length + state.rIdx;
+  else done = total;
+  return Math.min(100, Math.max(8, Math.round((done / total) * 100)));
+}
+
+function stepLabel() {
+  const map = {
+    intro: "1/5 看差别",
+    guided_build: "2/5 挑动作",
+    guided_recall: "3/5 遮住想",
+    transfer_build: "4/5 自己造动作",
+    transfer_recall: "5/5 新词实战",
+    retry_need: "待再练补练",
+    summary: "本关记录"
+  };
+  return map[state.screen] || "";
+}
+
+function renderTeacher(html, tone) {
+  const cls = tone ? "bubble feedback-" + tone : "bubble";
+  return '<div class="teacher-row"><div class="avatar">元宁<br>老师</div><div class="' + cls + '">' + html + '</div></div>';
+}
+
+function render() {
+  const g = getGrade();
+  const app = document.getElementById("app");
+  let bodyHtml = "";
+  if (state.screen === "intro") bodyHtml = renderIntro(g);
+  else if (state.screen === "guided_build") bodyHtml = renderGuidedBuild(g);
+  else if (state.screen === "guided_recall" || state.screen === "transfer_recall" || state.screen === "retry_need") bodyHtml = renderRecall(g);
+  else if (state.screen === "transfer_build") bodyHtml = renderTransferBuild(g);
+  else if (state.screen === "summary") bodyHtml = renderSummary(g);
+
+  const gradeBtns = Object.values(GRADES).map(function (gr) {
+    return '<button type="button" class="grade-btn" data-grade="' + gr.id + '" aria-pressed="' + (gr.id === state.gradeId) + '">' + gr.label + '</button>';
+  }).join("");
+
+  app.innerHTML =
+    '<header class="topbar">' +
+      '<div class="topbar-row">' +
+        '<h1 class="lesson-title">第3关 · 让画面动起来</h1>' +
+        '<span class="step-tag">' + stepLabel() + '</span>' +
+      '</div>' +
+      '<div class="grade-bar" role="group" aria-label="切换学段">' + gradeBtns + '</div>' +
+      '<div class="progress-track" aria-hidden="true"><div class="progress-fill" style="width:' + calcProgress() + '%"></div></div>' +
+    '</header>' +
+    '<main style="display:flex;flex-direction:column;gap:12px;">' + bodyHtml + '</main>';
+
+  bindEvents();
+}
+
+function renderIntro(g) {
+  const d = g.demo;
+  const chosen = d.choices.find(function (c) { return c.id === state.introChoice; });
+  const choiceHtml = d.choices.map(function (c) {
+    const cls = state.introChoice === c.id ? "choice-btn selected" : "choice-btn";
+    return '<button type="button" class="' + cls + '" data-intro-choice="' + c.id + '">' + c.text + '</button>';
+  }).join("");
+
+  return renderTeacher(g.introTeacher) +
+    '<section class="card">' +
+      '<h2 class="card-title">先看一组对比：哪一种更容易记住？</h2>' +
+      '<div class="compare-grid">' +
+        '<div class="compare-box">' +
+          '<span class="compare-label">静静摆着</span>' +
+          '<div style="display:flex;gap:4px;align-items:center;">' +
+            '<div style="width:46px;height:46px;">' + ITEM_SVG[d.a] + '</div>' +
+            '<div style="width:46px;height:46px;">' + ITEM_SVG[d.b] + '</div>' +
+          '</div>' +
+          '<p class="compare-caption">' + d.staticText + '</p>' +
+        '</div>' +
+        '<div class="compare-box active-demo">' +
+          '<span class="compare-label">撞出动作</span>' +
+          '<div style="width:100%;max-width:142px;">' + makeActionSvg(d.a, d.b) + '</div>' +
+          '<p class="compare-caption">' + d.actionText + '</p>' +
+        '</div>' +
+      '</div>' +
+      '<div class="choice-list" role="group" aria-label="你的第一感觉">' + choiceHtml + '</div>' +
+      (chosen ? renderTeacher(chosen.reply, chosen.tone) : "") +
+      (chosen ? '<button type="button" class="btn-primary" data-action="go-guided">明白，开始练动作联结</button>' : '<p class="meta">先点一个最接近你想法的选项。</p>') +
+    '</section>';
+}
+
+function renderGuidedBuild(g) {
+  const pair = g.guided[state.gIdx];
+  const aName = ITEM_NAME[pair.a];
+  const bName = ITEM_NAME[pair.b];
+
+  const visualHtml = state.gDone
+    ? '<div class="action-scene-box">' + makeActionSvg(pair.a, pair.b) + '<p class="action-scene-text">' + pair.actionText + '</p></div>'
+    : '<div class="pair-stage">' +
+        '<div class="item-tile">' + ITEM_SVG[pair.a] + '<span class="item-name">' + aName + '</span></div>' +
+        '<div class="pair-mid"><span>＋</span><span style="font-size:0.75rem;color:var(--ink-sub)">怎么撞？</span></div>' +
+        '<div class="item-tile">' + ITEM_SVG[pair.b] + '<span class="item-name">' + bName + '</span></div>' +
+      '</div>';
+
+  const optsHtml = !state.gDone
+    ? '<div class="choice-list">' + pair.options.map(function (opt, idx) {
+        let cls = "choice-btn";
+        if (state.gSelectedOpt === idx) cls += opt.type === "action" ? " correct" : " wrong";
+        return '<button type="button" class="' + cls + '" data-guided-opt="' + idx + '">' + opt.text + '</button>';
+      }).join("") + '</div>'
+    : "";
+
+  const nextLabel = state.gIdx + 1 < g.guided.length ? "记好画面，看下一对" : "画面拍好了，遮住试着想回来";
+
+  return renderTeacher("第 " + (state.gIdx + 1) + "/" + g.guided.length + " 对：怎么把<strong>" + aName + "</strong>和<strong>" + bName + "</strong>连在一起，一会儿遮住也能想起来？") +
+    '<section class="card">' +
+      visualHtml +
+      optsHtml +
+      (state.gFeedback ? renderTeacher(state.gFeedback.text, state.gFeedback.tone) : "") +
+      (state.gDone ? '<button type="button" class="btn-primary" data-action="guided-next">' + nextLabel + '</button>' : "") +
+    '</section>';
+}
+
+function renderRecall(g) {
+  const item = state.recallQueue[state.rIdx];
+  const cueKey = item.reverse ? item.b : item.a;
+  const targetKey = item.reverse ? item.a : item.b;
+  const cueName = ITEM_NAME[cueKey];
+  const isTransfer = item.group === "transfer";
+  const userLink = state.userLinks[item.id];
+
+  let hintText = item.hint;
+  if (isTransfer && userLink) {
+    hintText = "回想你刚才自己造的动作：" + escapeHtml(maskTargetWord(userLink.actionDesc, targetKey));
+  } else if (!hintText) {
+    hintText = "想一想刚才和「" + cueName + "」发生动作撞在一起的东西。";
+  }
+
+  const headerPrompt = isTransfer
+    ? "新词实战（" + (state.rIdx + 1) + "/" + state.recallQueue.length + "）：看到<strong>" + cueName + "</strong>，刚才你让它和谁撞在了一起？"
+    : "遮住回忆（" + (state.rIdx + 1) + "/" + state.recallQueue.length + "）：看到<strong>" + cueName + "</strong>，刚才和它发生动作的是谁？";
+
+  const showFull = (state.rPhase === "remediate" || state.rPhase === "resolved" || state.rPhase === "giveup");
+  const fullDesc = isTransfer && userLink
+    ? ITEM_NAME[item.a] + " ↔ " + ITEM_NAME[item.b] + "（你的动作：" + escapeHtml(userLink.actionDesc) + "）"
+    : item.actionText;
+
+  const stageHtml = showFull
+    ? '<div class="action-scene-box">' + makeActionSvg(item.a, item.b) + '<p class="action-scene-text">' + fullDesc + '</p></div>'
+    : '<div class="recall-stage">' +
+        '<div class="item-tile">' + ITEM_SVG[cueKey] + '<span class="item-name">' + cueName + '</span></div>' +
+        '<div class="pair-mid"><span>' + (item.reverse ? "← 反向想" : "→ 撞到了谁") + '</span></div>' +
+        '<div class="mystery-box" aria-label="已遮挡">?<span>已遮住</span></div>' +
+      '</div>';
+
+  const hintHtml = (state.rHintUsed && (state.rPhase === "think" || state.rPhase === "pick"))
+    ? '<div class="hint-box"><strong>动作提示：</strong>' + hintText + '</div>'
+    : "";
+
+  let actionHtml = "";
+  if (state.rPhase === "think") {
+    actionHtml =
+      '<p class="meta">先别急着看选项，在脑海里把刚才的动作画面放一遍。</p>' +
+      '<div class="btn-stack">' +
+        '<button type="button" class="btn-primary" data-action="recall-open-pick">我想好了，去选另一半</button>' +
+        (!state.rHintUsed ? '<button type="button" class="btn-secondary" data-action="recall-hint">想不起来，看个动作提示</button>' : "") +
+      '</div>';
+  } else if (state.rPhase === "pick") {
+    const cards = state.rOptions.map(function (k) {
+      const cls = state.rWrongChoice === k ? "option-card wrong" : "option-card";
+      return '<button type="button" class="' + cls + '" data-recall-pick="' + k + '">' + ITEM_SVG[k] + '<span>' + ITEM_NAME[k] + '</span></button>';
+    }).join("");
+    actionHtml =
+      '<p class="meta">选出刚才和「' + cueName + '」撞在一起的东西：</p>' +
+      '<div class="option-grid">' + cards + '</div>' +
+      '<div class="btn-stack" style="margin-top:4px;">' +
+        (!state.rHintUsed
+          ? '<button type="button" class="btn-ghost" data-action="recall-hint">还是有点模糊，看个动作提示</button>'
+          : '<button type="button" class="btn-ghost" data-action="recall-giveup">还是想不起来，看一眼画面</button>') +
+      '</div>';
+  } else if (state.rPhase === "remediate") {
+    actionHtml = '<button type="button" class="btn-primary" data-action="recall-retry">看清动作了，重新遮住选一次</button>';
+  } else if (state.rPhase === "resolved") {
+    const lbl = state.rIdx + 1 < state.recallQueue.length
+      ? "下一对"
+      : (state.recallGroup === "guided" ? "换一组新词，轮到你自己造动作" : "看看本关真实记录");
+    actionHtml = '<button type="button" class="btn-primary" data-action="recall-next">' + lbl + '</button>';
+  } else if (state.rPhase === "giveup") {
+    const lbl = state.rIdx + 1 < state.recallQueue.length
+      ? "先记到待再练，看下一对"
+      : (state.recallGroup === "guided" ? "先记到待再练，进入新词实战" : "先记到待再练，看本关记录");
+    actionHtml = '<button type="button" class="btn-primary" data-action="recall-next">' + lbl + '</button>';
+  }
+
+  return renderTeacher(headerPrompt) +
+    '<section class="card">' +
+      stageHtml +
+      hintHtml +
+      actionHtml +
+      (state.rFeedback ? renderTeacher(state.rFeedback.text, state.rFeedback.tone) : "") +
+    '</section>';
+}
+
+function renderTransferBuild(g) {
+  const pair = g.transfer[state.tIdx];
+  const aName = ITEM_NAME[pair.a];
+  const bName = ITEM_NAME[pair.b];
+  const actorName = state.tActor === "a" ? aName : bName;
+  const targetName = state.tActor === "a" ? bName : aName;
+
+  const builtPreview = state.tText.trim()
+    ? state.tText.trim()
+    : (state.tChip
+      ? (state.tChip.indexOf("自己想") >= 0
+        ? "我心里想好了「" + aName + "」和「" + bName + "」撞在一起的动作"
+        : actorName + state.tChip + targetName)
+      : "");
+
+  const teacherMsg = state.tIdx === 0
+    ? "轮到你自己当导演！下面有 " + g.transfer.length + " 对<strong>全新词语</strong>，自己挑一个撞出变化的动作，记在脑子里。"
+    : "新词第 " + (state.tIdx + 1) + "/" + g.transfer.length + " 对：让<strong>" + aName + "</strong>和<strong>" + bName + "</strong>自己撞出动作！";
+
+  const inputHtml = g.allowInput
+    ? '<input type="text" class="text-input" id="customActionInput" maxlength="40" placeholder="' +
+        (g.allowInput === "preferred"
+          ? "例如：" + actorName + "一头撞翻了" + targetName + "…"
+          : "可选：也可以自己补写一句画面（不写也能继续）") +
+        '" value="' + escapeAttr(state.tText) + '">'
+    : "";
+
+  const chipsHtml = g.actionChips.map(function (ch) {
+    const cls = state.tChip === ch ? "chip-btn on" : "chip-btn";
+    return '<button type="button" class="' + cls + '" data-chip="' + escapeAttr(ch) + '">' + ch + '</button>';
+  }).join("");
+
+  const nextLbl = state.tIdx + 1 < g.transfer.length ? "画面记住了，下一对新词" : "全部造好了，遮住测测自己！";
+
+  return renderTeacher(teacherMsg) +
+    '<section class="card">' +
+      '<div class="pair-stage">' +
+        '<div class="item-tile">' + ITEM_SVG[pair.a] + '<span class="item-name">' + aName + '</span></div>' +
+        '<div class="pair-mid"><span>⚡</span><span style="font-size:0.75rem;color:var(--ink-sub)">你来导演</span></div>' +
+        '<div class="item-tile">' + ITEM_SVG[pair.b] + '<span class="item-name">' + bName + '</span></div>' +
+      '</div>' +
+      '<div>' +
+        '<p class="meta" style="margin-bottom:6px;">第一步：谁先主动出击？</p>' +
+        '<div class="actor-row">' +
+          '<button type="button" class="actor-btn ' + (state.tActor === "a" ? "on" : "") + '" data-actor="a">让「' + aName + '」先动</button>' +
+          '<button type="button" class="actor-btn ' + (state.tActor === "b" ? "on" : "") + '" data-actor="b">让「' + bName + '」先动</button>' +
+        '</div>' +
+      '</div>' +
+      '<div>' +
+        '<p class="meta" style="margin-bottom:6px;">' + (g.allowInput === "preferred" ? "第二步：写一句动作变化（或点下方快捷动作）：" : "第二步：选一个让它们撞出变化的动作：") + '</p>' +
+        inputHtml +
+        '<div class="chip-wrap" style="margin-top:8px;">' + chipsHtml + '</div>' +
+      '</div>' +
+      (builtPreview ? '<div class="preview-line">你设计的画面：' + escapeHtml(builtPreview) + '</div>' : "") +
+      (state.tError ? '<div id="tErrorWrap">' + renderTeacher(state.tError, "fix") + '</div>' : "") +
+      '<button type="button" class="btn-primary" data-action="transfer-save">' + nextLbl + '</button>' +
+    '</section>';
+}
+
+function renderSummary(g) {
+  const guidedRecs = g.guided.map(function (p) { return state.records[p.id]; }).filter(Boolean);
+  const transferRecs = g.transfer.map(function (p) { return state.records[p.id]; }).filter(Boolean);
+  const allRecs = guidedRecs.concat(transferRecs);
+
+  function countBy(arr, st) {
+    return arr.filter(function (r) { return r.status === st; }).length;
+  }
+
+  const indTotal = countBy(allRecs, "independent");
+  const assistTotal = countBy(allRecs, "hinted") + countBy(allRecs, "remediated");
+  const needTotal = countBy(allRecs, "needs_practice");
+  const transferInd = countBy(transferRecs, "independent");
+  const heavyBlind = state.blindTriggeredCount >= 2;
+
+  let bannerCls = "status-banner";
+  let bannerTitle = "";
+  let bannerDesc = "";
+
+  if (heavyBlind) {
+    bannerCls = "status-banner warn";
+    bannerTitle = "刚才点得有点快，建议慢下来再练一次";
+    bannerDesc = "本轮触发了 " + state.blindTriggeredCount + " 次快速点击提醒。方法需要大脑停下来拍画面，这次先不算完全学会，慢下来再试一次会稳很多。";
+  } else if (transferInd === transferRecs.length && needTotal === 0) {
+    bannerCls = "status-banner";
+    bannerTitle = "新词全部独立想回，方法用出来了！";
+    bannerDesc = "你在全新词对上自己造动作并全部一次选回（" + transferInd + "/" + transferRecs.length + "），已经初步掌握“主动动作联结”。";
+  } else if (transferInd >= g.passMinTransfer) {
+    bannerCls = "status-banner gold";
+    bannerTitle = "已经开始用上方法了，再稳一稳更牢";
+    bannerDesc = "新词里你独立想回了 " + transferInd + "/" + transferRecs.length + " 对。有提示或补练想回的词说明画面还不够夸张，把待再练的再撞一次就行。";
+  } else {
+    bannerCls = "status-banner warn";
+    bannerTitle = "还需要多练一轮动作画面";
+    bannerDesc = "新词独立想回 " + transferInd + "/" + transferRecs.length + " 对。别灰心，动作画面越夸张、接触越明显，下次就越容易一下想起来。";
+  }
+
+  const badgeMap = {
+    independent: ["ind", "独立想回"],
+    hinted: ["hint", "提示后想回"],
+    remediated: ["fix", "补练后想回"],
+    needs_practice: ["need", "待再练"]
+  };
+
+  function renderRow(r) {
+    const pair = badgeMap[r.status] || ["need", "待再练"];
+    const link = state.userLinks[r.id];
+    return '<div class="result-row">' +
+      '<div><strong>' + ITEM_NAME[r.a] + ' ↔ ' + ITEM_NAME[r.b] + '</strong>' +
+      (link ? '<div class="meta" style="font-size:0.78rem;">你的动作：' + escapeHtml(link.actionDesc) + '</div>' : "") +
+      '</div><span class="badge ' + pair[0] + '">' + pair[1] + '</span></div>';
+  }
+
+  return '<section class="' + bannerCls + '"><h2>' + bannerTitle + '</h2><p>' + bannerDesc + '</p></section>' +
+    '<section class="card">' +
+      '<div class="stat-row">' +
+        '<div class="stat-box"><div class="stat-num">' + indTotal + '</div><div class="stat-label">独立想回</div></div>' +
+        '<div class="stat-box"><div class="stat-num gold">' + assistTotal + '</div><div class="stat-label">提示/补练想回</div></div>' +
+        '<div class="stat-box"><div class="stat-num warn">' + needTotal + '</div><div class="stat-label">待再练</div></div>' +
+      '</div>' +
+      '<div><h3 class="card-title" style="font-size:0.93rem;margin-bottom:6px;">新词独立实战（自己造动作）</h3><div class="result-list">' + transferRecs.map(renderRow).join("") + '</div></div>' +
+      '<div><h3 class="card-title" style="font-size:0.93rem;margin-bottom:6px;">引导练习</h3><div class="result-list">' + guidedRecs.map(renderRow).join("") + '</div></div>' +
+      '<p class="meta">说明：这里的“独立想回”指未看提示、在干扰项中一次选出配对物；过几天再回忆一次，记得才更稳。</p>' +
+      '<div class="btn-stack">' +
+        (needTotal > 0 ? '<button type="button" class="btn-primary" data-action="retry-needed">把「待再练」的 ' + needTotal + ' 对再撞一次</button>' : "") +
+        '<button type="button" class="' + (needTotal > 0 ? "btn-secondary" : "btn-primary") + '" data-action="restart">重新练一遍（' + g.label + '）</button>' +
+      '</div>' +
+    '</section>';
+}
+
+function bindEvents() {
+  document.querySelectorAll("[data-grade]").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      if (btn.dataset.grade !== state.gradeId) initGrade(btn.dataset.grade);
+    });
+  });
+
+  document.querySelectorAll("[data-intro-choice]").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      state.introChoice = btn.dataset.introChoice;
+      render();
+    });
+  });
+
+  const goGuided = document.querySelector("[data-action='go-guided']");
+  if (goGuided) {
+    goGuided.addEventListener("click", function () {
+      state.screen = "guided_build";
+      state.gIdx = 0;
+      state.gAttempts = 0;
+      state.gSelectedOpt = null;
+      state.gFeedback = null;
+      state.gDone = false;
+      state.phaseAt = Date.now();
+      render();
+    });
+  }
+
+  document.querySelectorAll("[data-guided-opt]").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      const idx = Number(btn.dataset.guidedOpt);
+      const g = getGrade();
+      const pair = g.guided[state.gIdx];
+      const opt = pair.options[idx];
+      if (checkBlindClick(700, "先别急着点选项，读一眼哪一个让两个东西真正撞出变化。")) return;
+
+      state.gSelectedOpt = idx;
+      if (opt.type === "action") {
+        state.gDone = true;
+        state.gFeedback = { text: opt.reply, tone: "good" };
+        state.gBuildMode[pair.id] = state.gAttempts === 0 ? "self" : "retry_ok";
+      } else {
+        state.gAttempts += 1;
+        if (state.gAttempts >= 2) {
+          state.gDone = true;
+          state.gFeedback = {
+            text: opt.reply + "<br><strong>看上面这个示范：</strong>记住秘诀——让一个主动碰另一个、弄出明显变化就行！",
+            tone: "fix"
+          };
+          state.gBuildMode[pair.id] = "demo_after_retry";
+        } else {
+          state.gFeedback = { text: opt.reply, tone: "fix" };
+        }
+      }
+      state.phaseAt = Date.now();
+      render();
+    });
+  });
+
+  const guidedNext = document.querySelector("[data-action='guided-next']");
+  if (guidedNext) {
+    guidedNext.addEventListener("click", function () {
+      if (checkBlindClick(650, "先多看半秒动态画面，大脑拍下来等会儿才想得起。")) return;
+      const g = getGrade();
+      if (state.gIdx + 1 < g.guided.length) {
+        state.gIdx += 1;
+        state.gAttempts = 0;
+        state.gSelectedOpt = null;
+        state.gFeedback = null;
+        state.gDone = false;
+        state.phaseAt = Date.now();
+        render();
+      } else {
+        startRecall("guided");
+      }
+    });
+  }
+
+  const openPick = document.querySelector("[data-action='recall-open-pick']");
+  if (openPick) {
+    openPick.addEventListener("click", function () {
+      if (checkBlindClick(750, "还没在脑海里找画面呢！先停两秒回想刚才的动作，再去选。")) return;
+      state.rPhase = "pick";
+      state.phaseAt = Date.now();
+      render();
+    });
+  }
+
+  const hintBtn = document.querySelector("[data-action='recall-hint']");
+  if (hintBtn) {
+    hintBtn.addEventListener("click", function () {
+      state.rHintUsed = true;
+      state.rPhase = "pick";
+      state.phaseAt = Date.now();
+      render();
+    });
+  }
+
+  const giveupBtn = document.querySelector("[data-action='recall-giveup']");
+  if (giveupBtn) {
+    giveupBtn.addEventListener("click", function () {
+      const item = state.recallQueue[state.rIdx];
+      state.rPhase = "giveup";
+      state.rFeedback = { text: "没关系，先看一眼原动作画面，我们把它放进「待再练」，等会儿再撞一次就牢了。", tone: "fix" };
+      state.records[item.id] = { id: item.id, group: item.group, a: item.a, b: item.b, status: "needs_practice", blindFlag: state.currentItemBlind };
+      state.phaseAt = Date.now();
+      render();
+    });
+  }
+
+  document.querySelectorAll("[data-recall-pick]").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      const pick = btn.dataset.recallPick;
+      const item = state.recallQueue[state.rIdx];
+      const cueKey = item.reverse ? item.b : item.a;
+      const targetKey = item.reverse ? item.a : item.b;
+
+      if (checkBlindClick(pick === targetKey ? 500 : 650, "别凭手快瞎点哦！先回想刚才和它撞在一起的动作，再选。")) return;
+
+      if (pick === targetKey) {
+        let status = "independent";
+        if (state.rRetries > 0) status = "remediated";
+        else if (state.rHintUsed) status = "hinted";
+        else if (state.currentItemBlind) status = "remediated";
+
+        state.records[item.id] = { id: item.id, group: item.group, a: item.a, b: item.b, status: status, blindFlag: state.currentItemBlind };
+        state.rPhase = "resolved";
+        const msgMap = {
+          independent: "答对了！没看提示就从动作里抓回了<strong>" + ITEM_NAME[targetKey] + "</strong>。",
+          hinted: "对啦，就是<strong>" + ITEM_NAME[targetKey] + "</strong>！看动作提示后能立刻勾回来，说明画面已经有了。",
+          remediated: "这次稳稳找回了<strong>" + ITEM_NAME[targetKey] + "</strong>！重新把动作撞清以后，记牢多了。"
+        };
+        state.rFeedback = { text: msgMap[status], tone: status === "independent" ? "good" : "fix" };
+      } else {
+        state.rWrongChoice = pick;
+        state.rRetries += 1;
+        if (state.rRetries >= 2) {
+          state.rPhase = "giveup";
+          state.records[item.id] = { id: item.id, group: item.group, a: item.a, b: item.b, status: "needs_practice", blindFlag: state.currentItemBlind };
+          state.rFeedback = {
+            text: "和「" + ITEM_NAME[cueKey] + "」撞在一起的不是「" + ITEM_NAME[pick] + "」，而是<strong>" + ITEM_NAME[targetKey] + "</strong>。先看清画面，记到「待再练」，我们不卡在这里。",
+            tone: "warn"
+          };
+        } else {
+          state.rPhase = "remediate";
+          state.rFeedback = {
+            text: "不是「" + ITEM_NAME[pick] + "」哦！看一眼上面重新撞起来的画面，记住动作后再遮住选一次。",
+            tone: "fix"
+          };
+        }
+      }
+      state.phaseAt = Date.now();
+      render();
+    });
+  });
+
+  const retryBtn = document.querySelector("[data-action='recall-retry']");
+  if (retryBtn) {
+    retryBtn.addEventListener("click", function () {
+      if (checkBlindClick(700, "先看清上面的碰撞动作，再去遮住重选哦。")) return;
+      state.rWrongChoice = null;
+      state.rFeedback = null;
+      state.rPhase = "pick";
+      state.phaseAt = Date.now();
+      render();
+    });
+  }
+
+  const recallNext = document.querySelector("[data-action='recall-next']");
+  if (recallNext) {
+    recallNext.addEventListener("click", function () {
+      if (state.rIdx + 1 < state.recallQueue.length) {
+        state.rIdx += 1;
+        setupRecallItem();
+        render();
+      } else if (state.recallGroup === "guided") {
+        state.screen = "transfer_build";
+        state.tIdx = 0;
+        state.tActor = "a";
+        state.tChip = "";
+        state.tText = "";
+        state.tError = "";
+        state.phaseAt = Date.now();
+        render();
+      } else {
+        state.screen = "summary";
+        render();
+      }
+    });
+  }
+
+  document.querySelectorAll("[data-actor]").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      state.tActor = btn.dataset.actor;
+      state.tError = "";
+      render();
+    });
+  });
+
+  document.querySelectorAll("[data-chip]").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      state.tChip = btn.dataset.chip;
+      state.tError = "";
+      render();
+    });
+  });
+
+  const customInput = document.getElementById("customActionInput");
+  if (customInput) {
+    customInput.addEventListener("input", function (e) {
+      state.tText = e.target.value;
+      state.tError = "";
+      var pv = document.querySelector(".preview-line");
+      if (pv && state.tText.trim()) pv.textContent = "你设计的画面：" + state.tText.trim();
+      var ew = document.getElementById("tErrorWrap");
+      if (ew && state.tText.trim()) ew.classList.add("hidden");
+    });
+  }
+
+  const transferSave = document.querySelector("[data-action='transfer-save']");
+  if (transferSave) {
+    transferSave.addEventListener("click", function () {
+      const g = getGrade();
+      const pair = g.transfer[state.tIdx];
+      const aName = ITEM_NAME[pair.a];
+      const bName = ITEM_NAME[pair.b];
+      const actorName = state.tActor === "a" ? aName : bName;
+      const targetName = state.tActor === "a" ? bName : aName;
+
+      const trimmed = state.tText.trim();
+      if (!trimmed && !state.tChip) {
+        state.tError = g.allowInput === "preferred"
+          ? "先写一句它们撞在一起的动作，或者点下方动作卡拼一个画面，再继续哦。"
+          : "先点一张动作卡，让这两个东西动起来，再继续哦。";
+        render();
+        return;
+      }
+      if (checkBlindClick(700, "先在脑海里把你自己导演的画面演一遍，再看下一对。")) return;
+
+      const desc = trimmed || (state.tChip.indexOf("自己想") >= 0
+        ? "我自己在心里想了「" + aName + "」和「" + bName + "」的碰撞动作"
+        : actorName + state.tChip + targetName);
+
+      state.userLinks[pair.id] = { actor: state.tActor, actionDesc: desc };
+
+      if (state.tIdx + 1 < g.transfer.length) {
+        state.tIdx += 1;
+        state.tActor = "a";
+        state.tChip = "";
+        state.tText = "";
+        state.tError = "";
+        state.phaseAt = Date.now();
+        render();
+      } else {
+        startRecall("transfer");
+      }
+    });
+  }
+
+  const retryNeedBtn = document.querySelector("[data-action='retry-needed']");
+  if (retryNeedBtn) {
+    retryNeedBtn.addEventListener("click", function () { startRecall("retry_need"); });
+  }
+  const restartBtn = document.querySelector("[data-action='restart']");
+  if (restartBtn) {
+    restartBtn.addEventListener("click", function () { initGrade(state.gradeId); });
+  }
+}
+
+initGrade("g34");
+</script>
+</body>
+</html>
