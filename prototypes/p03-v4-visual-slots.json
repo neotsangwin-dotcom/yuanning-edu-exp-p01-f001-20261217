@@ -1,0 +1,127 @@
+{
+  "schemaVersion": "1.0.0",
+  "levelId": "P03-v4",
+  "levelTitle": "让画面动起来 · 特征碰撞版",
+  "updatedAt": "2026-12-22T03:30:00+08:00",
+  "assetMountContract": {
+    "manifestUrl": "./asset-manifest.json",
+    "globalOverride": "window.P03V4_ASSET_MANIFEST",
+    "fallbackMode": "clean_visual_stage_card_no_handdrawn_svg",
+    "expectedFormats": [
+      "webp",
+      "png"
+    ],
+    "recommendedAspectRatio": "16:10",
+    "recommendedResolution": "960x600"
+  },
+  "slots": [
+    {
+      "slotId": "p03v4_demo_static",
+      "usageScene": "Step 1 视觉反差示范 · 对照图（静止并排）",
+      "teachingIntent": "让孩子一眼感到两个物体干巴巴各待各的，毫无接触和画面记忆点。",
+      "subjectA": {
+        "name": "海胆",
+        "keyFeature": "满身硬刺",
+        "visualCue": "深紫黑色圆球状海胆，硬刺清晰但静止不动"
+      },
+      "subjectB": {
+        "name": "肥皂泡",
+        "keyFeature": "轻薄易破",
+        "visualCue": "半透明彩虹肥皂泡，安静漂在右侧"
+      },
+      "actionRelation": "两者保持明显距离，无接触、无视线交互、无动态变化。",
+      "visualRequirement": "柔和米白背景 #F7F6F0，扁平绘本风或轻量3D质感，低饱和度平静构图，突出“各待各的、没动静”。",
+      "status": "awaiting_codex_asset"
+    },
+    {
+      "slotId": "p03v4_demo_clash",
+      "usageScene": "Step 1 视觉反差示范 · 撞击图（特征联动）",
+      "teachingIntent": "用极强视觉冲击展示“特征自己长出动作”——硬刺戳破薄泡瞬间炸开。",
+      "subjectA": {
+        "name": "海胆",
+        "keyFeature": "满身硬刺",
+        "visualCue": "海胆高速滚冲，最尖的两根硬刺特写放大"
+      },
+      "subjectB": {
+        "name": "肥皂泡",
+        "keyFeature": "轻薄易破",
+        "visualCue": "巨大肥皂泡被刺瞬间变形破裂，炸出晶莹彩虹水珠与星芒"
+      },
+      "actionRelation": "海胆的硬刺猛戳进肥皂泡，泡壁凹陷爆裂，水花向四周飞溅。",
+      "visualRequirement": "夸张景深与微仰视角，接触点高反差亮光，清晰可辨物体外形，避免杂乱背景。",
+      "status": "awaiting_codex_asset"
+    },
+    {
+      "slotId": "p03v4_guide_1_clash",
+      "usageScene": "Step 2 引导抓特征第1组 · 强力磁铁 × 曲别针",
+      "teachingIntent": "验证选出「强吸力」+「铁丝身」后自然生出的磁性吸附夸张画面。",
+      "subjectA": {
+        "name": "强力磁铁",
+        "keyFeature": "强吸力",
+        "visualCue": "红蓝经典马蹄形磁铁，两极发出明亮能量波纹"
+      },
+      "subjectB": {
+        "name": "曲别针",
+        "keyFeature": "铁丝身",
+        "visualCue": "几十枚银亮铁丝曲别针腾空飞起"
+      },
+      "actionRelation": "强力磁铁猛吸，曲别针首尾相连飞过去粘成两撇超长银胡子。",
+      "visualRequirement": "动作轨迹清晰，吸力线条简洁有力，重点突出曲别针飞起贴紧磁极的瞬间。",
+      "status": "awaiting_codex_asset"
+    },
+    {
+      "slotId": "p03v4_guide_2_clash",
+      "usageScene": "Step 2 引导抓特征第2组 · 红辣椒 × 冰激凌",
+      "teachingIntent": "验证选出「火辣烫」+「遇热化」后自然生出的冷热冲突画面。",
+      "subjectA": {
+        "name": "红辣椒",
+        "keyFeature": "火辣烫",
+        "visualCue": "鲜红发亮的尖辣椒，周围冒着橘红热浪与小火星"
+      },
+      "subjectB": {
+        "name": "冰激凌",
+        "keyFeature": "遇热化",
+        "visualCue": "三球大甜筒冰激凌遇热剧烈融化"
+      },
+      "actionRelation": "滚烫红辣椒一头扎进冰激凌球里，瞬间嘶嘶冒白气，融化成红白相间的奶油瀑布往下淌。",
+      "visualRequirement": "冷（冰蓝/奶白）与热（火红/暖金）强色温反差，融化流淌感夸张好认。",
+      "status": "awaiting_codex_asset"
+    },
+    {
+      "slotId": "p03v4_challenge_blank",
+      "usageScene": "Step 3 独立挑战 · 撤支架自主造画舞台",
+      "teachingIntent": "刻意不提供现成联动画面，只呈现干净空白脑内投影框，引导孩子自己脑补特征碰撞。",
+      "subjectA": {
+        "name": "当前挑战物A",
+        "keyFeature": "由孩子自主观察提取",
+        "visualCue": "干净锚点卡片"
+      },
+      "subjectB": {
+        "name": "当前挑战物B",
+        "keyFeature": "由孩子自主观察提取",
+        "visualCue": "干净锚点卡片"
+      },
+      "actionRelation": "留白舞台，不剧透成品动作。",
+      "visualRequirement": "保持极简留白与温和虚线框，不需生成成品故事图（此槽位保留结构接口即可）。",
+      "status": "intentional_blank_stage"
+    },
+    {
+      "slotId": "p03v4_boost_stage",
+      "usageScene": "Step 4 画面调强修补站 · 感官强化交互舞台",
+      "teachingIntent": "当孩子首次未找回某词对时，用“巨大化+小人参照”与“强反差聚光+音效”帮孩子把模糊画面调清晰。",
+      "subjectA": {
+        "name": "未找回词对主物",
+        "keyFeature": "可切换 2.4x 巨大化压迫视角",
+        "visualCue": "底部配极小黑色人形剪影作尺寸对比"
+      },
+      "subjectB": {
+        "name": "未找回词对客物",
+        "keyFeature": "高反差聚光焦点",
+        "visualCue": "深色舞台下的暖金/珊瑚红撞击聚光点"
+      },
+      "actionRelation": "支持按词对动态挂载正式夸张特写图，无正式图时由CSS真实缩放+剪影参照+聚光反差+WebAudio音效驱动。",
+      "visualRequirement": "后续如补正式图，优先为高漏错词对提供“微距仰视巨大化”版本。",
+      "status": "awaiting_codex_asset"
+    }
+  ]
+}

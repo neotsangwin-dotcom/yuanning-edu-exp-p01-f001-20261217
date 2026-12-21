@@ -1,0 +1,2243 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>P03-v4｜让画面动起来 · 特征碰撞版｜元宁学习力</title>
+<style>
+  :root {
+    --bg: #F7F6F0;
+    --surface: #FFFFFF;
+    --surface-soft: #EFECE2;
+    --green: #2F6B4F;
+    --green-deep: #204A38;
+    --green-light: #E8F1EA;
+    --gold: #E6A23C;
+    --gold-soft: #FDF5E6;
+    --ink: #26312B;
+    --ink-muted: #5C6B63;
+    --line: #E0DDD2;
+    --coral: #D9534F;
+    --coral-soft: #FDECEC;
+    --radius: 16px;
+    --shadow: 0 4px 18px rgba(32, 74, 56, 0.06);
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+    line-height: 1.5;
+    overflow-x: hidden;
+  }
+  .app {
+    max-width: 460px;
+    margin: 0 auto;
+    min-height: 100vh;
+    padding: 12px 14px 36px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  /* Topbar */
+  .topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .brand-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--green-deep);
+    background: var(--green-light);
+    padding: 5px 10px;
+    border-radius: 999px;
+    letter-spacing: 0.02em;
+  }
+  .mute-btn {
+    border: 1px solid var(--line);
+    background: var(--surface);
+    color: var(--ink-muted);
+    font-size: 12px;
+    padding: 5px 10px;
+    border-radius: 999px;
+    cursor: pointer;
+  }
+  .grade-bar {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 6px;
+    background: var(--surface-soft);
+    padding: 4px;
+    border-radius: 12px;
+  }
+  .grade-btn {
+    border: none;
+    background: transparent;
+    color: var(--ink-muted);
+    font-size: 13px;
+    font-weight: 600;
+    padding: 8px 4px;
+    border-radius: 9px;
+    cursor: pointer;
+    transition: all 0.18s ease;
+  }
+  .grade-btn.active {
+    background: var(--green);
+    color: #fff;
+    box-shadow: 0 2px 8px rgba(47, 107, 79, 0.22);
+  }
+  /* Stepper */
+  .stepper {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 4px;
+    padding: 2px 2px;
+  }
+  .step-dot {
+    flex: 1;
+    height: 5px;
+    border-radius: 999px;
+    background: var(--line);
+    transition: background 0.25s ease;
+  }
+  .step-dot.done { background: var(--green); }
+  .step-dot.now { background: var(--gold); }
+  .step-meta {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 12px;
+    color: var(--ink-muted);
+    margin-top: -6px;
+  }
+  /* Cards */
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 16px;
+    box-shadow: var(--shadow);
+  }
+  h1, h2, h3, p { margin: 0; }
+  .title {
+    font-size: 19px;
+    font-weight: 800;
+    color: var(--green-deep);
+    line-height: 1.3;
+    margin-bottom: 6px;
+  }
+  .subtitle {
+    font-size: 14px;
+    color: var(--ink-muted);
+    line-height: 1.5;
+  }
+  .pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 11px;
+    font-weight: 700;
+    padding: 3px 9px;
+    border-radius: 999px;
+    background: var(--green-light);
+    color: var(--green-deep);
+  }
+  .pill.gold { background: var(--gold-soft); color: #9A6310; }
+  .pill.muted { background: var(--surface-soft); color: var(--ink-muted); }
+  .pill.coral { background: var(--coral-soft); color: #A63330; }
+
+  /* Buttons */
+  .btn-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+    margin-top: 14px;
+  }
+  .btn-row {
+    display: flex;
+    gap: 8px;
+    margin-top: 12px;
+  }
+  .btn {
+    width: 100%;
+    border: none;
+    border-radius: 12px;
+    padding: 13px 14px;
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: transform 0.12s ease, background 0.18s ease, opacity 0.18s ease;
+    text-align: center;
+  }
+  .btn:active { transform: scale(0.98); }
+  .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+  .btn-primary {
+    background: var(--green);
+    color: #fff;
+  }
+  .btn-primary:hover:not(:disabled) { background: var(--green-deep); }
+  .btn-secondary {
+    background: var(--green-light);
+    color: var(--green-deep);
+  }
+  .btn-outline {
+    background: var(--surface);
+    color: var(--ink);
+    border: 1.5px solid var(--line);
+  }
+  .btn-gold {
+    background: var(--gold);
+    color: #fff;
+  }
+  .btn-sm {
+    padding: 9px 12px;
+    font-size: 13px;
+    border-radius: 10px;
+  }
+
+  /* Visual Stage Card (visualSlots - NO handdrawn SVG!) */
+  .stage-wrap {
+    position: relative;
+    border-radius: 14px;
+    border: 1.5px solid var(--line);
+    background: linear-gradient(155deg, #FAF9F4 0%, #F1EFE6 100%);
+    padding: 18px 14px 16px;
+    margin-top: 12px;
+    overflow: hidden;
+    transition: background 0.35s ease, border-color 0.35s ease, box-shadow 0.35s ease;
+  }
+  .stage-wrap.clash-active {
+    background: linear-gradient(145deg, #EEF6F0 0%, #FDF4E3 100%);
+    border-color: var(--gold);
+    box-shadow: 0 6px 20px rgba(230, 162, 60, 0.18);
+  }
+  .stage-wrap.blank-stage {
+    border-style: dashed;
+    border-color: #B8C7BE;
+    background: #FAF9F5;
+  }
+  .stage-wrap.boost-contrast {
+    background: radial-gradient(circle at 50% 45%, #2D3D35 0%, #141E19 78%);
+    border-color: #F6D365;
+    box-shadow: 0 0 0 2px rgba(246, 211, 101, 0.35), 0 10px 28px rgba(0, 0, 0, 0.28);
+    color: #FFFFFF;
+  }
+  .stage-wrap.boost-contrast .anchor-card {
+    background: rgba(255, 255, 255, 0.12);
+    border-color: #F6D365;
+    color: #FFFFFF;
+  }
+  .stage-wrap.boost-contrast .anchor-sub {
+    color: #F6D365;
+  }
+  .stage-wrap.boost-contrast .clash-badge {
+    background: #FF6B4A;
+    color: #FFFFFF;
+    box-shadow: 0 0 22px rgba(255, 107, 74, 0.75);
+    transform: scale(1.16);
+  }
+  .stage-wrap.boost-contrast .stage-caption {
+    color: #FDF5E6;
+  }
+  .stage-wrap.boost-contrast .slot-pill {
+    background: rgba(255, 255, 255, 0.16);
+    color: #E8F1EA;
+    border-color: rgba(255, 255, 255, 0.25);
+  }
+
+  .slot-pill {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    z-index: 5;
+    border: 1px solid var(--line);
+    background: rgba(255, 255, 255, 0.88);
+    color: var(--ink-muted);
+    font-size: 11px;
+    font-weight: 600;
+    padding: 3px 8px;
+    border-radius: 999px;
+    cursor: pointer;
+  }
+  .slot-drawer {
+    margin-top: 10px;
+    padding: 10px 12px;
+    border-radius: 10px;
+    background: rgba(38, 49, 43, 0.94);
+    color: #F7F6F0;
+    font-size: 12px;
+    line-height: 1.5;
+    text-align: left;
+  }
+  .slot-drawer code {
+    background: rgba(255, 255, 255, 0.14);
+    padding: 1px 5px;
+    border-radius: 4px;
+    font-size: 11px;
+  }
+
+  .stage-img {
+    width: 100%;
+    aspect-ratio: 16 / 10;
+    object-fit: cover;
+    border-radius: 10px;
+    display: block;
+  }
+
+  .stage-arena {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    min-height: 134px;
+    padding: 16px 4px 8px;
+    position: relative;
+  }
+  .stage-arena.static-mode {
+    justify-content: space-between;
+    padding: 16px 12px 8px;
+    opacity: 0.78;
+  }
+  .anchor-card {
+    flex: 0 1 42%;
+    background: var(--surface);
+    border: 1.5px solid var(--line);
+    border-radius: 14px;
+    padding: 12px 8px;
+    text-align: center;
+    transition: transform 0.42s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.3s ease;
+    position: relative;
+    z-index: 2;
+  }
+  .anchor-icon {
+    font-size: 32px;
+    line-height: 1.15;
+    display: block;
+    margin-bottom: 4px;
+  }
+  .anchor-name {
+    font-size: 15px;
+    font-weight: 800;
+    display: block;
+  }
+  .anchor-sub {
+    font-size: 12px;
+    color: var(--green);
+    font-weight: 700;
+    margin-top: 2px;
+    display: block;
+  }
+  .clash-badge {
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    background: var(--gold);
+    color: #fff;
+    font-size: 15px;
+    font-weight: 900;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    z-index: 3;
+    transition: transform 0.3s ease, background 0.3s ease;
+  }
+  .clash-badge.idle {
+    background: var(--line);
+    color: var(--ink-muted);
+    font-size: 13px;
+  }
+  .stage-arena.clash-motion .anchor-a { transform: translateX(10px) rotate(4deg) scale(1.06); border-color: var(--gold); }
+  .stage-arena.clash-motion .anchor-b { transform: translateX(-10px) rotate(-4deg) scale(1.06); border-color: var(--gold); }
+
+  /* Giant Scale Boost (2.4x icon & looming frame + tiny human silhouette, zero text overlap) */
+  .stage-wrap.boost-scale .stage-arena {
+    min-height: 210px;
+    padding: 20px 4px 36px;
+    gap: 8px;
+  }
+  .stage-wrap.boost-scale .anchor-a {
+    flex: 0 1 56%;
+    transform: translateY(-4px) scale(1.04);
+    padding: 14px 10px;
+    z-index: 4;
+    box-shadow: 0 14px 32px rgba(32, 74, 56, 0.28);
+    border-color: var(--gold);
+  }
+  .stage-wrap.boost-scale .anchor-a .anchor-icon {
+    font-size: 76px;
+    line-height: 1.05;
+    margin-bottom: 6px;
+  }
+  .stage-wrap.boost-scale .anchor-a .anchor-name {
+    font-size: 18px;
+  }
+  .stage-wrap.boost-scale .anchor-b {
+    flex: 0 1 32%;
+    transform: scale(0.9);
+    opacity: 0.92;
+    padding: 10px 6px;
+  }
+  .stage-wrap.boost-scale .stage-caption {
+    margin-top: 10px;
+    position: relative;
+    z-index: 6;
+  }
+  .tiny-human {
+    display: none;
+    position: absolute;
+    bottom: 6px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 6;
+    align-items: flex-end;
+    gap: 6px;
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--ink-muted);
+    background: rgba(247, 246, 240, 0.9);
+    padding: 2px 8px;
+    border-radius: 999px;
+  }
+  .stage-wrap.boost-scale .tiny-human { display: inline-flex; }
+  .stage-wrap.boost-contrast .tiny-human { background: rgba(20, 30, 25, 0.85); color: #F6D365; }
+  .human-sil {
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+    height: 18px;
+    justify-content: flex-end;
+  }
+  .human-head { width: 5px; height: 5px; border-radius: 50%; background: #141E19; }
+  .human-body { width: 7px; height: 11px; border-radius: 3px 3px 1px 1px; background: #141E19; margin-top: 1px; }
+  .stage-wrap.boost-contrast .human-head,
+  .stage-wrap.boost-contrast .human-body { background: #F6D365; }
+
+  @keyframes impactShake {
+    0%, 100% { transform: translateX(0); }
+    20% { transform: translateX(-6px) rotate(-1deg); }
+    40% { transform: translateX(6px) rotate(1deg); }
+    60% { transform: translateX(-4px); }
+    80% { transform: translateX(3px); }
+  }
+  .shake-now { animation: impactShake 0.42s ease; }
+
+  .stage-caption {
+    margin-top: 8px;
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--green-deep);
+    text-align: center;
+    line-height: 1.45;
+  }
+
+  /* Feature chips */
+  .feat-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    margin-top: 8px;
+  }
+  .feat-chip {
+    border: 1.5px solid var(--line);
+    background: var(--surface);
+    color: var(--ink);
+    border-radius: 11px;
+    padding: 11px 6px;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    text-align: center;
+    transition: all 0.16s ease;
+  }
+  .feat-chip.picked-ok {
+    border-color: var(--green);
+    background: var(--green-light);
+    color: var(--green-deep);
+  }
+  .feat-chip.picked-warn {
+    border-color: var(--coral);
+    background: var(--coral-soft);
+    color: #A63330;
+  }
+  .feedback-box {
+    margin-top: 10px;
+    padding: 10px 12px;
+    border-radius: 11px;
+    font-size: 13px;
+    line-height: 1.45;
+    background: var(--gold-soft);
+    color: #7D4F0A;
+    border: 1px solid #F2D7A4;
+  }
+  .feedback-box.ok {
+    background: var(--green-light);
+    color: var(--green-deep);
+    border-color: #B8D4C2;
+  }
+
+  /* Recall options */
+  .opt-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 9px;
+    margin-top: 12px;
+  }
+  .opt-btn {
+    border: 1.5px solid var(--line);
+    background: var(--surface);
+    color: var(--ink);
+    border-radius: 12px;
+    padding: 13px 10px;
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    transition: all 0.14s ease;
+  }
+  .opt-btn:hover { border-color: var(--green); background: #FAFCF9; }
+  .opt-btn.selected { border-color: var(--green); background: var(--green); color: #fff; }
+  .opt-btn.wrong { border-color: var(--coral); background: var(--coral-soft); color: #A63330; }
+
+  /* Distraction numbers */
+  .num-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    margin-top: 14px;
+  }
+  .num-btn {
+    border: 1.5px solid var(--line);
+    background: var(--surface);
+    color: var(--green-deep);
+    border-radius: 14px;
+    padding: 16px 8px;
+    font-size: 22px;
+    font-weight: 800;
+    cursor: pointer;
+  }
+  .num-btn.hit { background: var(--green); color: #fff; border-color: var(--green); }
+  .num-btn.miss { background: var(--coral-soft); border-color: var(--coral); color: #A63330; }
+
+  /* Baseline list */
+  .pair-list {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 7px;
+    margin-top: 12px;
+  }
+  .pair-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 9px 12px;
+    border-radius: 11px;
+    background: var(--bg);
+    border: 1px solid var(--line);
+    font-size: 15px;
+    font-weight: 700;
+  }
+  .pair-sep { color: var(--ink-muted); font-size: 13px; font-weight: 600; }
+
+  /* Inputs */
+  .opt-input {
+    width: 100%;
+    margin-top: 10px;
+    padding: 10px 12px;
+    border: 1.5px solid var(--line);
+    border-radius: 10px;
+    font-size: 14px;
+    background: #FAF9F5;
+    color: var(--ink);
+  }
+  .opt-input:focus { outline: none; border-color: var(--green); background: #fff; }
+
+  /* Summary 4-track grid */
+  .stat-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 8px;
+    margin-top: 12px;
+  }
+  .stat-box {
+    background: var(--bg);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 11px 10px;
+    text-align: center;
+  }
+  .stat-num {
+    font-size: 24px;
+    font-weight: 900;
+    color: var(--green-deep);
+    line-height: 1.15;
+  }
+  .stat-box.gold .stat-num { color: #B47212; }
+  .stat-box.coral .stat-num { color: #A63330; }
+  .stat-label {
+    font-size: 12px;
+    color: var(--ink-muted);
+    margin-top: 3px;
+    font-weight: 600;
+  }
+  .stat-sub {
+    font-size: 11px;
+    color: var(--ink-muted);
+    margin-top: 2px;
+  }
+
+  .compare-box {
+    margin-top: 12px;
+    padding: 12px;
+    border-radius: 12px;
+    background: var(--green-light);
+    border: 1px solid #C5DCCB;
+  }
+  .compare-cols {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin-top: 8px;
+  }
+  .compare-col {
+    background: var(--surface);
+    border-radius: 10px;
+    padding: 9px;
+    text-align: center;
+  }
+  .detail-list {
+    margin-top: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .detail-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 8px 10px;
+    border-radius: 10px;
+    background: var(--bg);
+    font-size: 13px;
+  }
+  .footer-note {
+    margin-top: 12px;
+    padding: 10px 12px;
+    border-radius: 10px;
+    background: var(--surface-soft);
+    font-size: 12px;
+    color: var(--ink-muted);
+    line-height: 1.5;
+  }
+  .switch-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin-top: 12px;
+  }
+  .boost-btn {
+    border: 1.5px solid var(--line);
+    background: var(--surface);
+    color: var(--ink);
+    border-radius: 12px;
+    padding: 11px 8px;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    text-align: center;
+  }
+  .boost-btn.on {
+    border-color: var(--gold);
+    background: var(--gold-soft);
+    color: #8A5408;
+  }
+  .timer-bar {
+    height: 6px;
+    background: var(--line);
+    border-radius: 999px;
+    overflow: hidden;
+    margin-top: 10px;
+  }
+  .timer-fill {
+    height: 100%;
+    background: var(--green);
+    transition: width 0.3s linear;
+  }
+</style>
+</head>
+<body>
+<div class="app" id="app"></div>
+
+<script>
+(function () {
+  "use strict";
+
+  // =========================================================
+  // 1. Visual Slots Spec (auto-mounts asset-manifest.json if present)
+  // =========================================================
+  const VISUAL_SLOTS = {
+    p03v4_demo_static: {
+      slotId: "p03v4_demo_static",
+      usageScene: "Step 1 对照图：干巴巴并排",
+      subjectFeatures: "海胆（满身硬刺）与肥皂泡（轻薄易破）各待一边、静止不动",
+      actionRelation: "无接触、无碰撞、无情绪变化",
+      visualRequirement: "柔和米白底 #F7F6F0，低饱和静止构图",
+      status: "awaiting_codex_asset"
+    },
+    p03v4_demo_clash: {
+      slotId: "p03v4_demo_clash",
+      usageScene: "Step 1 撞击图：特征自然生出动作",
+      subjectFeatures: "海胆最尖硬刺特写 × 轻薄彩虹肥皂泡",
+      actionRelation: "硬刺猛戳进肥皂泡，泡壁凹陷瞬间炸开彩虹水花",
+      visualRequirement: "微仰视角 + 接触点高亮反差，物体轮廓一眼可辨",
+      status: "awaiting_codex_asset"
+    },
+    p03v4_guide_1_clash: {
+      slotId: "p03v4_guide_1_clash",
+      usageScene: "Step 2 引导第1组：强力磁铁 × 曲别针",
+      subjectFeatures: "强力磁铁（强吸力）× 曲别针（铁丝身）",
+      actionRelation: "磁铁猛吸，几十枚铁丝曲别针腾空飞过去粘成两撇超长银胡子",
+      visualRequirement: "清晰吸力波纹与飞行轨迹，突出贴紧磁极的瞬间",
+      status: "awaiting_codex_asset"
+    },
+    p03v4_guide_2_clash: {
+      slotId: "p03v4_guide_2_clash",
+      usageScene: "Step 2 引导第2组：红辣椒 × 冰激凌",
+      subjectFeatures: "红辣椒（火辣烫）× 冰激凌（遇热化）",
+      actionRelation: "滚烫红辣椒扎进冰激凌球，嘶嘶冒白气化作红白奶油瀑布",
+      visualRequirement: "冷蓝奶白与火红暖金强色温反差，融化流淌夸张清晰",
+      status: "awaiting_codex_asset"
+    },
+    p03v4_challenge_blank: {
+      slotId: "p03v4_challenge_blank",
+      usageScene: "Step 3 独立挑战：撤支架留白投影框",
+      subjectFeatures: "仅呈双物锚点，刻意留白不给成品图",
+      actionRelation: "由孩子自主提取特征并在脑中撞出动作",
+      visualRequirement: "极简虚线留白舞台（无需预生成成品图）",
+      status: "intentional_blank_stage"
+    },
+    p03v4_boost_stage: {
+      slotId: "p03v4_boost_stage",
+      usageScene: "Step 4 画面调强修补站：感官强化舞台",
+      subjectFeatures: "2.4x 巨大化压迫视角 + 底部极小人影参照 + 高反差聚光",
+      actionRelation: "对首次未找回词对进行可感知视觉与听觉强化",
+      visualRequirement: "后续可按词对挂载微距仰视特写正式图",
+      status: "awaiting_codex_asset"
+    }
+  };
+
+  let assetManifest = (window.P03V4_ASSET_MANIFEST && typeof window.P03V4_ASSET_MANIFEST === "object")
+    ? window.P03V4_ASSET_MANIFEST
+    : {};
+
+  // Non-blocking auto-check for ./asset-manifest.json
+  try {
+    if (location.protocol === "http:" || location.protocol === "https:") {
+      fetch("./asset-manifest.json", { cache: "no-store" })
+        .then(function (r) { return r.ok ? r.json() : null; })
+        .then(function (json) {
+          if (json && typeof json === "object") {
+            assetManifest = json.slots || json;
+            render();
+          }
+        })
+        .catch(function () {});
+    }
+  } catch (_) {}
+
+  // =========================================================
+  // 2. Grade Configs & Strictly Disjoint Data Pools
+  // =========================================================
+  const GRADE_CONFIG = {
+    g34: {
+      id: "g34",
+      label: "三四年级",
+      challengeCount: 5,
+      choiceCount: 5,
+      distractSec: 10,
+      reverseCount: 0,
+      baselineSec: 30,
+      allowOptionalNote: false,
+      summaryTag: "5组挑战 · 5选1 · 10秒缓冲 · 正向提取"
+    },
+    g56: {
+      id: "g56",
+      label: "五六年级",
+      challengeCount: 7,
+      choiceCount: 5,
+      distractSec: 12,
+      reverseCount: 3,
+      baselineSec: 38,
+      allowOptionalNote: true,
+      summaryTag: "7组挑战 · 5选1 · 12秒缓冲 · 含43%反向"
+    },
+    junior: {
+      id: "junior",
+      label: "初中",
+      challengeCount: 9,
+      choiceCount: 6,
+      distractSec: 15,
+      reverseCount: 5,
+      baselineSec: 45,
+      allowOptionalNote: true,
+      summaryTag: "9组挑战 · 6选1 · 15秒缓冲 · 56%正反混考"
+    }
+  };
+
+  // Pool 0: Baseline fair comparison (completely disjoint)
+  const BASELINE_PAIRS = [
+    { id: "b1", a: "铅笔", ai: "✏️", b: "雨鞋", bi: "🥾" },
+    { id: "b2", a: "蘑菇", ai: "🍄", b: "哨子", bi: "📣" },
+    { id: "b3", a: "牙刷", ai: "🪥", b: "贝壳", bi: "🐚" },
+    { id: "b4", a: "手套", ai: "🧤", b: "菠萝", bi: "🍍" },
+    { id: "b5", a: "袜子", ai: "🧦", b: "帆船", bi: "⛵" },
+    { id: "b6", a: "书包", ai: "🎒", b: "玉米", bi: "🌽" },
+    { id: "b7", a: "镜子", ai: "🪞", b: "茄子", bi: "🍆" },
+    { id: "b8", a: "钥匙", ai: "🔑", b: "香蕉", bi: "🍌" },
+    { id: "b9", a: "尺子", ai: "📏", b: "花生", bi: "🥜" }
+  ];
+  const BASELINE_DISTRACTORS = [
+    { name: "台灯", icon: "🛋️" },
+    { name: "纽扣", icon: "🔘" }
+  ];
+
+  // Pool 1: Guided Feature-Catching (all feature options EXACTLY 3 chars, zero punctuation, all real attributes)
+  const GUIDED_PAIRS = [
+    {
+      id: "g1",
+      slotId: "p03v4_guide_1_clash",
+      a: "强力磁铁",
+      ai: "🧲",
+      b: "曲别针",
+      bi: "📎",
+      aFeatures: [
+        { text: "强吸力", correct: true, tip: "" },
+        { text: "马蹄形", correct: false, tip: "「马蹄形」只是外形，很难让两样东西动起来；换个能拉动对方的特征试试。" },
+        { text: "红蓝漆", correct: false, tip: "「红蓝漆」只是表面颜色，不容易撞出动作；找一个会发力的特征试试。" }
+      ],
+      bFeatures: [
+        { text: "铁丝身", correct: true, tip: "" },
+        { text: "指节长", correct: false, tip: "「指节长」只是大小，换成能和强吸力发生关系的特征试试。" },
+        { text: "很轻便", correct: false, tip: "「很轻便」很多东西都有，找它材质上最容易被磁铁吸住的特征。" }
+      ],
+      clashCaption: "强吸力把铁丝曲别针「啪」地吸成两撇超长银胡子！",
+      soundKind: "metallic"
+    },
+    {
+      id: "g2",
+      slotId: "p03v4_guide_2_clash",
+      a: "红辣椒",
+      ai: "🌶️",
+      b: "冰激凌",
+      bi: "🍦",
+      aFeatures: [
+        { text: "火辣烫", correct: true, tip: "" },
+        { text: "弯月形", correct: false, tip: "「弯月形」是静态形状，找一个能让冰激凌立刻起变化的特征。" },
+        { text: "绿果蒂", correct: false, tip: "「绿果蒂」只是顶部小零件，换一个最有冲击力的特征试试。" }
+      ],
+      bFeatures: [
+        { text: "遇热化", correct: true, tip: "" },
+        { text: "奶油香", correct: false, tip: "「奶油香」只是气味，找一个碰上火辣烫会立刻变形的特征。" },
+        { text: "甜筒托", correct: false, tip: "「甜筒托」只是底座，换成碰上滚烫辣椒会出大事的特征。" }
+      ],
+      clashCaption: "火辣烫的红辣椒一扎进去，冰激凌瞬间化成了红白奶油瀑布！",
+      soundKind: "sizzle"
+    }
+  ];
+  const GUIDED_DISTRACTORS = [
+    { name: "鹅卵石", icon: "🪨" },
+    { name: "橡皮筋", icon: "➰" }
+  ];
+
+  // Pool 2: Independent Challenge Set A (9 pairs + 2 unpaired distractors)
+  const CHALLENGE_SET_A = {
+    setId: "A",
+    label: "第 1 组词对",
+    pairs: [
+      { id: "a1", a: "仙人掌", ai: "🌵", b: "红气球", bi: "🎈", aCue: "满身尖刺", bCue: "薄皮鼓气" },
+      { id: "a2", a: "大胶水", ai: "🧴", b: "羽毛球", bi: "🏸", aCue: "黏糊糊", bCue: "轻飘飘羽毛" },
+      { id: "a3", a: "弹簧床", ai: "🛏️", b: "大西瓜", bi: "🍉", aCue: "弹力猛", bCue: "圆滚脆皮" },
+      { id: "a4", a: "吸尘器", ai: "🌪️", b: "蒲公英", bi: "🌼", aCue: "强吸风", bCue: "散毛易飞" },
+      { id: "a5", a: "小剪刀", ai: "✂️", b: "蜘蛛网", bi: "🕸️", aCue: "锋利刃", bCue: "细丝易断" },
+      { id: "a6", a: "大铁锤", ai: "🔨", b: "核桃壳", bi: "🌰", aCue: "沉重砸", bCue: "硬壳易裂" },
+      { id: "a7", a: "放大镜", ai: "🔍", b: "小雪人", bi: "⛄", aCue: "聚阳光", bCue: "遇热就化" },
+      { id: "a8", a: "打气筒", ai: "⛽", b: "救生圈", bi: "🛟", aCue: "猛打气", bCue: "越鼓越胀" },
+      { id: "a9", a: "大章鱼", ai: "🐙", b: "闹钟表", bi: "⏰", aCue: "八爪吸盘", bCue: "铃声震动" }
+    ],
+    distractors: [
+      { name: "木梳子", icon: "🪮" },
+      { name: "玻璃杯", icon: "🥛" }
+    ]
+  };
+
+  // Pool 3: Independent Challenge Set B (completely fresh 9 pairs + 2 distractors)
+  const CHALLENGE_SET_B = {
+    setId: "B",
+    label: "第 2 组全新词对",
+    pairs: [
+      { id: "n1", a: "电风扇", ai: "🌀", b: "纸飞机", bi: "✈️", aCue: "狂吹大风", bCue: "轻薄纸翼" },
+      { id: "n2", a: "大毛刷", ai: "🖌️", b: "彩虹泥", bi: "🎨", aCue: "浓密刷毛", bCue: "软糯沾色" },
+      { id: "n3", a: "喷水壶", ai: "🚿", b: "向日葵", bi: "🌻", aCue: "洒满水柱", bCue: "大盘花脸" },
+      { id: "n4", a: "削笔刀", ai: "🔪", b: "胡萝卜", bi: "🥕", aCue: "旋转刀片", bCue: "脆硬长条" },
+      { id: "n5", a: "小图钉", ai: "📌", b: "软木板", bi: "🪵", aCue: "尖头一按", bCue: "松软易扎" },
+      { id: "n6", a: "大锅盖", ai: "🍳", b: "爆米花", bi: "🍿", aCue: "严实扣住", bCue: "噼啪乱蹦" },
+      { id: "n7", a: "弹簧秤", ai: "⚖️", b: "大南瓜", bi: "🎃", aCue: "越挂越拉长", bCue: "沉甸甸大肚" },
+      { id: "n8", a: "荧光笔", ai: "🖍️", b: "白纸船", bi: "⛵", aCue: "亮黄粗笔头", bCue: "洁白纸身" },
+      { id: "n9", a: "拉链条", ai: "🤐", b: "毛绒熊", bi: "🧸", aCue: "铁齿咬合", bCue: "蓬松长毛" }
+    ],
+    distractors: [
+      { name: "小茶杯", icon: "🍵" },
+      { name: "鹅毛笔", icon: "🪶" }
+    ]
+  };
+
+  // =========================================================
+  // 3. Web Audio Synthesizer (zero external MP3 dependencies)
+  // =========================================================
+  let audioCtx = null;
+  function playSound(kind) {
+    if (state.muted) return;
+    try {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return;
+      if (!audioCtx) audioCtx = new AC();
+      if (audioCtx.state === "suspended") audioCtx.resume();
+      const now = audioCtx.currentTime;
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      if (kind === "pop" || kind === "impact") {
+        osc.type = "triangle";
+        osc.frequency.setValueAtTime(kind === "impact" ? 180 : 320, now);
+        osc.frequency.exponentialRampToValueAtTime(52, now + 0.18);
+        gain.gain.setValueAtTime(0.26, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.19);
+        osc.start(now);
+        osc.stop(now + 0.2);
+      } else if (kind === "metallic") {
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(680, now);
+        osc.frequency.exponentialRampToValueAtTime(1240, now + 0.08);
+        gain.gain.setValueAtTime(0.18, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.16);
+        osc.start(now);
+        osc.stop(now + 0.17);
+      } else if (kind === "sizzle") {
+        osc.type = "sawtooth";
+        osc.frequency.setValueAtTime(420, now);
+        osc.frequency.linearRampToValueAtTime(190, now + 0.22);
+        gain.gain.setValueAtTime(0.12, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.23);
+        osc.start(now);
+        osc.stop(now + 0.24);
+      }
+    } catch (_) {}
+  }
+
+  // =========================================================
+  // 4. Utilities
+  // =========================================================
+  function shuffle(arr) {
+    const a = arr.slice();
+    for (let i = a.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      const t = a[i]; a[i] = a[j]; a[j] = t;
+    }
+    return a;
+  }
+
+  function escapeHtml(s) {
+    return String(s == null ? "" : s)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  }
+
+  function buildChoiceOptions(correctName, correctIcon, poolItems, count) {
+    const others = shuffle(poolItems.filter(function (it) { return it.name !== correctName; }));
+    const picked = [{ name: correctName, icon: correctIcon }].concat(others.slice(0, count - 1));
+    return shuffle(picked);
+  }
+
+  // =========================================================
+  // 5. Application State
+  // =========================================================
+  let timerHandle = null;
+  function clearActiveTimer() {
+    if (timerHandle) {
+      clearInterval(timerHandle);
+      timerHandle = null;
+    }
+  }
+
+  function createInitialState(gradeId) {
+    clearActiveTimer();
+    return {
+      grade: gradeId || "g34",
+      muted: false,
+      openSlotIds: {},
+      step: "intro", // intro | baseline_study | baseline_distract | baseline_recall | baseline_done | demo | guide_feat | guide_recall | guide_reveal | create | distract | recall | reveal | boost | summary | rechallenge
+      challengeSetId: "A",
+      baseline: {
+        completed: false,
+        pairs: [],
+        startTime: 0,
+        secLeft: 0,
+        durationSec: 0,
+        distractNums: [],
+        distractTargets: [],
+        distractPicked: [],
+        distractSecLeft: 10,
+        recallQueue: [],
+        recallIdx: 0,
+        answers: [],
+        score: 0
+      },
+      demo: {
+        mode: "clash", // static | clash
+        shakeKey: 0
+      },
+      guide: {
+        idx: 0,
+        aOptions: [],
+        bOptions: [],
+        aPicked: null,
+        bPicked: null,
+        aSolved: false,
+        bSolved: false,
+        feedback: "",
+        recallQueue: [],
+        recallIdx: 0,
+        recallAnswers: []
+      },
+      challenge: {
+        pairs: [],
+        distractors: [],
+        createIdx: 0,
+        createStartTime: 0,
+        createDurationSec: 0,
+        creationRecords: {}, // pairId -> { mode: "self_reported_no_hint" | "used_feature_cue", cueShown: bool, note: string }
+        distractNums: [],
+        distractTargets: [],
+        distractPicked: [],
+        distractSecLeft: 10,
+        recallQueue: [], // { pair, direction: "forward" | "reverse", options: [{name,icon}] }
+        recallIdx: 0,
+        recallHintOpen: false,
+        // STRICT 4-TRACK RECORDS (firstStatus is NEVER overwritten after first attempt!)
+        records: {}, // pairId -> { direction, firstStatus: "first_direct" | "hinted_correct" | "first_miss", firstAnswer, correctAnswer, usedRecallHint, fixedInPlace: false, rechallengeStatus: null }
+        boostQueue: [],
+        boostIdx: 0,
+        boostScale: false,
+        boostContrast: false,
+        boostOptions: [],
+        boostWrongTip: "",
+        rechallengeQueue: [],
+        rechallengeIdx: 0,
+        rechallengeDoneCount: 0
+      }
+    };
+  }
+
+  let state = createInitialState("g34");
+
+  function cfg() {
+    return GRADE_CONFIG[state.grade];
+  }
+
+  function currentChallengeDataset() {
+    return state.challengeSetId === "B" ? CHALLENGE_SET_B : CHALLENGE_SET_A;
+  }
+
+  // Expose read-only diagnostic hook for automated testing (does not affect UI)
+  window.__P03V4_STATE__ = function () { return state; };
+  window.__P03V4_SLOTS__ = VISUAL_SLOTS;
+
+  // =========================================================
+  // 6. Step Transitions & Logic
+  // =========================================================
+  function switchGrade(gradeId) {
+    if (!GRADE_CONFIG[gradeId]) return;
+    state = createInitialState(gradeId);
+    render();
+  }
+
+  function toggleSlotDrawer(slotId) {
+    state.openSlotIds[slotId] = !state.openSlotIds[slotId];
+    render();
+  }
+
+  // --- Step 0: Optional Fair Comparison Baseline ---
+  function startBaseline() {
+    clearActiveTimer();
+    const c = cfg();
+    const pairs = BASELINE_PAIRS.slice(0, c.challengeCount);
+    state.baseline = {
+      completed: false,
+      pairs: pairs,
+      startTime: Date.now(),
+      secLeft: c.baselineSec,
+      durationSec: 0,
+      distractNums: [],
+      distractTargets: [],
+      distractPicked: [],
+      distractSecLeft: 10,
+      recallQueue: [],
+      recallIdx: 0,
+      answers: [],
+      score: 0
+    };
+    state.step = "baseline_study";
+    timerHandle = setInterval(function () {
+      state.baseline.secLeft -= 1;
+      if (state.baseline.secLeft <= 0) {
+        finishBaselineStudy();
+      } else {
+        render();
+      }
+    }, 1000);
+    render();
+  }
+
+  function finishBaselineStudy() {
+    clearActiveTimer();
+    state.baseline.durationSec = Math.max(1, Math.round((Date.now() - state.baseline.startTime) / 1000));
+    const nums = makeDistractNumbers();
+    state.baseline.distractNums = nums.all;
+    state.baseline.distractTargets = nums.top3;
+    state.baseline.distractPicked = [];
+    state.baseline.distractSecLeft = 10;
+    state.step = "baseline_distract";
+    timerHandle = setInterval(function () {
+      state.baseline.distractSecLeft -= 1;
+      if (state.baseline.distractSecLeft <= 0) {
+        startBaselineRecall();
+      } else {
+        render();
+      }
+    }, 1000);
+    render();
+  }
+
+  function pickBaselineDistract(n) {
+    if (state.baseline.distractPicked.indexOf(n) !== -1) return;
+    if (state.baseline.distractTargets.indexOf(n) !== -1) {
+      state.baseline.distractPicked.push(n);
+      playSound("metallic");
+      if (state.baseline.distractPicked.length >= 3) {
+        startBaselineRecall();
+        return;
+      }
+    }
+    render();
+  }
+
+  function startBaselineRecall() {
+    clearActiveTimer();
+    const c = cfg();
+    const pairs = state.baseline.pairs;
+    const bPool = pairs.map(function (p) { return { name: p.b, icon: p.bi }; }).concat(BASELINE_DISTRACTORS);
+    state.baseline.recallQueue = shuffle(pairs).map(function (p) {
+      return {
+        pair: p,
+        options: buildChoiceOptions(p.b, p.bi, bPool, c.choiceCount)
+      };
+    });
+    state.baseline.recallIdx = 0;
+    state.baseline.answers = [];
+    state.step = "baseline_recall";
+    render();
+  }
+
+  function answerBaselineRecall(choiceName) {
+    const q = state.baseline.recallQueue[state.baseline.recallIdx];
+    const ok = choiceName === q.pair.b;
+    state.baseline.answers.push({ pair: q.pair, chosen: choiceName, ok: ok });
+    state.baseline.recallIdx += 1;
+    if (state.baseline.recallIdx >= state.baseline.recallQueue.length) {
+      state.baseline.score = state.baseline.answers.filter(function (a) { return a.ok; }).length;
+      state.baseline.completed = true;
+      state.step = "baseline_done";
+    }
+    render();
+  }
+
+  // --- Step 1: 3s Visual Contrast Demo ---
+  function startDemo() {
+    clearActiveTimer();
+    state.demo.mode = "clash";
+    state.demo.shakeKey += 1;
+    state.step = "demo";
+    render();
+  }
+
+  function setDemoMode(mode) {
+    state.demo.mode = mode;
+    if (mode === "clash") {
+      state.demo.shakeKey += 1;
+      playSound("pop");
+    }
+    render();
+  }
+
+  // --- Step 2: Guided Feature-Catching ---
+  function startGuide() {
+    clearActiveTimer();
+    initGuidePair(0);
+    state.step = "guide_feat";
+    render();
+  }
+
+  function initGuidePair(idx) {
+    const g = GUIDED_PAIRS[idx];
+    state.guide.idx = idx;
+    state.guide.aOptions = shuffle(g.aFeatures);
+    state.guide.bOptions = shuffle(g.bFeatures);
+    state.guide.aPicked = null;
+    state.guide.bPicked = null;
+    state.guide.aSolved = false;
+    state.guide.bSolved = false;
+    state.guide.feedback = "";
+  }
+
+  function pickGuideFeature(side, text) {
+    const g = GUIDED_PAIRS[state.guide.idx];
+    const opts = side === "a" ? state.guide.aOptions : state.guide.bOptions;
+    const item = opts.find(function (o) { return o.text === text; });
+    if (!item) return;
+    if (side === "a") {
+      state.guide.aPicked = text;
+      if (item.correct) {
+        state.guide.aSolved = true;
+        state.guide.feedback = state.guide.bSolved
+          ? "两个特征都找准了！看它们怎么撞在一起。"
+          : "找准了「" + text + "」！现在挑出「" + g.b + "」最能配合它的特征。";
+      } else {
+        state.guide.feedback = item.tip;
+      }
+    } else {
+      state.guide.bPicked = text;
+      if (item.correct) {
+        state.guide.bSolved = true;
+        state.guide.feedback = state.guide.aSolved
+          ? "两个特征都找准了！看它们怎么撞在一起。"
+          : "找准了「" + text + "」！现在挑出「" + g.a + "」最容易发力的特征。";
+      } else {
+        state.guide.feedback = item.tip;
+      }
+    }
+    if (state.guide.aSolved && state.guide.bSolved) {
+      playSound(g.soundKind || "pop");
+    }
+    render();
+  }
+
+  function nextGuideStep() {
+    if (state.guide.idx + 1 < GUIDED_PAIRS.length) {
+      initGuidePair(state.guide.idx + 1);
+      render();
+    } else {
+      // Strictly isolated guided recall pool (ZERO Step 3/4 S5 items!)
+      const guidedPool = [
+        { name: GUIDED_PAIRS[0].b, icon: GUIDED_PAIRS[0].bi },
+        { name: GUIDED_PAIRS[1].b, icon: GUIDED_PAIRS[1].bi },
+        { name: GUIDED_PAIRS[0].a, icon: GUIDED_PAIRS[0].ai },
+        { name: GUIDED_PAIRS[1].a, icon: GUIDED_PAIRS[1].ai }
+      ].concat(GUIDED_DISTRACTORS);
+      state.guide.recallQueue = shuffle(GUIDED_PAIRS).map(function (g) {
+        return {
+          pair: g,
+          options: buildChoiceOptions(g.b, g.bi, guidedPool, 4)
+        };
+      });
+      state.guide.recallIdx = 0;
+      state.guide.recallAnswers = [];
+      state.step = "guide_recall";
+      render();
+    }
+  }
+
+  function answerGuideRecall(choiceName) {
+    const q = state.guide.recallQueue[state.guide.recallIdx];
+    state.guide.recallAnswers.push({
+      pair: q.pair,
+      chosen: choiceName,
+      ok: choiceName === q.pair.b
+    });
+    state.guide.recallIdx += 1;
+    if (state.guide.recallIdx >= state.guide.recallQueue.length) {
+      state.step = "guide_reveal";
+    }
+    render();
+  }
+
+  // --- Step 3: Scaffold-Free Independent Creation ---
+  function startChallenge(setId) {
+    clearActiveTimer();
+    if (setId) state.challengeSetId = setId;
+    const c = cfg();
+    const ds = currentChallengeDataset();
+    const pairs = ds.pairs.slice(0, c.challengeCount);
+    const creationRecords = {};
+    pairs.forEach(function (p) {
+      creationRecords[p.id] = { mode: "self_reported_no_hint", cueShown: false, note: "" };
+    });
+    state.challenge = {
+      pairs: pairs,
+      distractors: ds.distractors.slice(),
+      createIdx: 0,
+      createStartTime: Date.now(),
+      createDurationSec: 0,
+      creationRecords: creationRecords,
+      distractNums: [],
+      distractTargets: [],
+      distractPicked: [],
+      distractSecLeft: c.distractSec,
+      recallQueue: [],
+      recallIdx: 0,
+      recallHintOpen: false,
+      records: {},
+      boostQueue: [],
+      boostIdx: 0,
+      boostScale: false,
+      boostContrast: false,
+      boostOptions: [],
+      boostWrongTip: "",
+      rechallengeQueue: [],
+      rechallengeIdx: 0,
+      rechallengeDoneCount: 0
+    };
+    state.step = "create";
+    render();
+  }
+
+  function showCreationCue() {
+    const p = state.challenge.pairs[state.challenge.createIdx];
+    const rec = state.challenge.creationRecords[p.id];
+    rec.cueShown = true;
+    rec.mode = "used_feature_cue";
+    render();
+  }
+
+  function updateCreationNote(val) {
+    const p = state.challenge.pairs[state.challenge.createIdx];
+    state.challenge.creationRecords[p.id].note = val;
+  }
+
+  function confirmCreationNext() {
+    state.challenge.createIdx += 1;
+    if (state.challenge.createIdx >= state.challenge.pairs.length) {
+      state.challenge.createDurationSec = Math.max(1, Math.round((Date.now() - state.challenge.createStartTime) / 1000));
+      startChallengeDistract();
+    } else {
+      render();
+    }
+  }
+
+  // --- Step 4A: Light Distraction Buffer ---
+  function makeDistractNumbers() {
+    const set = {};
+    const all = [];
+    while (all.length < 6) {
+      const n = 12 + Math.floor(Math.random() * 86);
+      if (!set[n]) { set[n] = true; all.push(n); }
+    }
+    const sorted = all.slice().sort(function (x, y) { return y - x; });
+    return { all: all, top3: sorted.slice(0, 3) };
+  }
+
+  function startChallengeDistract() {
+    clearActiveTimer();
+    const c = cfg();
+    const nums = makeDistractNumbers();
+    state.challenge.distractNums = nums.all;
+    state.challenge.distractTargets = nums.top3;
+    state.challenge.distractPicked = [];
+    state.challenge.distractSecLeft = c.distractSec;
+    state.step = "distract";
+    timerHandle = setInterval(function () {
+      state.challenge.distractSecLeft -= 1;
+      if (state.challenge.distractSecLeft <= 0) {
+        startChallengeRecall();
+      } else {
+        render();
+      }
+    }, 1000);
+    render();
+  }
+
+  function pickChallengeDistract(n) {
+    if (state.challenge.distractPicked.indexOf(n) !== -1) return;
+    if (state.challenge.distractTargets.indexOf(n) !== -1) {
+      state.challenge.distractPicked.push(n);
+      playSound("metallic");
+      if (state.challenge.distractPicked.length >= 3) {
+        startChallengeRecall();
+        return;
+      }
+    }
+    render();
+  }
+
+  // --- Step 4B: Shuffled Delayed-Reveal Recall (Anti-S4 Exclusion) ---
+  function startChallengeRecall() {
+    clearActiveTimer();
+    const c = cfg();
+    const pairs = state.challenge.pairs;
+    const shuffledPairs = shuffle(pairs);
+
+    // Assign exact reverseCount items as reverse direction
+    const directions = [];
+    for (let i = 0; i < shuffledPairs.length; i++) {
+      directions.push(i < c.reverseCount ? "reverse" : "forward");
+    }
+    const mixedDirs = shuffle(directions);
+
+    const bPool = pairs.map(function (p) { return { name: p.b, icon: p.bi }; }).concat(state.challenge.distractors);
+    const aPool = pairs.map(function (p) { return { name: p.a, icon: p.ai }; }).concat(state.challenge.distractors);
+
+    state.challenge.recallQueue = shuffledPairs.map(function (p, idx) {
+      const dir = mixedDirs[idx];
+      const correctName = dir === "forward" ? p.b : p.a;
+      const correctIcon = dir === "forward" ? p.bi : p.ai;
+      const pool = dir === "forward" ? bPool : aPool;
+      return {
+        pair: p,
+        direction: dir,
+        options: buildChoiceOptions(correctName, correctIcon, pool, c.choiceCount)
+      };
+    });
+    state.challenge.recallIdx = 0;
+    state.challenge.recallHintOpen = false;
+    state.challenge.records = {};
+    state.step = "recall";
+    render();
+  }
+
+  function openRecallHint() {
+    state.challenge.recallHintOpen = true;
+    render();
+  }
+
+  function answerChallengeRecall(choiceName) {
+    const q = state.challenge.recallQueue[state.challenge.recallIdx];
+    const correctName = q.direction === "forward" ? q.pair.b : q.pair.a;
+    const ok = choiceName === correctName;
+    const usedHint = state.challenge.recallHintOpen;
+
+    // STRICT: Record firstStatus ONCE and NEVER overwrite it!
+    let firstStatus = "first_miss";
+    if (ok && !usedHint) firstStatus = "first_direct";
+    else if (ok && usedHint) firstStatus = "hinted_correct";
+
+    state.challenge.records[q.pair.id] = {
+      pairId: q.pair.id,
+      direction: q.direction,
+      firstStatus: firstStatus,
+      firstAnswer: choiceName,
+      correctAnswer: correctName,
+      usedRecallHint: usedHint,
+      fixedInPlace: false,
+      rechallengeStatus: null
+    };
+
+    state.challenge.recallIdx += 1;
+    state.challenge.recallHintOpen = false;
+    if (state.challenge.recallIdx >= state.challenge.recallQueue.length) {
+      state.step = "reveal";
+    }
+    render();
+  }
+
+  // --- Step 4C: Perceivable Sensory Boost Remediation ---
+  function startBoostStation() {
+    const misses = state.challenge.recallQueue.filter(function (q) {
+      const r = state.challenge.records[q.pair.id];
+      return r && r.firstStatus === "first_miss";
+    });
+    if (misses.length === 0) {
+      state.step = "summary";
+      render();
+      return;
+    }
+    state.challenge.boostQueue = misses;
+    state.challenge.boostIdx = 0;
+    initBoostItem();
+    state.step = "boost";
+    render();
+  }
+
+  function initBoostItem() {
+    const q = state.challenge.boostQueue[state.challenge.boostIdx];
+    const c = cfg();
+    const pairs = state.challenge.pairs;
+    const pool = q.direction === "forward"
+      ? pairs.map(function (p) { return { name: p.b, icon: p.bi }; }).concat(state.challenge.distractors)
+      : pairs.map(function (p) { return { name: p.a, icon: p.ai }; }).concat(state.challenge.distractors);
+    const correctName = q.direction === "forward" ? q.pair.b : q.pair.a;
+    const correctIcon = q.direction === "forward" ? q.pair.bi : q.pair.ai;
+    state.challenge.boostScale = false;
+    state.challenge.boostContrast = false;
+    state.challenge.boostWrongTip = "";
+    state.challenge.boostOptions = buildChoiceOptions(correctName, correctIcon, pool, c.choiceCount);
+  }
+
+  function toggleBoostScale() {
+    state.challenge.boostScale = !state.challenge.boostScale;
+    if (state.challenge.boostScale) playSound("pop");
+    render();
+  }
+
+  function toggleBoostContrast() {
+    state.challenge.boostContrast = !state.challenge.boostContrast;
+    if (state.challenge.boostContrast) playSound("impact");
+    render();
+  }
+
+  function answerBoostConfirm(choiceName) {
+    const q = state.challenge.boostQueue[state.challenge.boostIdx];
+    const correctName = q.direction === "forward" ? q.pair.b : q.pair.a;
+    if (choiceName === correctName) {
+      // ONLY marks fixedInPlace = true; NEVER alters firstStatus ("first_miss")!
+      state.challenge.records[q.pair.id].fixedInPlace = true;
+      playSound("metallic");
+      state.challenge.boostIdx += 1;
+      if (state.challenge.boostIdx >= state.challenge.boostQueue.length) {
+        state.step = "summary";
+      } else {
+        initBoostItem();
+      }
+    } else {
+      state.challenge.boostWrongTip = "再看一眼上面放大的画面，把两个特征碰响后再选一次。";
+    }
+    render();
+  }
+
+  // --- Step 5: Independent Summary Re-challenge ---
+  function startRechallenge() {
+    const c = cfg();
+    const pairs = state.challenge.pairs;
+    const targets = state.challenge.recallQueue.filter(function (q) {
+      const r = state.challenge.records[q.pair.id];
+      return r && (r.firstStatus === "first_miss" || r.firstStatus === "hinted_correct");
+    });
+    if (targets.length === 0) return;
+
+    const bPool = pairs.map(function (p) { return { name: p.b, icon: p.bi }; }).concat(state.challenge.distractors);
+    const aPool = pairs.map(function (p) { return { name: p.a, icon: p.ai }; }).concat(state.challenge.distractors);
+
+    // Strictly preserve original direction!
+    state.challenge.rechallengeQueue = shuffle(targets).map(function (q) {
+      const correctName = q.direction === "forward" ? q.pair.b : q.pair.a;
+      const correctIcon = q.direction === "forward" ? q.pair.bi : q.pair.ai;
+      const pool = q.direction === "forward" ? bPool : aPool;
+      return {
+        pair: q.pair,
+        direction: q.direction,
+        options: buildChoiceOptions(correctName, correctIcon, pool, c.choiceCount)
+      };
+    });
+    state.challenge.rechallengeIdx = 0;
+    state.step = "rechallenge";
+    render();
+  }
+
+  function answerRechallenge(choiceName) {
+    const q = state.challenge.rechallengeQueue[state.challenge.rechallengeIdx];
+    const correctName = q.direction === "forward" ? q.pair.b : q.pair.a;
+    const ok = choiceName === correctName;
+    // Independent counter; NEVER modifies firstStatus!
+    state.challenge.records[q.pair.id].rechallengeStatus = ok ? "recovered" : "still_missed";
+    state.challenge.rechallengeIdx += 1;
+    if (state.challenge.rechallengeIdx >= state.challenge.rechallengeQueue.length) {
+      state.challenge.rechallengeDoneCount += 1;
+      state.step = "summary";
+    }
+    render();
+  }
+
+  // =========================================================
+  // 7. Visual Slot Component Renderer
+  // =========================================================
+  function renderVisualStage(opts) {
+    const slot = VISUAL_SLOTS[opts.slotId];
+    const mounted = assetManifest && assetManifest[opts.slotId];
+    const isOpen = !!state.openSlotIds[opts.slotId];
+    const wrapClasses = ["stage-wrap"];
+    if (opts.clashActive) wrapClasses.push("clash-active");
+    if (opts.blank) wrapClasses.push("blank-stage");
+    if (opts.boostScale) wrapClasses.push("boost-scale");
+    if (opts.boostContrast) wrapClasses.push("boost-contrast");
+    if (opts.shake) wrapClasses.push("shake-now");
+
+    let inner = "";
+    if (mounted && mounted.url) {
+      inner = '<img class="stage-img" src="' + escapeHtml(mounted.url) + '" alt="' + escapeHtml(mounted.alt || slot.usageScene) + '" />';
+    } else {
+      const arenaClass = "stage-arena" + (opts.staticMode ? " static-mode" : "") + (opts.clashActive ? " clash-motion" : "");
+      const badgeClass = "clash-badge" + (opts.staticMode || opts.blank ? " idle" : "");
+      const badgeText = opts.badgeText || (opts.staticMode ? "—" : (opts.blank ? "？" : "碰!"));
+      inner =
+        '<div class="' + arenaClass + '">' +
+          '<div class="anchor-card anchor-a">' +
+            '<span class="anchor-icon">' + escapeHtml(opts.aIcon) + '</span>' +
+            '<span class="anchor-name">' + escapeHtml(opts.aName) + '</span>' +
+            (opts.aSub ? '<span class="anchor-sub">' + escapeHtml(opts.aSub) + '</span>' : '') +
+          '</div>' +
+          '<div class="' + badgeClass + '">' + escapeHtml(badgeText) + '</div>' +
+          '<div class="anchor-card anchor-b">' +
+            '<span class="anchor-icon">' + escapeHtml(opts.bIcon) + '</span>' +
+            '<span class="anchor-name">' + escapeHtml(opts.bName) + '</span>' +
+            (opts.bSub ? '<span class="anchor-sub">' + escapeHtml(opts.bSub) + '</span>' : '') +
+          '</div>' +
+          '<div class="tiny-human" aria-label="尺寸参照小人">' +
+            '<span class="human-sil"><span class="human-head"></span><span class="human-body"></span></span>' +
+            '<span>你站在它脚边</span>' +
+          '</div>' +
+        '</div>';
+    }
+
+    const drawerHtml = isOpen
+      ? '<div class="slot-drawer" data-slot-drawer="' + escapeHtml(opts.slotId) + '">' +
+          '<div><strong>图槽 ID：</strong><code>' + escapeHtml(slot.slotId) + '</code>（' + escapeHtml(slot.status) + '）</div>' +
+          '<div><strong>场景：</strong>' + escapeHtml(slot.usageScene) + '</div>' +
+          '<div><strong>主体特征：</strong>' + escapeHtml(slot.subjectFeatures) + '</div>' +
+          '<div><strong>动作关系：</strong>' + escapeHtml(slot.actionRelation) + '</div>' +
+          '<div><strong>视觉要求：</strong>' + escapeHtml(slot.visualRequirement) + '</div>' +
+        '</div>'
+      : '';
+
+    return (
+      '<div class="' + wrapClasses.join(" ") + '" data-slot-id="' + escapeHtml(opts.slotId) + '">' +
+        '<button type="button" class="slot-pill" data-action="toggle-slot" data-slot="' + escapeHtml(opts.slotId) + '">' +
+          (isOpen ? "收起图槽" : "图槽说明") +
+        '</button>' +
+        inner +
+        (opts.caption ? '<div class="stage-caption">' + escapeHtml(opts.caption) + '</div>' : '') +
+        drawerHtml +
+      '</div>'
+    );
+  }
+
+  // =========================================================
+  // 8. Step Progress Mapping
+  // =========================================================
+  function currentStepIndex() {
+    const map = {
+      intro: 0, baseline_study: 0, baseline_distract: 0, baseline_recall: 0, baseline_done: 0,
+      demo: 1,
+      guide_feat: 2, guide_recall: 2, guide_reveal: 2,
+      create: 3,
+      distract: 4, recall: 4, reveal: 4, boost: 4,
+      summary: 5, rechallenge: 5
+    };
+    return map[state.step] || 0;
+  }
+
+  const STEP_NAMES = ["公平对比", "看反差", "抓特征", "自己造画", "延迟找回", "诚实战绩"];
+
+  // =========================================================
+  // 9. Main Render
+  // =========================================================
+  function render() {
+    const c = cfg();
+    const sIdx = currentStepIndex();
+    let dotsHtml = "";
+    for (let i = 0; i < 6; i++) {
+      const cls = i < sIdx ? "step-dot done" : (i === sIdx ? "step-dot now" : "step-dot");
+      dotsHtml += '<div class="' + cls + '"></div>';
+    }
+
+    let bodyHtml = "";
+
+    // --- INTRO (Step 0 Entry) ---
+    if (state.step === "intro") {
+      bodyHtml =
+        '<div class="card">' +
+          '<span class="pill">P03-v4 独立样板</span>' +
+          '<h1 class="title" style="margin-top:8px;">让画面动起来 · 特征碰撞版</h1>' +
+          '<p class="subtitle">先找两个物体最显眼的特征，让它们自然撞出画面，再撤掉提示自己记一组新词。</p>' +
+          '<div style="margin-top:10px;"><span class="pill muted">' + escapeHtml(c.summaryTag) + '</span></div>' +
+          '<div class="btn-stack">' +
+            '<button type="button" class="btn btn-primary" data-action="start-baseline">先做 1 分钟公平对比实验（推荐）</button>' +
+            '<button type="button" class="btn btn-secondary" data-action="start-demo">跳过实验，直接进正课</button>' +
+          '</div>' +
+          '<p class="subtitle" style="font-size:12px;margin-top:10px;">公平说明：实验轮先用你平时习惯的方法记 ' + c.challengeCount + ' 组词，最后和今天的新方法并排看结果，不预设哪种一定更高。</p>' +
+        '</div>';
+    }
+
+    // --- BASELINE STUDY ---
+    else if (state.step === "baseline_study") {
+      const pct = Math.max(0, Math.min(100, Math.round((state.baseline.secLeft / c.baselineSec) * 100)));
+      bodyHtml =
+        '<div class="card">' +
+          '<div style="display:flex;justify-content:space-between;align-items:center;">' +
+            '<span class="pill gold">自由记法实验</span>' +
+            '<span style="font-size:14px;font-weight:800;color:var(--green-deep);">剩余 ' + state.baseline.secLeft + ' 秒</span>' +
+          '</div>' +
+          '<h2 class="title" style="margin-top:8px;">用你平时习惯的办法记住这 ' + c.challengeCount + ' 组词</h2>' +
+          '<div class="timer-bar"><div class="timer-fill" style="width:' + pct + '%;"></div></div>' +
+          '<div class="pair-list">' +
+            state.baseline.pairs.map(function (p, i) {
+              return '<div class="pair-row"><span>' + (i + 1) + '. ' + p.ai + ' ' + escapeHtml(p.a) + '</span><span class="pair-sep">—</span><span>' + p.bi + ' ' + escapeHtml(p.b) + '</span></div>';
+            }).join("") +
+          '</div>' +
+          '<div class="btn-stack">' +
+            '<button type="button" class="btn btn-primary" data-action="finish-baseline-study">我记好了，开始测</button>' +
+          '</div>' +
+        '</div>';
+    }
+
+    // --- BASELINE DISTRACT ---
+    else if (state.step === "baseline_distract") {
+      bodyHtml =
+        '<div class="card">' +
+          '<div style="display:flex;justify-content:space-between;align-items:center;">' +
+            '<span class="pill muted">10 秒小缓冲</span>' +
+            '<span style="font-size:14px;font-weight:800;">' + state.baseline.distractSecLeft + ' 秒</span>' +
+          '</div>' +
+          '<h2 class="title" style="margin-top:8px;">点出下面最大的 3 个数字</h2>' +
+          '<p class="subtitle">已找到 ' + state.baseline.distractPicked.length + ' / 3 个（打断机械复述，测真实留存）</p>' +
+          '<div class="num-grid">' +
+            state.baseline.distractNums.map(function (n) {
+              const hit = state.baseline.distractPicked.indexOf(n) !== -1;
+              return '<button type="button" class="num-btn' + (hit ? ' hit' : '') + '" data-action="pick-base-num" data-val="' + n + '">' + n + '</button>';
+            }).join("") +
+          '</div>' +
+        '</div>';
+    }
+
+    // --- BASELINE RECALL ---
+    else if (state.step === "baseline_recall") {
+      const q = state.baseline.recallQueue[state.baseline.recallIdx];
+      bodyHtml =
+        '<div class="card">' +
+          '<span class="pill gold">自由记法回忆 · 第 ' + (state.baseline.recallIdx + 1) + ' / ' + state.baseline.recallQueue.length + ' 题</span>' +
+          '<h2 class="title" style="margin-top:8px;">刚才和「' + q.pair.ai + ' ' + escapeHtml(q.pair.a) + '」配对的是谁？</h2>' +
+          '<p class="subtitle">答完一整批后再统一揭晓成绩。</p>' +
+          '<div class="opt-grid">' +
+            q.options.map(function (o) {
+              return '<button type="button" class="opt-btn" data-action="ans-baseline" data-val="' + escapeHtml(o.name) + '">' + o.icon + ' ' + escapeHtml(o.name) + '</button>';
+            }).join("") +
+          '</div>' +
+        '</div>';
+    }
+
+    // --- BASELINE DONE ---
+    else if (state.step === "baseline_done") {
+      bodyHtml =
+        '<div class="card">' +
+          '<span class="pill">实验轮已记录</span>' +
+          '<h2 class="title" style="margin-top:8px;">自由记法找回 ' + state.baseline.score + ' / ' + state.baseline.pairs.length + ' 组</h2>' +
+          '<p class="subtitle">记忆用时 ' + state.baseline.durationSec + ' 秒。这个成绩先存好，学完特征碰撞法后我们并排对比。</p>' +
+          '<div class="btn-stack">' +
+            '<button type="button" class="btn btn-primary" data-action="start-demo">进入正课：3 秒看懂怎么让画面动起来</button>' +
+          '</div>' +
+        '</div>';
+    }
+
+    // --- STEP 1: 3s VISUAL CONTRAST DEMO ---
+    else if (state.step === "demo") {
+      const isClash = state.demo.mode === "clash";
+      bodyHtml =
+        '<div class="card">' +
+          '<span class="pill">Step 1 · 视觉反差示范</span>' +
+          '<h2 class="title" style="margin-top:8px;">为什么左图容易忘，右图一眼记住？</h2>' +
+          '<div class="btn-row" style="margin-top:8px;">' +
+            '<button type="button" class="btn btn-sm ' + (!isClash ? 'btn-primary' : 'btn-outline') + '" data-action="demo-mode" data-val="static">干巴巴并排</button>' +
+            '<button type="button" class="btn btn-sm ' + (isClash ? 'btn-gold' : 'btn-outline') + '" data-action="demo-mode" data-val="clash">抓特征撞一起！</button>' +
+          '</div>' +
+          renderVisualStage({
+            slotId: isClash ? "p03v4_demo_clash" : "p03v4_demo_static",
+            aIcon: "🟣",
+            aName: "海胆",
+            aSub: isClash ? "满身硬刺" : "静静待着",
+            bIcon: "🫧",
+            bName: "肥皂泡",
+            bSub: isClash ? "轻薄易破" : "静静漂着",
+            staticMode: !isClash,
+            clashActive: isClash,
+            shake: isClash,
+            badgeText: isClash ? "啪!" : "—",
+            caption: isClash
+              ? "硬刺猛戳薄泡，「啪」地炸开彩虹水花——先找特征，动作自己就来了。"
+              : "两样东西各待一边，没碰在一起，很快就会忘。"
+          }) +
+          '<div class="btn-stack">' +
+            '<button type="button" class="btn btn-primary" data-action="start-guide">我懂了，换我来抓特征</button>' +
+          '</div>' +
+        '</div>';
+    }
+
+    // --- STEP 2A: GUIDED FEATURE-CATCHING ---
+    else if (state.step === "guide_feat") {
+      const g = GUIDED_PAIRS[state.guide.idx];
+      const bothSolved = state.guide.aSolved && state.guide.bSolved;
+      bodyHtml =
+        '<div class="card">' +
+          '<span class="pill">Step 2 · 抓特征点（' + (state.guide.idx + 1) + ' / ' + GUIDED_PAIRS.length + '）</span>' +
+          '<h2 class="title" style="margin-top:8px;">各挑 1 个最容易引发动作的特征</h2>' +
+          renderVisualStage({
+            slotId: g.slotId,
+            aIcon: g.ai,
+            aName: g.a,
+            aSub: state.guide.aSolved ? state.guide.aPicked : "选 1 个特征",
+            bIcon: g.bi,
+            bName: g.b,
+            bSub: state.guide.bSolved ? state.guide.bPicked : "选 1 个特征",
+            staticMode: !bothSolved,
+            clashActive: bothSolved,
+            shake: bothSolved,
+            badgeText: bothSolved ? "碰!" : "+",
+            caption: bothSolved ? g.clashCaption : "挑出双方最会「起反应」的特征，看看会发生什么"
+          }) +
+          '<div style="margin-top:12px;">' +
+            '<div style="font-size:13px;font-weight:700;color:var(--green-deep);">1. 「' + escapeHtml(g.a) + '」哪个特征最容易发出动作？</div>' +
+            '<div class="feat-grid" data-feat-group="a">' +
+              state.guide.aOptions.map(function (o) {
+                let cls = "feat-chip";
+                if (state.guide.aPicked === o.text) cls += o.correct ? " picked-ok" : " picked-warn";
+                return '<button type="button" class="' + cls + '" data-action="pick-feat" data-side="a" data-val="' + escapeHtml(o.text) + '">' + escapeHtml(o.text) + '</button>';
+              }).join("") +
+            '</div>' +
+          '</div>' +
+          '<div style="margin-top:12px;">' +
+            '<div style="font-size:13px;font-weight:700;color:var(--green-deep);">2. 「' + escapeHtml(g.b) + '」哪个特征最容易接住动作？</div>' +
+            '<div class="feat-grid" data-feat-group="b">' +
+              state.guide.bOptions.map(function (o) {
+                let cls = "feat-chip";
+                if (state.guide.bPicked === o.text) cls += o.correct ? " picked-ok" : " picked-warn";
+                return '<button type="button" class="' + cls + '" data-action="pick-feat" data-side="b" data-val="' + escapeHtml(o.text) + '">' + escapeHtml(o.text) + '</button>';
+              }).join("") +
+            '</div>' +
+          '</div>' +
+          (state.guide.feedback
+            ? '<div class="feedback-box' + (bothSolved ? ' ok' : '') + '">' + escapeHtml(state.guide.feedback) + '</div>'
+            : '') +
+          (bothSolved
+            ? '<div class="btn-stack"><button type="button" class="btn btn-primary" data-action="next-guide">' +
+                (state.guide.idx + 1 < GUIDED_PAIRS.length ? "下一组抓特征" : "做 2 题热身确认") +
+              '</button></div>'
+            : '') +
+        '</div>';
+    }
+
+    // --- STEP 2B: GUIDED ISOLATED RECALL ---
+    else if (state.step === "guide_recall") {
+      const q = state.guide.recallQueue[state.guide.recallIdx];
+      bodyHtml =
+        '<div class="card">' +
+          '<span class="pill">热身确认 · 第 ' + (state.guide.recallIdx + 1) + ' / ' + state.guide.recallQueue.length + ' 题</span>' +
+          '<h2 class="title" style="margin-top:8px;">想到「' + q.pair.ai + ' ' + escapeHtml(q.pair.a) + '」的特征，刚才撞上谁了？</h2>' +
+          '<p class="subtitle">两题答完一起核对。</p>' +
+          '<div class="opt-grid">' +
+            q.options.map(function (o) {
+              return '<button type="button" class="opt-btn" data-action="ans-guide" data-val="' + escapeHtml(o.name) + '">' + o.icon + ' ' + escapeHtml(o.name) + '</button>';
+            }).join("") +
+          '</div>' +
+        '</div>';
+    }
+
+    // --- STEP 2C: GUIDED REVEAL ---
+    else if (state.step === "guide_reveal") {
+      const okCnt = state.guide.recallAnswers.filter(function (a) { return a.ok; }).length;
+      bodyHtml =
+        '<div class="card">' +
+          '<span class="pill">热身核对完成</span>' +
+          '<h2 class="title" style="margin-top:8px;">热身找回 ' + okCnt + ' / ' + state.guide.recallAnswers.length + ' 组</h2>' +
+          '<div class="detail-list">' +
+            state.guide.recallAnswers.map(function (a) {
+              return '<div class="detail-row"><span>' + a.pair.ai + ' ' + escapeHtml(a.pair.a) + ' → ' + a.pair.bi + ' ' + escapeHtml(a.pair.b) + '</span>' +
+                '<span class="pill ' + (a.ok ? '' : 'coral') + '">' + (a.ok ? '找对了' : '选了 ' + escapeHtml(a.chosen)) + '</span></div>';
+            }).join("") +
+          '</div>' +
+          '<p class="subtitle" style="margin-top:10px;">接下来撤掉现成画面，换 ' + c.challengeCount + ' 组全新词对，完全靠你自己找特征、造画面！</p>' +
+          '<div class="btn-stack">' +
+            '<button type="button" class="btn btn-primary" data-action="start-challenge">开始独立挑战（' + c.challengeCount + ' 组新词）</button>' +
+          '</div>' +
+        '</div>';
+    }
+
+    // --- STEP 3: SCAFFOLD-FREE INDEPENDENT CREATION ---
+    else if (state.step === "create") {
+      const p = state.challenge.pairs[state.challenge.createIdx];
+      const rec = state.challenge.creationRecords[p.id];
+      bodyHtml =
+        '<div class="card">' +
+          '<div style="display:flex;justify-content:space-between;align-items:center;">' +
+            '<span class="pill">Step 3 · 自己造画（' + (state.challenge.createIdx + 1) + ' / ' + state.challenge.pairs.length + '）</span>' +
+            '<span class="pill muted">' + escapeHtml(currentChallengeDataset().label) + '</span>' +
+          '</div>' +
+          '<h2 class="title" style="margin-top:8px;">先找双方最显眼的特征，闭眼让它们撞在一起</h2>' +
+          '<p class="subtitle">不再给现成故事——在脑中清晰「看到」动作后再点下一步。</p>' +
+          renderVisualStage({
+            slotId: "p03v4_challenge_blank",
+            aIcon: p.ai,
+            aName: p.a,
+            aSub: rec.cueShown ? "特征：" + p.aCue : "",
+            bIcon: p.bi,
+            bName: p.b,
+            bSub: rec.cueShown ? "特征：" + p.bCue : "",
+            blank: true,
+            badgeText: "撞",
+            caption: rec.cueShown ? "特征切入点：试试「" + p.aCue + "」碰上「" + p.bCue + "」" : "留白脑内投影框（想 3 秒）"
+          }) +
+          (c.allowOptionalNote
+            ? '<input type="text" class="opt-input" data-action="note-input" value="' + escapeHtml(rec.note) + '" placeholder="可选：顺手记 1 句你的画面（不填也能继续）" />'
+            : '') +
+          '<div class="btn-stack">' +
+            '<button type="button" class="btn btn-primary" data-action="create-next">我想好了画面（下一组）</button>' +
+            (!rec.cueShown
+              ? '<button type="button" class="btn btn-outline" data-action="create-cue">卡住了，借 1 个特征切入点</button>'
+              : '<div class="feedback-box">已记录本次借用了特征切入点（不给成品答案，请自己把画面补完整）。</div>') +
+          '</div>' +
+        '</div>';
+    }
+
+    // --- STEP 4A: DISTRACTION BUFFER ---
+    else if (state.step === "distract") {
+      bodyHtml =
+        '<div class="card">' +
+          '<div style="display:flex;justify-content:space-between;align-items:center;">' +
+            '<span class="pill gold">Step 4 · 轻分心延迟</span>' +
+            '<span style="font-size:14px;font-weight:800;">剩余 ' + state.challenge.distractSecLeft + ' 秒</span>' +
+          '</div>' +
+          '<h2 class="title" style="margin-top:8px;">先点出最大的 3 个数字，清一清短时记忆</h2>' +
+          '<p class="subtitle">已找到 ' + state.challenge.distractPicked.length + ' / 3 个（点齐 3 个直接进回忆）</p>' +
+          '<div class="num-grid">' +
+            state.challenge.distractNums.map(function (n) {
+              const hit = state.challenge.distractPicked.indexOf(n) !== -1;
+              return '<button type="button" class="num-btn' + (hit ? ' hit' : '') + '" data-action="pick-chal-num" data-val="' + n + '">' + n + '</button>';
+            }).join("") +
+          '</div>' +
+        '</div>';
+    }
+
+    // --- STEP 4B: DELAYED-REVEAL RECALL ---
+    else if (state.step === "recall") {
+      const q = state.challenge.recallQueue[state.challenge.recallIdx];
+      const isRev = q.direction === "reverse";
+      const cueObjName = isRev ? q.pair.b : q.pair.a;
+      const cueObjIcon = isRev ? q.pair.bi : q.pair.ai;
+      const hintText = isRev
+        ? "特征小提示：「" + q.pair.b + "」的「" + q.pair.bCue + "」，刚才碰上了「" + q.pair.aCue + "」的那个东西。"
+        : "特征小提示：「" + q.pair.a + "」的「" + q.pair.aCue + "」，刚才碰上了「" + q.pair.bCue + "」的那个东西。";
+
+      bodyHtml =
+        '<div class="card">' +
+          '<div style="display:flex;justify-content:space-between;align-items:center;">' +
+            '<span class="pill">延迟回忆 · 第 ' + (state.challenge.recallIdx + 1) + ' / ' + state.challenge.recallQueue.length + ' 题</span>' +
+            (isRev ? '<span class="pill gold">反向提取</span>' : '<span class="pill muted">正向提取</span>') +
+          '</div>' +
+          '<h2 class="title" style="margin-top:8px;">' +
+            (isRev
+              ? '看到「' + cueObjIcon + ' ' + escapeHtml(cueObjName) + '」，刚才谁撞上了它？'
+              : '看到「' + cueObjIcon + ' ' + escapeHtml(cueObjName) + '」，刚才和它撞在一起的是谁？') +
+          '</h2>' +
+          '<p class="subtitle">本批采用统一延迟揭晓：选完自动记账，全部答完一起核对。</p>' +
+          (state.challenge.recallHintOpen
+            ? '<div class="feedback-box">' + escapeHtml(hintText) + '</div>'
+            : '<div style="margin-top:10px;"><button type="button" class="btn btn-outline btn-sm" data-action="open-recall-hint">想不起来，给点特征小提示</button></div>') +
+          '<div class="opt-grid">' +
+            q.options.map(function (o) {
+              return '<button type="button" class="opt-btn" data-action="ans-recall" data-val="' + escapeHtml(o.name) + '">' + o.icon + ' ' + escapeHtml(o.name) + '</button>';
+            }).join("") +
+          '</div>' +
+        '</div>';
+    }
+
+    // --- STEP 4C: UNIFIED BATCH REVEAL ---
+    else if (state.step === "reveal") {
+      const vals = Object.values(state.challenge.records);
+      const directCnt = vals.filter(function (r) { return r.firstStatus === "first_direct"; }).length;
+      const hintCnt = vals.filter(function (r) { return r.firstStatus === "hinted_correct"; }).length;
+      const missCnt = vals.filter(function (r) { return r.firstStatus === "first_miss"; }).length;
+      bodyHtml =
+        '<div class="card">' +
+          '<span class="pill">整批统一揭晓</span>' +
+          '<h2 class="title" style="margin-top:8px;">首次无提示找回 ' + directCnt + ' / ' + vals.length + ' 组</h2>' +
+          '<p class="subtitle">主动借提示找回 ' + hintCnt + ' 组，首次未找回 ' + missCnt + ' 组（首次结果已如实锁定）。</p>' +
+          '<div class="detail-list">' +
+            state.challenge.recallQueue.map(function (q) {
+              const r = state.challenge.records[q.pair.id];
+              const badge = r.firstStatus === "first_direct"
+                ? '<span class="pill">首次直接找回</span>'
+                : (r.firstStatus === "hinted_correct"
+                  ? '<span class="pill gold">提示后找回</span>'
+                  : '<span class="pill coral">首次未找回（选了 ' + escapeHtml(r.firstAnswer) + '）</span>');
+              const label = q.direction === "reverse"
+                ? q.pair.bi + ' ' + escapeHtml(q.pair.b) + ' ← ' + q.pair.ai + ' ' + escapeHtml(q.pair.a)
+                : q.pair.ai + ' ' + escapeHtml(q.pair.a) + ' → ' + q.pair.bi + ' ' + escapeHtml(q.pair.b);
+              return '<div class="detail-row"><span>' + label + '</span>' + badge + '</div>';
+            }).join("") +
+          '</div>' +
+          '<div class="btn-stack">' +
+            (missCnt > 0
+              ? '<button type="button" class="btn btn-gold" data-action="start-boost">进入画面调强修补站（修补 ' + missCnt + ' 组漏项）</button>' +
+                '<button type="button" class="btn btn-outline" data-action="go-summary">先看诚实战绩</button>'
+              : '<button type="button" class="btn btn-primary" data-action="go-summary">查看诚实战绩</button>') +
+          '</div>' +
+        '</div>';
+    }
+
+    // --- STEP 4D: PERCEIVABLE SENSORY BOOST REMEDIATION STATION ---
+    else if (state.step === "boost") {
+      const q = state.challenge.boostQueue[state.challenge.boostIdx];
+      const isRev = q.direction === "reverse";
+      const mainIcon = isRev ? q.pair.bi : q.pair.ai;
+      const mainName = isRev ? q.pair.b : q.pair.a;
+      const mainCue = isRev ? q.pair.bCue : q.pair.aCue;
+      const targetIcon = isRev ? q.pair.ai : q.pair.bi;
+      const targetName = isRev ? q.pair.a : q.pair.b;
+      const targetCue = isRev ? q.pair.aCue : q.pair.bCue;
+
+      bodyHtml =
+        '<div class="card">' +
+          '<span class="pill gold">画面调强修补站（' + (state.challenge.boostIdx + 1) + ' / ' + state.challenge.boostQueue.length + '）</span>' +
+          '<h2 class="title" style="margin-top:8px;">把这组模糊画面调大、调亮、撞出声！</h2>' +
+          '<p class="subtitle">点下面两个感官开关，感受画面变化，再按原方向重选确认（不会覆盖首次成绩）。</p>' +
+          renderVisualStage({
+            slotId: "p03v4_boost_stage",
+            aIcon: mainIcon,
+            aName: mainName,
+            aSub: mainCue,
+            bIcon: targetIcon,
+            bName: targetName,
+            bSub: targetCue,
+            clashActive: true,
+            boostScale: state.challenge.boostScale,
+            boostContrast: state.challenge.boostContrast,
+            shake: state.challenge.boostContrast,
+            badgeText: state.challenge.boostContrast ? "轰!" : "碰!",
+            caption: (state.challenge.boostScale ? "巨大化压迫：像站在大楼脚下看它撞上去！" : "") +
+              (state.challenge.boostContrast ? " 聚光强反差 + 撞击声已触发！" : (!state.challenge.boostScale ? "点下方按钮调强画面感官" : ""))
+          }) +
+          '<div class="switch-row">' +
+            '<button type="button" class="boost-btn' + (state.challenge.boostScale ? ' on' : '') + '" data-action="toggle-boost-scale">' +
+              (state.challenge.boostScale ? '✓ 巨大化 2.4×（已开）' : '🔍 巨大化 + 小人参照') +
+            '</button>' +
+            '<button type="button" class="boost-btn' + (state.challenge.boostContrast ? ' on' : '') + '" data-action="toggle-boost-contrast">' +
+              (state.challenge.boostContrast ? '✓ 强反差 + 音效（已开）' : '⚡ 强反差聚光 + 音效') +
+            '</button>' +
+          '</div>' +
+          '<div style="margin-top:12px;font-size:13px;font-weight:700;color:var(--green-deep);">' +
+            (isRev
+              ? '原方向确认（反向）：看到「' + escapeHtml(mainName) + '」，是谁撞上了它？'
+              : '原方向确认（正向）：看到「' + escapeHtml(mainName) + '」，它撞上了谁？') +
+          '</div>' +
+          (state.challenge.boostWrongTip ? '<div class="feedback-box">' + escapeHtml(state.challenge.boostWrongTip) + '</div>' : '') +
+          '<div class="opt-grid">' +
+            state.challenge.boostOptions.map(function (o) {
+              return '<button type="button" class="opt-btn" data-action="ans-boost" data-val="' + escapeHtml(o.name) + '">' + o.icon + ' ' + escapeHtml(o.name) + '</button>';
+            }).join("") +
+          '</div>' +
+        '</div>';
+    }
+
+    // --- STEP 5B: INDEPENDENT RE-CHALLENGE ---
+    else if (state.step === "rechallenge") {
+      const q = state.challenge.rechallengeQueue[state.challenge.rechallengeIdx];
+      const isRev = q.direction === "reverse";
+      const cueName = isRev ? q.pair.b : q.pair.a;
+      const cueIcon = isRev ? q.pair.bi : q.pair.ai;
+      bodyHtml =
+        '<div class="card">' +
+          '<div style="display:flex;justify-content:space-between;align-items:center;">' +
+            '<span class="pill gold">独立再挑战 · 第 ' + (state.challenge.rechallengeIdx + 1) + ' / ' + state.challenge.rechallengeQueue.length + ' 题</span>' +
+            (isRev ? '<span class="pill gold">保持反向</span>' : '<span class="pill muted">保持正向</span>') +
+          '</div>' +
+          '<h2 class="title" style="margin-top:8px;">' +
+            (isRev
+              ? '看到「' + cueIcon + ' ' + escapeHtml(cueName) + '」，谁撞上了它？'
+              : '看到「' + cueIcon + ' ' + escapeHtml(cueName) + '」，和它撞在一起的是谁？') +
+          '</h2>' +
+          '<p class="subtitle">再挑战成绩独立记账，绝不改写首次记录。</p>' +
+          '<div class="opt-grid">' +
+            q.options.map(function (o) {
+              return '<button type="button" class="opt-btn" data-action="ans-rechallenge" data-val="' + escapeHtml(o.name) + '">' + o.icon + ' ' + escapeHtml(o.name) + '</button>';
+            }).join("") +
+          '</div>' +
+        '</div>';
+    }
+
+    // --- STEP 5A: HONEST SUMMARY ---
+    else if (state.step === "summary") {
+      const vals = Object.values(state.challenge.records);
+      const total = vals.length;
+      const directCnt = vals.filter(function (r) { return r.firstStatus === "first_direct"; }).length;
+      const hintCnt = vals.filter(function (r) { return r.firstStatus === "hinted_correct"; }).length;
+      const missCnt = vals.filter(function (r) { return r.firstStatus === "first_miss"; }).length;
+      const fixedCnt = vals.filter(function (r) { return r.firstStatus === "first_miss" && r.fixedInPlace; }).length;
+      const rechallengedCnt = vals.filter(function (r) { return r.rechallengeStatus === "recovered"; }).length;
+
+      const creationVals = Object.values(state.challenge.creationRecords);
+      const noHintCreateCnt = creationVals.filter(function (x) { return x.mode === "self_reported_no_hint"; }).length;
+      const cueCreateCnt = creationVals.filter(function (x) { return x.mode === "used_feature_cue"; }).length;
+
+      // Evidence-anchored top verdict
+      let verdict = "";
+      if (directCnt === 0) {
+        verdict = "这一轮还没有无提示找回配对，先把最模糊的 1–2 组调强画面，再试一次。";
+      } else if (hintCnt >= directCnt) {
+        verdict = "本轮无提示直接找回 " + directCnt + "/" + total + " 组，另有 " + hintCnt + " 组靠特征小提示找回；下一步试着撤掉提示独立提取。";
+      } else if (directCnt === total && cueCreateCnt === 0) {
+        verdict = "本轮在这批新词对中，无提示直接找回 " + total + "/" + total + " 组（属于当堂表现，隔天巩固与换新场景迁移仍待后续检验）。";
+      } else {
+        verdict = "本轮无提示直接找回 " + directCnt + "/" + total + " 组，主动借提示找回 " + hintCnt + " 组，首次未找回 " + missCnt + " 组。";
+      }
+
+      // Optional fair comparison block
+      let compareHtml = "";
+      if (state.baseline.completed) {
+        const bScore = state.baseline.score;
+        const mScore = directCnt;
+        let cmpNote = "";
+        if (mScore > bScore) {
+          cmpNote = "这次特征联结轮无提示多找回了 " + (mScore - bScore) + " 组，可以留意是哪些具体特征帮上了忙。";
+        } else if (mScore === bScore) {
+          cmpNote = "两轮无提示找回数量打平。刚上手新方法能持平已经不错，换更多词或隔天再试更能看出差别。";
+        } else {
+          cmpNote = "刚上手新方法还在磨合期，本次得分低于平时习惯记法属正常现象；可以看看漏掉的那几组是不是画面没碰响。";
+        }
+        compareHtml =
+          '<div class="compare-box" data-compare-panel="true">' +
+            '<div style="font-size:13px;font-weight:800;color:var(--green-deep);">公平对比实验结果</div>' +
+            '<div class="compare-cols">' +
+              '<div class="compare-col">' +
+                '<div style="font-size:12px;color:var(--ink-muted);">自由记法轮</div>' +
+                '<div style="font-size:20px;font-weight:900;color:var(--ink);">' + bScore + ' / ' + state.baseline.pairs.length + '</div>' +
+                '<div style="font-size:11px;color:var(--ink-muted);">记词 ' + state.baseline.durationSec + ' 秒</div>' +
+              '</div>' +
+              '<div class="compare-col">' +
+                '<div style="font-size:12px;color:var(--ink-muted);">特征联结轮（首次无提示）</div>' +
+                '<div style="font-size:20px;font-weight:900;color:var(--green);">' + mScore + ' / ' + total + '</div>' +
+                '<div style="font-size:11px;color:var(--ink-muted);">造画 ' + state.challenge.createDurationSec + ' 秒</div>' +
+              '</div>' +
+            '</div>' +
+            '<p style="font-size:12px;color:var(--green-deep);margin-top:8px;">' + escapeHtml(cmpNote) + '</p>' +
+          '</div>';
+      }
+
+      const canRechallenge = (missCnt + hintCnt) > 0;
+      const nextSetId = state.challengeSetId === "A" ? "B" : "A";
+
+      bodyHtml =
+        '<div class="card">' +
+          '<span class="pill">Step 5 · 诚实战绩单</span>' +
+          '<h2 class="title" style="margin-top:8px;" data-summary-verdict="true">' + escapeHtml(verdict) + '</h2>' +
+          '<div class="stat-grid">' +
+            '<div class="stat-box"><div class="stat-num" data-stat="first_direct">' + directCnt + '</div><div class="stat-label">首次独立找回</div><div class="stat-sub">无提示一次选对</div></div>' +
+            '<div class="stat-box gold"><div class="stat-num" data-stat="hinted_correct">' + hintCnt + '</div><div class="stat-label">主动借提示找回</div><div class="stat-sub">答题前主动点提示</div></div>' +
+            '<div class="stat-box coral"><div class="stat-num" data-stat="first_miss">' + missCnt + '</div><div class="stat-label">首次未找回</div><div class="stat-sub">其中 ' + fixedCnt + ' 组已当场调强确认</div></div>' +
+            '<div class="stat-box"><div class="stat-num" data-stat="rechallenge_recovered">' + rechallengedCnt + '</div><div class="stat-label">再挑战已找回</div><div class="stat-sub">独立计数 · 不覆写首次</div></div>' +
+          '</div>' +
+          '<div class="feedback-box ok" style="margin-top:10px;font-size:12px;">' +
+            '造画过程透明记账：' + noHintCreateCnt + ' 组无支架自述完成（系统未读取脑内画面），' + cueCreateCnt + ' 组借用了特征切入点。' +
+          '</div>' +
+          compareHtml +
+          '<div class="detail-list">' +
+            state.challenge.recallQueue.map(function (q) {
+              const r = state.challenge.records[q.pair.id];
+              const dirTag = q.direction === "reverse" ? "反向" : "正向";
+              const label = q.direction === "reverse"
+                ? q.pair.bi + ' ' + escapeHtml(q.pair.b) + ' ← ' + q.pair.ai + ' ' + escapeHtml(q.pair.a)
+                : q.pair.ai + ' ' + escapeHtml(q.pair.a) + ' → ' + q.pair.bi + ' ' + escapeHtml(q.pair.b);
+              const tag = r.firstStatus === "first_direct"
+                ? '<span class="pill">首次独立</span>'
+                : (r.firstStatus === "hinted_correct"
+                  ? '<span class="pill gold">提示找回</span>'
+                  : '<span class="pill coral">首次未找回' + (r.fixedInPlace ? ' · 已调强' : '') + '</span>');
+              return '<div class="detail-row"><span>[' + dirTag + '] ' + label + '</span>' + tag + '</div>';
+            }).join("") +
+          '</div>' +
+          '<div class="btn-stack">' +
+            (canRechallenge ? '<button type="button" class="btn btn-gold" data-action="start-rechallenge">再挑战本批漏项（' + (missCnt + hintCnt) + ' 组）</button>' : '') +
+            '<button type="button" class="btn btn-primary" data-action="switch-set" data-val="' + nextSetId + '">换一组全新词对再练（' + (nextSetId === "B" ? "第 2 组" : "第 1 组") + '）</button>' +
+            '<button type="button" class="btn btn-outline" data-action="reset-all">重头再练本关</button>' +
+          '</div>' +
+          '<div class="footer-note">' +
+            '说明：学习记录仅在本次打开页面期间保留，刷新页面后会重置（当前为独立体验样板，未接入账号云端存储）。' +
+          '</div>' +
+        '</div>';
+    }
+
+    const appEl = document.getElementById("app");
+    appEl.innerHTML =
+      '<div class="topbar">' +
+        '<span class="brand-tag">元宁学习力 · P03-v4</span>' +
+        '<button type="button" class="mute-btn" data-action="toggle-mute">' + (state.muted ? "🔇 音效已关" : "🔊 音效已开") + '</button>' +
+      '</div>' +
+      '<div class="grade-bar" role="tablist" aria-label="学段切换">' +
+        ["g34", "g56", "junior"].map(function (gid) {
+          const g = GRADE_CONFIG[gid];
+          return '<button type="button" class="grade-btn' + (state.grade === gid ? ' active' : '') + '" data-action="switch-grade" data-val="' + gid + '">' + g.label + '</button>';
+        }).join("") +
+      '</div>' +
+      '<div class="stepper">' + dotsHtml + '</div>' +
+      '<div class="step-meta"><span>当前：' + STEP_NAMES[sIdx] + '</span><span>' + escapeHtml(c.label) + '</span></div>' +
+      bodyHtml;
+  }
+
+  // =========================================================
+  // 10. Event Delegation
+  // =========================================================
+  document.getElementById("app").addEventListener("click", function (e) {
+    const btn = e.target.closest("[data-action]");
+    if (!btn) return;
+    const act = btn.getAttribute("data-action");
+    const val = btn.getAttribute("data-val");
+
+    if (act === "toggle-mute") { state.muted = !state.muted; render(); }
+    else if (act === "switch-grade") { switchGrade(val); }
+    else if (act === "toggle-slot") { toggleSlotDrawer(btn.getAttribute("data-slot")); }
+    else if (act === "start-baseline") { startBaseline(); }
+    else if (act === "finish-baseline-study") { finishBaselineStudy(); }
+    else if (act === "pick-base-num") { pickBaselineDistract(Number(val)); }
+    else if (act === "ans-baseline") { answerBaselineRecall(val); }
+    else if (act === "start-demo") { startDemo(); }
+    else if (act === "demo-mode") { setDemoMode(val); }
+    else if (act === "start-guide") { startGuide(); }
+    else if (act === "pick-feat") { pickGuideFeature(btn.getAttribute("data-side"), val); }
+    else if (act === "next-guide") { nextGuideStep(); }
+    else if (act === "ans-guide") { answerGuideRecall(val); }
+    else if (act === "start-challenge") { startChallenge("A"); }
+    else if (act === "create-cue") { showCreationCue(); }
+    else if (act === "create-next") { confirmCreationNext(); }
+    else if (act === "pick-chal-num") { pickChallengeDistract(Number(val)); }
+    else if (act === "open-recall-hint") { openRecallHint(); }
+    else if (act === "ans-recall") { answerChallengeRecall(val); }
+    else if (act === "start-boost") { startBoostStation(); }
+    else if (act === "go-summary") { state.step = "summary"; render(); }
+    else if (act === "toggle-boost-scale") { toggleBoostScale(); }
+    else if (act === "toggle-boost-contrast") { toggleBoostContrast(); }
+    else if (act === "ans-boost") { answerBoostConfirm(val); }
+    else if (act === "start-rechallenge") { startRechallenge(); }
+    else if (act === "ans-rechallenge") { answerRechallenge(val); }
+    else if (act === "switch-set") { startChallenge(val); }
+    else if (act === "reset-all") { state = createInitialState(state.grade); render(); }
+  });
+
+  document.getElementById("app").addEventListener("input", function (e) {
+    const inp = e.target.closest("[data-action='note-input']");
+    if (inp) updateCreationNote(inp.value);
+  });
+
+  render();
+})();
+</script>
+</body>
+</html>
