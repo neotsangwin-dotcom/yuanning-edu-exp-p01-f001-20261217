@@ -742,14 +742,28 @@
     ? window.P03V4_ASSET_MANIFEST
     : {};
 
-  // Non-blocking auto-check for ./asset-manifest.json
+  // Non-blocking auto-mount: reads ./p03-v4-visual-slots.json (or ?manifest=...) without causing 404 noise
   try {
     if (location.protocol === "http:" || location.protocol === "https:") {
-      fetch("./asset-manifest.json", { cache: "no-store" })
+      var params = new URLSearchParams(location.search);
+      var manifestUrl = params.get("manifest") || "./p03-v4-visual-slots.json";
+      fetch(manifestUrl, { cache: "no-store" })
         .then(function (r) { return r.ok ? r.json() : null; })
         .then(function (json) {
-          if (json && typeof json === "object") {
-            assetManifest = json.slots || json;
+          if (!json || typeof json !== "object") return;
+          if (Array.isArray(json.slots)) {
+            var map = {};
+            json.slots.forEach(function (s) {
+              if (s && s.slotId && s.assetUrl) {
+                map[s.slotId] = { url: s.assetUrl, alt: s.usageScene || s.slotId, version: s.assetVersion || "" };
+              }
+            });
+            if (Object.keys(map).length > 0) {
+              assetManifest = Object.assign({}, map, assetManifest);
+              render();
+            }
+          } else {
+            assetManifest = Object.assign({}, json.slots || json, assetManifest);
             render();
           }
         })
