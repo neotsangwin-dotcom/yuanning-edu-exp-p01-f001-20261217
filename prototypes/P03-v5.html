@@ -1,0 +1,1641 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<link rel="icon" href="data:," />
+<title>P03 让画面动起来 · 单一路径训练版</title>
+<style>
+  :root {
+    --bg: #F7F6F0;
+    --card: #FFFFFF;
+    --green: #2F6B4F;
+    --green-deep: #204A38;
+    --green-soft: #E8F1EA;
+    --gold: #E6A23C;
+    --gold-soft: #FFF6E6;
+    --ink: #26312B;
+    --muted: #5C6B63;
+    --line: #DCE5DF;
+    --warn: #C9544D;
+    --warn-soft: #FDEEEC;
+    --radius: 18px;
+    --shadow: 0 6px 22px rgba(32, 74, 56, 0.07);
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    margin: 0; padding: 0; background: var(--bg); color: var(--ink);
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+    line-height: 1.55; overflow-x: hidden;
+  }
+  .app {
+    max-width: 480px; margin: 0 auto; min-height: 100dvh;
+    padding: 12px 14px 36px; display: flex; flex-direction: column; gap: 12px;
+  }
+  .topbar {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    background: var(--card); border: 1px solid var(--line); border-radius: 14px;
+    padding: 9px 12px; box-shadow: 0 2px 10px rgba(32,74,56,0.04);
+  }
+  .brand { font-size: 13px; font-weight: 800; color: var(--green-deep); letter-spacing: 0.2px; }
+  .top-right { display: flex; align-items: center; gap: 6px; }
+  .grade-badge {
+    font-size: 11px; font-weight: 700; color: var(--green-deep);
+    background: var(--green-soft); padding: 3px 9px; border-radius: 999px;
+  }
+  .icon-btn {
+    border: 1px solid var(--line); background: var(--bg); color: var(--ink);
+    border-radius: 999px; padding: 5px 10px; font-size: 12px; font-weight: 600;
+    cursor: pointer; min-height: 32px;
+  }
+  .progress-wrap {
+    background: var(--card); border: 1px solid var(--line); border-radius: 12px;
+    padding: 8px 12px; display: flex; flex-direction: column; gap: 5px;
+  }
+  .progress-head {
+    display: flex; justify-content: space-between; align-items: center;
+    font-size: 12px; color: var(--muted); font-weight: 600;
+  }
+  .progress-head strong { color: var(--green-deep); }
+  .progress-track {
+    height: 7px; background: var(--green-soft); border-radius: 999px; overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%; background: var(--green); border-radius: 999px;
+    transition: width 0.25s ease;
+  }
+  .card {
+    background: var(--card); border: 1px solid var(--line); border-radius: var(--radius);
+    padding: 18px 16px; box-shadow: var(--shadow);
+  }
+  .pill {
+    display: inline-block; font-size: 12px; font-weight: 700;
+    padding: 3px 10px; border-radius: 999px;
+    background: var(--green-soft); color: var(--green-deep);
+  }
+  .pill.gold { background: var(--gold-soft); color: #9A5F08; }
+  .pill.warn { background: var(--warn-soft); color: #A63630; }
+  h1.title, h2.title {
+    margin: 8px 0 6px; font-size: 20px; line-height: 1.35; color: var(--green-deep);
+  }
+  .subtitle { margin: 0 0 12px; font-size: 14px; color: var(--muted); }
+  .grade-tabs {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 12px 0;
+  }
+  .grade-tab {
+    border: 1.5px solid var(--line); background: var(--bg); color: var(--ink);
+    border-radius: 12px; padding: 10px 6px; font-size: 13px; font-weight: 700;
+    cursor: pointer; min-height: 44px; text-align: center;
+  }
+  .grade-tab.active {
+    border-color: var(--green); background: var(--green-soft); color: var(--green-deep);
+  }
+  .info-box {
+    background: var(--bg); border: 1px solid var(--line); border-radius: 12px;
+    padding: 11px 12px; font-size: 13px; color: var(--ink);
+  }
+  .btn-stack { display: flex; flex-direction: column; gap: 10px; margin-top: 14px; }
+  .btn {
+    width: 100%; min-height: 48px; border-radius: 13px; font-size: 15px; font-weight: 700;
+    border: none; cursor: pointer; padding: 11px 14px; transition: transform 0.08s ease, opacity 0.15s ease;
+  }
+  .btn:active:not(:disabled) { transform: scale(0.985); }
+  .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+  .btn-primary { background: var(--green); color: #FFFFFF; }
+  .btn-gold { background: var(--gold); color: #FFFFFF; }
+  .btn-outline { background: var(--card); color: var(--green-deep); border: 1.5px solid var(--green); }
+  .btn-soft { background: var(--green-soft); color: var(--green-deep); border: 1px solid #C6DBC9; }
+
+  /* Visual stage card (clean CSS, zero hand-drawn SVG) */
+  .stage-wrap {
+    position: relative; border-radius: 16px; border: 1.5px solid var(--line);
+    background: #FAF9F4; padding: 16px 12px 14px; margin: 10px 0; overflow: hidden;
+    transition: background 0.25s ease, border-color 0.25s ease;
+  }
+  .stage-wrap.contrast-on {
+    background: radial-gradient(circle at 50% 45%, #38443E 0%, #151C18 85%);
+    border-color: var(--gold);
+    box-shadow: 0 0 0 3px rgba(230,162,60,0.22);
+  }
+  .stage-arena {
+    display: flex; align-items: center; justify-content: center; gap: 14px;
+    min-height: 136px; position: relative; padding: 8px 4px;
+  }
+  .stage-arena.static-mode { gap: 38px; }
+  .stage-arena.clash-motion { gap: 4px; }
+  .actor {
+    display: flex; flex-direction: column; align-items: center; gap: 4px;
+    transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+    min-width: 86px; text-align: center;
+  }
+  .actor-icon {
+    font-size: 46px; line-height: 1.1; display: inline-block;
+    transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .stage-wrap.scale-on .actor-icon {
+    transform: scale(2.05);
+    margin: 28px 0 34px;
+  }
+  .stage-arena.clash-motion .actor.left { transform: translateX(6px) rotate(-6deg); }
+  .stage-arena.clash-motion .actor.right { transform: translateX(-6px) rotate(6deg); }
+  .actor-name {
+    font-size: 14px; font-weight: 800; color: var(--ink);
+    background: rgba(255,255,255,0.88); padding: 2px 8px; border-radius: 8px;
+  }
+  .stage-wrap.contrast-on .actor-name { background: rgba(255,255,255,0.95); color: #1A241E; }
+  .actor-sub { font-size: 11px; color: var(--muted); font-weight: 600; }
+  .stage-wrap.contrast-on .actor-sub { color: #F7D794; }
+  .clash-badge {
+    width: 40px; height: 40px; border-radius: 50%; flex-shrink: 0;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 13px; font-weight: 900; background: var(--gold); color: #FFFFFF;
+    box-shadow: 0 3px 12px rgba(230,162,60,0.4);
+  }
+  .clash-badge.idle {
+    background: #E4EAE6; color: var(--muted); box-shadow: none; font-weight: 700;
+  }
+  .stage-wrap.contrast-on .clash-badge {
+    background: #FF6B4A; box-shadow: 0 0 18px rgba(255,107,74,0.85);
+  }
+  .tiny-human {
+    display: none; align-items: center; justify-content: center; gap: 6px;
+    margin-top: 6px; font-size: 12px; color: var(--muted); font-weight: 700;
+  }
+  .stage-wrap.scale-on .tiny-human { display: flex; }
+  .stage-wrap.contrast-on .tiny-human { color: #E8F1EA; }
+  .tiny-figure {
+    display: inline-block; font-size: 13px; line-height: 1;
+    padding: 2px 5px; border-radius: 6px; background: rgba(38,49,43,0.1);
+  }
+  .stage-wrap.contrast-on .tiny-figure { background: rgba(255,255,255,0.18); }
+  .stage-caption {
+    text-align: center; font-size: 13px; font-weight: 700;
+    color: var(--green-deep); margin-top: 8px; padding: 0 4px;
+  }
+  .stage-wrap.contrast-on .stage-caption { color: #FFE3A3; }
+
+  .blank-stage {
+    border: 2px dashed #B9CEC0; border-radius: 16px; background: #FAFBF8;
+    padding: 18px 14px; margin: 10px 0; text-align: center;
+  }
+  .blank-pair {
+    display: flex; align-items: center; justify-content: center; gap: 18px;
+    margin-bottom: 10px;
+  }
+  .blank-chip {
+    background: var(--card); border: 1.5px solid var(--line); border-radius: 14px;
+    padding: 10px 14px; min-width: 112px; display: flex; flex-direction: column; align-items: center; gap: 4px;
+  }
+  .blank-chip .em { font-size: 36px; line-height: 1.1; }
+  .blank-chip .nm { font-size: 14px; font-weight: 800; color: var(--ink); }
+
+  /* Mode switch buttons in Demo */
+  .mode-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 10px 0; }
+  .mode-btn {
+    min-height: 46px; border-radius: 12px; border: 1.5px solid var(--line);
+    background: var(--bg); color: var(--ink); font-size: 13px; font-weight: 700;
+    cursor: pointer; padding: 8px; display: flex; align-items: center; justify-content: center; gap: 5px;
+  }
+  .mode-btn.active {
+    border-color: var(--green); background: var(--green-soft); color: var(--green-deep);
+  }
+  .mode-btn.seen::after { content: " ✓"; color: var(--green); font-weight: 900; }
+
+  /* Feature chips */
+  .feat-block { margin-top: 10px; }
+  .feat-label { font-size: 13px; font-weight: 700; color: var(--green-deep); margin-bottom: 6px; }
+  .feat-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .feat-chip {
+    min-height: 44px; border-radius: 11px; border: 1.5px solid var(--line);
+    background: var(--card); color: var(--ink); font-size: 14px; font-weight: 700;
+    cursor: pointer; padding: 6px 4px;
+  }
+  .feat-chip.picked-core {
+    border-color: var(--green); background: var(--green-soft); color: var(--green-deep);
+  }
+  .feat-chip.picked-alt {
+    border-color: var(--gold); background: var(--gold-soft); color: #8A5306;
+  }
+  .feedback-box {
+    margin-top: 10px; padding: 10px 12px; border-radius: 12px;
+    background: var(--green-soft); border: 1px solid #C6DBC9;
+    font-size: 13px; color: var(--green-deep);
+  }
+  .feedback-box.gold { background: var(--gold-soft); border-color: #F2D399; color: #7C4B06; }
+  .feedback-box.warn { background: var(--warn-soft); border-color: #F1C2BE; color: #8F2C26; }
+
+  /* Pair list for Pretest study */
+  .pair-grid { display: grid; grid-template-columns: 1fr; gap: 8px; margin: 10px 0; }
+  .pair-item {
+    display: flex; align-items: center; justify-content: space-between;
+    background: var(--bg); border: 1px solid var(--line); border-radius: 12px;
+    padding: 9px 12px; font-size: 15px; font-weight: 700;
+  }
+  .pair-num { font-size: 12px; color: var(--muted); min-width: 24px; }
+  .pair-mid { color: var(--muted); font-size: 13px; }
+
+  /* Distract number grid */
+  .num-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 12px 0; }
+  .num-btn {
+    min-height: 52px; border-radius: 12px; border: 1.5px solid var(--line);
+    background: var(--card); color: var(--ink); font-size: 19px; font-weight: 800;
+    cursor: pointer;
+  }
+  .num-btn.hit {
+    border-color: var(--green); background: var(--green); color: #FFFFFF;
+  }
+  .num-btn.wrong {
+    border-color: var(--warn); background: var(--warn-soft); color: var(--warn);
+  }
+
+  /* Recall / Retest options: strict touch state hygiene */
+  .cue-card {
+    background: var(--bg); border: 1.5px solid var(--line); border-radius: 16px;
+    padding: 16px 12px; text-align: center; margin: 10px 0;
+  }
+  .cue-emoji { font-size: 48px; line-height: 1.15; }
+  .cue-name { font-size: 18px; font-weight: 800; color: var(--green-deep); margin-top: 4px; }
+  .cue-ask { font-size: 13px; color: var(--muted); margin-top: 4px; }
+  .opt-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; margin-top: 12px; }
+  .opt-btn {
+    min-height: 50px; border-radius: 13px; border: 1.5px solid var(--line);
+    background: var(--card); color: var(--ink); font-size: 15px; font-weight: 700;
+    cursor: pointer; padding: 10px 8px;
+    display: flex; align-items: center; justify-content: center; gap: 6px;
+    outline: none;
+  }
+  .opt-btn:focus { outline: none; }
+  .opt-btn:focus-visible, .btn:focus-visible, .feat-chip:focus-visible, .num-btn:focus-visible, .mode-btn:focus-visible, .boost-btn:focus-visible, .grade-tab:focus-visible {
+    outline: 3px solid #2979FF; outline-offset: 2px;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .opt-btn:hover { border-color: var(--green); background: #F3F8F4; }
+    .feat-chip:hover { border-color: var(--green); }
+    .num-btn:hover:not(.hit) { border-color: var(--green); }
+  }
+
+  /* Boost toggle switches */
+  .switch-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }
+  .boost-btn {
+    min-height: 46px; border-radius: 12px; border: 1.5px solid var(--line);
+    background: var(--bg); color: var(--ink); font-size: 13px; font-weight: 700;
+    cursor: pointer; padding: 8px 6px;
+  }
+  .boost-btn.on {
+    border-color: var(--gold); background: var(--gold-soft); color: #8A5306;
+  }
+
+  /* Summary blocks */
+  .stat-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 12px 0; }
+  .stat-box {
+    background: var(--bg); border: 1px solid var(--line); border-radius: 12px;
+    padding: 10px 6px; text-align: center;
+  }
+  .stat-val { font-size: 20px; font-weight: 900; color: var(--green-deep); }
+  .stat-lbl { font-size: 11px; color: var(--muted); margin-top: 2px; font-weight: 600; }
+  .detail-list { display: flex; flex-direction: column; gap: 7px; margin: 10px 0; }
+  .detail-row {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    background: var(--bg); border: 1px solid var(--line); border-radius: 11px;
+    padding: 8px 10px; font-size: 13px;
+  }
+  .tag {
+    font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 999px; white-space: nowrap;
+  }
+  .tag.ok { background: var(--green-soft); color: var(--green-deep); }
+  .tag.hint { background: var(--gold-soft); color: #8A5306; }
+  .tag.miss { background: var(--warn-soft); color: #A63630; }
+  .note-input {
+    width: 100%; border: 1.5px solid var(--line); border-radius: 11px;
+    padding: 10px 12px; font-size: 14px; font-family: inherit; margin-top: 8px;
+    background: var(--card); color: var(--ink);
+  }
+  .checkin-banner {
+    background: var(--green-soft); border: 1.5px solid var(--green); border-radius: 14px;
+    padding: 14px; text-align: center; margin-top: 14px;
+    color: var(--green-deep); font-weight: 800; font-size: 15px;
+  }
+  .foot-note {
+    font-size: 11px; color: var(--muted); text-align: center; margin-top: 10px; line-height: 1.5;
+  }
+</style>
+</head>
+<body>
+<div class="app" id="app"></div>
+<script>
+(function () {
+  "use strict";
+
+  // =========================================================
+  // 1. Grade Configs & Strictly Disjoint Data Pools
+  // =========================================================
+  const GRADE_CONFIG = {
+    g34: {
+      id: "g34",
+      label: "三四年级",
+      challengeCount: 5,
+      choiceCount: 5,
+      distractPickCount: 3,
+      reverseCount: 0,
+      allowOptionalNote: false,
+      summaryTag: "5组词对 · 5选1 · 找最大3数 · 正向回忆"
+    },
+    g56: {
+      id: "g56",
+      label: "五六年级",
+      challengeCount: 7,
+      choiceCount: 5,
+      distractPickCount: 4,
+      reverseCount: 3,
+      allowOptionalNote: true,
+      summaryTag: "7组词对 · 5选1 · 找最大4数 · 含反向回忆"
+    },
+    junior: {
+      id: "junior",
+      label: "初中",
+      challengeCount: 9,
+      choiceCount: 6,
+      distractPickCount: 4,
+      reverseCount: 5,
+      allowOptionalNote: true,
+      summaryTag: "9组词对 · 6选1 · 找最大4数 · 正反混考"
+    }
+  };
+
+  // Pool 0: Pretest pairs (disjoint from guided and challenge pools)
+  const PRETEST_PAIRS = [
+    { id: "p1", a: "铅笔", ai: "✏️", b: "雨鞋", bi: "🥾" },
+    { id: "p2", a: "蘑菇", ai: "🍄", b: "哨子", bi: "📣" },
+    { id: "p3", a: "牙刷", ai: "🪥", b: "贝壳", bi: "🐚" },
+    { id: "p4", a: "手套", ai: "🧤", b: "菠萝", bi: "🍍" },
+    { id: "p5", a: "袜子", ai: "🧦", b: "帆船", bi: "⛵" },
+    { id: "p6", a: "书包", ai: "🎒", b: "玉米", bi: "🌽" },
+    { id: "p7", a: "镜子", ai: "🪞", b: "茄子", bi: "🍆" },
+    { id: "p8", a: "钥匙", ai: "🔑", b: "香蕉", bi: "🍌" },
+    { id: "p9", a: "尺子", ai: "📏", b: "花生", bi: "🥜" }
+  ];
+  const PRETEST_DISTRACTORS = [
+    { name: "台灯", icon: "🛋️" },
+    { name: "纽扣", icon: "🔘" }
+  ];
+
+  // Pool 1: Feature Observation (all options EXACTLY 3 chars, zero punctuation, all valid real attributes)
+  // No single "only correct" trap: core action cue triggers direct demo clash; alternative valid cues are AFFIRMED and given creative linkage ideas!
+  const FEATURE_PAIRS = [
+    {
+      id: "f1",
+      a: "强力磁铁",
+      ai: "🧲",
+      b: "曲别针",
+      bi: "📎",
+      aFeatures: [
+        { text: "强吸力", kind: "core", affirm: "抓得很准！用「强吸力」最容易一眼看出动作。" },
+        { text: "马蹄形", kind: "alt", affirm: "这个特征也能造出好画面！比如把「马蹄形」磁铁当大钩子，把曲别针甩挂在上面。" },
+        { text: "红蓝漆", kind: "alt", affirm: "抓颜色也能联想！比如红蓝两头把银色曲别针染成红蓝花纹，再配合吸力会更有画面感。" }
+      ],
+      bFeatures: [
+        { text: "铁丝身", kind: "core", affirm: "太敏锐了！「铁丝身」刚好能和磁铁发生强烈联动。" },
+        { text: "指节长", kind: "alt", affirm: "这个特征也可以用！小小的曲别针排成一长串，对比巨大的磁铁很有反差。" },
+        { text: "很轻便", kind: "alt", affirm: "抓得有道理！「很轻便」让曲别针像一群小银鱼一样腾空飞向磁铁！" }
+      ],
+      demoClashCaption: "示范碰撞参考：强吸力把铁丝曲别针「啪」地吸成两撇超长银胡子！",
+      soundKind: "metallic"
+    },
+    {
+      id: "f2",
+      a: "红辣椒",
+      ai: "🌶️",
+      b: "冰激凌",
+      bi: "🍦",
+      aFeatures: [
+        { text: "火辣烫", kind: "core", affirm: "抓得很准！冷热冲突是最容易记住的动作切入点。" },
+        { text: "弯月形", kind: "alt", affirm: "这个外形也能造画面！把弯弯的红辣椒当成滑梯或小船，一头扎进冰激凌里。" },
+        { text: "绿果蒂", kind: "alt", affirm: "抓细节也行！想象绿果蒂像小螺旋桨，带着红辣椒钻进冰激凌球里。" }
+      ],
+      bFeatures: [
+        { text: "遇热化", kind: "core", affirm: "很棒！「遇热化」一碰上辣椒立刻产生剧烈变化。" },
+        { text: "奶油香", kind: "alt", affirm: "用气味也能联想！想象香喷喷的奶油味被辣椒熏得直冒白烟。" },
+        { text: "甜筒托", kind: "alt", affirm: "这个切入也不错！想象红辣椒把脆脆的甜筒托顶破，奶油全流出来了。" }
+      ],
+      demoClashCaption: "示范碰撞参考：火辣烫的红辣椒一扎进去，冰激凌瞬间化成了红白奶油瀑布！",
+      soundKind: "sizzle"
+    }
+  ];
+  const GUIDE_DISTRACTORS = [
+    { name: "鹅卵石", icon: "🪨" },
+    { name: "橡皮筋", icon: "➰" }
+  ];
+
+  // Pool 2: Independent Challenge Set A
+  const CHALLENGE_SET_A = {
+    setId: "A",
+    pairs: [
+      { id: "a1", a: "仙人掌", ai: "🌵", b: "红气球", bi: "🎈", aCue: "满身尖刺", bCue: "薄皮鼓气" },
+      { id: "a2", a: "大胶水", ai: "🧴", b: "羽毛球", bi: "🏸", aCue: "黏糊糊", bCue: "轻飘飘羽毛" },
+      { id: "a3", a: "弹簧床", ai: "🛏️", b: "大西瓜", bi: "🍉", aCue: "弹力猛", bCue: "圆滚脆皮" },
+      { id: "a4", a: "吸尘器", ai: "🌪️", b: "蒲公英", bi: "🌼", aCue: "强吸风", bCue: "散毛易飞" },
+      { id: "a5", a: "小剪刀", ai: "✂️", b: "蜘蛛网", bi: "🕸️", aCue: "锋利刃", bCue: "细丝易断" },
+      { id: "a6", a: "大铁锤", ai: "🔨", b: "核桃壳", bi: "🌰", aCue: "沉重砸", bCue: "硬壳易裂" },
+      { id: "a7", a: "放大镜", ai: "🔍", b: "小雪人", bi: "⛄", aCue: "聚阳光", bCue: "遇热就化" },
+      { id: "a8", a: "打气筒", ai: "⛽", b: "救生圈", bi: "🛟", aCue: "猛打气", bCue: "越鼓越胀" },
+      { id: "a9", a: "大章鱼", ai: "🐙", b: "闹钟表", bi: "⏰", aCue: "八爪吸盘", bCue: "铃声震动" }
+    ],
+    distractors: [
+      { name: "木梳子", icon: "🪮" },
+      { name: "玻璃杯", icon: "🥛" }
+    ]
+  };
+
+  // Pool 3: Independent Challenge Set B (disjoint fresh pairs, loadable via ?set=B)
+  const CHALLENGE_SET_B = {
+    setId: "B",
+    pairs: [
+      { id: "n1", a: "电风扇", ai: "🌀", b: "纸飞机", bi: "✈️", aCue: "狂吹大风", bCue: "轻薄纸翼" },
+      { id: "n2", a: "大毛刷", ai: "🖌️", b: "彩虹泥", bi: "🎨", aCue: "浓密刷毛", bCue: "软糯沾色" },
+      { id: "n3", a: "喷水壶", ai: "🚿", b: "向日葵", bi: "🌻", aCue: "洒满水柱", bCue: "大盘花脸" },
+      { id: "n4", a: "削笔刀", ai: "🔪", b: "胡萝卜", bi: "🥕", aCue: "旋转刀片", bCue: "脆硬长条" },
+      { id: "n5", a: "小图钉", ai: "📌", b: "软木板", bi: "🪵", aCue: "尖头一按", bCue: "松软易扎" },
+      { id: "n6", a: "大锅盖", ai: "🍳", b: "爆米花", bi: "🍿", aCue: "严实扣住", bCue: "噼啪乱蹦" },
+      { id: "n7", a: "弹簧秤", ai: "⚖️", b: "大南瓜", bi: "🎃", aCue: "越挂越拉长", bCue: "沉甸甸大肚" },
+      { id: "n8", a: "荧光笔", ai: "🖍️", b: "白纸船", bi: "⛵", aCue: "亮黄粗笔头", bCue: "洁白纸身" },
+      { id: "n9", a: "拉链条", ai: "🤐", b: "毛绒熊", bi: "🧸", aCue: "铁齿咬合", bCue: "蓬松长毛" }
+    ],
+    distractors: [
+      { name: "小茶杯", icon: "🍵" },
+      { name: "鹅毛笔", icon: "🪶" }
+    ]
+  };
+
+  // =========================================================
+  // 2. Lightweight Web Audio (best-effort; never claimed as verified audible)
+  // =========================================================
+  let audioCtx = null;
+  function tryPlayCueTone(kind) {
+    if (state.muted) return;
+    try {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return;
+      if (!audioCtx) audioCtx = new AC();
+      if (audioCtx.state === "suspended") {
+        audioCtx.resume().catch(function () {});
+      }
+      const now = audioCtx.currentTime;
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      if (kind === "pop") {
+        osc.type = "triangle";
+        osc.frequency.setValueAtTime(520, now);
+        osc.frequency.exponentialRampToValueAtTime(140, now + 0.14);
+        gain.gain.setValueAtTime(0.24, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.16);
+        osc.start(now); osc.stop(now + 0.17);
+      } else if (kind === "metallic") {
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(860, now);
+        osc.frequency.exponentialRampToValueAtTime(340, now + 0.16);
+        gain.gain.setValueAtTime(0.22, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.18);
+        osc.start(now); osc.stop(now + 0.19);
+      } else if (kind === "sizzle") {
+        osc.type = "sawtooth";
+        osc.frequency.setValueAtTime(300, now);
+        osc.frequency.linearRampToValueAtTime(110, now + 0.2);
+        gain.gain.setValueAtTime(0.16, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.22);
+        osc.start(now); osc.stop(now + 0.23);
+      } else {
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(440, now);
+        osc.frequency.exponentialRampToValueAtTime(220, now + 0.14);
+        gain.gain.setValueAtTime(0.2, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.16);
+        osc.start(now); osc.stop(now + 0.17);
+      }
+    } catch (_e) {}
+  }
+
+  // =========================================================
+  // 3. Helpers
+  // =========================================================
+  function shuffle(arr) {
+    const a = arr.slice();
+    for (let i = a.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      const t = a[i]; a[i] = a[j]; a[j] = t;
+    }
+    return a;
+  }
+
+  function escapeHtml(s) {
+    return String(s == null ? "" : s)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  }
+
+  function buildChoiceOptions(correctName, correctIcon, poolItems, count) {
+    const others = shuffle(poolItems.filter(function (it) { return it.name !== correctName; }));
+    const picked = [{ name: correctName, icon: correctIcon }].concat(others.slice(0, count - 1));
+    return shuffle(picked);
+  }
+
+  function makeDistractNumbers(targetCount) {
+    const used = {};
+    const all = [];
+    while (all.length < 9) {
+      const n = 12 + Math.floor(Math.random() * 86);
+      if (!used[n]) { used[n] = true; all.push(n); }
+    }
+    const sorted = all.slice().sort(function (x, y) { return y - x; });
+    return { all: all, targets: sorted.slice(0, targetCount) };
+  }
+
+  function clearFocusBeforeRender() {
+    try {
+      if (document.activeElement && typeof document.activeElement.blur === "function") {
+        document.activeElement.blur();
+      }
+    } catch (_e) {}
+  }
+
+  // Parse URL params for testing fresh dataset (?set=B&grade=g56)
+  const urlParams = new URLSearchParams(window.location.search);
+  const initialSetId = urlParams.get("set") === "B" ? "B" : "A";
+  const initialGradeParam = urlParams.get("grade");
+  const initialGrade = GRADE_CONFIG[initialGradeParam] ? initialGradeParam : "g34";
+
+  // =========================================================
+  // 4. State Machine (10-stage Single Linear Path)
+  // =========================================================
+  const STEP_META = [
+    { key: "welcome", label: "开始准备", pct: 0 },
+    { key: "pretest", label: "1/10 前测体验", pct: 10 },
+    { key: "demo", label: "2/10 方法示范", pct: 20 },
+    { key: "feature", label: "3/10 特征观察", pct: 30 },
+    { key: "guide_recall", label: "4/10 引导练习", pct: 40 },
+    { key: "create", label: "5/10 自主联想", pct: 52 },
+    { key: "distract", label: "6/10 数字干扰", pct: 64 },
+    { key: "recall", label: "7/10 回忆测试", pct: 76 },
+    { key: "boost", label: "8/10 错题强化", pct: 86 },
+    { key: "retest", label: "9/10 隐藏答案复测", pct: 94 },
+    { key: "done", label: "10/10 本次训练完成", pct: 100 }
+  ];
+
+  function createInitialState(gradeId, setId) {
+    return {
+      grade: gradeId || "g34",
+      setId: setId || "A",
+      muted: false,
+      step: "welcome",
+      questionSeq: 0,
+
+      // Stage 1: Pretest (mandatory, no skip)
+      pretest: {
+        pairs: [],
+        distractNums: [],
+        distractTargets: [],
+        distractPicked: [],
+        distractWrong: null,
+        recallQueue: [],
+        recallIdx: 0,
+        correctCount: 0,
+        done: false
+      },
+
+      // Stage 2: Demo (must view both static and clash before continuing)
+      demo: {
+        mode: "static",
+        seenStatic: true,
+        seenClash: false
+      },
+
+      // Stage 3: Feature Observation (non-exclusive; affirms valid alternative features)
+      feature: {
+        idx: 0,
+        aOptions: [],
+        bOptions: [],
+        aPicked: null,
+        bPicked: null,
+        showDemoRef: false
+      },
+
+      // Stage 4: Guided Recall (isolated pool)
+      guide: {
+        recallQueue: [],
+        recallIdx: 0,
+        answers: []
+      },
+
+      // Stages 5-9: Challenge, Distract, Recall, Boost, Retest
+      challenge: {
+        pairs: [],
+        distractors: [],
+        createIdx: 0,
+        creationRecords: {},
+
+        distractNums: [],
+        distractTargets: [],
+        distractPicked: [],
+        distractWrong: null,
+
+        recallQueue: [],
+        recallIdx: 0,
+        recallHintOpen: false,
+
+        // Strict separated records keyed by pair.id:
+        // {
+        //   pairId, direction,
+        //   firstStatus: "first_direct" | "hinted_correct" | "first_miss",
+        //   usedRecallHint: boolean,
+        //   reviewedWithAnswer: boolean,
+        //   boostScaleUsed: boolean,
+        //   boostContrastUsed: boolean,
+        //   retestStatus: null | "retest_correct" | "retest_miss"
+        // }
+        records: {},
+
+        boostQueue: [],
+        boostIdx: 0,
+        boostScale: false,
+        boostContrast: false,
+
+        retestQueue: [],
+        retestIdx: 0
+      },
+
+      // Stage 10: Done
+      checkedIn: false
+    };
+  }
+
+  let state = createInitialState(initialGrade, initialSetId);
+
+  function cfg() { return GRADE_CONFIG[state.grade]; }
+  function challengeDataset() { return state.setId === "B" ? CHALLENGE_SET_B : CHALLENGE_SET_A; }
+
+  // Expose read-only state snapshot for automated verification (never shown in UI)
+  Object.defineProperty(window, "__P03V5_STATE__", {
+    get: function () { return state; }
+  });
+
+  // =========================================================
+  // 5. Flow Actions
+  // =========================================================
+  function startTraining() {
+    const c = cfg();
+    state.pretest.pairs = PRETEST_PAIRS.slice(0, c.challengeCount);
+    state.pretest.correctCount = 0;
+    state.pretest.done = false;
+    state.step = "pretest_study";
+    render();
+  }
+
+  function startPretestDistract() {
+    const d = makeDistractNumbers(3);
+    state.pretest.distractNums = d.all;
+    state.pretest.distractTargets = d.targets;
+    state.pretest.distractPicked = [];
+    state.pretest.distractWrong = null;
+    state.step = "pretest_distract";
+    render();
+  }
+
+  function pickPretestDistract(n) {
+    if (state.pretest.distractPicked.indexOf(n) !== -1) return;
+    if (state.pretest.distractTargets.indexOf(n) !== -1) {
+      state.pretest.distractPicked.push(n);
+      state.pretest.distractWrong = null;
+    } else {
+      state.pretest.distractWrong = n;
+    }
+    render();
+  }
+
+  function startPretestRecall() {
+    const c = cfg();
+    const pairs = state.pretest.pairs;
+    const bPool = pairs.map(function (p) { return { name: p.b, icon: p.bi }; }).concat(PRETEST_DISTRACTORS);
+    state.pretest.recallQueue = shuffle(pairs).map(function (p) {
+      return {
+        pair: p,
+        options: buildChoiceOptions(p.b, p.bi, bPool, c.choiceCount)
+      };
+    });
+    state.pretest.recallIdx = 0;
+    state.pretest.correctCount = 0;
+    state.questionSeq += 1;
+    state.step = "pretest_recall";
+    render();
+  }
+
+  function answerPretestRecall(val) {
+    const q = state.pretest.recallQueue[state.pretest.recallIdx];
+    if (val === q.pair.b) state.pretest.correctCount += 1;
+    if (state.pretest.recallIdx + 1 < state.pretest.recallQueue.length) {
+      state.pretest.recallIdx += 1;
+      state.questionSeq += 1;
+      render();
+    } else {
+      state.pretest.done = true;
+      state.step = "pretest_summary";
+      render();
+    }
+  }
+
+  function startDemo() {
+    state.demo.mode = "static";
+    state.demo.seenStatic = true;
+    state.demo.seenClash = false;
+    state.step = "demo";
+    render();
+  }
+
+  function setDemoMode(mode) {
+    state.demo.mode = mode;
+    if (mode === "static") state.demo.seenStatic = true;
+    if (mode === "clash") {
+      state.demo.seenClash = true;
+      tryPlayCueTone("pop");
+    }
+    render();
+  }
+
+  function startFeature() {
+    initFeaturePair(0);
+    state.step = "feature";
+    render();
+  }
+
+  function initFeaturePair(idx) {
+    const f = FEATURE_PAIRS[idx];
+    state.feature.idx = idx;
+    state.feature.aOptions = shuffle(f.aFeatures);
+    state.feature.bOptions = shuffle(f.bFeatures);
+    state.feature.aPicked = null;
+    state.feature.bPicked = null;
+    state.feature.showDemoRef = false;
+  }
+
+  function pickFeature(side, text) {
+    const opts = side === "a" ? state.feature.aOptions : state.feature.bOptions;
+    const item = opts.find(function (o) { return o.text === text; });
+    if (!item) return;
+    if (side === "a") state.feature.aPicked = item;
+    else state.feature.bPicked = item;
+    if (state.feature.aPicked && state.feature.bPicked) {
+      tryPlayCueTone(FEATURE_PAIRS[state.feature.idx].soundKind);
+    }
+    render();
+  }
+
+  function nextFeatureOrGuideRecall() {
+    if (state.feature.idx + 1 < FEATURE_PAIRS.length) {
+      initFeaturePair(state.feature.idx + 1);
+      render();
+    } else {
+      // Isolated guide recall pool (zero overlap with challenge pairs)
+      const guidePool = [
+        { name: FEATURE_PAIRS[0].b, icon: FEATURE_PAIRS[0].bi },
+        { name: FEATURE_PAIRS[1].b, icon: FEATURE_PAIRS[1].bi }
+      ].concat(GUIDE_DISTRACTORS);
+      state.guide.recallQueue = shuffle(FEATURE_PAIRS).map(function (f) {
+        return {
+          pair: f,
+          options: buildChoiceOptions(f.b, f.bi, guidePool, 4)
+        };
+      });
+      state.guide.recallIdx = 0;
+      state.guide.answers = [];
+      state.questionSeq += 1;
+      state.step = "guide_recall";
+      render();
+    }
+  }
+
+  function answerGuideRecall(val) {
+    const q = state.guide.recallQueue[state.guide.recallIdx];
+    state.guide.answers.push({ id: q.pair.id, ok: val === q.pair.b });
+    if (state.guide.recallIdx + 1 < state.guide.recallQueue.length) {
+      state.guide.recallIdx += 1;
+      state.questionSeq += 1;
+      render();
+    } else {
+      state.step = "guide_summary";
+      render();
+    }
+  }
+
+  function startCreate() {
+    const c = cfg();
+    const ds = challengeDataset();
+    const pairs = ds.pairs.slice(0, c.challengeCount);
+    const rec = {};
+    pairs.forEach(function (p) {
+      rec[p.id] = { usedCue: false, note: "" };
+    });
+    state.challenge.pairs = pairs;
+    state.challenge.distractors = ds.distractors.slice();
+    state.challenge.createIdx = 0;
+    state.challenge.creationRecords = rec;
+    state.step = "create";
+    render();
+  }
+
+  function showCreateCue() {
+    const p = state.challenge.pairs[state.challenge.createIdx];
+    state.challenge.creationRecords[p.id].usedCue = true;
+    render();
+  }
+
+  function updateCreateNote(val) {
+    const p = state.challenge.pairs[state.challenge.createIdx];
+    if (p && state.challenge.creationRecords[p.id]) {
+      state.challenge.creationRecords[p.id].note = val;
+    }
+  }
+
+  function nextCreateOrDistract() {
+    if (state.challenge.createIdx + 1 < state.challenge.pairs.length) {
+      state.challenge.createIdx += 1;
+      render();
+    } else {
+      const c = cfg();
+      const d = makeDistractNumbers(c.distractPickCount);
+      state.challenge.distractNums = d.all;
+      state.challenge.distractTargets = d.targets;
+      state.challenge.distractPicked = [];
+      state.challenge.distractWrong = null;
+      state.step = "distract";
+      render();
+    }
+  }
+
+  function pickChallengeDistract(n) {
+    if (state.challenge.distractPicked.indexOf(n) !== -1) return;
+    if (state.challenge.distractTargets.indexOf(n) !== -1) {
+      state.challenge.distractPicked.push(n);
+      state.challenge.distractWrong = null;
+    } else {
+      state.challenge.distractWrong = n;
+    }
+    render();
+  }
+
+  function startRecall() {
+    const c = cfg();
+    const pairs = state.challenge.pairs;
+    const shuffledPairs = shuffle(pairs);
+    const dirs = [];
+    for (let i = 0; i < pairs.length; i++) {
+      dirs.push(i < c.reverseCount ? "reverse" : "forward");
+    }
+    const mixedDirs = shuffle(dirs);
+    const bPool = pairs.map(function (p) { return { name: p.b, icon: p.bi }; }).concat(state.challenge.distractors);
+    const aPool = pairs.map(function (p) { return { name: p.a, icon: p.ai }; }).concat(state.challenge.distractors);
+
+    state.challenge.recallQueue = shuffledPairs.map(function (p, idx) {
+      const dir = mixedDirs[idx];
+      const correctName = dir === "forward" ? p.b : p.a;
+      const correctIcon = dir === "forward" ? p.bi : p.ai;
+      const pool = dir === "forward" ? bPool : aPool;
+      return {
+        pair: p,
+        direction: dir,
+        options: buildChoiceOptions(correctName, correctIcon, pool, c.choiceCount)
+      };
+    });
+    state.challenge.recallIdx = 0;
+    state.challenge.recallHintOpen = false;
+    state.challenge.records = {};
+    state.questionSeq += 1;
+    state.step = "recall";
+    render();
+  }
+
+  function openRecallHint() {
+    state.challenge.recallHintOpen = true;
+    render();
+  }
+
+  function answerRecall(val) {
+    const q = state.challenge.recallQueue[state.challenge.recallIdx];
+    const correctName = q.direction === "forward" ? q.pair.b : q.pair.a;
+    const ok = val === correctName;
+    const usedHint = state.challenge.recallHintOpen;
+    let firstStatus = "first_miss";
+    if (ok) firstStatus = usedHint ? "hinted_correct" : "first_direct";
+
+    state.challenge.records[q.pair.id] = {
+      pairId: q.pair.id,
+      direction: q.direction,
+      firstStatus: firstStatus,
+      usedRecallHint: usedHint,
+      reviewedWithAnswer: false,
+      boostScaleUsed: false,
+      boostContrastUsed: false,
+      retestStatus: null
+    };
+
+    state.challenge.recallHintOpen = false;
+    if (state.challenge.recallIdx + 1 < state.challenge.recallQueue.length) {
+      state.challenge.recallIdx += 1;
+      state.questionSeq += 1;
+      render();
+    } else {
+      state.step = "recall_summary";
+      render();
+    }
+  }
+
+  function startBoost() {
+    const misses = state.challenge.recallQueue.filter(function (q) {
+      const r = state.challenge.records[q.pair.id];
+      return r && r.firstStatus === "first_miss";
+    });
+    if (misses.length === 0) {
+      state.step = "done";
+      render();
+      return;
+    }
+    state.challenge.boostQueue = misses;
+    state.challenge.boostIdx = 0;
+    state.challenge.boostScale = false;
+    state.challenge.boostContrast = false;
+    state.step = "boost";
+    render();
+  }
+
+  function toggleBoostScale() {
+    state.challenge.boostScale = !state.challenge.boostScale;
+    const q = state.challenge.boostQueue[state.challenge.boostIdx];
+    if (state.challenge.boostScale && q && state.challenge.records[q.pair.id]) {
+      state.challenge.records[q.pair.id].boostScaleUsed = true;
+    }
+    render();
+  }
+
+  function toggleBoostContrast() {
+    state.challenge.boostContrast = !state.challenge.boostContrast;
+    const q = state.challenge.boostQueue[state.challenge.boostIdx];
+    if (state.challenge.boostContrast && q && state.challenge.records[q.pair.id]) {
+      state.challenge.records[q.pair.id].boostContrastUsed = true;
+      tryPlayCueTone("pop");
+    }
+    render();
+  }
+
+  function nextBoostOrRetest() {
+    const q = state.challenge.boostQueue[state.challenge.boostIdx];
+    if (q && state.challenge.records[q.pair.id]) {
+      state.challenge.records[q.pair.id].reviewedWithAnswer = true;
+    }
+    if (state.challenge.boostIdx + 1 < state.challenge.boostQueue.length) {
+      state.challenge.boostIdx += 1;
+      state.challenge.boostScale = false;
+      state.challenge.boostContrast = false;
+      render();
+    } else {
+      startRetest();
+    }
+  }
+
+  function startRetest() {
+    const c = cfg();
+    const pairs = state.challenge.pairs;
+    const bPool = pairs.map(function (p) { return { name: p.b, icon: p.bi }; }).concat(state.challenge.distractors);
+    const aPool = pairs.map(function (p) { return { name: p.a, icon: p.ai }; }).concat(state.challenge.distractors);
+
+    state.challenge.retestQueue = shuffle(state.challenge.boostQueue).map(function (q) {
+      const correctName = q.direction === "forward" ? q.pair.b : q.pair.a;
+      const correctIcon = q.direction === "forward" ? q.pair.bi : q.pair.ai;
+      const pool = q.direction === "forward" ? bPool : aPool;
+      return {
+        pair: q.pair,
+        direction: q.direction,
+        options: buildChoiceOptions(correctName, correctIcon, pool, c.choiceCount)
+      };
+    });
+    state.challenge.retestIdx = 0;
+    state.questionSeq += 1;
+    state.step = "retest";
+    render();
+  }
+
+  function answerRetest(val) {
+    const q = state.challenge.retestQueue[state.challenge.retestIdx];
+    const correctName = q.direction === "forward" ? q.pair.b : q.pair.a;
+    const ok = val === correctName;
+    const r = state.challenge.records[q.pair.id];
+    if (r) {
+      r.retestStatus = ok ? "retest_correct" : "retest_miss";
+    }
+    if (state.challenge.retestIdx + 1 < state.challenge.retestQueue.length) {
+      state.challenge.retestIdx += 1;
+      state.questionSeq += 1;
+      render();
+    } else {
+      state.step = "done";
+      render();
+    }
+  }
+
+  // =========================================================
+  // 6. Renderers (Zero internal slot info / dev params in student UI)
+  // =========================================================
+  function currentStageMeta() {
+    const s = state.step;
+    if (s === "welcome") return STEP_META[0];
+    if (s.indexOf("pretest") === 0) return STEP_META[1];
+    if (s === "demo") return STEP_META[2];
+    if (s === "feature") return STEP_META[3];
+    if (s.indexOf("guide") === 0) return STEP_META[4];
+    if (s === "create") return STEP_META[5];
+    if (s === "distract") return STEP_META[6];
+    if (s.indexOf("recall") === 0) return STEP_META[7];
+    if (s === "boost") return STEP_META[8];
+    if (s === "retest") return STEP_META[9];
+    return STEP_META[10];
+  }
+
+  function renderStageCard(opts) {
+    const wrapCls = ["stage-wrap"];
+    if (opts.scaleOn) wrapCls.push("scale-on");
+    if (opts.contrastOn) wrapCls.push("contrast-on");
+    const arenaCls = "stage-arena" + (opts.staticMode ? " static-mode" : " clash-motion");
+    const badgeCls = "clash-badge" + (opts.staticMode ? " idle" : "");
+    return (
+      '<div class="' + wrapCls.join(" ") + '">' +
+        '<div class="' + arenaCls + '">' +
+          '<div class="actor left">' +
+            '<span class="actor-icon">' + opts.aIcon + '</span>' +
+            '<span class="actor-name">' + escapeHtml(opts.aName) + '</span>' +
+            (opts.aSub ? '<span class="actor-sub">' + escapeHtml(opts.aSub) + '</span>' : '') +
+          '</div>' +
+          '<div class="' + badgeCls + '">' + escapeHtml(opts.badgeText || (opts.staticMode ? "—" : "碰!")) + '</div>' +
+          '<div class="actor right">' +
+            '<span class="actor-icon">' + opts.bIcon + '</span>' +
+            '<span class="actor-name">' + escapeHtml(opts.bName) + '</span>' +
+            (opts.bSub ? '<span class="actor-sub">' + escapeHtml(opts.bSub) + '</span>' : '') +
+          '</div>' +
+        '</div>' +
+        '<div class="tiny-human"><span class="tiny-figure">🧍</span><span>对比你站在下面看，物体大得像一座大楼！</span></div>' +
+        (opts.caption ? '<div class="stage-caption">' + escapeHtml(opts.caption) + '</div>' : '') +
+      '</div>'
+    );
+  }
+
+  function render() {
+    clearFocusBeforeRender();
+    const c = cfg();
+    const meta = currentStageMeta();
+    let bodyHtml = "";
+
+    // --- 0. WELCOME ---
+    if (state.step === "welcome") {
+      bodyHtml =
+        '<div class="card">' +
+          '<span class="pill">P03 · 图像联结训练</span>' +
+          '<h1 class="title">让画面动起来</h1>' +
+          '<p class="subtitle">先用你平时的方法记一次，再学用「物体特征」把两个词撞出动作画面，最后看看脑海里能留住多少。</p>' +
+          '<div style="font-size:13px;font-weight:700;color:var(--green-deep);margin-top:10px;">选择学段</div>' +
+          '<div class="grade-tabs">' +
+            ["g34", "g56", "junior"].map(function (gid) {
+              return '<button type="button" class="grade-tab' + (state.grade === gid ? ' active' : '') + '" data-action="set-grade" data-val="' + gid + '">' + GRADE_CONFIG[gid].label + '</button>';
+            }).join("") +
+          '</div>' +
+          '<div class="info-box">' + escapeHtml(c.summaryTag) + '</div>' +
+          '<div class="btn-stack">' +
+            '<button type="button" class="btn btn-primary" data-action="start-training">开始本次训练</button>' +
+          '</div>' +
+        '</div>';
+    }
+
+    // --- 1A. PRETEST STUDY ---
+    else if (state.step === "pretest_study") {
+      bodyHtml =
+        '<div class="card">' +
+          '<span class="pill">第 1 步 · 前测体验</span>' +
+          '<h2 class="title">先用你平时的方法记这 ' + state.pretest.pairs.length + ' 组词</h2>' +
+          '<p class="subtitle">不用紧张，也不用管时间，按你习惯的方式记牢它们。记好了就点下方按钮。</p>' +
+          '<div class="pair-grid">' +
+            state.pretest.pairs.map(function (p, i) {
+              return '<div class="pair-item"><span class="pair-num">' + (i + 1) + '</span><span>' + p.ai + ' ' + escapeHtml(p.a) + '</span><span class="pair-mid">↔</span><span>' + p.bi + ' ' + escapeHtml(p.b) + '</span></div>';
+            }).join("") +
+          '</div>' +
+          '<div class="btn-stack">' +
+            '<button type="button" class="btn btn-primary" data-action="start-pretest-distract">我记好了，开始小热身</button>' +
+          '</div>' +
+        '</div>';
+    }
+
+    // --- 1B. PRETEST DISTRACT ---
+    else if (state.step === "pretest_distract") {
+      const need = state.pretest.distractTargets.length;
+      const done = state.pretest.distractPicked.length >= need;
+      bodyHtml =
+        '<div class="card">' +
+          '<span class="pill">第 1 步 · 轻度数字缓冲</span>' +
+          '<h2 class="title">找出最大的 ' + need + ' 个数字</h2>' +
+          '<p class="subtitle">点出下面 9 个数里最大的 ' + need + ' 个，找齐就能直接回忆刚记的词（已找到 ' + state.pretest.distractPicked.length + '/' + need + '）。</p>' +
+          (state.pretest.distractWrong !== null ? '<div class="feedback-box warn">' + state.pretest.distractWrong + ' 不是最大的 ' + need + ' 个数，再比一比更大的数。</div>' : '') +
+          '<div class="num-grid">' +
+            state.pretest.distractNums.map(function (n) {
+              const hit = state.pretest.distractPicked.indexOf(n) !== -1;
+              const wrong = state.pretest.distractWrong === n;
+              return '<button type="button" class="num-btn' + (hit ? ' hit' : (wrong ? ' wrong' : '')) + '" data-action="pick-pretest-num" data-val="' + n + '">' + n + '</button>';
+            }).join("") +
+          '</div>' +
+          '<div class="btn-stack">' +
+            '<button type="button" class="btn btn-primary" data-action="start-pretest-recall"' + (done ? '' : ' disabled') + '>' + (done ? '找齐了，开始回忆' : '请先找出最大的 ' + need + ' 个数') + '</button>' +
+          '</div>' +
+        '</div>';
+    }
+
+    // --- 1C. PRETEST RECALL ---
+    else if (state.step === "pretest_recall") {
+      const q = state.pretest.recallQueue[state.pretest.recallIdx];
+      const qKey = "pre-" + state.questionSeq + "-" + state.pretest.recallIdx;
+      bodyHtml =
+        '<div class="card">' +
+          '<span class="pill">前测回忆（' + (state.pretest.recallIdx + 1) + ' / ' + state.pretest.recallQueue.length + '）</span>' +
+          '<div class="cue-card">' +
+            '<div class="cue-emoji">' + q.pair.ai + '</div>' +
+            '<div class="cue-name">' + escapeHtml(q.pair.a) + '</div>' +
+            '<div class="cue-ask">刚才和它配在一起的是哪一个？</div>' +
+          '</div>' +
+          '<div class="opt-grid" data-qkey="' + qKey + '">' +
+            q.options.map(function (o, idx) {
+              return '<button type="button" class="opt-btn" data-qkey="' + qKey + '-' + idx + '" data-action="ans-pretest" data-val="' + escapeHtml(o.name) + '">' + o.icon + ' ' + escapeHtml(o.name) + '</button>';
+            }).join("") +
+          '</div>' +
+        '</div>';
+    }
+
+    // --- 1D. PRETEST SUMMARY ---
+    else if (state.step === "pretest_summary") {
+      bodyHtml =
+        '<div class="card">' +
+          '<span class="pill">前测体验完成</span>' +
+          '<h2 class="title">平时记法：找回 ' + state.pretest.correctCount + ' / ' + state.pretest.pairs.length + ' 组</h2>' +
+          '<p class="subtitle">先记下这个起点！接下来看看怎么用「物体特征」把画面撞动，再测一次全新词对，自己比较感觉。</p>' +
+          '<div class="btn-stack">' +
+            '<button type="button" class="btn btn-primary" data-action="start-demo">下一步：看方法示范</button>' +
+          '</div>' +
+        '</div>';
+    }
+
+    // --- 2. DEMO (Must experience both static and clash) ---
+    else if (state.step === "demo") {
+      const isClash = state.demo.mode === "clash";
+      const bothSeen = state.demo.seenStatic && state.demo.seenClash;
+      bodyHtml =
+        '<div class="card">' +
+          '<span class="pill">第 2 步 · 方法示范</span>' +
+          '<h2 class="title">比一比：静止站着 vs 特征碰撞</h2>' +
+          '<p class="subtitle">先看「静止并排」，再点「特征碰撞」，两种画面都看过后再继续。</p>' +
+          '<div class="mode-row">' +
+            '<button type="button" class="mode-btn' + (!isClash ? ' active' : '') + (state.demo.seenStatic ? ' seen' : '') + '" data-action="demo-mode" data-val="static">1. 静止并排</button>' +
+            '<button type="button" class="mode-btn' + (isClash ? ' active' : '') + (state.demo.seenClash ? ' seen' : '') + '" data-action="demo-mode" data-val="clash">2. 特征碰撞</button>' +
+          '</div>' +
+          renderStageCard({
+            aIcon: "🦔",
+            aName: "海胆",
+            aSub: "满身硬刺",
+            bIcon: "🫧",
+            bName: "肥皂泡",
+            bSub: "轻薄易破",
+            staticMode: !isClash,
+            badgeText: isClash ? "啪!" : "—",
+            caption: isClash
+              ? "硬刺猛戳进肥皂泡，瞬间炸出一片彩虹水花——画面自己动起来了！"
+              : "两个东西各待各的、没碰在一起，一会儿就容易忘。"
+          }) +
+          '<div class="btn-stack">' +
+            (bothSeen
+              ? '<button type="button" class="btn btn-primary" data-action="start-feature">两种都看过了，下一步：观察特征</button>'
+              : '<button type="button" class="btn btn-gold" data-action="demo-mode" data-val="clash">先点这里，看看特征碰撞的画面</button>') +
+          '</div>' +
+        '</div>';
+    }
+
+    // --- 3. FEATURE OBSERVATION (Affirm valid alternative features!) ---
+    else if (state.step === "feature") {
+      const f = FEATURE_PAIRS[state.feature.idx];
+      const bothPicked = !!(state.feature.aPicked && state.feature.bPicked);
+      const bothCore = bothPicked && state.feature.aPicked.kind === "core" && state.feature.bPicked.kind === "core";
+      bodyHtml =
+        '<div class="card">' +
+          '<span class="pill">第 3 步 · 特征观察（' + (state.feature.idx + 1) + ' / ' + FEATURE_PAIRS.length + '）</span>' +
+          '<h2 class="title">从两边各挑一个你想用来造画的特征</h2>' +
+          '<p class="subtitle">不只有一种标准想法！挑出你觉得最容易让它们发生动作的特征就行。</p>' +
+          renderStageCard({
+            aIcon: f.ai,
+            aName: f.a,
+            aSub: state.feature.aPicked ? state.feature.aPicked.text : "待选特征",
+            bIcon: f.bi,
+            bName: f.b,
+            bSub: state.feature.bPicked ? state.feature.bPicked.text : "待选特征",
+            staticMode: !bothPicked,
+            badgeText: bothPicked ? "碰!" : "？",
+            caption: bothPicked
+              ? (bothCore ? f.demoClashCaption : "用你选的「" + state.feature.aPicked.text + "」×「" + state.feature.bPicked.text + "」在脑海里让它们撞起来！")
+              : "先在下方为两个物体各选一个特征"
+          }) +
+          '<div class="feat-block">' +
+            '<div class="feat-label">① ' + escapeHtml(f.a) + ' 的哪个特征适合切入？</div>' +
+            '<div class="feat-row">' +
+              state.feature.aOptions.map(function (o) {
+                let cls = "feat-chip";
+                if (state.feature.aPicked && state.feature.aPicked.text === o.text) {
+                  cls += (o.kind === "core" ? " picked-core" : " picked-alt");
+                }
+                return '<button type="button" class="feat-chip' + cls.slice(9) + '" data-action="pick-feat" data-side="a" data-val="' + escapeHtml(o.text) + '">' + escapeHtml(o.text) + '</button>';
+              }).join("") +
+            '</div>' +
+            (state.feature.aPicked ? '<div class="feedback-box' + (state.feature.aPicked.kind === 'alt' ? ' gold' : '') + '">' + escapeHtml(state.feature.aPicked.affirm) + '</div>' : '') +
+          '</div>' +
+          '<div class="feat-block">' +
+            '<div class="feat-label">② ' + escapeHtml(f.b) + ' 的哪个特征适合切入？</div>' +
+            '<div class="feat-row">' +
+              state.feature.bOptions.map(function (o) {
+                let cls = "feat-chip";
+                if (state.feature.bPicked && state.feature.bPicked.text === o.text) {
+                  cls += (o.kind === "core" ? " picked-core" : " picked-alt");
+                }
+                return '<button type="button" class="feat-chip' + cls.slice(9) + '" data-action="pick-feat" data-side="b" data-val="' + escapeHtml(o.text) + '">' + escapeHtml(o.text) + '</button>';
+              }).join("") +
+            '</div>' +
+            (state.feature.bPicked ? '<div class="feedback-box' + (state.feature.bPicked.kind === 'alt' ? ' gold' : '') + '">' + escapeHtml(state.feature.bPicked.affirm) + '</div>' : '') +
+          '</div>' +
+          (bothPicked && !bothCore
+            ? '<div class="info-box" style="margin-top:10px;"><strong>另一种示范切入参考：</strong>' + escapeHtml(f.demoClashCaption) + '（你自己的画面同样有效，直接继续即可！）</div>'
+            : '') +
+          '<div class="btn-stack">' +
+            '<button type="button" class="btn btn-primary" data-action="next-feature"' + (bothPicked ? '' : ' disabled') + '>' +
+              (state.feature.idx + 1 < FEATURE_PAIRS.length ? '记住这组画面了，看下一组' : '观察完成，进入引导小练习') +
+            '</button>' +
+          '</div>' +
+        '</div>';
+    }
+
+    // --- 4A. GUIDE RECALL ---
+    else if (state.step === "guide_recall") {
+      const q = state.guide.recallQueue[state.guide.recallIdx];
+      const qKey = "guide-" + state.questionSeq + "-" + state.guide.recallIdx;
+      bodyHtml =
+        '<div class="card">' +
+          '<span class="pill">第 4 步 · 引导练习（' + (state.guide.recallIdx + 1) + ' / ' + state.guide.recallQueue.length + '）</span>' +
+          '<div class="cue-card">' +
+            '<div class="cue-emoji">' + q.pair.ai + '</div>' +
+            '<div class="cue-name">' + escapeHtml(q.pair.a) + '</div>' +
+            '<div class="cue-ask">想一想刚才的特征画面，它撞上了谁？</div>' +
+          '</div>' +
+          '<div class="opt-grid" data-qkey="' + qKey + '">' +
+            q.options.map(function (o, idx) {
+              return '<button type="button" class="opt-btn" data-qkey="' + qKey + '-' + idx + '" data-action="ans-guide" data-val="' + escapeHtml(o.name) + '">' + o.icon + ' ' + escapeHtml(o.name) + '</button>';
+            }).join("") +
+          '</div>' +
+        '</div>';
+    }
+
+    // --- 4B. GUIDE SUMMARY ---
+    else if (state.step === "guide_summary") {
+      const okCnt = state.guide.answers.filter(function (a) { return a.ok; }).length;
+      bodyHtml =
+        '<div class="card">' +
+          '<span class="pill">引导练习完成</span>' +
+          '<h2 class="title">热身答对 ' + okCnt + ' / ' + state.guide.answers.length + ' 题</h2>' +
+          '<p class="subtitle">接下来没有现成画面了！轮到你自己抓特征、在脑海里造出 ' + c.challengeCount + ' 组碰撞画面。</p>' +
+          '<div class="btn-stack">' +
+            '<button type="button" class="btn btn-primary" data-action="start-create">下一步：开始自主联想</button>' +
+          '</div>' +
+        '</div>';
+    }
+
+    // --- 5. INDEPENDENT CREATION ---
+    else if (state.step === "create") {
+      const p = state.challenge.pairs[state.challenge.createIdx];
+      const rec = state.challenge.creationRecords[p.id];
+      bodyHtml =
+        '<div class="card">' +
+          '<span class="pill">第 5 步 · 自主联想（' + (state.challenge.createIdx + 1) + ' / ' + state.challenge.pairs.length + '）</span>' +
+          '<h2 class="title">先在脑海里让它们撞起来</h2>' +
+          '<p class="subtitle">各自找一个明显特征，在脑海里放一遍夸张碰撞画面，清楚了再点下一步。</p>' +
+          '<div class="blank-stage">' +
+            '<div class="blank-pair">' +
+              '<div class="blank-chip"><span class="em">' + p.ai + '</span><span class="nm">' + escapeHtml(p.a) + '</span></div>' +
+              '<span style="font-size:20px;font-weight:900;color:var(--gold);">⚡</span>' +
+              '<div class="blank-chip"><span class="em">' + p.bi + '</span><span class="nm">' + escapeHtml(p.b) + '</span></div>' +
+            '</div>' +
+            '<div style="font-size:12px;color:var(--muted);">脑内投影区（不给现成故事，画面由你自己造）</div>' +
+          '</div>' +
+          (rec.usedCue
+            ? '<div class="feedback-box gold">特征切入点参考：「' + escapeHtml(p.aCue) + '」×「' + escapeHtml(p.bCue) + '」（具体怎么撞，由你自己想象）</div>'
+            : '<button type="button" class="btn btn-soft" style="margin-top:8px;min-height:42px;font-size:13px;" data-action="show-create-cue">卡住了？借一个特征切入点</button>') +
+          (c.allowOptionalNote
+            ? '<input type="text" class="note-input" data-action="create-note" placeholder="可选：用几个字记下你的碰撞动作（不填也能继续）" value="' + escapeHtml(rec.note) + '" />'
+            : '') +
+          '<div class="btn-stack">' +
+            '<button type="button" class="btn btn-primary" data-action="next-create">' +
+              (state.challenge.createIdx + 1 < state.challenge.pairs.length ? '脑海里有画面了，下一组' : '全部造好了，进入数字干扰') +
+            '</button>' +
+          '</div>' +
+        '</div>';
+    }
+
+    // --- 6. NUMBER DISTRACTION (Task-driven, no idle countdown) ---
+    else if (state.step === "distract") {
+      const need = state.challenge.distractTargets.length;
+      const done = state.challenge.distractPicked.length >= need;
+      bodyHtml =
+        '<div class="card">' +
+          '<span class="pill">第 6 步 · 数字干扰</span>' +
+          '<h2 class="title">找出最大的 ' + need + ' 个数字</h2>' +
+          '<p class="subtitle">先让大脑切换一下，找齐下面最大的 ' + need + ' 个数即可立刻进入回忆测试（已找到 ' + state.challenge.distractPicked.length + '/' + need + '）。</p>' +
+          (state.challenge.distractWrong !== null ? '<div class="feedback-box warn">' + state.challenge.distractWrong + ' 不是最大的 ' + need + ' 个数，再挑更大的。</div>' : '') +
+          '<div class="num-grid">' +
+            state.challenge.distractNums.map(function (n) {
+              const hit = state.challenge.distractPicked.indexOf(n) !== -1;
+              const wrong = state.challenge.distractWrong === n;
+              return '<button type="button" class="num-btn' + (hit ? ' hit' : (wrong ? ' wrong' : '')) + '" data-action="pick-chal-num" data-val="' + n + '">' + n + '</button>';
+            }).join("") +
+          '</div>' +
+          '<div class="btn-stack">' +
+            '<button type="button" class="btn btn-primary" data-action="start-recall"' + (done ? '' : ' disabled') + '>' + (done ? '找齐了，开始回忆测试' : '请先找出最大的 ' + need + ' 个数') + '</button>' +
+          '</div>' +
+        '</div>';
+    }
+
+    // --- 7A. RECALL TEST (Delayed unified reveal, no answer spoilers) ---
+    else if (state.step === "recall") {
+      const q = state.challenge.recallQueue[state.challenge.recallIdx];
+      const isRev = q.direction === "reverse";
+      const cueName = isRev ? q.pair.b : q.pair.a;
+      const cueIcon = isRev ? q.pair.bi : q.pair.ai;
+      const hintText = isRev
+        ? "想想「" + q.pair.bCue + "」这个特征，刚才和谁的「" + q.pair.aCue + "」撞在了一起？"
+        : "想想「" + q.pair.aCue + "」这个特征，刚才撞上了哪个「" + q.pair.bCue + "」的东西？";
+      const qKey = "rec-" + state.questionSeq + "-" + state.challenge.recallIdx;
+      bodyHtml =
+        '<div class="card">' +
+          '<span class="pill">第 7 步 · 回忆测试（' + (state.challenge.recallIdx + 1) + ' / ' + state.challenge.recallQueue.length + '）</span>' +
+          '<div class="cue-card">' +
+            '<div class="cue-emoji">' + cueIcon + '</div>' +
+            '<div class="cue-name">' + escapeHtml(cueName) + '</div>' +
+            '<div class="cue-ask">' + (isRev ? '反向回忆：是谁撞上了它？' : '正向回忆：它撞上了谁？') + '</div>' +
+          '</div>' +
+          (state.challenge.recallHintOpen
+            ? '<div class="feedback-box gold">小提示：' + escapeHtml(hintText) + '</div>'
+            : '<button type="button" class="btn btn-soft" style="min-height:40px;font-size:13px;" data-action="open-recall-hint">想不起来？要一个特征小提示（会单独记录）</button>') +
+          '<div class="opt-grid" data-qkey="' + qKey + '">' +
+            q.options.map(function (o, idx) {
+              return '<button type="button" class="opt-btn" data-qkey="' + qKey + '-' + idx + '" data-action="ans-recall" data-val="' + escapeHtml(o.name) + '">' + o.icon + ' ' + escapeHtml(o.name) + '</button>';
+            }).join("") +
+          '</div>' +
+        '</div>';
+    }
+
+    // --- 7B. RECALL SUMMARY (Auto branch: miss -> Boost; all correct -> Done) ---
+    else if (state.step === "recall_summary") {
+      const vals = Object.values(state.challenge.records);
+      const directCnt = vals.filter(function (r) { return r.firstStatus === "first_direct"; }).length;
+      const hintCnt = vals.filter(function (r) { return r.firstStatus === "hinted_correct"; }).length;
+      const missCnt = vals.filter(function (r) { return r.firstStatus === "first_miss"; }).length;
+      bodyHtml =
+        '<div class="card">' +
+          '<span class="pill">首次回忆测试揭晓</span>' +
+          '<h2 class="title">' + (missCnt === 0 ? '全部找回！' : '还有 ' + missCnt + ' 组需要强化画面') + '</h2>' +
+          '<div class="stat-grid">' +
+            '<div class="stat-box"><div class="stat-val">' + directCnt + '</div><div class="stat-lbl">无提示独立找回</div></div>' +
+            '<div class="stat-box"><div class="stat-val">' + hintCnt + '</div><div class="stat-lbl">提示后找回</div></div>' +
+            '<div class="stat-box"><div class="stat-val">' + missCnt + '</div><div class="stat-lbl">首次未找回</div></div>' +
+          '</div>' +
+          '<div class="btn-stack">' +
+            (missCnt > 0
+              ? '<button type="button" class="btn btn-gold" data-action="start-boost">下一步：进入错题强化（' + missCnt + ' 组）</button>'
+              : '<button type="button" class="btn btn-primary" data-action="go-done">查看本次训练结果</button>') +
+          '</div>' +
+        '</div>';
+    }
+
+    // --- 8. BOOST STATION (Shows correct linkage + sensory switches; NO fake answer-visible multiple choice!) ---
+    else if (state.step === "boost") {
+      const q = state.challenge.boostQueue[state.challenge.boostIdx];
+      const isRev = q.direction === "reverse";
+      const mainIcon = isRev ? q.pair.bi : q.pair.ai;
+      const mainName = isRev ? q.pair.b : q.pair.a;
+      const mainCue = isRev ? q.pair.bCue : q.pair.aCue;
+      const targetIcon = isRev ? q.pair.ai : q.pair.bi;
+      const targetName = isRev ? q.pair.a : q.pair.b;
+      const targetCue = isRev ? q.pair.aCue : q.pair.bCue;
+      const isLast = state.challenge.boostIdx + 1 >= state.challenge.boostQueue.length;
+
+      let cap = "点下方按钮把画面调大、调亮，再闭眼在脑海里过一遍。";
+      if (state.challenge.boostScale && state.challenge.boostContrast) {
+        cap = "已开启巨大化 + 强反差聚光：把这幅高对比大画面印进脑海！";
+      } else if (state.challenge.boostScale) {
+        cap = "已开启巨大化：想象它们像大楼一样撞在一起！";
+      } else if (state.challenge.boostContrast) {
+        cap = "已开启强反差聚光：深色背景让碰撞焦点更刺眼！";
+      }
+
+      bodyHtml =
+        '<div class="card">' +
+          '<span class="pill gold">第 8 步 · 错题强化（' + (state.challenge.boostIdx + 1) + ' / ' + state.challenge.boostQueue.length + '）</span>' +
+          '<h2 class="title">重新看清这组画面并强化印象</h2>' +
+          '<p class="subtitle">这一步专门用来把模糊画面调清楚，全部强化完后会自动藏起答案进行独立复测。</p>' +
+          renderStageCard({
+            aIcon: mainIcon,
+            aName: mainName,
+            aSub: mainCue,
+            bIcon: targetIcon,
+            bName: targetName,
+            bSub: targetCue,
+            staticMode: false,
+            scaleOn: state.challenge.boostScale,
+            contrastOn: state.challenge.boostContrast,
+            badgeText: state.challenge.boostContrast ? "轰!" : "碰!",
+            caption: cap
+          }) +
+          '<div class="switch-row">' +
+            '<button type="button" class="boost-btn' + (state.challenge.boostScale ? ' on' : '') + '" data-action="toggle-boost-scale">' +
+              (state.challenge.boostScale ? '✓ 巨大化（已开）' : '🔍 开启巨大化') +
+            '</button>' +
+            '<button type="button" class="boost-btn' + (state.challenge.boostContrast ? ' on' : '') + '" data-action="toggle-boost-contrast">' +
+              (state.challenge.boostContrast ? '✓ 强反差聚光（已开）' : '⚡ 开启强反差聚光') +
+            '</button>' +
+          '</div>' +
+          '<div class="btn-stack">' +
+            '<button type="button" class="btn btn-primary" data-action="next-boost">' +
+              (isLast ? '记牢了，藏起答案开始复测' : '记牢这组了，强化下一组') +
+            '</button>' +
+          '</div>' +
+        '</div>';
+    }
+
+    // --- 9. HIDDEN-ANSWER RETEST (Strictly NO linkage stage or answer visible!) ---
+    else if (state.step === "retest") {
+      const q = state.challenge.retestQueue[state.challenge.retestIdx];
+      const isRev = q.direction === "reverse";
+      const cueName = isRev ? q.pair.b : q.pair.a;
+      const cueIcon = isRev ? q.pair.bi : q.pair.ai;
+      const qKey = "ret-" + state.questionSeq + "-" + state.challenge.retestIdx;
+      bodyHtml =
+        '<div class="card">' +
+          '<span class="pill gold">第 9 步 · 隐藏答案后复测（' + (state.challenge.retestIdx + 1) + ' / ' + state.challenge.retestQueue.length + '）</span>' +
+          '<h2 class="title">答案已藏好，考考刚才的强化画面</h2>' +
+          '<div class="cue-card">' +
+            '<div class="cue-emoji">' + cueIcon + '</div>' +
+            '<div class="cue-name">' + escapeHtml(cueName) + '</div>' +
+            '<div class="cue-ask">' + (isRev ? '反向独立复测：是谁撞上了它？' : '正向独立复测：它撞上了谁？') + '</div>' +
+          '</div>' +
+          '<div class="opt-grid" data-qkey="' + qKey + '">' +
+            q.options.map(function (o, idx) {
+              return '<button type="button" class="opt-btn" data-qkey="' + qKey + '-' + idx + '" data-action="ans-retest" data-val="' + escapeHtml(o.name) + '">' + o.icon + ' ' + escapeHtml(o.name) + '</button>';
+            }).join("") +
+          '</div>' +
+        '</div>';
+    }
+
+    // --- 10. DONE (Single completion action; honest separation of completion vs mastery) ---
+    else if (state.step === "done") {
+      const vals = Object.values(state.challenge.records);
+      const total = state.challenge.pairs.length;
+      const directCnt = vals.filter(function (r) { return r.firstStatus === "first_direct"; }).length;
+      const hintCnt = vals.filter(function (r) { return r.firstStatus === "hinted_correct"; }).length;
+      const missCnt = vals.filter(function (r) { return r.firstStatus === "first_miss"; }).length;
+      const retestOkCnt = vals.filter(function (r) { return r.retestStatus === "retest_correct"; }).length;
+      const stillNeedReview = state.challenge.recallQueue.filter(function (q) {
+        const r = state.challenge.records[q.pair.id];
+        return r && r.firstStatus === "first_miss" && r.retestStatus !== "retest_correct";
+      });
+
+      let honestSummary = "";
+      if (directCnt === total) {
+        honestSummary = "你完成了本轮全部步骤，首次无提示找回了 " + directCnt + "/" + total + " 组。这次表现很稳，不过单次完成训练不等于永久掌握，隔天换新词也能用出来才算真正掌握。";
+      } else if (directCnt > 0) {
+        honestSummary = "你完成了本轮训练！首次无提示独立找回 " + directCnt + "/" + total + " 组" +
+          (retestOkCnt > 0 ? "，错题强化后在隐藏答案复测中又找回 " + retestOkCnt + " 组" : "") +
+          "。完成训练和已经完全掌握是两件事，未记牢的词已为你留待下次复习。";
+      } else {
+        honestSummary = "你完成了本轮全部步骤，但首次还没有无提示找回配对（提示后找回 " + hintCnt + " 组，强化复测找回 " + retestOkCnt + " 组）。先把流程走通就是起点，未记牢的词留待后续复习。";
+      }
+
+      bodyHtml =
+        '<div class="card">' +
+          '<span class="pill">第 10 步 · 训练收官</span>' +
+          '<h1 class="title">本次训练已完成</h1>' +
+          '<p class="subtitle">' + escapeHtml(honestSummary) + '</p>' +
+
+          '<div style="font-size:13px;font-weight:800;color:var(--green-deep);margin-top:8px;">一、首次表现（真实记录，不覆盖）</div>' +
+          '<div class="stat-grid">' +
+            '<div class="stat-box"><div class="stat-val">' + directCnt + '</div><div class="stat-lbl">无提示独立找回</div></div>' +
+            '<div class="stat-box"><div class="stat-val">' + hintCnt + '</div><div class="stat-lbl">主动提示找回</div></div>' +
+            '<div class="stat-box"><div class="stat-val">' + missCnt + '</div><div class="stat-lbl">首次未找回</div></div>' +
+          '</div>' +
+
+          '<div class="info-box" style="margin-bottom:10px;">' +
+            '<strong>前测温和对照：</strong>平时记法找回 ' + state.pretest.correctCount + '/' + state.pretest.pairs.length + ' 组 ｜ 本轮新方法首次无提示找回 ' + directCnt + '/' + total + ' 组。' +
+          '</div>' +
+
+          (missCnt > 0
+            ? '<div style="font-size:13px;font-weight:800;color:var(--green-deep);margin-top:10px;">二、错题强化与隐藏答案后复测</div>' +
+              '<div class="detail-list">' +
+                state.challenge.boostQueue.map(function (q) {
+                  const r = state.challenge.records[q.pair.id];
+                  const boostTags = [];
+                  if (r.boostScaleUsed) boostTags.push("用过巨大化");
+                  if (r.boostContrastUsed) boostTags.push("用过强反差");
+                  const boostDesc = boostTags.length > 0 ? boostTags.join("+") : "仅看过答案复看（未开感官调强）";
+                  const retTag = r.retestStatus === "retest_correct"
+                    ? '<span class="tag ok">复测独立找回</span>'
+                    : '<span class="tag miss">复测未找回·待复习</span>';
+                  return '<div class="detail-row"><div><strong>' + escapeHtml(q.pair.a) + ' ↔ ' + escapeHtml(q.pair.b) + '</strong><div style="font-size:11px;color:var(--muted);">' + boostDesc + '</div></div>' + retTag + '</div>';
+                }).join("") +
+              '</div>'
+            : '<div class="info-box">二、强化后的进步：首次全部找回，本轮无需错题强化。</div>') +
+
+          '<div style="font-size:13px;font-weight:800;color:var(--green-deep);margin-top:10px;">三、仍需后续复习的内容（' + stillNeedReview.length + ' 组）</div>' +
+          (stillNeedReview.length > 0
+            ? '<div class="detail-list">' +
+                stillNeedReview.map(function (q) {
+                  return '<div class="detail-row"><span>' + q.pair.ai + ' ' + escapeHtml(q.pair.a) + ' ↔ ' + q.pair.bi + ' ' + escapeHtml(q.pair.b) + '</span><span class="tag miss">留待下次复习</span></div>';
+                }).join("") +
+              '</div>'
+            : '<div class="info-box" style="margin-top:6px;">本轮没有残留未找回的词对，可按计划隔天复习巩固。</div>') +
+
+          (state.checkedIn
+            ? '<div class="checkin-banner">✓ 已完成本次训练打卡，今天辛苦了！</div>'
+            : '<div class="btn-stack"><button type="button" class="btn btn-primary" data-action="finish-checkin">✓ 完成本次训练打卡</button></div>') +
+
+          '<div class="foot-note">说明：本页记录仅反映本次单轮练习数据（刷新页面会重置）；完成训练不等于永久掌握。</div>' +
+        '</div>';
+    }
+
+    const topHtml =
+      '<div class="topbar">' +
+        '<div class="brand">元宁学习力 · P03</div>' +
+        '<div class="top-right">' +
+          '<span class="grade-badge">' + escapeHtml(c.label) + '</span>' +
+          '<button type="button" class="icon-btn" data-action="toggle-mute">' + (state.muted ? '🔇 已静音' : '🔊 提示音') + '</button>' +
+        '</div>' +
+      '</div>' +
+      '<div class="progress-wrap">' +
+        '<div class="progress-head"><span>当前进度</span><strong>' + escapeHtml(meta.label) + '</strong></div>' +
+        '<div class="progress-track"><div class="progress-fill" style="width:' + meta.pct + '%"></div></div>' +
+      '</div>';
+
+    document.getElementById("app").innerHTML = topHtml + bodyHtml;
+  }
+
+  // =========================================================
+  // 7. Single Delegated Event Listener
+  // =========================================================
+  document.getElementById("app").addEventListener("click", function (ev) {
+    const btn = ev.target.closest("[data-action]");
+    if (!btn || btn.disabled) return;
+    const act = btn.getAttribute("data-action");
+    const val = btn.getAttribute("data-val");
+
+    if (act === "toggle-mute") { state.muted = !state.muted; render(); }
+    else if (act === "set-grade") { state = createInitialState(val, state.setId); render(); }
+    else if (act === "start-training") startTraining();
+    else if (act === "start-pretest-distract") startPretestDistract();
+    else if (act === "pick-pretest-num") pickPretestDistract(Number(val));
+    else if (act === "start-pretest-recall") startPretestRecall();
+    else if (act === "ans-pretest") answerPretestRecall(val);
+    else if (act === "start-demo") startDemo();
+    else if (act === "demo-mode") setDemoMode(val);
+    else if (act === "start-feature") startFeature();
+    else if (act === "pick-feat") pickFeature(btn.getAttribute("data-side"), val);
+    else if (act === "next-feature") nextFeatureOrGuideRecall();
+    else if (act === "ans-guide") answerGuideRecall(val);
+    else if (act === "start-create") startCreate();
+    else if (act === "show-create-cue") showCreateCue();
+    else if (act === "next-create") nextCreateOrDistract();
+    else if (act === "pick-chal-num") pickChallengeDistract(Number(val));
+    else if (act === "start-recall") startRecall();
+    else if (act === "open-recall-hint") openRecallHint();
+    else if (act === "ans-recall") answerRecall(val);
+    else if (act === "start-boost") startBoost();
+    else if (act === "toggle-boost-scale") toggleBoostScale();
+    else if (act === "toggle-boost-contrast") toggleBoostContrast();
+    else if (act === "next-boost") nextBoostOrRetest();
+    else if (act === "ans-retest") answerRetest(val);
+    else if (act === "go-done") { state.step = "done"; render(); }
+    else if (act === "finish-checkin") { state.checkedIn = true; render(); }
+  });
+
+  document.getElementById("app").addEventListener("input", function (ev) {
+    const inp = ev.target.closest("[data-action='create-note']");
+    if (inp) updateCreateNote(inp.value);
+  });
+
+  render();
+})();
+</script>
+</body>
+</html>

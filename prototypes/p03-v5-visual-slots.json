@@ -1,0 +1,131 @@
+{
+  "schemaVersion": "1.1.0",
+  "levelId": "P03-v5",
+  "levelTitle": "让画面动起来 · 单一路径特征碰撞版",
+  "updatedAt": "2026-12-22T17:00:00+08:00",
+  "note": "本文件仅供教研、Desi、GPT 与 Codex 正式配图协作使用，严禁挂载或展示在学生学习界面中。",
+  "usageRules": {
+    "demoStage": "示范图用于展示「静止并排」与「特征碰撞」强烈反差，需让孩子依次体验两种状态。",
+    "boostStage": "强化图仅用于错题强化阶段展示正确关联画面，突出巨大化、压迫感与颜色反差。",
+    "recallAndRetestStage": "首次回忆测试与隐藏答案后复测严禁展示关联画面或目标答案图，仅呈现单一线索物。"
+  },
+  "assetMountContract": {
+    "expectedFormats": [
+      "webp",
+      "png"
+    ],
+    "recommendedAspectRatio": "16:10",
+    "recommendedResolution": "960x600",
+    "fallbackMode": "clean_visual_stage_card_no_handdrawn_svg"
+  },
+  "slots": [
+    {
+      "slotId": "p03v5_demo_static",
+      "stage": "方法示范 · 状态1（静止并排）",
+      "teachingIntent": "让孩子一眼感受到两个物体干巴巴并排站着、没有接触也没有画面记忆点。",
+      "subjectA": {
+        "name": "海胆",
+        "feature": "满身硬刺",
+        "visualCue": "深紫黑色圆球海胆，硬刺清晰但静止不动"
+      },
+      "subjectB": {
+        "name": "肥皂泡",
+        "feature": "轻薄易破",
+        "visualCue": "半透明彩虹肥皂泡，安静漂浮在右侧"
+      },
+      "actionRelation": "保持明显间距，零接触、零动态变化。",
+      "visualRequirement": "米白底 #F7F6F0，平静低对比构图，突出“各待各的”。",
+      "status": "awaiting_formal_asset"
+    },
+    {
+      "slotId": "p03v5_demo_clash",
+      "stage": "方法示范 · 状态2（特征碰撞）",
+      "teachingIntent": "直观展示特征自己长出动作：硬刺猛戳薄泡并瞬间炸开水花。",
+      "subjectA": {
+        "name": "海胆",
+        "feature": "满身硬刺",
+        "visualCue": "海胆高速冲刺，最尖的硬刺特写放大"
+      },
+      "subjectB": {
+        "name": "肥皂泡",
+        "feature": "轻薄易破",
+        "visualCue": "巨大肥皂泡被刺瞬间凹陷破裂，炸出彩虹水珠"
+      },
+      "actionRelation": "海胆硬刺猛戳进肥皂泡，水花与星芒向四周飞溅。",
+      "visualRequirement": "夸张景深与微仰视角，接触点高反差亮光，主体轮廓清晰。",
+      "status": "awaiting_formal_asset"
+    },
+    {
+      "slotId": "p03v5_feature_1_clash",
+      "stage": "特征观察 · 第1组（强力磁铁 × 曲别针）",
+      "teachingIntent": "配合孩子观察到的特征（无论是强吸力+铁丝身，还是马蹄形勾挂），提供有冲击力的动态碰撞示范参考。",
+      "subjectA": {
+        "name": "强力磁铁",
+        "feature": "强吸力 / 马蹄形",
+        "visualCue": "红蓝马蹄磁铁，两极散发清晰能量波纹"
+      },
+      "subjectB": {
+        "name": "曲别针",
+        "feature": "铁丝身 / 轻便细长",
+        "visualCue": "几十枚银亮曲别针腾空飞起"
+      },
+      "actionRelation": "磁铁猛吸，曲别针首尾相连粘成两撇超长银胡子。",
+      "visualRequirement": "动作轨迹清晰，重点突出飞起贴紧磁极的瞬间。",
+      "status": "awaiting_formal_asset"
+    },
+    {
+      "slotId": "p03v5_feature_2_clash",
+      "stage": "特征观察 · 第2组（红辣椒 × 冰激凌）",
+      "teachingIntent": "展示冷热特征碰撞或外形穿插产生的夸张变化画面。",
+      "subjectA": {
+        "name": "红辣椒",
+        "feature": "火辣烫 / 弯月尖形",
+        "visualCue": "鲜红发亮尖辣椒，周围冒着橘红热浪"
+      },
+      "subjectB": {
+        "name": "冰激凌",
+        "feature": "遇热化 / 奶油甜筒",
+        "visualCue": "三球大甜筒遇热剧烈融化"
+      },
+      "actionRelation": "滚烫红辣椒扎进冰激凌球，嘶嘶冒白气，融成红白奶油瀑布。",
+      "visualRequirement": "冷（冰蓝/奶白）与热（火红/暖金）强色温反差，融化流淌感夸张好认。",
+      "status": "awaiting_formal_asset"
+    },
+    {
+      "slotId": "p03v5_create_blank",
+      "stage": "自主联想 · 留白脑内投影舞台",
+      "teachingIntent": "刻意不给成品联动图，仅保留干净双物锚点与留白框，让孩子自己想象。",
+      "subjectA": {
+        "name": "挑战物A",
+        "feature": "孩子自主提取",
+        "visualCue": "简洁锚点"
+      },
+      "subjectB": {
+        "name": "挑战物B",
+        "feature": "孩子自主提取",
+        "visualCue": "简洁锚点"
+      },
+      "actionRelation": "留白，不剧透成品故事。",
+      "visualRequirement": "保持极简留白与柔和虚线框，不需生成成品故事图。",
+      "status": "intentional_blank_stage"
+    },
+    {
+      "slotId": "p03v5_boost_stage",
+      "stage": "错题强化 · 感官调强舞台（复测前必须撤除）",
+      "teachingIntent": "在错题强化环节展示正确关联画面，通过巨大化（含小人尺寸参照）与强颜色反差加深脑内印象；进入复测后必须完全撤除。",
+      "subjectA": {
+        "name": "漏项主物",
+        "feature": "可放大至压迫视角",
+        "visualCue": "底部配极小黑色人形剪影作巨大感参照"
+      },
+      "subjectB": {
+        "name": "漏项客物",
+        "feature": "高反差聚光焦点",
+        "visualCue": "深色舞台下的暖金/珊瑚红高反差聚焦"
+      },
+      "actionRelation": "强化阶段展示清晰联动画面；复测阶段严禁出现本图。",
+      "visualRequirement": "优先为高频漏错词对提供仰视微距巨大化版本，视觉冲击强、主体一眼可辨。",
+      "status": "awaiting_formal_asset"
+    }
+  ]
+}
