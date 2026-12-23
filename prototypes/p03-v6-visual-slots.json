@@ -1,0 +1,119 @@
+{
+  "manifestVersion": "p03-v6-2026-12-23",
+  "lesson": "P03 让画面动起来（第三轮独立样板）",
+  "note": "本文件仅供正式插图设计与制作团队对接使用，绝不挂载或展示于学生端界面。正式插图由 GPT 协助设计、Codex 配合制作，EDU 不自行制作正式插图。",
+  "artworkDivision": {
+    "edu": "负责教学意图、物体特征与动作关系、示范/强化/留白/回忆图使用规范及图槽预留",
+    "formalProduction": "GPT 协助设计 + Codex 配合制作（另行授权）"
+  },
+  "slots": [
+    {
+      "slotId": "p03v6_demo_static",
+      "stage": "第2步·方法示范（静止并排态）",
+      "teachingIntent": "对照展示两个物体毫无关联地静止并排，帮助孩子直观看懂为何静态并排容易遗忘。",
+      "subjectA": {
+        "name": "海胆",
+        "feature": "满身硬刺",
+        "visualCue": "静止置于左侧，无动作趋势"
+      },
+      "subjectB": {
+        "name": "肥皂泡",
+        "feature": "轻薄易破",
+        "visualCue": "静止悬浮于右侧，与海胆保持距离"
+      },
+      "actionRelation": "无接触、无互动、静态并排。",
+      "visualRequirement": "构图干净、米白底色，与碰撞态形成鲜明动静反差。",
+      "status": "awaiting_formal_asset"
+    },
+    {
+      "slotId": "p03v6_demo_clash",
+      "stage": "第2步·方法示范（特征碰撞态）",
+      "teachingIntent": "聚焦单一鲜明特征（硬刺×易破），用夸张碰撞与结果变化建立「抓特征→造动作」的直觉。",
+      "subjectA": {
+        "name": "海胆",
+        "feature": "满身硬刺",
+        "visualCue": "带速度线猛冲向右，硬刺突出"
+      },
+      "subjectB": {
+        "name": "肥皂泡",
+        "feature": "轻薄易破",
+        "visualCue": "被扎破瞬间炸开彩虹水花与波纹"
+      },
+      "actionRelation": "海胆硬刺猛戳肥皂泡，瞬间炸裂出夸张水花。",
+      "visualRequirement": "动作张力强、主体一眼可辨，避免文字解释。",
+      "status": "awaiting_formal_asset"
+    },
+    {
+      "slotId": "p03v6_feature_1_clash",
+      "stage": "第3步·特征观察 第1组（示范聚焦组）",
+      "teachingIntent": "仅在孩子选中核心动作特征（强吸力×铁丝身）时展示清晰示范碰撞图；若孩子选其他合理特征，不展示成品故事图以免挤占自主想象。",
+      "subjectA": {
+        "name": "强力磁铁",
+        "feature": "强吸力",
+        "visualCue": "U形红蓝磁铁带磁力弧线"
+      },
+      "subjectB": {
+        "name": "曲别针",
+        "feature": "铁丝身",
+        "visualCue": "金属曲别针被吸成两撇长银胡子"
+      },
+      "actionRelation": "强力磁铁猛吸铁丝曲别针，瞬间粘成夸张银胡子。",
+      "visualRequirement": "金属质感与红蓝反差鲜明，主体清晰。",
+      "status": "awaiting_formal_asset"
+    },
+    {
+      "slotId": "p03v6_feature_2_open_blank",
+      "stage": "第3步·特征观察 第2组（开放留白过渡组）",
+      "teachingIntent": "刻意不提供成品联动图，仅呈现红辣椒与冰激凌的干净独立物件图与留白区，让孩子选完特征后自主聚焦构思单一画面。",
+      "subjectA": {
+        "name": "红辣椒",
+        "feature": "孩子自选（火辣烫/弯月尖/红亮皮）",
+        "visualCue": "干净独立物件锚点"
+      },
+      "subjectB": {
+        "name": "冰激凌",
+        "feature": "孩子自选（遇热化/冰奶油/脆甜筒）",
+        "visualCue": "干净独立物件锚点"
+      },
+      "actionRelation": "刻意留白，不剧透现成故事。",
+      "visualRequirement": "仅需清晰独立的物件插画，严禁画成成品融合故事图。",
+      "status": "intentional_blank_stage"
+    },
+    {
+      "slotId": "p03v6_create_blank",
+      "stage": "第5步·自主联想（全留白脑内投影舞台）",
+      "teachingIntent": "彻底撤除特征选项与成品图，仅留干净双物锚点与留白框，让孩子独立抓特征造画面。",
+      "subjectA": {
+        "name": "挑战物A",
+        "feature": "孩子自主提取",
+        "visualCue": "简洁独立锚点"
+      },
+      "subjectB": {
+        "name": "挑战物B",
+        "feature": "孩子自主提取",
+        "visualCue": "简洁独立锚点"
+      },
+      "actionRelation": "全留白，不剧透任何动作。",
+      "visualRequirement": "保持极简留白与柔和虚线框。",
+      "status": "intentional_blank_stage"
+    },
+    {
+      "slotId": "p03v6_boost_stage",
+      "stage": "第8步·画面调整舞台（复测前必须彻底撤除）",
+      "teachingIntent": "在遗忘后轻量引导孩子观察并调整记忆画面，支持巨大化（含小人尺寸参照）与强颜色反差视觉强化；进入第9步藏答案复测后必须彻底撤除。",
+      "subjectA": {
+        "name": "待调主物",
+        "feature": "可放大至压迫视角",
+        "visualCue": "底部配极小黑色人形剪影作巨大感参照"
+      },
+      "subjectB": {
+        "name": "待调客物",
+        "feature": "高反差聚光焦点",
+        "visualCue": "深色舞台下的暖金/珊瑚红高反差聚焦"
+      },
+      "actionRelation": "画面调整阶段展示清晰联动画面；复测阶段严禁出现本图。",
+      "visualRequirement": "优先提供仰视微距巨大化版本，视觉冲击强、主体一眼可辨。",
+      "status": "awaiting_formal_asset"
+    }
+  ]
+}
