@@ -1704,7 +1704,7 @@
         warmNote = "首次无提示全部找回！你的动作画面很稳，下次换一批新词试试也能用出来。";
       } else if (retestOkCnt > 0) {
         heroIcon = "✨";
-        warmNote = "调过画面后又多找回 " + retestOkCnt + " 组！记住这招：画面一模糊，就放大、加夸张动作。";
+        warmNote = "复测又找回 " + retestOkCnt + " 组！记住这招：画面一模糊，就放大、加夸张动作。";
       } else if (directCnt > 0) {
         heroIcon = "👏";
         warmNote = "你用动作画面找回了 " + directCnt + " 组！这些随机词忘掉没关系，下次把动作想得更夸张就能更稳。";
@@ -1727,9 +1727,9 @@
       if (missCnt > 0) {
         metricCards.push(
           '<div class="metric-card">' +
-            '<div class="metric-val">+' + retestOkCnt + ' / ' + missCnt + '</div>' +
-            '<div class="metric-sub">' + (retestOkCnt > 0 ? '调画面见效' : '继续练手感') + '</div>' +
-            '<div class="metric-lbl">调画面后复测找回</div>' +
+            '<div class="metric-val">' + retestOkCnt + ' / ' + missCnt + '</div>' +
+            '<div class="metric-sub">藏起答案后再测</div>' +
+            '<div class="metric-lbl">复测找回</div>' +
           '</div>'
         );
       } else if (hintCnt > 0) {
@@ -1754,7 +1754,7 @@
           '</div>' +
           '<div class="compare-pill">热身对照：平时记法 <strong>' + state.pretest.correctCount + '/' + state.pretest.pairs.length + '</strong> ｜ 新方法首次 <strong>' + directCnt + '/' + total + '</strong></div>' +
           (state.checkedIn
-            ? '<div class="checkin-banner">✓ 本次训练已完成</div><div class="home-hint">正式产品中此处将自然返回课程主页</div>'
+            ? '<div class="checkin-banner">✓ 本次训练已完成</div>'
             : '<div class="btn-stack"><button type="button" class="btn btn-primary" data-action="finish-checkin">完成本次训练</button></div>') +
         '</div>';
     }
