@@ -159,7 +159,7 @@
       },
       "specVersion": "1",
       "deliveryFilename": "F025-GD-ELEPHANT-B1_v1.png",
-      "status": "spec_ready"
+      "status": "design_approved"
     },
     {
       "assetId": "F017-G34-bed-REAL",
@@ -227,7 +227,7 @@
       },
       "specVersion": "1",
       "deliveryFilename": "F017-G34-bed-REAL_v1.png",
-      "status": "spec_ready"
+      "status": "design_approved"
     },
     {
       "assetId": "F017-G34-bed-CUE",
@@ -305,7 +305,7 @@
       },
       "specVersion": "1",
       "deliveryFilename": "F017-G34-bed-CUE_v1.png",
-      "status": "spec_ready"
+      "status": "design_approved"
     }
   ]
 }
