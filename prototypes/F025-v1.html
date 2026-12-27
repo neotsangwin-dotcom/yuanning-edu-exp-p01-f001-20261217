@@ -1,0 +1,2218 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>F025 地理地图轮廓与空间联想 · 元宁学习力</title>
+<style>
+  :root {
+    --bg: #F7F6F0;
+    --card: #FFFFFF;
+    --primary: #2F6B4F;
+    --primary-dark: #204A38;
+    --primary-soft: #E8F1EA;
+    --gold: #E6A23C;
+    --gold-soft: #FFF7E8;
+    --text: #252525;
+    --muted: #5F6662;
+    --border: #DCE3DD;
+    --danger: #C84B31;
+    --danger-soft: #FDEEEA;
+    --fact-bg: #EEF5F0;
+    --fact-border: #2F6B4F;
+    --cue-bg: #FFF9EC;
+    --cue-border: #D99B38;
+    --radius: 14px;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    margin: 0; padding: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+    line-height: 1.55;
+    overflow-x: hidden;
+  }
+  .app {
+    max-width: 480px;
+    margin: 0 auto;
+    min-height: 100vh;
+    padding: 12px 14px 40px;
+  }
+  .topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+  .brand {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--primary-dark);
+    letter-spacing: 0.2px;
+  }
+  .mute-btn {
+    border: 1px solid var(--border);
+    background: var(--card);
+    color: var(--text);
+    border-radius: 999px;
+    padding: 6px 12px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    min-height: 34px;
+  }
+  .mute-btn[aria-pressed="true"] {
+    background: #EFEFEA;
+    color: var(--muted);
+  }
+  .grade-tabs {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 6px;
+    margin-bottom: 10px;
+  }
+  .grade-tab {
+    border: 1.5px solid var(--border);
+    background: var(--card);
+    color: var(--muted);
+    border-radius: 10px;
+    padding: 9px 4px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    text-align: center;
+    min-height: 40px;
+  }
+  .grade-tab.active {
+    border-color: var(--primary);
+    background: var(--primary-soft);
+    color: var(--primary-dark);
+  }
+  .progress-wrap {
+    margin-bottom: 12px;
+  }
+  .progress-meta {
+    display: flex;
+    justify-content: space-between;
+    font-size: 12px;
+    color: var(--muted);
+    margin-bottom: 5px;
+  }
+  .progress-bar {
+    height: 7px;
+    background: #E2E7E3;
+    border-radius: 999px;
+    overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%;
+    background: var(--primary);
+    transition: width 0.25s ease;
+  }
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 16px;
+    margin-bottom: 12px;
+    box-shadow: 0 2px 8px rgba(32, 74, 56, 0.04);
+  }
+  .stage-tag {
+    display: inline-block;
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--primary-dark);
+    background: var(--primary-soft);
+    padding: 3px 9px;
+    border-radius: 999px;
+    margin-bottom: 8px;
+  }
+  .stage-tag.gold {
+    color: #8A5A10;
+    background: var(--gold-soft);
+  }
+  h1, h2, h3 {
+    margin: 0 0 8px;
+    line-height: 1.35;
+  }
+  h1 { font-size: 19px; color: var(--primary-dark); }
+  h2 { font-size: 17px; color: var(--text); }
+  h3 { font-size: 15px; color: var(--text); }
+  p { margin: 0 0 8px; font-size: 14px; }
+  .muted { color: var(--muted); font-size: 13px; }
+  .map-stage {
+    position: relative;
+    background: #FAFBF9;
+    border: 1.5px solid var(--border);
+    border-radius: 12px;
+    padding: 10px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    margin: 10px 0;
+  }
+  .map-badge {
+    align-self: flex-start;
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--primary-dark);
+    background: var(--primary-soft);
+    padding: 2px 8px;
+    border-radius: 6px;
+    margin-bottom: 4px;
+  }
+  .map-badge.pure {
+    background: #ECEFE9;
+    color: #3E4A43;
+  }
+  .map-svg {
+    width: 196px;
+    height: 196px;
+    max-width: 100%;
+    display: block;
+    user-select: none;
+  }
+  .contour-path {
+    fill: #E7F0EA;
+    stroke: #2F6B4F;
+    stroke-width: 2.6;
+    stroke-linejoin: round;
+    stroke-linecap: round;
+  }
+  .contour-path.pure {
+    fill: #EEF2EE;
+    stroke: #2A4336;
+    stroke-width: 2.6;
+  }
+  .hotspot-ring {
+    fill: rgba(230, 162, 60, 0.22);
+    stroke: #D98A1C;
+    stroke-width: 2.6;
+    stroke-dasharray: 5 4;
+    cursor: pointer;
+  }
+  .hotspot-ring.hit {
+    fill: rgba(47, 107, 79, 0.25);
+    stroke: #2F6B4F;
+    stroke-dasharray: none;
+  }
+  .fact-box {
+    background: var(--fact-bg);
+    border-left: 4px solid var(--fact-border);
+    border-radius: 8px;
+    padding: 10px 12px;
+    margin: 10px 0;
+    font-size: 13.5px;
+  }
+  .cue-box {
+    background: var(--cue-bg);
+    border-left: 4px solid var(--cue-border);
+    border-radius: 8px;
+    padding: 10px 12px;
+    margin: 10px 0;
+    font-size: 13.5px;
+  }
+  .box-label {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.2px;
+    margin-bottom: 4px;
+    display: block;
+  }
+  .fact-box .box-label { color: var(--primary-dark); }
+  .cue-box .box-label { color: #9A610C; }
+  .visual-brief {
+    margin-top: 8px;
+    padding: 9px 10px;
+    border: 1.5px dashed #D99B38;
+    border-radius: 10px;
+    background: #FFFCF5;
+    font-size: 12.5px;
+    color: #5D4316;
+  }
+  .btn {
+    width: 100%;
+    border: none;
+    border-radius: 12px;
+    padding: 13px 16px;
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+    min-height: 46px;
+    transition: opacity 0.15s ease, transform 0.1s ease;
+  }
+  .btn:active { transform: scale(0.99); }
+  .btn-primary {
+    background: var(--primary);
+    color: #FFFFFF;
+  }
+  .btn-primary:disabled {
+    background: #B8C7BF;
+    cursor: not-allowed;
+  }
+  .btn-secondary {
+    background: var(--primary-soft);
+    color: var(--primary-dark);
+    border: 1px solid #C5DACB;
+  }
+  .options-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin: 10px 0 12px;
+  }
+  .opt-btn {
+    width: 100%;
+    text-align: left;
+    border: 1.5px solid var(--border);
+    background: var(--card);
+    color: var(--text);
+    border-radius: 11px;
+    padding: 12px 13px;
+    font-size: 14px;
+    line-height: 1.45;
+    cursor: pointer;
+    min-height: 46px;
+  }
+  .opt-btn.selected {
+    border-color: var(--primary);
+    background: var(--primary-soft);
+    font-weight: 700;
+  }
+  .opt-btn.correct {
+    border-color: var(--primary);
+    background: #E2F3E8;
+    color: var(--primary-dark);
+    font-weight: 700;
+  }
+  .opt-btn.wrong {
+    border-color: var(--danger);
+    background: var(--danger-soft);
+    color: #8F2C18;
+  }
+  .contour-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px;
+    margin: 10px 0 12px;
+  }
+  .contour-opt {
+    border: 1.5px solid var(--border);
+    background: #FAFBF9;
+    border-radius: 12px;
+    padding: 8px 6px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    cursor: pointer;
+    min-height: 136px;
+  }
+  .contour-opt svg {
+    width: 114px;
+    height: 114px;
+    max-width: 100%;
+  }
+  .contour-opt .opt-idx {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--muted);
+    margin-top: 2px;
+  }
+  .contour-opt.selected {
+    border-color: var(--primary);
+    background: var(--primary-soft);
+  }
+  .contour-opt.correct {
+    border-color: var(--primary);
+    background: #E2F3E8;
+  }
+  .contour-opt.wrong {
+    border-color: var(--danger);
+    background: var(--danger-soft);
+  }
+  .feedback {
+    border-radius: 10px;
+    padding: 10px 12px;
+    margin: 10px 0;
+    font-size: 13.5px;
+  }
+  .feedback.ok {
+    background: #E6F4EA;
+    color: var(--primary-dark);
+    border: 1px solid #B7DBBF;
+  }
+  .feedback.warn {
+    background: var(--danger-soft);
+    color: #8F2C18;
+    border: 1px solid #F0C2B5;
+  }
+  .compass-note {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 12px;
+    color: var(--muted);
+    background: #F2F5F2;
+    padding: 6px 10px;
+    border-radius: 8px;
+    margin-bottom: 10px;
+  }
+  .space-board {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 8px;
+    margin: 10px 0;
+  }
+  .space-board.cross {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .space-slot {
+    border: 1.5px dashed #9EB5A7;
+    background: #F9FBF9;
+    border-radius: 12px;
+    padding: 8px;
+    min-height: 108px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    cursor: pointer;
+  }
+  .space-slot.full-row {
+    grid-column: 1 / -1;
+    max-width: 64%;
+    margin: 0 auto;
+    width: 100%;
+  }
+  .space-slot.active-slot {
+    border-color: var(--gold);
+    border-style: solid;
+    background: var(--gold-soft);
+  }
+  .space-slot.filled {
+    border-style: solid;
+    border-color: var(--primary);
+    background: #FFFFFF;
+  }
+  .slot-dir {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--primary-dark);
+    margin-bottom: 4px;
+  }
+  .slot-placeholder {
+    font-size: 12px;
+    color: var(--muted);
+  }
+  .tray {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 8px;
+    margin: 10px 0 12px;
+  }
+  .tray-card {
+    border: 1.5px solid var(--border);
+    background: var(--card);
+    border-radius: 10px;
+    padding: 6px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    cursor: pointer;
+  }
+  .tray-card.selected {
+    border-color: var(--primary);
+    background: var(--primary-soft);
+  }
+  .tray-card.used {
+    opacity: 0.4;
+  }
+  .tray-card svg {
+    width: 72px;
+    height: 72px;
+  }
+  .tray-card span {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--text);
+  }
+  .summary-badge {
+    display: inline-block;
+    padding: 5px 12px;
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 700;
+    margin-bottom: 10px;
+  }
+  .summary-badge.pass { background: #E2F3E8; color: var(--primary-dark); }
+  .summary-badge.partial { background: var(--gold-soft); color: #8A5A10; }
+  .summary-badge.retry { background: var(--danger-soft); color: #8F2C18; }
+  .stat-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 8px;
+    margin: 10px 0 12px;
+  }
+  .stat-item {
+    background: #F7F9F7;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 10px;
+  }
+  .stat-label { font-size: 12px; color: var(--muted); }
+  .stat-val { font-size: 17px; font-weight: 800; color: var(--primary-dark); margin-top: 2px; }
+  .weak-list {
+    margin: 8px 0 12px;
+    padding-left: 18px;
+    font-size: 13.5px;
+  }
+  .done-banner {
+    background: var(--primary-soft);
+    border: 1.5px solid var(--primary);
+    border-radius: 12px;
+    padding: 14px;
+    text-align: center;
+    color: var(--primary-dark);
+    font-weight: 700;
+    margin-top: 10px;
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="topbar">
+    <div class="brand">元宁学习力 · F025 地图轮廓与空间联想</div>
+    <button id="muteBtn" class="mute-btn" type="button" aria-pressed="false" data-testid="btn-mute">音效：开</button>
+  </div>
+
+  <div class="grade-tabs" role="tablist" aria-label="学段切换">
+    <button class="grade-tab active" data-grade="g34" data-testid="tab-g34" type="button">三四年级</button>
+    <button class="grade-tab" data-grade="g56" data-testid="tab-g56" type="button">五六年级</button>
+    <button class="grade-tab" data-grade="jr" data-testid="tab-jr" type="button">初中</button>
+  </div>
+
+  <div class="progress-wrap">
+    <div class="progress-meta">
+      <span id="stageLabel">准备开始</span>
+      <span id="stepCount">0%</span>
+    </div>
+    <div class="progress-bar"><div id="progressFill" class="progress-fill" style="width:0%"></div></div>
+  </div>
+
+  <main id="main"></main>
+</div>
+
+<script>
+const CONTOURS = {"hlj":"M73.7,148.2L77.0,153.9L87.4,154.4L88.1,163.0L93.8,163.4L96.2,171.5L99.6,170.5L99.1,167.0L102.5,164.4L107.9,180.2L111.7,179.3L112.0,175.6L119.3,172.3L120.7,175.4L123.7,171.9L124.4,178.3L129.2,181.8L133.8,181.3L130.3,158.9L136.0,157.0L140.2,151.0L151.5,156.2L153.6,154.5L153.7,149.6L161.9,136.2L164.7,118.9L171.2,112.6L168.8,108.3L170.1,103.9L174.6,100.9L153.2,105.9L147.4,112.6L131.0,112.9L127.1,106.4L129.0,103.1L125.7,98.1L127.3,93.8L122.6,94.0L114.8,85.0L96.5,82.2L93.8,79.0L94.3,71.9L87.0,58.5L83.1,41.1L72.9,25.8L65.0,25.5L50.5,18.1L31.0,20.8L28.8,21.7L32.2,26.2L25.4,33.6L32.5,38.7L36.0,35.0L42.6,39.2L40.9,42.2L44.9,54.4L60.0,55.1L67.7,48.8L77.7,58.8L69.1,74.0L68.7,88.7L64.3,90.0L61.3,105.6L58.4,99.3L38.7,118.5L45.2,128.7L48.9,126.8L48.1,124.2L51.4,125.9L51.4,129.2L45.4,130.4L45.0,133.3L45.9,134.8L46.4,135.5L46.8,136.3L55.2,135.7L55.7,144.1L59.9,149.4L73.7,148.2Z","gd":"M92.7,117.4L96.6,123.4L103.1,118.7L106.0,103.0L110.2,110.0L121.2,106.2L123.6,110.1L126.2,108.5L123.7,104.8L128.0,101.8L131.8,107.7L138.6,101.0L146.8,105.0L148.0,100.1L152.1,103.1L167.0,98.4L168.4,93.6L173.8,91.9L175.6,84.5L182.0,83.5L177.0,76.5L173.5,57.2L167.6,58.9L164.6,52.5L161.5,54.4L153.8,51.1L150.8,55.5L152.7,59.9L143.3,54.5L121.9,61.7L116.2,56.9L128.5,46.7L124.3,39.7L113.4,43.7L112.5,39.1L103.5,42.3L94.1,37.9L87.6,41.7L91.5,44.8L88.0,52.0L83.4,46.4L73.1,45.2L72.7,52.8L67.4,58.3L70.4,64.5L66.4,67.8L67.7,73.5L56.0,85.7L55.1,99.4L42.0,106.7L40.3,116.3L33.1,115.8L33.9,123.0L25.2,123.3L23.3,128.7L20.4,128.2L23.4,133.9L18.0,146.7L23.6,162.4L33.1,161.5L37.5,156.7L34.1,148.3L29.5,146.6L30.1,142.7L42.8,135.2L66.2,130.8L72.0,125.3L74.7,127.6L86.4,122.2L89.6,124.1L92.7,117.4Z","yn":"M132.2,63.0L138.0,54.1L142.5,57.8L145.8,53.6L155.3,57.2L161.9,54.3L160.7,41.4L150.0,46.0L144.8,41.9L147.6,40.5L144.0,34.5L146.2,29.6L136.6,29.3L136.9,36.7L129.3,40.3L129.9,46.9L119.9,54.8L120.7,76.4L99.5,82.5L78.3,44.4L71.3,48.2L66.2,39.8L69.0,36.3L60.6,25.7L54.9,31.8L54.9,39.8L47.0,18.4L47.0,25.9L40.7,23.1L42.2,38.2L36.5,40.7L33.0,35.5L34.9,52.6L37.3,49.6L42.0,51.7L42.1,86.3L34.9,92.7L32.2,91.1L24.0,102.1L25.4,106.8L20.8,109.0L20.5,115.0L24.6,120.7L20.4,125.5L45.2,120.9L41.4,128.0L45.3,131.7L45.5,140.7L57.8,145.8L50.4,161.2L65.3,163.5L68.9,175.1L76.5,175.7L86.5,169.2L88.3,180.1L98.2,181.9L99.4,172.4L94.3,159.9L96.6,154.9L107.5,156.1L111.7,148.8L122.2,155.5L126.9,148.2L138.6,154.4L141.4,148.2L146.2,150.6L152.8,147.8L155.6,140.9L163.6,136.4L167.6,140.6L178.6,132.7L176.0,121.5L162.4,122.8L159.7,115.6L149.9,115.5L148.0,110.9L154.5,98.9L145.0,90.6L151.5,74.6L147.0,69.0L136.0,72.7L132.2,63.0Z","sn":"M134.8,125.7L131.5,115.9L137.9,100.3L133.9,71.6L139.2,65.9L138.2,63.5L141.0,60.0L136.1,47.2L142.9,40.2L144.1,30.8L148.6,23.9L145.6,21.9L146.8,18.0L142.6,19.6L139.2,24.6L130.1,20.8L131.1,24.4L125.3,25.0L126.2,28.0L111.6,42.0L109.6,46.7L111.8,50.5L109.6,52.7L107.2,50.0L106.9,57.6L96.0,58.9L88.4,53.4L82.1,59.1L82.1,73.6L104.7,84.6L105.4,92.2L102.2,95.3L104.1,106.5L88.9,107.2L91.4,113.5L87.6,115.1L80.6,116.0L76.7,112.0L69.1,111.7L69.6,118.2L65.2,122.2L72.0,126.6L71.1,129.2L68.3,128.9L69.8,131.1L66.9,136.1L69.7,143.1L59.3,142.4L55.0,147.1L59.4,150.9L58.5,155.2L51.4,157.0L53.1,161.3L60.3,158.0L67.0,163.0L72.3,160.5L78.0,161.1L80.7,167.2L84.2,164.8L84.6,167.2L88.3,167.6L93.4,172.8L101.7,170.2L115.4,181.8L120.5,181.6L121.2,173.6L119.0,169.6L121.1,163.5L128.0,164.5L131.0,162.7L129.5,158.7L123.6,156.9L123.9,155.4L124.1,153.7L118.1,151.9L119.3,150.1L133.2,151.7L136.7,149.7L139.4,153.0L144.9,148.2L144.5,143.0L137.5,136.6L138.4,130.9L135.0,129.2L134.8,125.7Z","sd":"M51.0,138.3L59.5,135.4L66.7,149.1L70.6,145.3L73.4,148.3L79.9,146.9L79.8,143.5L83.3,142.8L87.9,146.3L87.6,150.5L92.0,149.6L93.8,142.9L100.3,141.7L102.0,133.8L112.7,132.7L118.6,119.3L124.0,118.1L124.0,115.0L125.8,116.1L127.2,111.7L131.9,109.5L128.0,106.1L129.4,103.5L133.0,103.6L131.8,107.6L140.4,105.5L140.0,98.7L142.8,96.7L143.7,99.3L145.7,96.4L143.2,92.8L147.0,94.0L158.1,87.3L156.4,88.8L159.9,90.1L166.8,84.0L170.8,87.0L177.9,85.8L177.2,79.6L181.8,72.3L170.9,71.9L168.6,68.3L158.1,71.6L154.4,66.8L150.8,67.9L149.4,64.4L141.3,61.4L130.1,65.3L130.7,68.6L122.4,73.3L123.4,76.2L120.2,79.5L111.7,80.0L109.1,75.7L106.0,76.4L103.6,69.4L110.3,65.9L110.9,60.5L107.7,61.6L102.3,53.3L95.5,55.8L81.9,49.4L72.4,61.0L59.0,61.1L51.5,70.8L48.7,68.3L48.4,72.6L42.0,74.3L37.6,85.3L27.4,95.9L31.7,102.4L29.3,114.4L44.5,106.4L39.9,112.4L31.8,116.2L29.1,121.9L22.7,124.8L18.2,134.3L26.3,135.6L32.5,145.3L35.7,146.0L47.7,146.1L51.0,138.3Z","hb":"M74.6,50.2L72.9,48.1L67.3,52.0L64.4,48.1L57.4,50.5L44.8,47.6L40.6,50.7L55.8,60.2L56.8,63.5L53.1,65.6L44.4,64.5L41.8,71.7L43.7,85.8L55.4,94.1L56.7,99.9L54.2,108.7L50.2,106.2L38.8,116.4L38.3,113.2L34.5,115.6L32.3,112.3L27.4,116.3L24.3,113.9L19.0,116.7L22.5,122.1L21.2,131.8L18.0,132.9L20.9,135.6L24.2,132.0L34.3,148.9L37.2,150.1L40.5,140.0L48.1,134.3L54.9,133.6L60.4,137.5L64.4,135.5L63.0,127.1L69.7,125.3L93.9,132.4L100.7,140.9L104.0,137.5L109.2,138.5L113.7,133.3L114.4,136.3L116.5,134.3L114.8,141.4L117.7,142.5L127.9,132.2L131.7,142.1L128.7,146.9L134.7,152.4L143.4,144.1L161.3,140.5L160.4,136.2L165.6,137.2L168.8,132.4L177.7,135.3L182.0,132.9L174.1,111.5L180.7,104.8L176.6,100.3L169.8,99.8L161.5,88.8L154.4,92.4L148.8,89.9L149.3,84.9L140.7,82.7L136.5,85.2L131.8,79.4L131.3,69.0L124.7,72.4L120.3,68.4L101.6,71.2L85.4,64.3L74.6,50.2Z","hn":"M86.3,130.5L93.8,133.7L92.7,145.3L99.1,145.2L86.1,166.2L85.5,173.7L96.6,167.4L100.1,182.0L104.8,177.5L113.2,178.9L116.8,175.8L117.5,165.7L130.1,167.2L135.7,174.2L139.4,172.8L140.0,165.1L135.2,161.2L143.1,156.4L154.6,162.0L164.1,158.0L165.9,140.8L171.9,136.7L164.2,136.4L168.5,124.1L161.9,121.4L163.7,113.0L159.6,108.5L162.3,100.0L155.5,101.1L154.5,95.1L159.1,83.5L166.3,80.6L165.4,76.7L172.5,70.9L167.9,64.9L169.6,56.6L164.2,50.3L157.3,49.2L155.2,43.6L159.1,38.3L155.8,36.0L158.8,34.0L153.4,31.2L154.3,26.3L141.5,38.8L136.8,33.5L139.8,28.6L137.3,31.2L136.2,28.2L120.1,36.8L111.5,26.6L81.1,18.0L72.8,20.1L76.5,28.6L73.4,30.9L54.8,28.6L44.4,35.8L37.8,62.9L41.5,64.2L41.0,82.8L45.2,94.5L36.7,98.0L27.5,108.9L29.6,111.4L45.5,107.4L47.7,113.0L44.6,115.5L48.8,118.5L40.5,120.4L43.8,125.2L40.2,131.5L45.4,131.9L45.0,139.7L52.2,141.2L51.2,144.8L54.6,144.9L58.6,135.4L67.6,142.2L75.8,131.3L84.0,133.7L86.3,130.5Z","jx":"M136.9,80.9L139.1,79.5L144.6,84.8L147.6,80.5L160.6,76.2L159.6,72.4L163.9,69.5L163.9,65.2L161.0,55.2L152.3,46.6L153.2,41.2L156.8,39.4L155.1,34.9L139.4,32.3L136.2,24.6L132.0,25.2L130.9,22.4L127.2,25.2L128.2,28.7L120.5,33.0L116.3,29.2L122.7,21.7L116.6,18.0L113.3,23.1L106.0,26.6L97.7,28.4L86.5,24.9L82.5,30.6L75.9,29.7L77.2,34.6L73.1,32.8L69.5,35.6L71.8,36.0L70.4,37.9L55.1,38.9L53.6,42.7L48.7,43.6L45.7,49.1L51.1,54.6L49.3,62.5L53.7,69.3L46.9,74.2L47.8,78.0L40.6,80.8L36.7,97.5L43.8,97.0L41.1,105.4L45.1,109.8L43.4,118.1L49.9,120.7L45.6,132.8L53.1,132.3L48.2,135.3L44.8,145.6L47.4,158.7L61.2,154.7L66.6,159.8L66.2,163.4L57.4,168.4L55.8,174.3L51.6,177.3L58.2,182.0L83.9,173.0L91.0,180.2L95.1,179.8L92.9,174.6L97.3,168.1L95.4,160.8L99.2,158.1L102.6,141.7L108.9,138.7L112.0,134.3L110.0,128.9L115.8,123.9L113.3,121.1L113.5,113.0L126.7,105.3L129.8,99.7L125.4,89.9L130.6,88.2L132.6,82.7L136.9,80.9Z","ha":"M34.9,109.9L35.6,122.4L39.4,123.8L41.1,131.0L49.3,140.0L69.3,148.8L92.3,145.3L97.8,150.4L105.6,145.8L106.6,159.3L112.3,166.6L117.6,163.5L120.5,166.7L128.1,166.3L127.8,172.9L138.9,175.5L143.3,171.3L145.5,178.0L148.7,177.5L151.9,169.1L162.7,165.4L161.0,143.1L163.2,141.1L153.7,146.2L149.7,140.8L144.2,140.3L144.1,132.0L136.0,128.1L136.4,123.4L146.8,123.0L148.0,111.7L155.7,109.1L153.7,103.2L155.5,100.2L153.2,100.0L156.0,94.2L164.2,96.0L169.1,105.2L182.0,97.3L178.8,92.2L180.2,87.4L174.7,87.7L170.6,84.1L170.2,78.0L152.9,78.1L144.7,65.9L134.3,63.0L140.1,52.8L148.2,49.3L152.3,41.8L166.3,34.2L167.6,29.7L148.4,40.2L151.1,27.9L147.4,30.5L142.2,26.7L136.9,31.7L136.7,28.8L128.1,29.4L113.5,22.1L105.9,21.8L103.1,44.8L101.1,44.0L100.0,48.4L79.3,58.8L77.3,56.3L62.3,55.9L62.1,63.3L56.0,62.5L49.6,69.6L38.9,70.5L30.4,76.7L18.5,77.2L21.7,85.2L20.1,88.4L25.3,91.0L23.9,95.3L26.2,97.7L23.9,99.6L34.9,109.9Z","sx":"M61.6,151.3L54.3,174.1L55.1,180.8L60.6,182.0L66.8,181.1L73.9,175.8L82.5,175.1L87.8,169.1L92.9,169.4L92.8,163.4L105.0,163.9L106.6,165.9L125.8,154.1L128.1,134.1L122.5,125.4L129.3,121.1L128.9,113.8L136.7,99.6L133.7,98.9L130.1,86.5L124.2,83.8L124.5,76.1L130.4,70.8L129.0,64.7L134.8,60.7L135.1,61.9L135.8,62.1L136.0,63.0L141.1,62.3L143.6,59.3L145.8,49.1L142.4,47.0L142.1,41.2L132.0,37.6L133.3,34.7L134.2,35.0L134.7,36.2L135.7,35.7L135.9,34.8L135.6,34.5L135.2,32.9L144.9,29.1L140.4,27.9L136.7,18.0L135.1,23.6L130.9,25.6L130.6,25.4L130.2,24.7L129.4,23.9L124.5,28.4L113.4,27.9L107.4,33.2L101.2,29.7L100.4,29.8L98.9,30.9L98.1,30.9L90.1,48.1L81.1,46.7L77.9,53.0L73.0,54.3L75.7,56.3L73.4,62.6L70.1,64.9L67.8,78.9L60.1,86.1L60.4,92.2L66.2,100.0L62.7,107.4L64.0,110.0L57.4,117.4L61.6,151.3Z","qh":"M175.0,75.3L169.1,65.8L159.6,64.0L145.9,54.1L146.7,58.4L130.9,45.8L124.6,46.5L122.3,50.2L108.7,44.1L109.8,53.0L100.3,59.6L93.6,55.9L79.8,56.6L77.6,50.5L63.3,48.2L62.5,44.4L32.9,51.9L26.5,55.5L31.5,57.1L31.3,58.8L31.4,65.7L40.5,74.1L33.8,79.5L38.6,89.5L25.2,87.1L24.5,90.2L18.2,90.6L22.8,93.5L18.5,102.6L23.6,108.7L20.8,119.9L33.6,133.4L43.6,133.9L67.3,143.1L74.8,143.7L80.5,140.2L87.8,144.3L91.3,153.8L96.9,152.8L99.1,156.0L100.2,151.1L107.0,154.5L105.8,149.8L112.8,149.0L113.2,141.9L117.9,142.3L113.4,137.0L118.2,129.3L113.6,123.3L119.2,117.6L126.0,119.4L130.3,131.3L136.4,137.2L142.0,139.3L144.0,134.7L146.5,140.7L150.0,139.0L153.2,142.4L159.8,139.4L158.7,132.1L164.7,133.9L166.5,128.1L159.1,125.7L155.0,116.0L168.6,119.1L172.3,115.4L168.2,107.8L180.5,93.7L182.0,88.2L175.0,75.3Z","ah":"M53.5,86.1L45.4,82.3L45.3,74.1L37.2,70.4L37.5,65.5L48.0,65.1L49.2,53.8L57.0,51.3L54.5,42.2L57.3,36.4L65.4,38.1L70.6,47.4L83.5,41.7L81.9,29.7L72.1,26.4L71.7,20.3L77.9,18.0L81.7,23.1L92.1,26.2L97.0,35.7L109.6,37.4L112.9,47.3L124.3,46.3L117.8,62.2L120.4,65.3L125.0,63.3L127.3,76.2L138.6,78.2L142.8,70.7L150.8,75.0L152.0,81.8L148.1,86.6L143.4,82.2L134.5,82.4L138.1,90.2L129.1,102.9L137.5,109.3L136.4,111.6L142.4,112.8L142.4,118.8L138.0,122.5L140.5,124.8L155.3,122.5L156.2,126.5L163.0,128.6L157.7,142.7L152.2,144.1L156.5,151.7L142.7,153.3L143.1,165.1L132.5,178.1L124.8,182.0L119.8,176.3L107.3,176.0L104.0,167.8L99.8,168.4L98.7,165.4L94.9,168.4L95.9,172.1L85.6,176.7L83.8,172.7L90.3,164.7L84.1,160.7L80.8,166.2L70.1,168.8L68.2,156.7L64.0,153.5L64.4,147.1L60.2,141.7L68.1,131.5L58.0,125.4L55.5,127.4L49.9,121.0L53.1,110.9L64.1,107.2L64.6,83.0L57.7,87.9L53.5,86.1Z","gx":"M132.5,53.1L126.4,49.5L123.4,56.5L113.8,56.9L117.7,56.8L117.7,61.1L109.3,59.1L107.9,66.5L101.3,61.2L97.0,68.8L91.0,71.0L87.1,66.3L83.1,68.7L77.5,59.4L72.1,63.4L72.9,68.0L54.7,74.7L51.9,82.4L34.4,73.9L24.3,82.6L19.7,80.1L18.0,82.3L23.3,89.7L24.8,86.5L32.2,87.6L35.4,95.9L52.5,95.2L55.6,100.3L54.4,107.4L43.4,111.4L41.9,118.9L48.8,122.8L62.7,122.1L69.5,125.6L63.5,133.5L66.3,145.3L73.4,145.8L81.3,154.0L91.5,152.6L96.8,156.0L99.5,153.8L99.4,156.4L107.6,151.9L119.1,154.7L116.8,157.4L119.0,158.8L129.2,154.9L133.0,157.2L136.4,148.1L146.0,146.9L145.1,139.8L152.2,140.4L154.0,130.8L166.8,123.5L167.7,109.8L178.8,98.6L178.0,91.9L182.0,88.6L180.6,79.4L168.4,81.1L167.7,70.8L158.7,75.8L169.7,53.3L163.2,51.3L165.2,43.8L150.8,42.3L143.2,51.1L136.8,45.6L132.5,53.1Z","sc":"M83.8,169.4L100.4,165.0L99.0,148.9L107.9,140.4L107.4,134.8L113.5,131.8L113.2,125.6L121.6,126.3L119.0,128.0L122.2,132.8L119.8,136.2L123.9,139.6L130.9,135.3L134.6,141.9L149.7,140.0L147.7,134.6L139.4,131.4L144.2,124.0L150.2,128.8L147.7,121.6L141.7,121.1L140.5,115.1L134.8,112.4L140.8,105.4L138.2,99.7L142.0,95.6L160.2,102.3L166.4,88.9L173.3,88.2L176.8,77.8L182.0,74.8L177.8,69.7L181.4,65.0L173.7,66.7L165.7,60.2L162.7,62.1L160.3,57.1L150.9,58.7L145.0,54.6L138.8,57.3L136.7,53.3L132.2,59.0L124.7,57.8L119.7,55.0L121.6,46.7L117.9,41.8L103.1,38.5L99.5,30.0L88.1,35.8L93.1,43.0L89.1,48.4L83.6,50.2L83.8,42.0L80.8,50.5L73.3,48.4L73.8,57.9L67.0,57.7L66.3,60.2L62.7,56.3L59.9,58.9L55.4,51.4L52.7,56.7L40.1,49.7L33.4,33.8L24.7,31.7L18.3,37.9L23.9,45.5L18.0,53.8L20.0,58.1L30.7,63.3L40.5,79.7L36.4,83.0L41.6,90.6L44.7,130.1L48.1,134.4L48.1,127.7L52.7,122.6L59.3,131.5L57.1,134.4L61.2,141.4L66.8,138.2L83.8,169.4Z","ita":"M97.2,23.4L113.9,27.5L112.6,35.2L115.4,41.8L106.1,39.5L96.7,45.1L97.3,52.8L95.9,57.3L99.7,65.3L110.6,73.1L116.5,86.0L129.4,98.6L138.5,98.5L141.4,102.0L138.1,105.1L148.5,110.8L157.1,115.5L167.0,123.6L168.2,126.5L166.1,132.1L159.6,124.8L149.5,122.3L144.6,132.4L153.0,138.2L151.6,146.3L146.8,147.3L140.6,160.7L135.7,161.9L135.8,157.1L138.1,148.7L140.7,145.4L136.1,136.3L132.6,128.4L127.7,126.5L124.3,119.7L116.8,116.9L111.8,110.6L103.2,109.6L94.1,102.5L83.4,92.4L75.5,83.4L71.9,67.9L66.1,66.1L56.6,61.0L51.3,63.1L44.6,70.3L39.7,71.5L41.1,64.7L34.7,62.7L31.8,50.6L35.8,45.8L32.4,40.0L32.8,35.6L37.8,38.9L43.5,38.2L50.0,32.9L52.0,35.3L57.5,34.9L60.1,28.6L68.7,30.5L73.8,27.9L74.7,21.5L81.8,23.7L83.1,20.7L94.6,18.0L97.2,23.4Z M133.8,156.8L129.6,169.1L131.4,174.0L128.9,182.0L120.0,176.1L114.1,174.4L97.9,166.5L99.5,158.5L113.1,159.9L125.0,158.2L133.8,156.8Z M60.4,110.3L67.4,121.4L65.7,142.0L60.4,141.1L55.7,146.3L51.3,142.1L50.8,123.3L48.2,114.3L54.6,115.1L60.4,110.3Z","aus":"M141.2,38.7L148.6,44.3L152.7,62.5L157.1,64.9L160.0,67.0L162.8,69.0L180.2,95.1L179.2,120.6L167.4,147.1L152.4,154.4L149.1,152.4L146.6,151.6L147.2,149.2L145.0,150.1L141.4,153.4L129.3,149.8L126.7,147.0L125.9,143.5L124.9,141.2L122.9,139.3L119.0,138.8L120.4,136.5L119.4,133.1L117.4,136.3L113.8,137.2L117.8,126.3L114.4,130.2L111.9,131.8L110.3,135.5L103.3,125.0L98.1,122.3L95.2,122.1L91.3,119.9L70.2,123.2L60.1,130.9L44.7,131.3L37.1,136.3L24.9,132.3L27.6,120.4L18.0,95.3L19.8,97.2L18.4,93.0L20.4,94.3L21.6,96.1L18.2,87.3L21.3,75.3L21.6,78.8L31.7,70.5L48.6,65.8L57.4,50.8L59.2,54.7L60.9,53.8L59.4,51.6L68.3,40.8L74.0,38.9L84.4,44.2L88.4,33.0L90.9,31.4L93.0,32.0L96.4,31.1L96.3,28.8L93.4,27.3L95.5,26.6L107.5,31.7L109.9,30.4L111.4,30.8L112.4,29.9L114.3,32.2L108.3,44.3L127.6,56.7L133.6,44.5L135.4,26.2L141.2,38.7Z M148.7,162.5L152.6,164.1L154.8,163.4L158.0,162.6L160.5,162.9L160.8,168.3L159.4,169.9L158.9,173.6L157.5,172.3L154.7,175.5L153.8,175.3L151.3,175.1L148.8,171.2L148.3,168.2L145.9,164.2L146.0,162.1L148.7,162.5Z","fra":"M112.8,31.0L120.9,38.9L126.8,37.6L137.0,45.3L139.6,46.7L142.9,46.4L148.4,50.8L165.1,53.8L159.2,65.3L157.7,77.3L154.6,80.1L149.3,78.6L149.7,82.8L141.2,92.3L141.0,99.9L146.5,97.2L150.5,104.6L150.0,109.3L153.5,115.6L149.4,120.7L152.4,133.7L158.7,135.8L157.4,143.1L146.9,152.6L124.0,148.0L107.1,153.5L105.8,163.5L92.4,165.7L79.3,158.1L75.1,161.8L53.8,154.1L49.2,147.6L55.2,137.6L57.4,104.2L45.4,86.6L36.9,78.1L19.2,71.7L18.0,59.4L33.0,55.8L52.5,60.1L48.8,41.1L59.8,48.3L86.7,35.2L90.2,21.5L100.3,18.1L102.0,24.0L107.4,24.3L112.8,31.0Z M182.0,168.9L178.2,181.9L172.9,178.5L170.2,167.2L172.6,160.9L180.0,154.5L182.0,168.9Z","esp":"M22.7,65.1L23.4,52.8L18.0,45.4L36.7,33.0L52.8,36.1L70.5,36.0L84.6,38.9L95.5,38.0L116.8,38.6L122.1,45.3L146.4,53.1L151.2,49.3L166.0,57.1L181.3,54.9L182.0,64.9L169.5,76.3L152.6,79.9L151.4,85.7L143.3,95.3L138.2,109.2L143.4,119.1L135.7,126.7L132.9,137.9L122.9,141.3L113.6,154.5L96.8,154.8L84.3,154.5L76.0,160.5L71.0,167.0L64.5,165.6L59.6,159.8L55.9,149.9L43.6,147.2L42.5,141.6L47.4,135.1L49.2,130.4L44.6,125.3L48.3,114.0L43.0,103.7L48.7,102.3L49.2,94.2L51.4,91.7L51.5,78.3L57.6,73.6L53.9,65.0L46.3,64.4L44.0,66.6L36.2,66.6L32.9,58.2L27.5,60.7L22.7,65.1Z","deu":"M92.2,18.0L92.5,26.3L106.0,31.2L105.8,38.8L119.5,34.8L127.0,28.9L142.1,37.4L148.5,44.2L151.6,55.0L147.8,60.7L152.7,68.4L156.0,79.8L155.0,87.1L160.5,100.8L154.5,103.0L151.0,100.5L147.6,104.6L138.0,108.7L133.0,114.1L123.3,118.7L125.6,125.1L127.0,134.1L133.9,139.2L141.4,148.4L136.7,158.2L131.9,160.9L133.8,174.8L132.5,178.5L128.4,174.1L121.9,173.4L112.4,177.3L100.6,176.4L98.7,182.0L91.9,176.1L87.8,177.2L73.5,170.7L70.7,175.4L59.3,175.2L61.0,160.0L67.8,145.4L48.5,141.4L42.2,135.9L42.9,126.5L40.3,121.7L41.8,107.2L39.5,84.9L47.6,84.9L51.0,76.8L54.3,57.3L51.8,50.0L54.4,45.5L65.6,44.4L68.1,49.1L77.2,38.5L74.1,30.5L73.5,18.4L83.6,21.3L92.2,18.0Z","gbr":"M99.3,18.0L87.5,38.5L98.8,35.9L110.9,36.0L108.0,51.4L98.1,68.3L109.5,69.5L110.4,71.5L120.2,93.8L127.7,96.8L134.5,118.4L137.7,125.9L151.0,129.5L149.7,141.5L144.1,147.1L148.5,156.9L138.6,166.8L123.8,166.6L105.0,171.8L99.9,168.1L92.6,176.9L82.4,174.8L74.6,182.0L68.8,178.2L84.9,158.4L94.8,154.3L94.7,154.3L77.5,151.1L74.4,143.6L85.9,137.7L79.9,127.6L82.0,115.2L98.4,116.9L98.4,116.9L100.0,105.9L92.6,94.3L92.4,94.0L79.1,90.7L76.4,85.6L80.4,77.1L76.8,71.9L70.9,80.8L70.2,62.6L64.6,53.0L68.7,33.4L77.2,18.1L86.0,19.6L99.3,18.0Z M70.0,95.1L64.1,108.1L55.8,104.2L49.0,104.5L51.2,94.4L49.0,84.2L58.2,83.5L70.0,95.1Z","bra":"M86.7,167.1L103.0,149.9L100.9,147.4L98.9,148.2L99.7,145.8L100.3,143.3L100.3,141.0L98.8,140.3L97.3,140.9L95.8,140.8L95.3,139.1L94.9,135.3L94.1,134.0L91.4,132.9L89.7,133.7L85.4,132.9L87.2,116.4L84.2,108.6L76.4,108.4L75.0,98.0L55.0,88.7L55.3,85.8L54.8,84.2L55.3,81.1L34.0,86.3L34.3,79.9L31.0,82.4L27.4,82.3L20.0,71.7L24.5,62.2L36.7,58.1L37.0,32.8L45.0,32.9L46.3,31.5L54.4,36.7L63.3,30.8L57.4,23.0L58.2,22.6L61.2,23.1L64.4,24.2L76.1,18.0L81.0,34.5L93.3,32.4L93.7,31.5L93.0,30.7L93.4,29.5L105.8,31.1L112.4,22.4L113.4,24.7L115.7,32.1L117.9,32.7L118.0,35.6L114.9,39.1L116.2,40.4L123.4,41.0L123.5,45.2L126.6,42.5L131.7,44.0L138.5,46.6L140.5,49.0L139.8,51.4L144.6,50.1L152.5,52.3L158.6,52.1L176.4,61.7L177.9,63.0L179.3,68.4L180.0,70.9L163.9,94.9L154.7,132.3L127.3,144.7L122.3,160.6L104.0,182.0L102.9,179.6L104.7,177.6L102.3,174.8L86.7,167.1Z"};
+
+// Pure neutral WebAudio feedback (never leaks geographic names or images)
+let audioCtx = null;
+let isMuted = false;
+try {
+  isMuted = localStorage.getItem("f025_muted") === "1";
+} catch (_) {}
+
+function playTone(type) {
+  if (isMuted) return;
+  try {
+    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.connect(gain);
+    gain.connect(audioCtx.destination);
+    const now = audioCtx.currentTime;
+    if (type === "tap") {
+      osc.frequency.setValueAtTime(520, now);
+      gain.gain.setValueAtTime(0.05, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.08);
+      osc.start(now); osc.stop(now + 0.08);
+    } else if (type === "ok") {
+      osc.frequency.setValueAtTime(580, now);
+      osc.frequency.setValueAtTime(740, now + 0.07);
+      gain.gain.setValueAtTime(0.06, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.18);
+      osc.start(now); osc.stop(now + 0.18);
+    } else if (type === "end") {
+      osc.frequency.setValueAtTime(523, now);
+      osc.frequency.setValueAtTime(659, now + 0.1);
+      osc.frequency.setValueAtTime(784, now + 0.2);
+      gain.gain.setValueAtTime(0.06, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.35);
+      osc.start(now); osc.stop(now + 0.35);
+    }
+  } catch (_) {}
+}
+
+function shuffle(arr) {
+  const a = arr.slice();
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+function renderContourSVG(key, opts = {}) {
+  const d = CONTOURS[key];
+  const pure = !!opts.pure;
+  const hotspot = opts.hotspot || null;
+  const hit = !!opts.hit;
+  const cls = pure ? "contour-path pure" : "contour-path";
+  const hs = hotspot
+    ? `<circle class="hotspot-ring ${hit ? "hit" : ""}" cx="${hotspot.x}" cy="${hotspot.y}" r="${hotspot.r || 22}" data-testid="demo-hotspot" />`
+    : "";
+  return `<svg class="map-svg" viewBox="0 0 200 200" aria-label="${pure ? "纯净地理轮廓" : "真实地理轮廓"}">
+    <path class="${cls}" d="${d}"></path>
+    ${hs}
+  </svg>`;
+}
+
+// Curriculum data by grade band
+const CURRICULUM = {
+  g34: {
+    label: "三四年级",
+    introTitle: "看轮廓认地图，记住它在哪一边",
+    introGoal: "今天我们学会三步看地图：先找轮廓最显眼的突出角，再把它想成熟悉事物扣住地名，最后记住它在东南西北哪一边。",
+    introNote: "以前没背过地图也没关系，每个地方我们都会先用一句话认识它。",
+    demo: {
+      key: "hlj",
+      name: "黑龙江",
+      preface: "黑龙江在我国最东北边，冬天很冷、常常下大雪。",
+      hotspot: { x: 158, y: 98, r: 24 },
+      hotspotPrompt: "先点一点地图最右边伸出来的尖角，看看像什么？",
+      hotspotReply: "找得很准！右边尖尖的像天鹅伸出的头和嘴，大块身子像展开的翅膀。",
+      fact: "真实地理：黑龙江省位于我国最东北部，轮廓整体大致呈西北—东南展开。",
+      cueTitle: "把轮廓想成一只「展翅大天鹅」，再扣住名字：",
+      cueText: "天鹅本身还提醒不了「黑龙江」，所以再加一幕：一只黑天鹅在结冰的大江上展翅飞 → 黑龙江！",
+      visualBrief: "专业配图预留（示范联想画面）：一只黑天鹅贴合黑龙江真实边界，鹅头对准东北角突出部，正掠过结冰大江；外框标明「联想画面，非真实地理」。"
+    },
+    items: [
+      {
+        key: "gd",
+        name: "广东",
+        preface: "广东在我国最南边靠海的地方，天气很暖和。",
+        featureQ: "观察广东的真实轮廓，下面哪一处是最显眼的突出特征？",
+        featureOpts: [
+          { text: "西南角向下垂着一根细长的突出角", ok: true },
+          { text: "正北面高高竖起一根细长的尖塔", ok: false },
+          { text: "四周像圆盘一样平平滑滑没有拐角", ok: false }
+        ],
+        fact: "真实地理：广东省位于我国大陆最南端沿海，西南侧伸出雷州半岛。",
+        cueBase: "轮廓像一个大象头，西南边垂下来的半岛就像大象的长鼻子。",
+        hookOpts: [
+          "大象甩着长鼻子，走过宽广的东方大门 → 广东",
+          "大象用长鼻子把南边暖暖的海水喷成水花 → 广东"
+        ],
+        visualBrief: "专业配图预留（助记联想画面）：大象头贴合广东轮廓，长鼻子自然落到西南角雷州半岛，正迈过写有“东”字的宽阔大门。",
+        distractors: ["gx", "hn", "sd"],
+        dirLabel: "东南（最南沿海）"
+      },
+      {
+        key: "yn",
+        name: "云南",
+        preface: "云南在我国西南边，四季暖和，有很多孔雀和热带植物。",
+        featureQ: "仔细看云南的真实轮廓，哪一处特征最能帮你认出它？",
+        featureOpts: [
+          { text: "左上角窄窄伸出，下面宽宽展开像扇子或尾羽", ok: true },
+          { text: "整体是一条又细又直、上下一样宽的长竖条", ok: false },
+          { text: "右边有一根长长的细脖子一直伸向大海", ok: false }
+        ],
+        fact: "真实地理：云南省位于我国西南部，北部偏窄、南部宽展。",
+        cueBase: "整体像一只正在开屏的孔雀，左上角像孔雀头颈，下面像展开的彩屏。",
+        hookOpts: [
+          "开屏孔雀站在彩云下面，往南边抖动尾巴 → 云南",
+          "彩云飘在孔雀的尾羽上，照亮了西南山谷 → 云南"
+        ],
+        visualBrief: "专业配图预留（助记联想画面）：孔雀头颈对齐云南西北角、尾羽向南展开，上方飘着彩云。",
+        distractors: ["sc", "qh", "gd"],
+        dirLabel: "西南"
+      },
+      {
+        key: "sn",
+        name: "陕西",
+        preface: "陕西在我国中间偏西北，著名的西安兵马俑就在这里。",
+        featureQ: "观察陕西的真实轮廓，它最突出的样子是怎样的？",
+        featureOpts: [
+          { text: "南北很长，中间稍微收窄，像站着或半跪的人影", ok: true },
+          { text: "东西很宽扁，像一顶平平的大帽子", ok: false },
+          { text: "左下角垂着一根弯弯的长鼻子", ok: false }
+        ],
+        fact: "真实地理：陕西省位于我国西北地区东部，整体呈南北狭长状。",
+        cueBase: "整体轮廓很像一个半跪拉弓的兵马俑人影。",
+        hookOpts: [
+          "兵马俑披着闪亮盔甲，往西边望去 → 陕西",
+          "兵马俑在山陕高原上站岗，记牢它在西北偏中 → 陕西"
+        ],
+        visualBrief: "专业配图预留（助记联想画面）：半跪的兵马俑剪影精准贴合陕西南北狭长轮廓，盔甲闪光提示“陕”字。",
+        distractors: ["sx", "jx", "hn"],
+        dirLabel: "西北（偏中）"
+      }
+    ],
+    nameDistractors: ["黑龙江", "广东", "云南", "陕西", "山东", "四川"],
+    spaceSlots: [
+      { id: "nw", label: "西北（偏中）", answer: "sn" },
+      { id: "ne", label: "东北（最北边）", answer: "hlj" },
+      { id: "sw", label: "西南", answer: "yn" },
+      { id: "se", label: "最南沿海（偏东）", answer: "gd" }
+    ],
+    spaceLayout: "quad",
+    spaceQuestions: [
+      {
+        q: "从最东北边的黑龙江，坐飞机去靠海的广东，大致要往哪个方向飞？",
+        opts: [
+          { text: "往南飞", ok: true },
+          { text: "往北飞", ok: false },
+          { text: "一直往正西飞", ok: false }
+        ]
+      },
+      {
+        q: "云南和广东都在南方，云南在广东的哪一边？",
+        opts: [
+          { text: "西边", ok: true },
+          { text: "正东边", ok: false },
+          { text: "最东北角", ok: false }
+        ]
+      }
+    ],
+    transfer: {
+      key: "sd",
+      name: "山东",
+      preface: "这是一个今天没教过的新轮廓：山东，在我国东部靠海，泰山就在这里。",
+      featureQ: "第一步：不看提示，你先找出山东轮廓最显眼的突出角：",
+      featureOpts: [
+        { text: "东边伸出一条长长的半岛，像伸出的脖子", ok: true },
+        { text: "南北细长笔直，像一根站立的柱子", ok: false },
+        { text: "西南角往下垂着一根细长的象鼻", ok: false }
+      ],
+      hookQ: "第二步：选一个你最容易记住“山东”的联想画面（也可以在脑中自己编）：",
+      hooks: [
+        "一只卧着的骆驼，把长脖子伸向东边大海，驼峰像大山 → 山东",
+        "一条大鱼把尖嘴伸向东海，背上背着一座高山 → 山东"
+      ],
+      distractors: ["hb", "gd", "qh"],
+      spaceQ: "山东的轮廓有一条长长的半岛伸向大海，它在我国的哪一边？",
+      spaceOpts: [
+        { text: "东边沿海", ok: true },
+        { text: "最西南内陆", ok: false },
+        { text: "最西北沙漠", ok: false }
+      ]
+    }
+  },
+
+  g56: {
+    label: "五六年级",
+    introTitle: "辨清相似轮廓，拼出真实相邻省份",
+    introGoal: "今天我们不仅看轮廓认省名，还要学会抓局部差异区分长得像的省，并把真实紧挨着的 4 个省拼回正确方位。",
+    introNote: "结合小学道法《我们神圣的国土》认识我国疆域与省区方位，每省先给简短背景说明。",
+    demo: {
+      key: "sd",
+      name: "山东",
+      preface: "山东位于我国东部沿海，黄河在这里流入大海，境内有泰山。",
+      hotspot: { x: 166, y: 74, r: 22 },
+      hotspotPrompt: "先点一点山东轮廓最容易辨认的突出部位（提示：朝东伸出的半岛）。",
+      hotspotReply: "准确！向东伸出的胶东半岛就是最独特的辨认锚点，一眼就能和宽扁的湖北分开。",
+      fact: "真实地理：山东省位于我国东部沿海，东部胶东半岛伸入黄海与渤海之间。",
+      cueTitle: "抓独特角→转形象→扣省名：",
+      cueText: "轮廓像卧着的骆驼，东边半岛像伸长脖子；驼峰高高隆起像「山」，头朝「东」边 → 山东！",
+      visualBrief: "专业配图预留（示范联想画面）：卧姿骆驼贴合山东边界，长颈对齐胶东半岛朝东，驼峰化作青翠山峰；外框标明「联想画面，非真实地理」。"
+    },
+    items: [
+      {
+        key: "hb",
+        name: "湖北",
+        preface: "湖北位于我国中部、长江中游，因在洞庭湖以北而得名。",
+        featureQ: "观察湖北的真实轮廓，哪项描述抓住了它与其它省的区别？",
+        featureOpts: [
+          { text: "东西宽、南北较扁，中部偏宽、两侧舒展像大盖帽", ok: true },
+          { text: "南北狭长，整体微微向右倾斜像一支火炬", ok: false },
+          { text: "西南角向下垂出一根细长的半岛", ok: false }
+        ],
+        fact: "真实地理：湖北省位于我国中部，南面紧挨湖南省，东南角接壤江西省。",
+        cueBase: "轮廓东西舒展，像一顶宽檐大盖帽（或张开双钳的螃蟹）。",
+        hookOpts: [
+          "大盖帽戴在洞庭湖「北」岸的船长头上 → 湖北",
+          "螃蟹横着爬到洞庭湖「北」边晒太阳 → 湖北"
+        ],
+        visualBrief: "专业配图预留（助记联想画面）：宽檐水手大盖帽贴合湖北东西宽扁轮廓，下方标注湖水北岸。",
+        distractors: ["sd", "qh", "ha"],
+        dirLabel: "最北（洞庭湖以北）"
+      },
+      {
+        key: "hn",
+        name: "湖南",
+        preface: "湖南在洞庭湖以南，与湖北南北紧挨着，合称「两湖」。",
+        featureQ: "湖南和江西都是南北偏长的轮廓，仔细看湖南哪一处最独特？",
+        featureOpts: [
+          { text: "西侧中间明显向左凸出一个尖角，整体像戴帽子的侧脸", ok: true },
+          { text: "东西特别宽扁，左右两侧像翅膀一样平展", ok: false },
+          { text: "顶部平齐、底部极尖，四条边像标准三角形", ok: false }
+        ],
+        fact: "真实地理：湖南省北接湖北、东邻江西、南连广东，位于洞庭湖以南。",
+        cueBase: "轮廓像戴着帽子的长鼻子侧脸人头，鼻子朝西突出。",
+        hookOpts: [
+          "长鼻子老奶奶站在洞庭湖「南」边摇扇子 → 湖南",
+          "戴帽侧脸正朝西望，脚下踩着湖「南」岸 → 湖南"
+        ],
+        visualBrief: "专业配图预留（助记联想画面）：戴帽侧脸人像贴合湖南轮廓，鼻尖精准落在西侧突出角。",
+        distractors: ["jx", "ah", "sn"],
+        dirLabel: "西中（湖北之南、江西之西）"
+      },
+      {
+        key: "jx",
+        name: "江西",
+        preface: "江西紧挨在湖南东边，境内有中国最大的淡水湖鄱阳湖。",
+        featureQ: "怎样一眼把江西和紧挨着的湖南区分开？看江西的真实轮廓：",
+        featureOpts: [
+          { text: "整体比湖南更瘦长、微微右倾，顶部宽而下部收拢像火炬", ok: true },
+          { text: "东西宽大扁平，像一顶横向展开的大盖帽", ok: false },
+          { text: "西南角垂着一根长长的象鼻子伸进大海", ok: false }
+        ],
+        fact: "真实地理：江西省西邻湖南、北接湖北、南连广东。",
+        cueBase: "轮廓微微向右倾斜，上宽下收像一支竖起的火炬（或茄子）。",
+        hookOpts: [
+          "大江「西」岸竖起一支发亮的火炬 → 江西",
+          "紫色茄子沿着大江「西」边斜斜靠着 → 江西"
+        ],
+        visualBrief: "专业配图预留（助记联想画面）：微微右倾的火炬贴合江西瘦长轮廓，火焰对齐北部宽展区。",
+        distractors: ["hn", "ah", "sx"],
+        dirLabel: "东中（湖南正东、广东以北）"
+      },
+      {
+        key: "gd",
+        name: "广东",
+        preface: "广东位于我国华南沿海，北面同时紧挨着湖南和江西。",
+        featureQ: "在华中—华南这 4 个相邻省里，广东轮廓最容易辨认的标志是什么？",
+        featureOpts: [
+          { text: "东西较宽且西南角向下垂出细长的雷州半岛，像象鼻", ok: true },
+          { text: "南北细长笔直，东西宽度几乎只有南北一半", ok: false },
+          { text: "东边伸出一条长长的半岛指向北方", ok: false }
+        ],
+        fact: "真实地理：广东省位于华南沿海，北邻湖南、江西，西南伸出雷州半岛。",
+        cueBase: "轮廓像大象头，西南角垂下的半岛像长鼻子。",
+        hookOpts: [
+          "大象头顶着北边的湖南和江西，长鼻子垂向南海 → 广东",
+          "大象甩着长鼻子穿过宽广的东方大门 → 广东"
+        ],
+        visualBrief: "专业配图预留（助记联想画面）：大象头贴合广东边界，长鼻子落到雷州半岛，头顶贴合南岭北邻位置。",
+        distractors: ["gx", "hb", "sd"],
+        dirLabel: "最南（紧挨湖南、江西之南）"
+      }
+    ],
+    nameDistractors: ["湖北", "湖南", "江西", "广东", "山东", "河南", "安徽"],
+    spaceSlots: [
+      { id: "n", label: "正北（洞庭湖以北）", answer: "hb", fullRow: true },
+      { id: "w", label: "西中（洞庭湖以南）", answer: "hn" },
+      { id: "e", label: "东中（紧挨湖南东侧）", answer: "jx" },
+      { id: "s", label: "最南沿海（北邻湘赣）", answer: "gd", fullRow: true }
+    ],
+    spaceLayout: "cross",
+    spaceQuestions: [
+      {
+        q: "从湖南出发，不绕路直接往正东边跨省，会进入哪个省？",
+        opts: [
+          { text: "江西", ok: true },
+          { text: "湖北", ok: false },
+          { text: "广东", ok: false }
+        ]
+      },
+      {
+        q: "广东的北面同时紧挨着我们刚才拼好的哪两个省？",
+        opts: [
+          { text: "湖南和江西", ok: true },
+          { text: "湖北和山东", ok: false },
+          { text: "湖北和江西", ok: false }
+        ]
+      }
+    ],
+    transfer: {
+      key: "ha",
+      name: "河南",
+      preface: "新轮廓挑战：河南，位于我国中部、黄河中下游，南边紧挨着刚才学过的湖北。",
+      featureQ: "第一步：仔细看河南的真实轮廓，哪一处特征最能帮你记住它？",
+      featureOpts: [
+        { text: "东侧向右尖出、整体像一张向右拉满的弓箭", ok: true },
+        { text: "西南角向下垂出一根细长的半岛", ok: false },
+        { text: "整体瘦长竖直，顶部平平像一根柱子", ok: false }
+      ],
+      hookQ: "第二步：选一个你顺手的联想画面（也可自创）：",
+      hooks: [
+        "黄河「南」岸拉满一张大弓，箭头直指东方 → 河南",
+        "一片朝右指的三角形大叶子飘在黄河「南」边 → 河南"
+      ],
+      distractors: ["hb", "ah", "sd"],
+      spaceQ: "河南与湖北南北真实接壤，河南在湖北的哪一边？",
+      spaceOpts: [
+        { text: "正北边", ok: true },
+        { text: "正南边", ok: false },
+        { text: "正东边靠海", ok: false }
+      ]
+    }
+  },
+
+  jr: {
+    label: "初中",
+    introTitle: "高易混轮廓辨析：中国政区简称与世界空间定位",
+    introGoal: "衔接初中地理课标，训练你在相似轮廓干扰下精准抓局部特征，并独立还原名称、省区简称及空间海陆方位。",
+    introNote: "包含中国高易混省区（配独立简称核验）与世界典型国家轮廓，正式测试会混入未学相似轮廓作干扰。",
+    demo: {
+      key: "sn",
+      name: "陕西",
+      abbr: "陕 / 秦",
+      preface: "示范省区：陕西（简称陕或秦），位于黄土高原与秦岭一带，东面与山西隔黄河相邻。",
+      hotspot: { x: 102, y: 112, r: 22 },
+      hotspotPrompt: "点一下陕西轮廓中部明显向内收窄的“腰部”——这是它和邻居山西最关键的区别！",
+      hotspotReply: "精准！陕西中部收腰、北部探出高头、南部较宽，像跪射兵马俑；而紧挨在东边的山西四边偏直、没有收腰。",
+      fact: "真实地理：陕西省简称「陕」或「秦」，东邻山西、河南，西邻青海方向（隔甘肃）。",
+      cueTitle: "先抓防混特征，再扣名称与简称：",
+      cueText: "中部收腰的跪射兵马俑 → 秦朝兵马俑（简称「秦」）披闪亮盔甲（陕）守在西边 → 陕西！",
+      visualBrief: "专业配图预留（示范联想画面）：跪射兵马俑贴合陕西收腰轮廓，右侧虚线仅作与山西直边对比的观察提示；外框标明「联想画面，非真实地理」。"
+    },
+    items: [
+      {
+        key: "sx",
+        name: "山西",
+        abbr: "晋",
+        preface: "山西在太行山以西、黄河以东，与陕西东西紧挨着，简称「晋」。",
+        featureQ: "把山西和刚才的陕西对比，山西轮廓最典型的几何特征是什么？",
+        featureOpts: [
+          { text: "轮廓近似微微右倾的平行四边形，四边相对平直、无明显收腰", ok: true },
+          { text: "东边伸出一条长长的半岛直插大海", ok: false },
+          { text: "东西宽大扁平，整体呈横向展开状", ok: false }
+        ],
+        fact: "真实地理：山西省简称「晋」，位于陕西正东、河南西北。",
+        cueBase: "轮廓像一只微微右倾的厚鞋底（平行四边形）。",
+        hookOpts: [
+          "穿着厚底鞋「进」（晋）入太行「山西」侧 → 山西（晋）",
+          "把平行四边形石板拼在陕西东边，一步迈「晋」 → 山西（晋）"
+        ],
+        visualBrief: "专业配图预留（助记联想画面）：微微右倾的厚鞋底贴合山西平行四边形轮廓，鞋印旁标「进/晋」谐音动作提示（标明非词源）。",
+        distractors: ["sn", "jx", "ah"],
+        dirLabel: "陕西正东（偏北）"
+      },
+      {
+        key: "ha",
+        name: "河南",
+        abbr: "豫",
+        preface: "河南位于中原地区，北邻山西、西接陕西，简称「豫」。",
+        featureQ: "观察河南的真实轮廓，哪项特征能帮你把它与湖北、山东区分开？",
+        featureOpts: [
+          { text: "整体略呈向右拉满的弓箭或箭簇形，东侧尖出、西侧较宽", ok: true },
+          { text: "南北狭长右倾，四边接近平行四边形", ok: false },
+          { text: "由半岛加两座大岛组成，形似高跟长靴", ok: false }
+        ],
+        fact: "真实地理：河南省简称「豫」，西邻陕西、西北接山西。",
+        cueBase: "轮廓像向右拉满的弓箭，也像大象头朝右（大象对应「豫」字里藏着“象”）。",
+        hookOpts: [
+          "在黄河「南」岸拉满大弓，旁边大象甩鼻子 → 河南（豫）",
+          "箭簇朝东指出中原，箭尾刻着一只大象 → 河南（豫）"
+        ],
+        visualBrief: "专业配图预留（助记联想画面）：向右拉满的弓箭贴合河南边界，弓背融入小象图标提示简称「豫」（并注明“豫”字本义含象）。",
+        distractors: ["hb", "sd", "ah"],
+        dirLabel: "山西东南、陕西正东"
+      },
+      {
+        key: "qh",
+        name: "青海",
+        abbr: "青",
+        preface: "青海位于青藏高原东北部，长江、黄河发源地都在这里，简称「青」。",
+        featureQ: "仔细看青海的真实轮廓，最鲜明的局部组合特征是什么？",
+        featureOpts: [
+          { text: "东西略长，西北角微微上翘如兔耳、东端圆收如蹲坐的兔子", ok: true },
+          { text: "南北细长笔直，底部宽阔如靴跟", ok: false },
+          { text: "整体呈近似正六边形，四周棱角均匀", ok: false }
+        ],
+        fact: "真实地理：青海省简称「青」，位于我国西部青藏高原东北部，在陕西西侧偏北方向。",
+        cueBase: "轮廓像一只蹲坐的玉兔，头朝西北、尾巴在东。",
+        hookOpts: [
+          "玉兔蹲在「青」青草原和青海湖边吃草 → 青海（青）",
+          "长耳朵兔子面朝西北高原，望向青蓝湖水 → 青海（青）"
+        ],
+        visualBrief: "专业配图预留（助记联想画面）：蹲坐玉兔贴合青海轮廓，双耳对齐西北角、身旁点缀青绿草地与湖水。",
+        distractors: ["sc", "hb", "aus"],
+        dirLabel: "最西（青藏高原东北部）"
+      },
+      {
+        key: "ita",
+        name: "意大利",
+        preface: "人教七下世界地理经典轮廓：意大利位于欧洲南部，伸入地中海。",
+        featureQ: "观察意大利的真实轮廓（含主岛），最难认错的标志是什么？",
+        featureOpts: [
+          { text: "细长半岛斜向东南如高跟长靴，靴尖旁紧挨西西里岛", ok: true },
+          { text: "整体宽大厚实，东岸外凸、南岸内凹如大块陆地", ok: false },
+          { text: "近似六边形，只有东南角外有一座小岛", ok: false }
+        ],
+        fact: "真实地理：意大利位于欧洲南部亚平宁半岛，三面临地中海，含西西里岛与撒丁岛。",
+        cueBase: "经典「高跟长靴踢石子」轮廓：亚平宁半岛是靴筒，西西里岛是靴尖踢出的石子。",
+        hookOpts: [
+          "长筒靴踩进地中海，一脚踢飞「一打梨」（音近辅助，不替标准读音）→ 意大利",
+          "披萨盒卡在高跟长靴的靴尖上，伸进南欧地中海 → 意大利"
+        ],
+        visualBrief: "专业配图预留（助记联想画面）：高跟长筒靴贴合亚平宁半岛，靴尖轻踢西西里岛石子，背景示意地中海碧蓝海面。",
+        distractors: ["gbr", "sn", "jx"],
+        dirLabel: "欧洲南部·地中海"
+      },
+      {
+        key: "aus",
+        name: "澳大利亚",
+        preface: "人教七下东半球国家：澳大利亚独占澳大利亚大陆，位于南半球。",
+        featureQ: "观察澳大利亚的真实轮廓（含塔斯马尼亚岛），哪项特征最准确？",
+        featureOpts: [
+          { text: "主体宽厚，北部有海湾内凹、南岸呈宽阔弧形内凹，东南下方带一小岛", ok: true },
+          { text: "南北细长倾斜，四条边像平直的平行四边形", ok: false },
+          { text: "由狭长半岛向东南斜伸，底部有尖鞋跟", ok: false }
+        ],
+        fact: "真实地理：澳大利亚位于南半球大洋洲，东临太平洋、西临印度洋，东南方有塔斯马尼亚岛。",
+        cueBase: "轮廓像一只卧着的大耳朵小狗（或俯卧袋鼠背影），东南小岛像丢在身后的小球。",
+        hookOpts: [
+          "大袋鼠卧在南半球两大洋之间，尾巴甩着塔斯马尼亚小岛 → 澳大利亚",
+          "大耳朵狗趴在印度洋和太平洋中间，护着东南小岛 → 澳大利亚"
+        ],
+        visualBrief: "专业配图预留（助记联想画面）：俯卧袋鼠/大耳狗轮廓贴合澳大利亚大陆边界，东南方塔斯马尼亚岛化作小石球。",
+        distractors: ["bra", "qh", "sc"],
+        dirLabel: "大洋洲·印度洋与太平洋之间"
+      }
+    ],
+    nameDistractors: ["山西", "河南", "青海", "意大利", "澳大利亚", "陕西", "法国", "西班牙"],
+    spaceSlots: [
+      { id: "w", label: "最西（高原东北）", answer: "qh" },
+      { id: "c", label: "中偏西（秦岭/收腰）", answer: "sn" },
+      { id: "e", label: "陕西正东（太行西）", answer: "sx" },
+      { id: "se", label: "山西东南（中原）", answer: "ha" }
+    ],
+    spaceLayout: "quad",
+    abbrQuestions: [
+      { key: "sx", name: "山西", answer: "晋", opts: ["晋", "秦", "豫", "鲁"] },
+      { key: "ha", name: "河南", answer: "豫", opts: ["豫", "晋", "青", "鄂"] },
+      { key: "qh", name: "青海", answer: "青", opts: ["青", "甘", "陕", "川"] }
+    ],
+    spaceQuestions: [
+      {
+        q: "山西和陕西隔黄河相邻，山西在陕西的哪一侧？",
+        opts: [
+          { text: "正东侧", ok: true },
+          { text: "正西侧", ok: false },
+          { text: "正南侧", ok: false }
+        ]
+      },
+      {
+        q: "长靴形状的意大利半岛位于欧洲南部，它直接伸入哪片海域？",
+        opts: [
+          { text: "地中海", ok: true },
+          { text: "北冰洋", ok: false },
+          { text: "印度洋", ok: false }
+        ]
+      },
+      {
+        q: "澳大利亚独占一块大陆，它东西两侧分别濒临哪两大洋？",
+        opts: [
+          { text: "东临太平洋、西临印度洋", ok: true },
+          { text: "东临大西洋、西临北冰洋", ok: false },
+          { text: "东临印度洋、西临大西洋", ok: false }
+        ]
+      }
+    ],
+    transfer: {
+      key: "fra",
+      name: "法国",
+      preface: "独立迁移挑战（未教新轮廓）：法国，位于欧洲西部，西北临大西洋、东南临地中海。",
+      featureQ: "第一步：观察法国本土真实轮廓（含东南科西嘉岛），它最经典的几何特征是：",
+      featureOpts: [
+        { text: "本土轮廓近似一个对称的六边形，东南海面有一小岛", ok: true },
+        { text: "细长半岛斜向东南，像一只高跟长筒靴", ok: false },
+        { text: "东西极度拉长，宽度超过高度两倍", ok: false }
+      ],
+      hookQ: "第二步：选一个你自己的联想锚点（记牢轮廓与欧洲西部位置）：",
+      hooks: [
+        "六边形像一座六角城堡（法国在法语里常被称作“六边形”）→ 法国",
+        "六角形宝石镶在欧洲西部，两面临海 → 法国"
+      ],
+      distractors: ["esp", "deu", "sc"],
+      spaceQ: "法国在世界地图上的海陆位置特点是：",
+      spaceOpts: [
+        { text: "位于欧洲西部，同时濒临大西洋和地中海", ok: true },
+        { text: "位于南半球大洋洲，四周被印度洋包围", ok: false },
+        { text: "位于亚洲东部内陆，不临海", ok: false }
+      ]
+    }
+  }
+};
+
+// App state
+const state = {
+  grade: "g34",
+  step: "intro", // intro | demo | learn | bidir | retest | space | transfer | summary | done
+  demoHit: false,
+  learnIdx: 0,
+  learnSub: "feature", // feature | link
+  learnFeaturePicked: null,
+  learnFeatureDone: false,
+  learnFeatureWrongOnce: false,
+  learnHookPicked: null,
+
+  bidirQueue: [], // { type: 'c2n'|'n2c', itemKey, answerName, options }
+  bidirIdx: 0,
+  bidirPicked: null,
+  bidirLocked: false,
+
+  retestQueue: [], // unique itemKeys failed in bidir
+  retestIdx: 0,
+  retestPhase: "review", // review | quiz
+  retestPicked: null,
+  retestLocked: false,
+  retestOpts: [],
+
+  spaceSub: "board", // board | abbr | questions
+  slotSelected: null,
+  slotAssignments: {}, // dirKey -> mapKey
+  boardChecked: false,
+  boardFirstScored: false,
+  trayKeys: [],
+
+  abbrIdx: 0,
+  abbrPicked: null,
+  abbrLocked: false,
+  abbrOpts: [],
+
+  spaceQIdx: 0,
+  spaceQPicked: null,
+  spaceQLocked: false,
+  spaceQOpts: [],
+
+  transferSub: "feature", // feature | hook | pure | space
+  transferFeaturePicked: null,
+  transferFeatureOk: false,
+  transferHookPicked: null,
+  transferPureOpts: [],
+  transferPurePicked: null,
+  transferPureOk: false,
+  transferSpaceOpts: [],
+  transferSpacePicked: null,
+  transferSpaceOk: false,
+
+  // Multi-track evidence metrics (never overwrite first-attempt)
+  metrics: {
+    obsFirstOk: 0,
+    obsTotal: 0,
+    bidirFirstOk: 0,
+    bidirTotal: 0,
+    c2nFirstOk: 0,
+    c2nTotal: 0,
+    n2cFirstOk: 0,
+    n2cTotal: 0,
+    retestOk: 0,
+    retestTotal: 0,
+    spaceBoardOk: 0,
+    spaceBoardTotal: 0,
+    spaceQOk: 0,
+    spaceQTotal: 0,
+    abbrOk: 0,
+    abbrTotal: 0,
+    transferPureOk: false,
+    transferSpaceOk: false,
+    weakKeys: []
+  }
+};
+
+function exposeState() {
+  window.__F025_STATE__ = JSON.parse(JSON.stringify(state));
+}
+
+function resetGrade(grade) {
+  state.grade = grade;
+  delete state._trFeatOpts;
+  state.step = "intro";
+  state.demoHit = false;
+  state.learnIdx = 0;
+  state.learnSub = "feature";
+  state.learnFeaturePicked = null;
+  state.learnFeatureDone = false;
+  state.learnFeatureWrongOnce = false;
+  state.learnHookPicked = null;
+  state.bidirQueue = [];
+  state.bidirIdx = 0;
+  state.bidirPicked = null;
+  state.bidirLocked = false;
+  state.retestQueue = [];
+  state.retestIdx = 0;
+  state.retestPhase = "review";
+  state.retestPicked = null;
+  state.retestLocked = false;
+  state.retestOpts = [];
+  state.spaceSub = "board";
+  state.slotSelected = null;
+  state.slotAssignments = {};
+  state.boardChecked = false;
+  state.boardFirstScored = false;
+  state.trayKeys = [];
+  state.abbrIdx = 0;
+  state.abbrPicked = null;
+  state.abbrLocked = false;
+  state.abbrOpts = [];
+  state.spaceQIdx = 0;
+  state.spaceQPicked = null;
+  state.spaceQLocked = false;
+  state.spaceQOpts = [];
+  state.transferSub = "feature";
+  state.transferFeaturePicked = null;
+  state.transferFeatureOk = false;
+  state.transferHookPicked = null;
+  state.transferPureOpts = [];
+  state.transferPurePicked = null;
+  state.transferPureOk = false;
+  state.transferSpaceOpts = [];
+  state.transferSpacePicked = null;
+  state.transferSpaceOk = false;
+  state.metrics = {
+    obsFirstOk: 0, obsTotal: 0,
+    bidirFirstOk: 0, bidirTotal: 0,
+    c2nFirstOk: 0, c2nTotal: 0,
+    n2cFirstOk: 0, n2cTotal: 0,
+    retestOk: 0, retestTotal: 0,
+    spaceBoardOk: 0, spaceBoardTotal: 0,
+    spaceQOk: 0, spaceQTotal: 0,
+    abbrOk: 0, abbrTotal: 0,
+    transferPureOk: false,
+    transferSpaceOk: false,
+    weakKeys: []
+  };
+  document.querySelectorAll(".grade-tab").forEach(btn => {
+    btn.classList.toggle("active", btn.dataset.grade === grade);
+  });
+  render();
+}
+
+function getCur() { return CURRICULUM[state.grade]; }
+function getItemByKey(k) {
+  const c = getCur();
+  if (c.demo.key === k) return c.demo;
+  if (c.transfer.key === k) return c.transfer;
+  return c.items.find(x => x.key === k);
+}
+
+function buildBidirQueue() {
+  const c = getCur();
+  const q = [];
+  // Direction A: pure contour -> name (shuffled)
+  const itemsA = shuffle(c.items);
+  for (const it of itemsA) {
+    const others = shuffle(c.nameDistractors.filter(n => n !== it.name)).slice(0, 3);
+    q.push({
+      type: "c2n",
+      itemKey: it.key,
+      answerName: it.name,
+      options: shuffle([it.name, ...others])
+    });
+  }
+  // Direction B: name -> pure contour (shuffled, includes similar external distractor contours!)
+  const itemsB = shuffle(c.items);
+  for (const it of itemsB) {
+    const dist = it.distractors.slice(0, 3);
+    q.push({
+      type: "n2c",
+      itemKey: it.key,
+      answerName: it.name,
+      options: shuffle([it.key, ...dist])
+    });
+  }
+  state.bidirQueue = q;
+  state.bidirIdx = 0;
+  state.bidirPicked = null;
+  state.bidirLocked = false;
+  state.metrics.bidirTotal = q.length;
+  state.metrics.c2nTotal = itemsA.length;
+  state.metrics.n2cTotal = itemsB.length;
+}
+
+function startSpacePhase() {
+  const c = getCur();
+  state.step = "space";
+  state.spaceSub = "board";
+  state.slotAssignments = {};
+  state.slotSelected = c.spaceSlots[0].id;
+  state.boardChecked = false;
+  state.boardFirstScored = false;
+  state.trayKeys = shuffle(c.spaceSlots.map(s => s.answer));
+  state.metrics.spaceBoardTotal = c.spaceSlots.length;
+  state.metrics.spaceQTotal = c.spaceQuestions.length;
+  state.metrics.abbrTotal = c.abbrQuestions ? c.abbrQuestions.length : 0;
+  render();
+}
+
+function startTransferPhase() {
+  const c = getCur();
+  state.step = "transfer";
+  state.transferSub = "feature";
+  state.transferFeaturePicked = null;
+  state.transferFeatureOk = false;
+  state.transferHookPicked = null;
+  state.transferPureOpts = shuffle([c.transfer.key, ...c.transfer.distractors.slice(0, 3)]);
+  state.transferPurePicked = null;
+  state.transferPureOk = false;
+  state.transferSpaceOpts = shuffle(c.transfer.spaceOpts);
+  state.transferSpacePicked = null;
+  state.transferSpaceOk = false;
+  render();
+}
+
+function updateProgress() {
+  const map = {
+    intro: ["准备开始", 5],
+    demo: ["第 1 步｜示范看门道", 16],
+    learn: ["第 2 步｜观察特征建印象", 38],
+    bidir: ["第 3 步｜纯净轮廓双向测", 60],
+    retest: ["错题调画面后复测", 68],
+    space: ["第 4 步｜空间方位与相邻", 80],
+    transfer: ["第 5 步｜新轮廓独立迁移", 92],
+    summary: ["本次训练报告", 100],
+    done: ["本次训练已结束", 100]
+  };
+  const [label, pct] = map[state.step] || ["进行中", 0];
+  document.getElementById("stageLabel").textContent = label;
+  document.getElementById("stepCount").textContent = pct + "%";
+  document.getElementById("progressFill").style.width = pct + "%";
+}
+
+let currentLearnFeatureOpts = [];
+
+function prepLearnItem() {
+  const item = getCur().items[state.learnIdx];
+  currentLearnFeatureOpts = shuffle(item.featureOpts);
+  state.learnSub = "feature";
+  state.learnFeaturePicked = null;
+  state.learnFeatureDone = false;
+  state.learnFeatureWrongOnce = false;
+  state.learnHookPicked = null;
+}
+
+function render() {
+  updateProgress();
+  exposeState();
+  const main = document.getElementById("main");
+  const c = getCur();
+
+  if (state.step === "intro") {
+    main.innerHTML = `
+      <div class="card">
+        <span class="stage-tag">${c.label} · 地理轮廓与空间联想</span>
+        <h1>${c.introTitle}</h1>
+        <p>${c.introGoal}</p>
+        <div class="fact-box">
+          <span class="box-label">学前小说明</span>
+          ${c.introNote}
+        </div>
+        <p class="muted">本关流程：示范看门道 → 逐个建印象 → 盖住提示双向认轮廓 → 空间方位拼放 → 新轮廓迁移挑战。</p>
+        <button class="btn btn-primary" data-testid="btn-start" id="btnStart" type="button">开始本次训练</button>
+      </div>
+    `;
+    document.getElementById("btnStart").onclick = () => {
+      playTone("tap");
+      state.step = "demo";
+      state.demoHit = false;
+      render();
+    };
+    return;
+  }
+
+  if (state.step === "demo") {
+    const d = c.demo;
+    main.innerHTML = `
+      <div class="card">
+        <span class="stage-tag">第 1 步｜示范看门道（${d.name}）</span>
+        <h2>先找最显眼的突出角，再把它想成活画面</h2>
+        <p>${d.preface}</p>
+        <div class="map-stage">
+          <span class="map-badge">真实地理轮廓（点击虚线圆圈）</span>
+          ${renderContourSVG(d.key, { hotspot: d.hotspot, hit: state.demoHit })}
+        </div>
+        ${!state.demoHit
+          ? `<div class="feedback warn" data-testid="demo-prompt">${d.hotspotPrompt}</div>`
+          : `
+            <div class="feedback ok" data-testid="demo-hit-ok">${d.hotspotReply}</div>
+            <div class="fact-box">
+              <span class="box-label">真实地理事实</span>
+              ${d.fact}
+            </div>
+            <div class="cue-box">
+              <span class="box-label">虚构助记联想（非真实地理）</span>
+              <strong>${d.cueTitle}</strong><br/>${d.cueText}
+              <div class="visual-brief">${d.visualBrief}</div>
+            </div>
+            <button class="btn btn-primary" data-testid="btn-demo-next" id="btnDemoNext" type="button">看懂方法了，开始自己练</button>
+          `
+        }
+      </div>
+    `;
+    const hs = main.querySelector("[data-testid='demo-hotspot']");
+    if (hs && !state.demoHit) {
+      hs.addEventListener("click", () => {
+        playTone("ok");
+        state.demoHit = true;
+        render();
+      });
+    }
+    const nextBtn = document.getElementById("btnDemoNext");
+    if (nextBtn) {
+      nextBtn.onclick = () => {
+        playTone("tap");
+        state.step = "learn";
+        state.learnIdx = 0;
+        state.metrics.obsTotal = c.items.length;
+        prepLearnItem();
+        render();
+      };
+    }
+    return;
+  }
+
+  if (state.step === "learn") {
+    const item = c.items[state.learnIdx];
+    const progressTxt = `${state.learnIdx + 1} / ${c.items.length}`;
+    if (state.learnSub === "feature") {
+      main.innerHTML = `
+        <div class="card">
+          <span class="stage-tag">第 2 步｜观察特征（${progressTxt} · ${item.name}）</span>
+          <h2>先看真实轮廓：${item.name}${item.abbr ? `（简称：${item.abbr}）` : ""}</h2>
+          <p>${item.preface}</p>
+          <div class="map-stage">
+            <span class="map-badge">真实地理轮廓</span>
+            ${renderContourSVG(item.key)}
+          </div>
+          <p><strong>${item.featureQ}</strong></p>
+          <div class="options-list">
+            ${currentLearnFeatureOpts.map((o, i) => {
+              let cls = "opt-btn";
+              if (state.learnFeaturePicked === i) {
+                cls += o.ok ? " correct" : " wrong";
+              }
+              return `<button class="${cls}" type="button" data-idx="${i}" data-testid="learn-feat-${i}">${o.text}</button>`;
+            }).join("")}
+          </div>
+          ${state.learnFeaturePicked !== null && !currentLearnFeatureOpts[state.learnFeaturePicked].ok
+            ? `<div class="feedback warn">再仔细看看上面轮廓最突出的边角和长宽比例，换一个试试。</div>`
+            : ""}
+          ${state.learnFeatureDone
+            ? `<div class="feedback ok">观察得很准！抓住这个独特特征，以后一眼就能认出${item.name}。</div>
+               <button class="btn btn-primary" data-testid="btn-learn-to-link" id="btnToLink" type="button">下一步：把轮廓和名字、方位扣紧</button>`
+            : ""}
+        </div>
+      `;
+      main.querySelectorAll("[data-idx]").forEach(btn => {
+        btn.onclick = () => {
+          if (state.learnFeatureDone) return;
+          const idx = Number(btn.dataset.idx);
+          const opt = currentLearnFeatureOpts[idx];
+          state.learnFeaturePicked = idx;
+          if (opt.ok) {
+            playTone("ok");
+            if (!state.learnFeatureWrongOnce) state.metrics.obsFirstOk++;
+            state.learnFeatureDone = true;
+          } else {
+            playTone("tap");
+            state.learnFeatureWrongOnce = true;
+          }
+          render();
+        };
+      });
+      const toLink = document.getElementById("btnToLink");
+      if (toLink) {
+        toLink.onclick = () => {
+          playTone("tap");
+          state.learnSub = "link";
+          state.learnHookPicked = null;
+          render();
+        };
+      }
+      return;
+    }
+
+    // learnSub === "link"
+    main.innerHTML = `
+      <div class="card">
+        <span class="stage-tag gold">第 2 步｜形象与方位联结（${progressTxt} · ${item.name}）</span>
+        <h2>${item.name}：记住“像什么”和“在哪里”</h2>
+        <div class="fact-box">
+          <span class="box-label">真实地理事实与方位</span>
+          ${item.fact}<br/><strong>相对方位记忆点：${item.dirLabel}</strong>
+        </div>
+        <div class="cue-box">
+          <span class="box-label">虚构助记联想（非真实地理）</span>
+          <p>${item.cueBase}</p>
+          <p class="muted">选一个你最有画面感的动作钩子（也可以在脑中自己加强画面）：</p>
+          <div class="options-list">
+            ${item.hookOpts.map((h, i) => `
+              <button class="opt-btn ${state.learnHookPicked === i ? "selected" : ""}" type="button" data-hook="${i}" data-testid="learn-hook-${i}">${h}</button>
+            `).join("")}
+          </div>
+          <div class="visual-brief">${item.visualBrief}</div>
+        </div>
+        <button class="btn btn-primary" data-testid="btn-learn-next" id="btnLearnNext" type="button" ${state.learnHookPicked === null ? "disabled" : ""}>
+          ${state.learnIdx + 1 < c.items.length ? "记住了，看下一个轮廓" : "记住了！盖住提示进入纯净轮廓测试"}
+        </button>
+      </div>
+    `;
+    main.querySelectorAll("[data-hook]").forEach(btn => {
+      btn.onclick = () => {
+        playTone("tap");
+        state.learnHookPicked = Number(btn.dataset.hook);
+        render();
+      };
+    });
+    document.getElementById("btnLearnNext").onclick = () => {
+      playTone("tap");
+      if (state.learnIdx + 1 < c.items.length) {
+        state.learnIdx++;
+        prepLearnItem();
+        render();
+      } else {
+        buildBidirQueue();
+        state.step = "bidir";
+        render();
+      }
+    };
+    return;
+  }
+
+  if (state.step === "bidir") {
+    const q = state.bidirQueue[state.bidirIdx];
+    const isC2N = q.type === "c2n";
+    const numTxt = `第 ${state.bidirIdx + 1} / ${state.bidirQueue.length} 题`;
+
+    if (isC2N) {
+      main.innerHTML = `
+        <div class="card">
+          <span class="stage-tag">第 3 步｜纯净轮廓认地名（${numTxt}）</span>
+          <h2>提示已全部撤除：这张真实轮廓是哪里？</h2>
+          <p class="muted">所有轮廓已统一缩放与单色描边，请凭轮廓特征判断。</p>
+          <div class="map-stage">
+            <span class="map-badge pure">纯净真实轮廓（无提示）</span>
+            ${renderContourSVG(q.itemKey, { pure: true })}
+          </div>
+          <div class="options-list">
+            ${q.options.map((name, i) => {
+              let cls = "opt-btn";
+              if (state.bidirLocked) {
+                if (name === q.answerName) cls += " correct";
+                else if (state.bidirPicked === i) cls += " wrong";
+              }
+              return `<button class="${cls}" type="button" data-opt="${i}" data-testid="bidir-opt-${i}">${name}</button>`;
+            }).join("")}
+          </div>
+          ${state.bidirLocked ? `
+            <div class="feedback ${q.options[state.bidirPicked] === q.answerName ? "ok" : "warn"}">
+              ${q.options[state.bidirPicked] === q.answerName
+                ? "答对了！你直接从纯净轮廓找回了地名。"
+                : `这一题是「${q.answerName}」，已记入本轮待强化清单，测完后会帮你调强画面再复测。`}
+            </div>
+            <button class="btn btn-primary" data-testid="btn-bidir-next" id="btnBidirNext" type="button">下一题</button>
+          ` : ""}
+        </div>
+      `;
+    } else {
+      const letters = ["A", "B", "C", "D"];
+      main.innerHTML = `
+        <div class="card">
+          <span class="stage-tag">第 3 步｜看地名辨纯净轮廓（${numTxt}）</span>
+          <h2>下面 4 张纯净轮廓中，哪一张是「${q.answerName}」？</h2>
+          <p class="muted">已混入相似轮廓干扰项，且统一单色与缩放，仔细抓局部特征。</p>
+          <div class="contour-grid">
+            ${q.options.map((k, i) => {
+              let cls = "contour-opt";
+              if (state.bidirLocked) {
+                if (k === q.itemKey) cls += " correct";
+                else if (state.bidirPicked === i) cls += " wrong";
+              }
+              return `<button class="${cls}" type="button" data-opt="${i}" data-testid="bidir-opt-${i}">
+                ${renderContourSVG(k, { pure: true })}
+                <span class="opt-idx">选项 ${letters[i]}</span>
+              </button>`;
+            }).join("")}
+          </div>
+          ${state.bidirLocked ? `
+            <div class="feedback ${q.options[state.bidirPicked] === q.itemKey ? "ok" : "warn"}">
+              ${q.options[state.bidirPicked] === q.itemKey
+                ? `认得很准！你从相似轮廓里一眼找出了${q.answerName}。`
+                : `正确轮廓是选项 ${letters[q.options.indexOf(q.itemKey)]}，已记入待强化清单，稍后会调强画面复测。`}
+            </div>
+            <button class="btn btn-primary" data-testid="btn-bidir-next" id="btnBidirNext" type="button">下一题</button>
+          ` : ""}
+        </div>
+      `;
+    }
+
+    main.querySelectorAll("[data-opt]").forEach(btn => {
+      btn.onclick = () => {
+        if (state.bidirLocked) return;
+        const idx = Number(btn.dataset.opt);
+        state.bidirPicked = idx;
+        state.bidirLocked = true;
+        const ok = isC2N ? (q.options[idx] === q.answerName) : (q.options[idx] === q.itemKey);
+        if (ok) {
+          playTone("ok");
+          state.metrics.bidirFirstOk++;
+          if (isC2N) state.metrics.c2nFirstOk++;
+          else state.metrics.n2cFirstOk++;
+        } else {
+          playTone("tap");
+          if (!state.metrics.weakKeys.includes(q.itemKey)) {
+            state.metrics.weakKeys.push(q.itemKey);
+          }
+        }
+        render();
+      };
+    });
+
+    const nextBtn = document.getElementById("btnBidirNext");
+    if (nextBtn) {
+      nextBtn.onclick = () => {
+        playTone("tap");
+        if (state.bidirIdx + 1 < state.bidirQueue.length) {
+          state.bidirIdx++;
+          state.bidirPicked = null;
+          state.bidirLocked = false;
+          render();
+        } else if (state.metrics.weakKeys.length > 0) {
+          state.retestQueue = state.metrics.weakKeys.slice();
+          state.retestIdx = 0;
+          state.retestPhase = "review";
+          state.metrics.retestTotal = state.retestQueue.length;
+          state.step = "retest";
+          render();
+        } else {
+          startSpacePhase();
+        }
+      };
+    }
+    return;
+  }
+
+  if (state.step === "retest") {
+    const key = state.retestQueue[state.retestIdx];
+    const item = getItemByKey(key);
+    const numTxt = `${state.retestIdx + 1} / ${state.retestQueue.length}`;
+
+    if (state.retestPhase === "review") {
+      main.innerHTML = `
+        <div class="card">
+          <span class="stage-tag gold">薄弱项调画面强化（${numTxt}）</span>
+          <h2>重新把「${item.name}」的轮廓特征记清楚</h2>
+          <p class="muted">先看清它最独特的突出角，等会我们会把画面和答案全部撤掉，再单次复测一次。</p>
+          <div class="map-stage">
+            <span class="map-badge">真实地理轮廓（${item.name}）</span>
+            ${renderContourSVG(item.key)}
+          </div>
+          <div class="cue-box">
+            <span class="box-label">画面调强提示（非真实地理）</span>
+            ${item.cueBase}<br/><strong>动作钩子：</strong>${item.hookOpts[0]}
+          </div>
+          <button class="btn btn-primary" data-testid="btn-retest-go" id="btnRetestGo" type="button">看清了，撤掉提示来复测</button>
+        </div>
+      `;
+      document.getElementById("btnRetestGo").onclick = () => {
+        playTone("tap");
+        state.retestPhase = "quiz";
+        state.retestPicked = null;
+        state.retestLocked = false;
+        state.retestOpts = shuffle([item.key, ...item.distractors.slice(0, 3)]);
+        render();
+      };
+      return;
+    }
+
+    // retestPhase === "quiz" (answers & cues completely removed)
+    const letters = ["A", "B", "C", "D"];
+    main.innerHTML = `
+      <div class="card">
+        <span class="stage-tag">撤除提示后复测（${numTxt}）</span>
+        <h2>提示已撤除：请找出「${item.name}」的纯净轮廓</h2>
+        <div class="contour-grid">
+          ${state.retestOpts.map((k, i) => {
+            let cls = "contour-opt";
+            if (state.retestLocked) {
+              if (k === item.key) cls += " correct";
+              else if (state.retestPicked === i) cls += " wrong";
+            }
+            return `<button class="${cls}" type="button" data-ropt="${i}" data-testid="retest-opt-${i}">
+              ${renderContourSVG(k, { pure: true })}
+              <span class="opt-idx">选项 ${letters[i]}</span>
+            </button>`;
+          }).join("")}
+        </div>
+        ${state.retestLocked ? `
+          <div class="feedback ${state.retestOpts[state.retestPicked] === item.key ? "ok" : "warn"}">
+            ${state.retestOpts[state.retestPicked] === item.key
+              ? "复测找对了！调强轮廓特征真的有帮助（本次进步会单独记录，不覆盖首次成绩）。"
+              : "这次还是有点混淆没关系，已留存为后续巩固项，先继续进入空间方位训练。"}
+          </div>
+          <button class="btn btn-primary" data-testid="btn-retest-next" id="btnRetestNext" type="button">继续下一步</button>
+        ` : ""}
+      </div>
+    `;
+    main.querySelectorAll("[data-ropt]").forEach(btn => {
+      btn.onclick = () => {
+        if (state.retestLocked) return;
+        const idx = Number(btn.dataset.ropt);
+        state.retestPicked = idx;
+        state.retestLocked = true;
+        if (state.retestOpts[idx] === item.key) {
+          playTone("ok");
+          state.metrics.retestOk++;
+        } else {
+          playTone("tap");
+        }
+        render();
+      };
+    });
+    const nextBtn = document.getElementById("btnRetestNext");
+    if (nextBtn) {
+      nextBtn.onclick = () => {
+        playTone("tap");
+        if (state.retestIdx + 1 < state.retestQueue.length) {
+          state.retestIdx++;
+          state.retestPhase = "review";
+          render();
+        } else {
+          startSpacePhase();
+        }
+      };
+    }
+    return;
+  }
+
+  if (state.step === "space") {
+    if (state.spaceSub === "board") {
+      const slots = c.spaceSlots;
+      const allFilled = slots.every(s => !!state.slotAssignments[s.id]);
+      main.innerHTML = `
+        <div class="card">
+          <span class="stage-tag">第 4 步｜空间相对方位拼放</span>
+          <h2>把纯净轮廓放回对应的相对方位格</h2>
+          <div class="compass-note">
+            <span>🧭 上北下南 · 左西右东</span>
+            <span>仅表示相对方位关系</span>
+          </div>
+          <p class="muted">先点一个方位格（黄色边框），再点下方对应省份的轮廓卡片放进去。</p>
+          <div class="space-board ${c.spaceLayout}">
+            ${slots.map(s => {
+              const assigned = state.slotAssignments[s.id];
+              const isAct = state.slotSelected === s.id;
+              let statusTxt = "";
+              if (state.boardChecked) {
+                statusTxt = assigned === s.answer ? "✓ 方位正确" : `应为：${getItemByKey(s.answer).name}`;
+              }
+              return `<button type="button" class="space-slot ${s.fullRow ? "full-row" : ""} ${isAct ? "active-slot" : ""} ${assigned ? "filled" : ""}" data-slot="${s.id}" data-testid="space-slot-${s.id}">
+                <span class="slot-dir">${s.label}</span>
+                ${assigned
+                  ? `${renderContourSVG(assigned, { pure: true }).replace('class="map-svg"', 'style="width:58px;height:58px;"')}
+                     <span style="font-size:12px;font-weight:700;">${getItemByKey(assigned).name}</span>`
+                  : `<span class="slot-placeholder">点击此处再选卡片</span>`
+                }
+                ${statusTxt ? `<span style="font-size:11px;margin-top:2px;color:${assigned === s.answer ? "#204A38" : "#8F2C18"};">${statusTxt}</span>` : ""}
+              </button>`;
+            }).join("")}
+          </div>
+
+          <div class="tray">
+            ${state.trayKeys.map(k => {
+              const used = Object.values(state.slotAssignments).includes(k);
+              return `<button type="button" class="tray-card ${used ? "used" : ""}" data-tray="${k}" data-testid="tray-${k}">
+                ${renderContourSVG(k, { pure: true }).replace('class="map-svg"', 'style="width:64px;height:64px;"')}
+                <span>${getItemByKey(k).name}</span>
+              </button>`;
+            }).join("")}
+          </div>
+
+          ${!state.boardChecked
+            ? `<button class="btn btn-primary" data-testid="btn-board-check" id="btnBoardCheck" type="button" ${allFilled ? "" : "disabled"}>提交空间方位拼放</button>`
+            : `<div class="feedback ${state.metrics.spaceBoardOk === slots.length ? "ok" : "warn"}">
+                本次首次方位拼放正确 ${state.metrics.spaceBoardOk} / ${slots.length} 个。
+              </div>
+              <button class="btn btn-primary" data-testid="btn-board-next" id="btnBoardNext" type="button">下一步：方位变式判断</button>`
+          }
+        </div>
+      `;
+
+      main.querySelectorAll("[data-slot]").forEach(btn => {
+        btn.onclick = () => {
+          if (state.boardChecked) return;
+          playTone("tap");
+          state.slotSelected = btn.dataset.slot;
+          render();
+        };
+      });
+      main.querySelectorAll("[data-tray]").forEach(btn => {
+        btn.onclick = () => {
+          if (state.boardChecked || !state.slotSelected) return;
+          playTone("tap");
+          const k = btn.dataset.tray;
+          // Remove if previously in another slot
+          for (const sid of Object.keys(state.slotAssignments)) {
+            if (state.slotAssignments[sid] === k) delete state.slotAssignments[sid];
+          }
+          state.slotAssignments[state.slotSelected] = k;
+          // Auto-select next empty slot
+          const nextEmpty = slots.find(s => !state.slotAssignments[s.id]);
+          if (nextEmpty) state.slotSelected = nextEmpty.id;
+          render();
+        };
+      });
+      const checkBtn = document.getElementById("btnBoardCheck");
+      if (checkBtn) {
+        checkBtn.onclick = () => {
+          playTone("ok");
+          state.boardChecked = true;
+          if (!state.boardFirstScored) {
+            state.boardFirstScored = true;
+            let okCnt = 0;
+            for (const s of slots) {
+              if (state.slotAssignments[s.id] === s.answer) okCnt++;
+            }
+            state.metrics.spaceBoardOk = okCnt;
+          }
+          render();
+        };
+      }
+      const nextBtn = document.getElementById("btnBoardNext");
+      if (nextBtn) {
+        nextBtn.onclick = () => {
+          playTone("tap");
+          if (c.abbrQuestions && c.abbrQuestions.length > 0) {
+            state.spaceSub = "abbr";
+            state.abbrIdx = 0;
+            state.abbrPicked = null;
+            state.abbrLocked = false;
+            state.abbrOpts = shuffle(c.abbrQuestions[0].opts);
+          } else {
+            state.spaceSub = "questions";
+            state.spaceQIdx = 0;
+            state.spaceQPicked = null;
+            state.spaceQLocked = false;
+            state.spaceQOpts = shuffle(c.spaceQuestions[0].opts);
+          }
+          render();
+        };
+      }
+      return;
+    }
+
+    if (state.spaceSub === "abbr") {
+      const aq = c.abbrQuestions[state.abbrIdx];
+      main.innerHTML = `
+        <div class="card">
+          <span class="stage-tag">第 4 步｜省区简称独立核验（${state.abbrIdx + 1} / ${c.abbrQuestions.length}）</span>
+          <h2>不看省名：下面这张纯净轮廓对应的省区简称是？</h2>
+          <p class="muted">初中专属检验：简称与省名脱钩，独立核对轮廓到简称的提取。</p>
+          <div class="map-stage">
+            <span class="map-badge pure">纯净真实轮廓（未标省名）</span>
+            ${renderContourSVG(aq.key, { pure: true })}
+          </div>
+          <div class="options-list">
+            ${state.abbrOpts.map((ab, i) => {
+              let cls = "opt-btn";
+              if (state.abbrLocked) {
+                if (ab === aq.answer) cls += " correct";
+                else if (state.abbrPicked === i) cls += " wrong";
+              }
+              return `<button class="${cls}" type="button" data-ab="${i}" data-testid="abbr-opt-${i}">${ab}</button>`;
+            }).join("")}
+          </div>
+          ${state.abbrLocked ? `
+            <div class="feedback ${state.abbrOpts[state.abbrPicked] === aq.answer ? "ok" : "warn"}">
+              ${state.abbrOpts[state.abbrPicked] === aq.answer
+                ? `准确！这是${aq.name}，简称「${aq.answer}」。`
+                : `这是${aq.name}，简称是「${aq.answer}」。`}
+            </div>
+            <button class="btn btn-primary" data-testid="btn-abbr-next" id="btnAbbrNext" type="button">继续</button>
+          ` : ""}
+        </div>
+      `;
+      main.querySelectorAll("[data-ab]").forEach(btn => {
+        btn.onclick = () => {
+          if (state.abbrLocked) return;
+          const idx = Number(btn.dataset.ab);
+          state.abbrPicked = idx;
+          state.abbrLocked = true;
+          if (state.abbrOpts[idx] === aq.answer) {
+            playTone("ok");
+            state.metrics.abbrOk++;
+          } else {
+            playTone("tap");
+          }
+          render();
+        };
+      });
+      const nextBtn = document.getElementById("btnAbbrNext");
+      if (nextBtn) {
+        nextBtn.onclick = () => {
+          playTone("tap");
+          if (state.abbrIdx + 1 < c.abbrQuestions.length) {
+            state.abbrIdx++;
+            state.abbrPicked = null;
+            state.abbrLocked = false;
+            state.abbrOpts = shuffle(c.abbrQuestions[state.abbrIdx].opts);
+            render();
+          } else {
+            state.spaceSub = "questions";
+            state.spaceQIdx = 0;
+            state.spaceQPicked = null;
+            state.spaceQLocked = false;
+            state.spaceQOpts = shuffle(c.spaceQuestions[0].opts);
+            render();
+          }
+        };
+      }
+      return;
+    }
+
+    // spaceSub === "questions"
+    const sq = c.spaceQuestions[state.spaceQIdx];
+    main.innerHTML = `
+      <div class="card">
+        <span class="stage-tag">第 4 步｜空间相对方位判断（${state.spaceQIdx + 1} / ${c.spaceQuestions.length}）</span>
+        <h2>${sq.q}</h2>
+        <p class="muted">不看底图，凭脑中的相对方位关系直接判断。</p>
+        <div class="options-list">
+          ${state.spaceQOpts.map((o, i) => {
+            let cls = "opt-btn";
+            if (state.spaceQLocked) {
+              if (o.ok) cls += " correct";
+              else if (state.spaceQPicked === i) cls += " wrong";
+            }
+            return `<button class="${cls}" type="button" data-sq="${i}" data-testid="spaceq-opt-${i}">${o.text}</button>`;
+          }).join("")}
+        </div>
+        ${state.spaceQLocked ? `
+          <div class="feedback ${state.spaceQOpts[state.spaceQPicked].ok ? "ok" : "warn"}">
+            ${state.spaceQOpts[state.spaceQPicked].ok ? "方位感很准！" : "记住相对方向，脑中再摆一下它们的南北东西位置。"}
+          </div>
+          <button class="btn btn-primary" data-testid="btn-spaceq-next" id="btnSpaceQNext" type="button">
+            ${state.spaceQIdx + 1 < c.spaceQuestions.length ? "下一题" : "进入第 5 步：新轮廓独立迁移"}
+          </button>
+        ` : ""}
+      </div>
+    `;
+    main.querySelectorAll("[data-sq]").forEach(btn => {
+      btn.onclick = () => {
+        if (state.spaceQLocked) return;
+        const idx = Number(btn.dataset.sq);
+        state.spaceQPicked = idx;
+        state.spaceQLocked = true;
+        if (state.spaceQOpts[idx].ok) {
+          playTone("ok");
+          state.metrics.spaceQOk++;
+        } else {
+          playTone("tap");
+        }
+        render();
+      };
+    });
+    const nextBtn = document.getElementById("btnSpaceQNext");
+    if (nextBtn) {
+      nextBtn.onclick = () => {
+        playTone("tap");
+        if (state.spaceQIdx + 1 < c.spaceQuestions.length) {
+          state.spaceQIdx++;
+          state.spaceQPicked = null;
+          state.spaceQLocked = false;
+          state.spaceQOpts = shuffle(c.spaceQuestions[state.spaceQIdx].opts);
+          render();
+        } else {
+          startTransferPhase();
+        }
+      };
+    }
+    return;
+  }
+
+  if (state.step === "transfer") {
+    const tr = c.transfer;
+    if (state.transferSub === "feature") {
+      if (!state._trFeatOpts) state._trFeatOpts = shuffle(tr.featureOpts);
+      main.innerHTML = `
+        <div class="card">
+          <span class="stage-tag gold">第 5 步｜新轮廓独立迁移（${tr.name}）</span>
+          <h2>换一个没教过的新轮廓，试试自己用今天的方法！</h2>
+          <p>${tr.preface}</p>
+          <div class="map-stage">
+            <span class="map-badge">新真实地理轮廓</span>
+            ${renderContourSVG(tr.key)}
+          </div>
+          <p><strong>${tr.featureQ}</strong></p>
+          <div class="options-list">
+            ${state._trFeatOpts.map((o, i) => {
+              let cls = "opt-btn";
+              if (state.transferFeaturePicked === i) cls += o.ok ? " correct" : " wrong";
+              return `<button class="${cls}" type="button" data-tf="${i}" data-testid="tr-feat-${i}">${o.text}</button>`;
+            }).join("")}
+          </div>
+          ${state.transferFeatureOk ? `
+            <div class="feedback ok">特征抓得很准！下一步选定你的联想画面。</div>
+            <button class="btn btn-primary" data-testid="btn-tr-to-hook" id="btnTrToHook" type="button">下一步：建立我的联想</button>
+          ` : (state.transferFeaturePicked !== null ? `<div class="feedback warn">再对照上方新轮廓的外形特点选一次。</div>` : "")}
+        </div>
+      `;
+      main.querySelectorAll("[data-tf]").forEach(btn => {
+        btn.onclick = () => {
+          if (state.transferFeatureOk) return;
+          const idx = Number(btn.dataset.tf);
+          state.transferFeaturePicked = idx;
+          if (state._trFeatOpts[idx].ok) {
+            playTone("ok");
+            state.transferFeatureOk = true;
+          } else {
+            playTone("tap");
+          }
+          render();
+        };
+      });
+      const nextBtn = document.getElementById("btnTrToHook");
+      if (nextBtn) {
+        nextBtn.onclick = () => {
+          playTone("tap");
+          state.transferSub = "hook";
+          render();
+        };
+      }
+      return;
+    }
+
+    if (state.transferSub === "hook") {
+      main.innerHTML = `
+        <div class="card">
+          <span class="stage-tag gold">第 5 步｜新轮廓自建联想（${tr.name}）</span>
+          <h2>${tr.hookQ}</h2>
+          <div class="options-list">
+            ${tr.hooks.map((h, i) => `
+              <button class="opt-btn ${state.transferHookPicked === i ? "selected" : ""}" type="button" data-th="${i}" data-testid="tr-hook-${i}">${h}</button>
+            `).join("")}
+          </div>
+          <p class="muted">选好后，我们会立刻撤除全部提示与原图，在 4 张相似纯净轮廓中考你。</p>
+          <button class="btn btn-primary" data-testid="btn-tr-go-pure" id="btnTrGoPure" type="button" ${state.transferHookPicked === null ? "disabled" : ""}>我记住啦，撤掉提示来测我</button>
+        </div>
+      `;
+      main.querySelectorAll("[data-th]").forEach(btn => {
+        btn.onclick = () => {
+          playTone("tap");
+          state.transferHookPicked = Number(btn.dataset.th);
+          render();
+        };
+      });
+      document.getElementById("btnTrGoPure").onclick = () => {
+        playTone("tap");
+        state.transferSub = "pure";
+        render();
+      };
+      return;
+    }
+
+    if (state.transferSub === "pure") {
+      const letters = ["A", "B", "C", "D"];
+      const locked = state.transferPurePicked !== null;
+      main.innerHTML = `
+        <div class="card">
+          <span class="stage-tag">第 5 步｜新轮廓纯净辨认</span>
+          <h2>提示已撤除：哪一张纯净轮廓是刚认识的「${tr.name}」？</h2>
+          <div class="contour-grid">
+            ${state.transferPureOpts.map((k, i) => {
+              let cls = "contour-opt";
+              if (locked) {
+                if (k === tr.key) cls += " correct";
+                else if (state.transferPurePicked === i) cls += " wrong";
+              }
+              return `<button class="${cls}" type="button" data-tp="${i}" data-testid="tr-pure-${i}">
+                ${renderContourSVG(k, { pure: true })}
+                <span class="opt-idx">选项 ${letters[i]}</span>
+              </button>`;
+            }).join("")}
+          </div>
+          ${locked ? `
+            <div class="feedback ${state.transferPureOk ? "ok" : "warn"}">
+              ${state.transferPureOk
+                ? `迁移辨认成功！你自己用今天的方法认出了新轮廓「${tr.name}」。`
+                : `正确轮廓是选项 ${letters[state.transferPureOpts.indexOf(tr.key)]}，新轮廓还需多观察突出特征。`}
+            </div>
+            <button class="btn btn-primary" data-testid="btn-tr-to-space" id="btnTrToSpace" type="button">最后一题：新轮廓的空间位置</button>
+          ` : ""}
+        </div>
+      `;
+      main.querySelectorAll("[data-tp]").forEach(btn => {
+        btn.onclick = () => {
+          if (locked) return;
+          const idx = Number(btn.dataset.tp);
+          state.transferPurePicked = idx;
+          state.transferPureOk = state.transferPureOpts[idx] === tr.key;
+          state.metrics.transferPureOk = state.transferPureOk;
+          playTone(state.transferPureOk ? "ok" : "tap");
+          render();
+        };
+      });
+      const nextBtn = document.getElementById("btnTrToSpace");
+      if (nextBtn) {
+        nextBtn.onclick = () => {
+          playTone("tap");
+          state.transferSub = "space";
+          render();
+        };
+      }
+      return;
+    }
+
+    // transferSub === "space"
+    const locked = state.transferSpacePicked !== null;
+    main.innerHTML = `
+      <div class="card">
+        <span class="stage-tag">第 5 步｜新轮廓空间定位</span>
+        <h2>${tr.spaceQ}</h2>
+        <div class="options-list">
+          ${state.transferSpaceOpts.map((o, i) => {
+            let cls = "opt-btn";
+            if (locked) {
+              if (o.ok) cls += " correct";
+              else if (state.transferSpacePicked === i) cls += " wrong";
+            }
+            return `<button class="${cls}" type="button" data-ts="${i}" data-testid="tr-space-${i}">${o.text}</button>`;
+          }).join("")}
+        </div>
+        ${locked ? `
+          <div class="feedback ${state.transferSpaceOk ? "ok" : "warn"}">
+            ${state.transferSpaceOk ? "新轮廓的空间位置也答对了！" : "记牢它的方位特征，下次看到轮廓就能连同位置一起想起来。"}
+          </div>
+          <button class="btn btn-primary" data-testid="btn-to-summary" id="btnToSummary" type="button">查看本次训练结果</button>
+        ` : ""}
+      </div>
+    `;
+    main.querySelectorAll("[data-ts]").forEach(btn => {
+      btn.onclick = () => {
+        if (locked) return;
+        const idx = Number(btn.dataset.ts);
+        state.transferSpacePicked = idx;
+        state.transferSpaceOk = !!state.transferSpaceOpts[idx].ok;
+        state.metrics.transferSpaceOk = state.transferSpaceOk;
+        playTone(state.transferSpaceOk ? "ok" : "tap");
+        render();
+      };
+    });
+    const sumBtn = document.getElementById("btnToSummary");
+    if (sumBtn) {
+      sumBtn.onclick = () => {
+        playTone("end");
+        state.step = "summary";
+        render();
+      };
+    }
+    return;
+  }
+
+  if (state.step === "summary" || state.step === "done") {
+    const m = state.metrics;
+    const bidirPass = m.bidirFirstOk >= Math.ceil(m.bidirTotal * 0.8);
+    const spaceTotalAll = m.spaceBoardTotal + m.spaceQTotal;
+    const spaceOkAll = m.spaceBoardOk + m.spaceQOk;
+    const spacePass = spaceOkAll >= Math.ceil(spaceTotalAll * 0.75);
+    const abbrPass = m.abbrTotal === 0 || m.abbrOk >= Math.ceil(m.abbrTotal * 0.67);
+    const transferPass = m.transferPureOk && m.transferSpaceOk;
+
+    let tier = "retry";
+    let tierLabel = "本次训练已完成（尚未达到本关通关标准）";
+    let tierDesc = "你已经走完了本关全部练习步骤，但纯净轮廓独立还原或空间定位还不够稳，建议回到主路线后再次练习。";
+    if (bidirPass && spacePass && abbrPass && transferPass) {
+      tier = "pass";
+      tierLabel = "已达本关通关标准";
+      tierDesc = "在撤除全部提示后，你能独立完成纯净轮廓双向还原、空间方位判断，并把方法迁移到新轮廓。长期记牢还需后续间隔复习。";
+    } else if (m.bidirFirstOk >= Math.ceil(m.bidirTotal * 0.5) && (spaceOkAll >= Math.ceil(spaceTotalAll * 0.5) || m.transferPureOk || m.transferSpaceOk)) {
+      tier = "partial";
+      tierLabel = "本次训练已完成（接近达标，建议巩固薄弱项）";
+      tierDesc = "你已经能运用轮廓特征联想，部分省区或方位在首次独立判断时还有犹豫，后续按下方清单巩固即可更稳。";
+    }
+
+    main.innerHTML = `
+      <div class="card">
+        <span class="summary-badge ${tier}" data-testid="summary-tier">${tierLabel}</span>
+        <h2>${c.label} · 本次训练分项记录</h2>
+        <p>${tierDesc}</p>
+        <div class="stat-grid">
+          <div class="stat-item">
+            <div class="stat-label">首次独立 · 双向认轮廓</div>
+            <div class="stat-val" data-testid="stat-bidir">${m.bidirFirstOk} / ${m.bidirTotal}</div>
+            <div class="muted" style="font-size:11px;">轮廓→名 ${m.c2nFirstOk}/${m.c2nTotal} · 名→轮廓 ${m.n2cFirstOk}/${m.n2cTotal}</div>
+          </div>
+          <div class="stat-item">
+            <div class="stat-label">空间方位与相邻</div>
+            <div class="stat-val" data-testid="stat-space">${spaceOkAll} / ${spaceTotalAll}</div>
+            <div class="muted" style="font-size:11px;">拼放 ${m.spaceBoardOk}/${m.spaceBoardTotal} · 判断 ${m.spaceQOk}/${m.spaceQTotal}</div>
+          </div>
+          <div class="stat-item">
+            <div class="stat-label">新轮廓独立迁移</div>
+            <div class="stat-val" data-testid="stat-transfer">${transferPass ? "通过" : (m.transferPureOk || m.transferSpaceOk ? "部分通过" : "待巩固")}</div>
+            <div class="muted" style="font-size:11px;">辨认${m.transferPureOk ? "✓" : "×"} · 方位${m.transferSpaceOk ? "✓" : "×"}</div>
+          </div>
+          <div class="stat-item">
+            <div class="stat-label">${m.abbrTotal > 0 ? "省区简称独立核验" : "特征观察首次命中"}</div>
+            <div class="stat-val">${m.abbrTotal > 0 ? `${m.abbrOk} / ${m.abbrTotal}` : `${m.obsFirstOk} / ${m.obsTotal}`}</div>
+            <div class="muted" style="font-size:11px;">${m.retestTotal > 0 ? `错题调画面复测 ${m.retestOk}/${m.retestTotal}` : "首次无错题需复测"}</div>
+          </div>
+        </div>
+
+        ${m.weakKeys.length > 0 ? `
+          <div class="fact-box">
+            <span class="box-label">长期地理知识巩固清单（本次首次独立判断有误）</span>
+            <ul class="weak-list">
+              ${m.weakKeys.map(k => {
+                const it = getItemByKey(k);
+                return `<li><strong>${it.name}</strong>：${it.dirLabel}</li>`;
+              }).join("")}
+            </ul>
+          </div>
+        ` : `
+          <div class="fact-box">
+            <span class="box-label">长期地理知识说明</span>
+            本次首次独立双向辨认全对；地理轮廓与方位属于长期学科知识，仍建议隔天在主路线中做一次纯净轮廓快速回顾。
+          </div>
+        `}
+
+        ${state.step === "summary"
+          ? `<button class="btn btn-primary" data-testid="btn-finish-session" id="btnFinish" type="button">完成本次训练（返回主路线）</button>`
+          : `<div class="done-banner" data-testid="done-banner">本次训练已结束并保存记录。如需再次挑战，请从课程主路线重新进入。</div>`
+        }
+      </div>
+    `;
+    const fin = document.getElementById("btnFinish");
+    if (fin) {
+      fin.onclick = () => {
+        playTone("tap");
+        state.step = "done";
+        render();
+      };
+    }
+    return;
+  }
+}
+
+// Bind topbar controls
+const muteBtn = document.getElementById("muteBtn");
+function syncMuteUI() {
+  muteBtn.setAttribute("aria-pressed", isMuted ? "true" : "false");
+  muteBtn.textContent = isMuted ? "音效：关" : "音效：开";
+}
+syncMuteUI();
+muteBtn.onclick = () => {
+  isMuted = !isMuted;
+  try { localStorage.setItem("f025_muted", isMuted ? "1" : "0"); } catch (_) {}
+  syncMuteUI();
+  if (!isMuted) playTone("tap");
+};
+
+document.querySelectorAll(".grade-tab").forEach(btn => {
+  btn.onclick = () => {
+    playTone("tap");
+    delete state._trFeatOpts;
+    resetGrade(btn.dataset.grade);
+  };
+});
+
+resetGrade("g34");
+</script>
+</body>
+</html>

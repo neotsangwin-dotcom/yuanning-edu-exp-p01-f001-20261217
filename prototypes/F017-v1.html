@@ -1,0 +1,1435 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>F017 英语词义与拼写分轨训练 · 元宁学习力</title>
+<style>
+  :root {
+    --bg: #F7F6F0;
+    --card: #FFFFFF;
+    --primary: #2F6B4F;
+    --primary-dark: #204A38;
+    --primary-soft: #E8F1EA;
+    --gold: #E6A23C;
+    --gold-dark: #9B6413;
+    --gold-soft: #FFF7E8;
+    --text: #252525;
+    --muted: #5F6662;
+    --border: #DCE3DD;
+    --danger: #C84B31;
+    --danger-soft: #FDEEEA;
+    --info-bg: #EEF5F0;
+    --cue-bg: #FFF9EC;
+    --cue-border: #D99B38;
+    --radius: 14px;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    margin: 0; padding: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+    line-height: 1.55;
+    overflow-x: hidden;
+  }
+  .app {
+    max-width: 480px;
+    margin: 0 auto;
+    min-height: 100vh;
+    padding: 12px 14px 40px;
+  }
+  .topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+  .brand {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--primary-dark);
+    letter-spacing: 0.2px;
+  }
+  .mute-btn {
+    border: 1px solid var(--border);
+    background: var(--card);
+    color: var(--text);
+    border-radius: 999px;
+    padding: 6px 12px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    min-height: 34px;
+  }
+  .mute-btn[aria-pressed="true"] { background: #EFEFEA; color: var(--muted); }
+  .grade-tabs {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 6px;
+    margin-bottom: 12px;
+  }
+  .grade-tab {
+    border: 1.5px solid var(--border);
+    background: var(--card);
+    color: var(--muted);
+    border-radius: 10px;
+    padding: 9px 4px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    text-align: center;
+    min-height: 40px;
+  }
+  .grade-tab.active { background: var(--primary); border-color: var(--primary); color: #FFFFFF; }
+  .progress-wrap { margin-bottom: 12px; }
+  .progress-meta {
+    display: flex;
+    justify-content: space-between;
+    font-size: 12px;
+    color: var(--muted);
+    margin-bottom: 5px;
+    font-weight: 600;
+  }
+  .progress-bar { height: 7px; background: #E2E7E3; border-radius: 999px; overflow: hidden; }
+  .progress-fill { height: 100%; background: var(--primary); border-radius: 999px; transition: width 0.25s ease; }
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 16px;
+    margin-bottom: 12px;
+    box-shadow: 0 2px 8px rgba(32, 74, 56, 0.04);
+  }
+  .stage-badge {
+    display: inline-block;
+    font-size: 11px;
+    font-weight: 700;
+    padding: 3px 9px;
+    border-radius: 999px;
+    background: var(--primary-soft);
+    color: var(--primary-dark);
+    margin-bottom: 8px;
+  }
+  .stage-badge.gold { background: var(--gold-soft); color: var(--gold-dark); }
+  .stage-badge.danger { background: var(--danger-soft); color: var(--danger); }
+  h1 { font-size: 20px; margin: 0 0 8px; color: var(--primary-dark); line-height: 1.3; }
+  h2 { font-size: 17px; margin: 0 0 8px; color: var(--text); line-height: 1.35; }
+  p { margin: 0 0 10px; font-size: 14px; }
+  .muted { color: var(--muted); font-size: 13px; }
+  .small { font-size: 12px; color: var(--muted); }
+  .word-hero {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 12px 14px;
+    background: var(--bg);
+    border-radius: 12px;
+    border: 1px solid var(--border);
+    margin-bottom: 12px;
+  }
+  .word-en { font-size: 28px; font-weight: 800; color: var(--primary-dark); letter-spacing: 1px; line-height: 1.2; }
+  .word-ipa { font-size: 14px; color: var(--muted); font-family: "Lucida Sans Unicode", "Arial Unicode MS", sans-serif; margin-top: 2px; }
+  .audio-btn {
+    border: 1.5px solid var(--primary);
+    background: var(--primary-soft);
+    color: var(--primary-dark);
+    border-radius: 10px;
+    padding: 8px 12px;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    min-height: 44px;
+    white-space: nowrap;
+  }
+  .audio-btn:active { transform: scale(0.98); }
+  .box-fact {
+    background: var(--info-bg);
+    border: 1.5px solid var(--primary);
+    border-radius: 12px;
+    padding: 11px 12px;
+    margin-bottom: 10px;
+  }
+  .box-cue {
+    background: var(--cue-bg);
+    border: 1.5px solid var(--cue-border);
+    border-radius: 12px;
+    padding: 11px 12px;
+    margin-bottom: 10px;
+  }
+  .box-label {
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 0.3px;
+    margin-bottom: 5px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+  .box-fact .box-label { color: var(--primary-dark); }
+  .box-cue .box-label { color: var(--gold-dark); }
+  .slot-box {
+    border: 1.5px dashed var(--border);
+    border-radius: 10px;
+    padding: 9px 11px;
+    background: rgba(255,255,255,0.75);
+    margin-top: 8px;
+    font-size: 12.5px;
+    color: var(--text);
+  }
+  .slot-id {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 11px;
+    background: #E8ECE9;
+    color: var(--primary-dark);
+    padding: 2px 6px;
+    border-radius: 5px;
+    font-weight: 700;
+  }
+  .slot-box.cue-slot { border-color: var(--cue-border); background: #FFFDF7; }
+  .slot-box.cue-slot .slot-id { background: #F6E6C5; color: var(--gold-dark); }
+  .slot-box.clean-slot {
+    border: 1.5px solid var(--border);
+    background: var(--bg);
+    text-align: center;
+    padding: 16px 12px;
+    margin-top: 0;
+    margin-bottom: 12px;
+  }
+  .anchor-strip { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+  .anchor-pill {
+    background: #FFFFFF;
+    border: 1px solid #E3C382;
+    border-radius: 8px;
+    padding: 5px 8px;
+    font-size: 12.5px;
+    line-height: 1.35;
+  }
+  .anchor-pill b { color: var(--primary-dark); font-size: 14px; margin-right: 3px; }
+  .chunk-tap-area { margin-top: 10px; padding-top: 10px; border-top: 1px dashed var(--border); }
+  .chunk-btns { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+  .chunk-btn {
+    border: 1.5px solid var(--primary);
+    background: #FFFFFF;
+    color: var(--primary-dark);
+    border-radius: 10px;
+    padding: 8px 14px;
+    font-size: 16px;
+    font-weight: 800;
+    cursor: pointer;
+    min-height: 44px;
+    min-width: 48px;
+  }
+  .chunk-btn.done { background: var(--primary); color: #FFFFFF; }
+  .chunk-btn.wrong-flash { background: var(--danger-soft); border-color: var(--danger); color: var(--danger); }
+  .options-list { display: flex; flex-direction: column; gap: 9px; margin: 10px 0 6px; }
+  .opt-btn {
+    width: 100%;
+    text-align: left;
+    border: 1.5px solid var(--border);
+    background: var(--card);
+    color: var(--text);
+    border-radius: 12px;
+    padding: 12px 14px;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    min-height: 48px;
+    transition: border-color 0.15s, background 0.15s;
+  }
+  .opt-btn.mono-word { font-size: 19px; letter-spacing: 1px; font-weight: 700; text-align: center; }
+  .opt-btn:hover:not(:disabled) { border-color: var(--primary); }
+  .opt-btn.correct { border-color: var(--primary); background: var(--primary-soft); color: var(--primary-dark); }
+  .opt-btn.wrong { border-color: var(--danger); background: var(--danger-soft); color: var(--danger); }
+  .opt-btn:disabled { cursor: default; }
+  .spell-slots { display: flex; justify-content: center; flex-wrap: wrap; gap: 6px; margin: 12px 0; }
+  .spell-slot {
+    width: 38px;
+    height: 44px;
+    border: 2px solid var(--primary);
+    border-radius: 10px;
+    background: #FFFFFF;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 21px;
+    font-weight: 800;
+    color: var(--primary-dark);
+  }
+  .spell-slot.empty { border-style: dashed; border-color: #B7C4BC; background: var(--bg); }
+  .tile-bank { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin: 10px 0 12px; }
+  .tile-btn {
+    min-width: 46px;
+    min-height: 46px;
+    border: 1.5px solid var(--border);
+    background: #FFFFFF;
+    color: var(--text);
+    border-radius: 10px;
+    font-size: 20px;
+    font-weight: 800;
+    cursor: pointer;
+    box-shadow: 0 2px 0 #D3DDD6;
+  }
+  .tile-btn.used { opacity: 0.3; pointer-events: none; box-shadow: none; }
+  .spell-input {
+    width: 100%;
+    font-size: 22px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    text-align: center;
+    padding: 12px 14px;
+    border: 2px solid var(--primary);
+    border-radius: 12px;
+    background: #FFFFFF;
+    color: var(--text);
+    outline: none;
+    margin: 10px 0;
+  }
+  .spell-input:focus { box-shadow: 0 0 0 3px rgba(47, 107, 79, 0.16); }
+  .btn-row { display: flex; gap: 8px; margin-top: 10px; }
+  .btn { flex: 1; border: none; border-radius: 12px; padding: 12px 16px; font-size: 15px; font-weight: 700; cursor: pointer; min-height: 46px; }
+  .btn-primary { background: var(--primary); color: #FFFFFF; }
+  .btn-primary:disabled { background: #B8C7BE; cursor: not-allowed; }
+  .btn-secondary { background: var(--bg); color: var(--text); border: 1.5px solid var(--border); }
+  .btn-gold { background: var(--gold); color: #FFFFFF; }
+  .feedback { border-radius: 12px; padding: 11px 13px; margin-top: 10px; font-size: 13.5px; line-height: 1.5; }
+  .feedback.ok { background: var(--primary-soft); border: 1px solid var(--primary); color: var(--primary-dark); }
+  .feedback.err { background: var(--danger-soft); border: 1px solid var(--danger); color: #8A2B18; }
+  .sentence-box {
+    background: var(--bg);
+    border: 1.5px solid var(--border);
+    border-radius: 12px;
+    padding: 14px;
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--text);
+    margin: 10px 0;
+    line-height: 1.65;
+  }
+  .blank-pill { display: inline-block; min-width: 68px; border-bottom: 2.5px solid var(--primary); color: var(--primary-dark); text-align: center; padding: 0 6px; font-weight: 800; }
+  .track-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 12px 0; }
+  .track-stat { background: var(--bg); border: 1px solid var(--border); border-radius: 12px; padding: 10px 11px; }
+  .track-stat .t-name { font-size: 12px; color: var(--muted); font-weight: 700; }
+  .track-stat .t-val { font-size: 20px; font-weight: 800; color: var(--primary-dark); margin: 3px 0; }
+  .track-stat .t-val.warn { color: var(--danger); }
+  .track-stat .t-sub { font-size: 11.5px; color: var(--muted); line-height: 1.35; }
+  .diag-list { margin: 8px 0 0; padding-left: 18px; font-size: 13.5px; }
+  .diag-list li { margin-bottom: 5px; }
+  .mode-switch { text-align: right; margin-bottom: 4px; }
+  .link-btn { background: none; border: none; color: var(--primary); font-size: 12.5px; font-weight: 700; text-decoration: underline; cursor: pointer; padding: 4px 0; }
+  .track-list-intro { list-style: none; padding: 0; margin: 10px 0 12px; }
+  .track-list-intro li { padding: 7px 10px; background: var(--bg); border-radius: 9px; margin-bottom: 6px; font-size: 13.5px; border-left: 3px solid var(--primary); }
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="topbar">
+    <div class="brand">元宁学习力｜F017 英语词义与拼写分轨</div>
+    <button id="muteBtn" class="mute-btn" type="button" aria-pressed="false" data-testid="mute-btn">🔊 朗读开</button>
+  </div>
+  <div class="grade-tabs" role="tablist" aria-label="学段切换">
+    <button class="grade-tab active" data-grade="g34" data-testid="tab-g34" type="button">三四年级</button>
+    <button class="grade-tab" data-grade="g56" data-testid="tab-g56" type="button">五六年级</button>
+    <button class="grade-tab" data-grade="jr" data-testid="tab-jr" type="button">初中</button>
+  </div>
+  <div id="progressWrap" class="progress-wrap" style="display:none;">
+    <div class="progress-meta">
+      <span id="progressStageLabel">准备开始</span>
+      <span id="progressStepText">0 / 0</span>
+    </div>
+    <div class="progress-bar"><div id="progressFill" class="progress-fill" style="width:0%"></div></div>
+  </div>
+  <main id="stageRoot"></main>
+</div>
+<script>
+(function() {
+  "use strict";
+
+  var CURRICULUM = {
+    g34: {
+      id: "g34",
+      label: "三四年级",
+      curriculumRef: "2022 义务教育英语课标一级｜人教版 PEP 三上/三下/四上核心具象词",
+      goalSentence: "看懂字母形状和读音，把「认出意思」和「自己拼出来」分开练扎实。",
+      spellModeDefault: "tiles",
+      passRule: { t1Min: 3, t2Min: 3, t3Min: 3, t4CtxMin: 1 },
+      words: [
+        {
+          word: "bed", ipa: "/bed/", chunks: ["b", "e", "d"],
+          meaning: "床（睡觉的小床）", meaningShort: "睡觉的小床",
+          meaningDistractors: ["写字的书桌", "喝水的小杯子", "遮太阳的帽子"],
+          realLinguistics: "闭音节短元音 e 读 /e/；按 b-e-d 从左到右三个音拼读。",
+          mnemonicNote: "整词直接像一张小床：左边 b 是高床头，中间 e 是圆枕头，右边 d 是床尾挡板。顺着「床头 b → 枕头 e → 床尾 d」记，b 和 d 不会写反。",
+          anchors: [{ ch: "b", desc: "高床头" }, { ch: "e", desc: "圆枕头" }, { ch: "d", desc: "床尾挡板" }],
+          realSlot: { id: "F017-G34-bed-REAL", desc: "写实小木床场景图（无任何英文字母，仅呈现床头、枕头与床尾）" },
+          cueSlot: { id: "F017-G34-bed-CUE", desc: "字母象形联动图：绿色粗体 b 化作高床头，e 化作圆枕头被角，d 化作床尾板，三字母直接组成小床轮廓" },
+          spellDistractors: [
+            { text: "deb", errType: "b 与 d 位置颠倒" },
+            { text: "bad", errType: "中间元音 e 误写成 a" },
+            { text: "beed", errType: "中间多写了重复字母 e" }
+          ],
+          tileDistractors: ["p", "a"],
+          sentence: { en: "It is 9:00 pm. Go to ___ now.", zhHint: "晚上九点了，现在去上床睡觉吧。", options: ["bed", "bus", "cat"] }
+        },
+        {
+          word: "eye", ipa: "/aɪ/", chunks: ["e", "y", "e"],
+          meaning: "眼睛（看东西的眼睛）", meaningShort: "看东西的眼睛",
+          meaningDistractors: ["听声音的耳朵", "闻气味的鼻子", "拿东西的小手"],
+          realLinguistics: "常见高频词，整体读 /aɪ/（不属于常规短元音拼读，需结合拼写记牢左右对称的 e-y-e）。",
+          mnemonicNote: "左右两个 e 像一双眨巴的大眼睛（正好 2 个 e，不多不少），中间的 y 像夹在两眼之间的鼻梁。",
+          anchors: [{ ch: "e", desc: "左眼" }, { ch: "y", desc: "中间鼻梁" }, { ch: "e", desc: "右眼（共2个e）" }],
+          realSlot: { id: "F017-G34-eye-REAL", desc: "写实清澈的眼睛特写图（无英文字母）" },
+          cueSlot: { id: "F017-G34-eye-CUE", desc: "字母象形图：左右两个圆润的 e 化作一对灵动眼睛，中间 y 化作鼻梁，清楚可数两个 e" },
+          spellDistractors: [
+            { text: "ey", errType: "漏掉了右侧第二个 e" },
+            { text: "eey", errType: "字母顺序错位（y 应在两 e 中间）" },
+            { text: "aye", errType: "首字母 e 误写成 a" }
+          ],
+          tileDistractors: ["i", "a"],
+          sentence: null
+        },
+        {
+          word: "cat", ipa: "/kæt/", chunks: ["c", "a", "t"],
+          meaning: "猫（爱抓老鼠的小猫）", meaningShort: "毛茸茸的小猫",
+          meaningDistractors: ["摇尾巴的小狗", "水里游的小鸭", "蹦蹦跳的青蛙"],
+          realLinguistics: "闭音节：c 读 /k/，a 读 /æ/，t 读 /t/；属于 -at 拼读词族，可迁移到 hat / mat。",
+          mnemonicNote: "c 像小猫蜷成一团的圆背，a 像小猫张圆嘴打哈欠的脸，t 像小猫竖起带小弯钩的尾巴。",
+          anchors: [{ ch: "c", desc: "蜷起的猫背" }, { ch: "a", desc: "打哈欠的猫脸" }, { ch: "t", desc: "竖起的小弯尾" }],
+          realSlot: { id: "F017-G34-cat-REAL", desc: "写实小橘猫坐姿场景图（无英文字母）" },
+          cueSlot: { id: "F017-G34-cat-CUE", desc: "字母象形图：c 化作蜷起的猫背，a 化作张嘴打哈欠的猫脸，t 化作翘起的猫尾巴，从左到右连成一只猫" },
+          spellDistractors: [
+            { text: "cet", errType: "元音 a 误写成 e" },
+            { text: "cta", errType: "结尾 a 与 t 顺序颠倒" },
+            { text: "kat", errType: "首字母 c 与 k 混淆" }
+          ],
+          tileDistractors: ["k", "e"],
+          sentence: { en: "Look! A small ___ is on the sofa.", zhHint: "看！一只小猫正蹲在沙发上。", options: ["cat", "bed", "eye"] }
+        },
+        {
+          word: "bus", ipa: "/bʌs/", chunks: ["b", "u", "s"],
+          meaning: "公交车（载很多人的大巴）", meaningShort: "载人的公交车",
+          meaningDistractors: ["两轮的自行车", "天上飞的飞机", "水里开的小船"],
+          realLinguistics: "闭音节：b 读 /b/，u 读 /ʌ/，s 读 /s/，逐音直接拼出。",
+          mnemonicNote: "b 像方正带轮子的公交车头，u 像车厢中间凹进去的乘客座位，s 像公交车弯弯曲曲开过的马路。",
+          anchors: [{ ch: "b", desc: "方正车头" }, { ch: "u", desc: "凹形车厢座位" }, { ch: "s", desc: "弯曲马路" }],
+          realSlot: { id: "F017-G34-bus-REAL", desc: "写实城市公交车停靠站台图（无英文字母）" },
+          cueSlot: { id: "F017-G34-bus-CUE", desc: "字母象形图：b 化作带车轮的车头，u 化作敞开的车厢座位，s 化作前方蜿蜒的马路" },
+          spellDistractors: [
+            { text: "dus", errType: "首字母 b 与 d 混淆" },
+            { text: "bas", errType: "元音 u 误写成 a" },
+            { text: "buss", errType: "结尾多写了一个 s" }
+          ],
+          tileDistractors: ["d", "a"],
+          sentence: null
+        }
+      ],
+      transfer: {
+        word: "hat", ipa: "/hæt/",
+        ruleHint: "还记得 cat 的 -at 拼读吗？听一听读音，把开头的 c 换成读 /h/ 的字母，拼出「帽子」！",
+        meaning: "帽子（戴在头上的帽子）",
+        meaningDistractors: ["穿在脚上的鞋子", "背在肩上的书包", "套在手上的手套"],
+        sentenceEn: "Put on your ___ on a sunny day.",
+        sentenceZh: "大晴天，戴上你的___吧。",
+        tileDistractors: ["c", "e"]
+      }
+    },
+    g56: {
+      id: "g56",
+      label: "五六年级",
+      curriculumRef: "2022 义务教育英语课标二级｜人教版 PEP 五上/五下/六上含字母组合核心词",
+      goalSentence: "结合自然拼读组合与字母象形，做到能认义、能排错、撤掉提示独立拼出并迁移同族新词。",
+      spellModeDefault: "keyboard",
+      passRule: { t1Min: 4, t2Min: 4, t3Min: 4, t4CtxMin: 1 },
+      words: [
+        {
+          word: "mouse", ipa: "/maʊs/", chunks: ["m", "ou", "se"],
+          meaning: "老鼠（钻洞吃奶酪的老鼠）", meaningShort: "钻洞的小老鼠",
+          meaningDistractors: ["会飞的小麻雀", "长耳朵的兔子", "水里游的小鱼"],
+          realLinguistics: "字母组合 ou 读 /aʊ/，词尾 se 读 /s/（结尾 e 不发音）；属于 -ouse 词族。",
+          mnemonicNote: "m 像两扇拱形小洞门，老鼠从门里钻出：o 是圆脑袋，u 是胖身子，s 是长卷尾，前面 e 像一块带孔的小奶酪。",
+          anchors: [{ ch: "m", desc: "双拱小洞门" }, { ch: "o-u-s", desc: "圆头+胖身+卷尾" }, { ch: "e", desc: "带孔小奶酪" }],
+          realSlot: { id: "F017-G56-mouse-REAL", desc: "写实小老鼠探头寻食场景图（无英文字母）" },
+          cueSlot: { id: "F017-G56-mouse-CUE", desc: "字母象形图：m 化作双拱洞门，o/u/s 连成老鼠头身尾，e 化作前方一块带孔奶酪" },
+          spellDistractors: [
+            { text: "mous", errType: "漏掉了不发音的尾字母 e" },
+            { text: "muose", errType: "元音组合 ou 顺序颠倒成 uo" },
+            { text: "mowse", errType: "元音组合 ou 与 ow 混淆" }
+          ],
+          sentence: { en: "The little ___ ran into a small hole.", zhHint: "那只小老鼠钻进了一个小洞里。" }
+        },
+        {
+          word: "cloud", ipa: "/klaʊd/", chunks: ["cl", "ou", "d"],
+          meaning: "云朵（天空中飘浮的白云）", meaningShort: "天空中的云朵",
+          meaningDistractors: ["夜晚发亮的星星", "雨后弯弯的彩虹", "吹动树叶的大风"],
+          realLinguistics: "辅音连缀 cl 读 /kl/，字母组合 ou 读 /aʊ/（与 mouse 同组），d 读 /d/。",
+          mnemonicNote: "c 像云朵左边的圆弧，l 像一道斜穿云层的微风雨丝，o 和 u 像两团蓬松圆鼓的白云肚，d 像右侧托住云朵的大云团。",
+          anchors: [{ ch: "c-l", desc: "左云弧+斜雨丝" }, { ch: "o-u", desc: "两团蓬松白云肚" }, { ch: "d", desc: "右侧大云团" }],
+          realSlot: { id: "F017-G56-cloud-REAL", desc: "写实蓝天中蓬松白云场景图（无英文字母）" },
+          cueSlot: { id: "F017-G56-cloud-CUE", desc: "字母象形图：c 与 l 勾出左云边与雨丝，o/u/d 化作翻滚蓬松的立体白云团" },
+          spellDistractors: [
+            { text: "clowd", errType: "ou 与 ow 组合混淆" },
+            { text: "cluod", errType: "ou 顺序颠倒成 uo" },
+            { text: "clod", errType: "漏掉了组合里的 u" }
+          ],
+          sentence: null
+        },
+        {
+          word: "train", ipa: "/treɪn/", chunks: ["tr", "ai", "n"],
+          meaning: "火车（铁轨上行驶的列车）", meaningShort: "铁轨上的火车",
+          meaningDistractors: ["海上航行的轮船", "马路上的出租车", "云端飞行的客机"],
+          realLinguistics: "辅音连缀 tr 读 /tr/，元音组合 ai 读长音 /eɪ/，尾音 n 读 /n/。",
+          mnemonicNote: "t 像站台的十字信号灯，r 像冒白烟的车头烟囱，a 和 i 像圆车窗与直立站牌，n 像火车钻进去的拱形山洞。",
+          anchors: [{ ch: "t-r", desc: "信号灯+车头烟囱" }, { ch: "a-i", desc: "圆车窗+直站牌" }, { ch: "n", desc: "拱形山洞" }],
+          realSlot: { id: "F017-G56-train-REAL", desc: "写实绿色列车驶过铁轨与山洞场景图（无英文字母）" },
+          cueSlot: { id: "F017-G56-train-CUE", desc: "字母象形图：t 为信号灯、r 为冒烟车头、a/i 为车窗站牌、n 为前方拱形隧道" },
+          spellDistractors: [
+            { text: "trian", errType: "元音组合 ai 顺序颠倒成 ia" },
+            { text: "trane", errType: "长音 ai 误写成 a_e 结构" },
+            { text: "tran", errType: "漏掉了元音组合里的 i" }
+          ],
+          sentence: null
+        },
+        {
+          word: "bridge", ipa: "/brɪdʒ/", chunks: ["br", "i", "dge"],
+          meaning: "桥（跨过河流的大桥）", meaningShort: "跨过河流的桥",
+          meaningDistractors: ["陡峭的高山峰", "茂密的大森林", "宽阔的游乐场"],
+          realLinguistics: "辅音连缀 br 读 /br/，短音 i 读 /ɪ/；短元音后常用 dge 发 /dʒ/（d 不单独发音但拼写必留）。",
+          mnemonicNote: "b 和 d 像跨河两岸立起的高桥墩，r 和 i 像桥栏和立柱，g 像桥下弯弯的拱洞与水波，e 像岸边圆石——记住中间必须有桥墩 d！",
+          anchors: [{ ch: "b-r-i", desc: "左桥墩+桥栏立柱" }, { ch: "d", desc: "右桥墩（不发音别漏）" }, { ch: "g-e", desc: "桥下拱洞+岸边圆石" }],
+          realSlot: { id: "F017-G56-bridge-REAL", desc: "写实石拱桥横跨小河场景图（无英文字母）" },
+          cueSlot: { id: "F017-G56-bridge-CUE", desc: "字母象形图：b 和 d 化作稳固的左右桥墩，g 化作桥洞与河面倒影，重点高亮不发音的 d" },
+          spellDistractors: [
+            { text: "brige", errType: "漏掉了 dge 组合中的不发音 d" },
+            { text: "bridg", errType: "漏掉了结尾字母 e" },
+            { text: "birdge", errType: "r 与 i 顺序颠倒成 ir" }
+          ],
+          sentence: { en: "We walked across the old stone ___ over the river.", zhHint: "我们走过河上那座古老的石桥。" }
+        },
+        {
+          word: "clock", ipa: "/klɒk/", chunks: ["cl", "o", "ck"],
+          meaning: "时钟（显示时间的钟表）", meaningShort: "显示时间的时钟",
+          meaningDistractors: ["照亮桌面的台灯", "挂在墙上的地图", "记录作业的笔记本"],
+          realLinguistics: "辅音连缀 cl 读 /kl/，短音 o 读 /ɒ/，短元音后用 ck 组合发 /k/。",
+          mnemonicNote: "c 和 l 像闹钟左侧外壳与垂下的钟摆，大圆 o 就是圆形表盘，右边 c 像旋钮，k 像表盘里张开角度的时针与分针。",
+          anchors: [{ ch: "c-l", desc: "左边框+钟摆" }, { ch: "o", desc: "圆形大表盘" }, { ch: "c-k", desc: "旋钮+张开的指针" }],
+          realSlot: { id: "F017-G56-clock-REAL", desc: "写实复古圆盘挂钟场景图（无英文字母）" },
+          cueSlot: { id: "F017-G56-clock-CUE", desc: "字母象形图：中间大圆 o 化作表盘，k 化作表盘内指针，c-l 与 c 构成外壳与旋钮" },
+          spellDistractors: [
+            { text: "clok", errType: "漏掉了 ck 组合中的 c" },
+            { text: "colck", errType: "l 与 o 顺序颠倒" },
+            { text: "cloc", errType: "漏掉了结尾字母 k" }
+          ],
+          sentence: null
+        }
+      ],
+      transfer: {
+        word: "house", ipa: "/haʊs/",
+        ruleHint: "还记得 mouse 的 -ouse 组合吗？听读音，把开头的 m 换成读 /h/ 的字母（像带高烟囱的小屋），独立拼出「房子」！",
+        meaning: "房子（一家人居住的房屋）",
+        meaningDistractors: ["停放汽车的车库", "种满蔬菜的农田", "买卖商品的超市"],
+        sentenceEn: "My grandparents live in a quiet ___ near the park.",
+        sentenceZh: "我的爷爷奶奶住在公园旁一栋安静的___里。"
+      }
+    },
+    jr: {
+      id: "jr",
+      label: "初中",
+      curriculumRef: "2022 义务教育英语课标三级｜人教版初中七至九年级高频易错拼写词（不发音字母/双写/词根词缀）",
+      goalSentence: "区分真实构词音节与视觉助记创意，攻克不发音字母、双写与易混后缀，完成无提示精准拼写与构词迁移。",
+      spellModeDefault: "keyboard",
+      passRule: { t1Min: 5, t2Min: 5, t3Min: 5, t4CtxMin: 1 },
+      words: [
+        {
+          word: "island", ipa: "/ˈaɪlənd/", chunks: ["is", "land"],
+          meaning: "岛屿（四面环水的陆地）", meaningShort: "四面环水的岛屿",
+          meaningDistractors: ["干旱无雨的沙漠", "终年积雪的冰川", "深不见底的峡谷"],
+          realLinguistics: "双音节 is·land；s 完全不发音（历史拼写受拉丁语 insula 影响），后半 land 即真实词根「陆地」。",
+          mnemonicNote: "把无声的 s 变成海岛画面：i 像岛上笔直的椰子树，s 像悄悄拍岸的弯曲海浪（无声但必写！），后面连着陆地 land。",
+          anchors: [{ ch: "i", desc: "岛上椰子树" }, { ch: "s", desc: "无声弯曲海浪（必写）" }, { ch: "land", desc: "真实词根：陆地" }],
+          realSlot: { id: "F017-JR-island-REAL", desc: "写实热带海岛鸟瞰示意图（碧海环绕绿洲陆地，无英文字母）" },
+          cueSlot: { id: "F017-JR-island-CUE", desc: "字母象形图：椰子树化作 i，一道弯曲海浪化作发光的 s 贴在陆地 land 边，提示 s 不发音但不可漏" },
+          spellDistractors: [
+            { text: "iland", errType: "漏掉了不发音的字母 s" },
+            { text: "islend", errType: "land 中的 a 误写成 e" },
+            { text: "isaland", errType: "在 s 后多写了字母 a" }
+          ],
+          sentence: { en: "We took a boat to a quiet ___ in the middle of the lake.", zhHint: "我们乘船去了湖中央一座安静的小岛。" }
+        },
+        {
+          word: "umbrella", ipa: "/ʌmˈbrelə/", chunks: ["um", "brel", "la"],
+          meaning: "雨伞（遮风挡雨的伞）", meaningShort: "遮雨用的雨伞",
+          meaningDistractors: ["防风保暖的外套", "装书本的双肩包", "遮挡强光的墨镜"],
+          realLinguistics: "三音节 um·brel·la，重音在第二音节；词源拉丁语 umbra（阴影）+ 缩小后缀 -ella，注意双写 ll。",
+          mnemonicNote: "u 像撑开接雨的弧形伞面，m 像撑住伞面的金属伞骨，bre 顺音读 /bre/，并排两个 l (ll) 像两根直立的伞柄与雨柱（正好 2 根），a 像地上的圆水洼。",
+          anchors: [{ ch: "u-m", desc: "弧形伞面+伞骨" }, { ch: "bre", desc: "按重音 /bre/ 拼读" }, { ch: "ll-a", desc: "双伞柄/雨柱(2个l)+水洼" }],
+          realSlot: { id: "F017-JR-umbrella-REAL", desc: "写实雨中撑开的墨绿色长柄雨伞图（无英文字母）" },
+          cueSlot: { id: "F017-JR-umbrella-CUE", desc: "字母象形图：u/m 化作倒扣伞面与伞骨，并排两根高亮的 ll 化作伞柄与雨线，清楚可数 2 个 l" },
+          spellDistractors: [
+            { text: "umbrela", errType: "漏写了一个 l（应为双写 ll）" },
+            { text: "umbralla", errType: "重音节 e 误写成 a" },
+            { text: "umberlla", errType: "re 顺序颠倒成 er" }
+          ],
+          sentence: null
+        },
+        {
+          word: "museum", ipa: "/mjuːˈziːəm/", chunks: ["mu", "se", "um"],
+          meaning: "博物馆（收藏展品的场馆）", meaningShort: "展示文物的博物馆",
+          meaningDistractors: ["观看演出的剧院", "举办比赛的体育馆", "借阅图书的阅览室"],
+          realLinguistics: "三音节 mu·se·um；后缀 -eum 为拉丁源场所后缀，注意结尾是 e-u-m，切忌把 eu 颠倒成 ue。",
+          mnemonicNote: "头尾像对称的展馆门廊：开头 mu（拱门 m + U形走廊 u），中间 se 像蛇形展线 s 与展柜 e，结尾 um 再次收回到 U形回廊与拱门出口。",
+          anchors: [{ ch: "mu", desc: "入口拱门+U形走廊" }, { ch: "se", desc: "蛇形展线+展柜(/ziː/)" }, { ch: "um", desc: "对称收尾(e后接um)" }],
+          realSlot: { id: "F017-JR-museum-REAL", desc: "写实古典拱门博物馆展厅与文物陈列图（无英文字母）" },
+          cueSlot: { id: "F017-JR-museum-CUE", desc: "字母象形图：前后对称的 m/u 门廊夹住中间 se 展区，强化 e-u-m 顺序不写反" },
+          spellDistractors: [
+            { text: "musuem", errType: "结尾 eu 顺序颠倒成 ue" },
+            { text: "museam", errType: "结尾 um 中的 u 误写成 a" },
+            { text: "muesum", errType: "中间 se 颠倒且移位" }
+          ],
+          sentence: null
+        },
+        {
+          word: "library", ipa: "/ˈlaɪbrəri/", chunks: ["li", "bra", "ry"],
+          meaning: "图书馆（借阅和阅读书籍的地方）", meaningShort: "借阅书籍的图书馆",
+          meaningDistractors: ["做科学实验的实验室", "出售文具的小商店", "寄送包裹的邮局"],
+          realLinguistics: "三音节 li·bra·ry；真实词根 libr-（拉丁语 liber 意为「书」）+ 场所后缀 -ary，全词共有 2 个 r，常漏写第一个 r。",
+          mnemonicNote: "l 和 i 像书架上竖排的高矮精装书；中间 bra 的 r 像撑住书本的书立架，结尾 ry 的 r 像阅读台灯、y 像高脚椅——一架一灯，数清 2 个 r！",
+          anchors: [{ ch: "li", desc: "竖排高矮精装书" }, { ch: "bra", desc: "书立支架(第1个r别漏)" }, { ch: "ry", desc: "阅读台灯(第2个r)+椅子" }],
+          realSlot: { id: "F017-JR-library-REAL", desc: "写实安静木质书架与阅读台灯图书馆场景图（无英文字母）" },
+          cueSlot: { id: "F017-JR-library-CUE", desc: "字母象形图：li 化作书架立书，两处高亮的 r 分别化作书立与台灯，帮助数清双 r" },
+          spellDistractors: [
+            { text: "libary", errType: "漏掉了词根中的第一个 r" },
+            { text: "librery", errType: "后缀 -ary 误写成 -ery" },
+            { text: "libarry", errType: "r 错位且错误双写" }
+          ],
+          sentence: null
+        },
+        {
+          word: "discover", ipa: "/dɪˈskʌvə(r)/", chunks: ["dis", "cover"],
+          meaning: "发现（揭开未知事物）", meaningShort: "揭开未知的「发现」",
+          meaningDistractors: ["彻底忘记某件事", "小心隐藏某件物品", "反复抄写旧笔记"],
+          realLinguistics: "真实构词规律：前缀 dis-（去掉、揭开）+ 词根 cover（覆盖、盖子）= 揭开盖子 → 发现。可迁移至 recover / uncover。",
+          mnemonicNote: "直接把真实构词拍成定格画面：一只手把盖在宝箱上的厚盖子 cover 一把掀开（dis- 像掀开的弧线），里面闪光的秘密露出来，就是「发现」。",
+          anchors: [{ ch: "dis-", desc: "真实前缀：去掉/掀开" }, { ch: "cover", desc: "真实词根：盖子/覆盖" }],
+          realSlot: { id: "F017-JR-discover-REAL", desc: "写实探索者揭开岩石/木箱遮盖物发现化石场景图（无英文字母）" },
+          cueSlot: { id: "F017-JR-discover-CUE", desc: "构词画面图：突出「掀开(dis-) + 盖子(cover)」动作联动，标注真实构词非谐音" },
+          spellDistractors: [
+            { text: "dicover", errType: "漏掉了前缀 dis- 中的 s" },
+            { text: "descover", errType: "前缀 dis- 误写成 des-" },
+            { text: "discovre", errType: "词尾 er 顺序颠倒成 re" }
+          ],
+          sentence: null
+        },
+        {
+          word: "balance", ipa: "/ˈbæləns/", chunks: ["bal", "ance"],
+          meaning: "平衡（两边重量或状态均衡）", meaningShort: "两边均衡的「平衡」",
+          meaningDistractors: ["突然中断的故障", "快速增长的速度", "杂乱无章的堆放"],
+          realLinguistics: "双音节 bal·ance；源自拉丁语 bi-（两）+ lanx（秤盘）= 双盘天平；名词后缀为 -ance（非 -ence）。",
+          mnemonicNote: "中间笔直的 l 像天平立柱，左右各托着一个圆圆的 a（bal-ance 正好 2 个 a，一左一右像对称秤盘！），记牢双 a 就不会把 -ance 错写成 -ence。",
+          anchors: [{ ch: "b-a", desc: "左臂与左秤盘(第1个a)" }, { ch: "l", desc: "天平立柱" }, { ch: "a-nce", desc: "右秤盘(第2个a)+底座" }],
+          realSlot: { id: "F017-JR-balance-REAL", desc: "写实金属双盘天平保持水平静止示意图（无英文字母）" },
+          cueSlot: { id: "F017-JR-balance-CUE", desc: "字母象形图：竖直 l 化作天平中轴，左右两个高亮 a 化作对称秤盘，强化 -ance 里的第二个 a" },
+          spellDistractors: [
+            { text: "balence", errType: "后缀 -ance 误写成 -ence" },
+            { text: "ballance", errType: "中间错误双写了 l" },
+            { text: "balanse", errType: "结尾 ce 误写成 se" }
+          ],
+          sentence: { en: "It is important to keep a good ___ between study and rest.", zhHint: "在学习与休息之间保持良好的平衡很重要。" }
+        }
+      ],
+      transfer: {
+        word: "recover", ipa: "/rɪˈkʌvə(r)/",
+        ruleHint: "还记得 discover 里的真实词根 cover（覆盖/找回）吗？听读音，把前缀换成表示「再次、回到」的 re-，独立拼出「恢复/康复」！",
+        meaning: "恢复、康复（重新回到健康或原状）",
+        meaningDistractors: ["拒绝接受新任务", "把秘密彻底隐藏", "提前取消原计划"],
+        sentenceEn: "With enough sleep, you will ___ quickly from the cold.",
+        sentenceZh: "保证充足睡眠，你很快就会从感冒中___过来。"
+      }
+    }
+  };
+
+  function shuffle(arr) {
+    var a = arr.slice();
+    for (var i = a.length - 1; i > 0; i--) {
+      var j = Math.floor(Math.random() * (i + 1));
+      var tmp = a[i]; a[i] = a[j]; a[j] = tmp;
+    }
+    return a;
+  }
+
+  function shuffleTilesNoIdentity(letters, targetWord) {
+    var best = shuffle(letters);
+    for (var attempt = 0; attempt < 12; attempt++) {
+      if (best.slice(0, targetWord.length).join("") !== targetWord) return best;
+      best = shuffle(letters);
+    }
+    if (best.length >= 2) {
+      var tmp = best[0]; best[0] = best[best.length - 1]; best[best.length - 1] = tmp;
+    }
+    return best;
+  }
+
+  function diagnoseSpellingError(inputRaw, target) {
+    var inp = (inputRaw || "").trim().toLowerCase();
+    if (!inp) return "你还没有输入字母。";
+    if (inp === target) return "拼写完全正确！";
+    if (inp.length < target.length) {
+      var diff = target.length - inp.length;
+      return "少了 " + diff + " 个字母（本词共有 " + target.length + " 个字母，你写了 " + inp.length + " 个）。检查有没有漏掉不发音字母或双写字母。";
+    }
+    if (inp.length > target.length) {
+      var diff2 = inp.length - target.length;
+      return "多了 " + diff2 + " 个字母（本词共有 " + target.length + " 个字母，你写了 " + inp.length + " 个）。";
+    }
+    var diffs = [];
+    for (var i = 0; i < target.length; i++) {
+      if (inp[i] !== target[i]) diffs.push(i);
+    }
+    if (diffs.length === 2 && diffs[1] === diffs[0] + 1 && inp[diffs[0]] === target[diffs[1]] && inp[diffs[1]] === target[diffs[0]]) {
+      return "第 " + (diffs[0] + 1) + " 和第 " + (diffs[1] + 1) + " 位字母顺序颠倒了，回想一下从左到右的画面顺序。";
+    }
+    return "长度对了（" + target.length + " 个字母），但有 " + diffs.length + " 个位置的字母不对，再核对一下拼读拆块和字母形状。";
+  }
+
+  var isMuted = false;
+  function speakWord(text) {
+    if (isMuted) return;
+    try {
+      if (typeof window !== "undefined" && "speechSynthesis" in window) {
+        window.speechSynthesis.cancel();
+        var u = new SpeechSynthesisUtterance(text);
+        u.lang = "en-US";
+        u.rate = 0.88;
+        window.speechSynthesis.speak(u);
+      }
+    } catch (e) {}
+  }
+
+  var state = null;
+  function initGrade(gradeId) {
+    var cfg = CURRICULUM[gradeId];
+    var words = cfg.words;
+    var contextWords = words.filter(function(w) { return w.sentence !== null; });
+    var idxs = words.map(function(_, i) { return i; });
+    state = {
+      gradeId: gradeId,
+      stage: "intro",
+      wordIdx: 0,
+      learnChunkStep: 0,
+      t1Order: shuffle(idxs),
+      t2Order: shuffle(idxs),
+      t3Order: shuffle(idxs),
+      t4CtxWords: contextWords,
+      itemAnswered: false,
+      currentOptions: [],
+      spellMode: cfg.spellModeDefault,
+      spellTiles: [],
+      spellSelectedTileIds: [],
+      spellInputVal: "",
+      t3Phase: "first",
+      transferStep: "spell",
+      transferSpellInput: "",
+      transferTiles: [],
+      transferSelectedTileIds: [],
+      transferSpellOk: false,
+      transferMeaningOk: false,
+      records: {
+        track1: [],
+        track2: [],
+        track3: [],
+        track4Ctx: [],
+        track4Transfer: null
+      },
+      sessionCompleted: false
+    };
+    render();
+  }
+
+  Object.defineProperty(window, "__F017_STATE__", {
+    get: function() { return state; }
+  });
+
+  function getTotalSteps() {
+    var n = CURRICULUM[state.gradeId].words.length;
+    var ctxN = state.t4CtxWords.length;
+    return n * 4 + ctxN + 1;
+  }
+
+  function getCompletedSteps() {
+    var n = CURRICULUM[state.gradeId].words.length;
+    var ctxN = state.t4CtxWords.length;
+    if (state.stage === "intro") return 0;
+    if (state.stage === "learn") return state.wordIdx;
+    if (state.stage === "track1") return n + state.wordIdx;
+    if (state.stage === "track2") return n * 2 + state.wordIdx;
+    if (state.stage === "track3") return n * 3 + state.wordIdx;
+    if (state.stage === "track4_ctx") return n * 4 + state.wordIdx;
+    if (state.stage === "track4_transfer") return n * 4 + ctxN;
+    return getTotalSteps();
+  }
+
+  function updateProgressBar() {
+    var wrap = document.getElementById("progressWrap");
+    if (state.stage === "intro") { wrap.style.display = "none"; return; }
+    wrap.style.display = "block";
+    var labels = {
+      learn: "阶段 1/5｜音形义建立",
+      track1: "轨 1/4｜词义辨认",
+      track2: "轨 2/4｜拼写辨认与排错",
+      track3: "轨 3/4｜撤图独立拼写",
+      track4_ctx: "轨 4/4｜语境运用",
+      track4_transfer: "轨 4/4｜未教新词迁移",
+      report: "本轮分轨诊断报告"
+    };
+    var total = getTotalSteps();
+    var done = getCompletedSteps();
+    document.getElementById("progressStageLabel").textContent = labels[state.stage] || "";
+    document.getElementById("progressStepText").textContent = done + " / " + total;
+    document.getElementById("progressFill").style.width = Math.round((done / total) * 100) + "%";
+  }
+
+  var root = document.getElementById("stageRoot");
+
+  function render() {
+    updateProgressBar();
+    document.querySelectorAll(".grade-tab").forEach(function(btn) {
+      btn.classList.toggle("active", btn.dataset.grade === state.gradeId);
+    });
+    if (state.stage === "intro") renderIntro();
+    else if (state.stage === "learn") renderLearn();
+    else if (state.stage === "track1") renderTrack1();
+    else if (state.stage === "track2") renderTrack2();
+    else if (state.stage === "track3") renderTrack3();
+    else if (state.stage === "track4_ctx") renderTrack4Ctx();
+    else if (state.stage === "track4_transfer") renderTrack4Transfer();
+    else if (state.stage === "report") renderReport();
+  }
+
+  function renderIntro() {
+    var cfg = CURRICULUM[state.gradeId];
+    root.innerHTML =
+      '<div class="card" data-testid="intro-card">' +
+      '  <span class="stage-badge">' + cfg.label + ' · ' + cfg.words.length + '个核心词 + 1个新词迁移</span>' +
+      '  <h1>英语词义与拼写分轨训练</h1>' +
+      '  <p>' + cfg.goalSentence + '</p>' +
+      '  <p class="small">选词依据：' + cfg.curriculumRef + '</p>' +
+      '  <ul class="track-list-intro">' +
+      '    <li><b>先学音形义</b>：看清「真实拼读/构词」与「字母象形线索」，按顺序点拼一遍。</li>' +
+      '    <li><b>轨 1 词义辨认</b>：只看英文听读音，选出真实意思（撤除助记图）。</li>' +
+      '    <li><b>轨 2 拼写排错</b>：只看意思听读音，从易错拼写里挑出正确写法。</li>' +
+      '    <li><b>轨 3 独立拼写</b>：彻底撤除英文与画面，亲自把字母拼出来。</li>' +
+      '    <li><b>轨 4 语境与迁移</b>：放进英文句子里用，再挑战 1 个本关没教过的新词。</li>' +
+      '  </ul>' +
+      '  <p class="small">说明：朗读当前采用浏览器合成语音试听，正式标准真人音频与正式插图由专业音频/视觉岗位按图槽规范接入。</p>' +
+      '  <div class="btn-row"><button class="btn btn-primary" id="startBtn" data-testid="start-btn" type="button">开始本轮训练</button></div>' +
+      '</div>';
+    document.getElementById("startBtn").onclick = function() {
+      state.stage = "learn";
+      state.wordIdx = 0;
+      state.learnChunkStep = 0;
+      render();
+    };
+  }
+
+  function renderLearn() {
+    var cfg = CURRICULUM[state.gradeId];
+    var item = cfg.words[state.wordIdx];
+    var allChunksDone = state.learnChunkStep >= item.chunks.length;
+    var anchorsHtml = item.anchors.map(function(a) {
+      return '<span class="anchor-pill"><b>' + a.ch + '</b>' + a.desc + '</span>';
+    }).join("");
+    var chunksHtml = item.chunks.map(function(ch, idx) {
+      var done = idx < state.learnChunkStep;
+      return '<button type="button" class="chunk-btn ' + (done ? "done" : "") + '" data-chunk-idx="' + idx + '" data-testid="chunk-btn-' + idx + '">' + ch + '</button>';
+    }).join("");
+
+    root.innerHTML =
+      '<div class="card" data-testid="learn-card">' +
+      '  <span class="stage-badge">学习词 ' + (state.wordIdx + 1) + ' / ' + cfg.words.length + '</span>' +
+      '  <div class="word-hero">' +
+      '    <div><div class="word-en" data-testid="learn-word">' + item.word + '</div><div class="word-ipa">' + item.ipa + ' · <b>' + item.meaning + '</b></div></div>' +
+      '    <button type="button" class="audio-btn" id="playWordBtn" data-testid="play-audio-btn">🔊 听读音</button>' +
+      '  </div>' +
+      '  <div class="box-fact">' +
+      '    <div class="box-label"><span>真实发音与拼读/构词（语言规律）</span><span>A类 · 真实词义</span></div>' +
+      '    <p style="margin-bottom:6px;">' + item.realLinguistics + '</p>' +
+      '    <div class="slot-box"><span class="slot-id">' + item.realSlot.id + '</span> <span>[正式配图槽位·真实场景图] ' + item.realSlot.desc + '</span></div>' +
+      '  </div>' +
+      '  <div class="box-cue">' +
+      '    <div class="box-label"><span>字母象形线索（助记创意，非真实词源）</span><span>B类 · 助记图槽</span></div>' +
+      '    <p style="margin-bottom:6px;">' + item.mnemonicNote + '</p>' +
+      '    <div class="anchor-strip">' + anchorsHtml + '</div>' +
+      '    <div class="slot-box cue-slot"><span class="slot-id">' + item.cueSlot.id + '</span> <span>[正式配图槽位·夸张助记图] ' + item.cueSlot.desc + '</span></div>' +
+      '  </div>' +
+      '  <div class="chunk-tap-area">' +
+      '    <p style="margin-bottom:4px;font-weight:700;">动手确认：按从左到右的顺序点亮拼读拆块（' + state.learnChunkStep + '/' + item.chunks.length + '）</p>' +
+      '    <div class="chunk-btns">' + chunksHtml + '</div>' +
+      '    <div id="chunkTip" class="small" style="margin-top:6px;">' + (allChunksDone ? "已按顺序拼读完成！记牢字母顺序，接下来撤图测试时要自己写出来。" : "请先点击第 " + (state.learnChunkStep + 1) + " 块。") + '</div>' +
+      '  </div>' +
+      '  <div class="btn-row"><button type="button" class="btn btn-primary" id="nextLearnBtn" data-testid="next-learn-btn" ' + (allChunksDone ? "" : "disabled") + '>' + (state.wordIdx + 1 < cfg.words.length ? "下一个词" : "学完了，进入轨 1 词义辨认") + '</button></div>' +
+      '</div>';
+
+    document.getElementById("playWordBtn").onclick = function() { speakWord(item.word); };
+    document.querySelectorAll(".chunk-btn").forEach(function(btn) {
+      btn.onclick = function() {
+        var idx = Number(btn.dataset.chunkIdx);
+        if (idx === state.learnChunkStep) {
+          state.learnChunkStep++;
+          if (state.learnChunkStep === item.chunks.length) speakWord(item.word);
+          render();
+        } else if (idx > state.learnChunkStep) {
+          btn.classList.add("wrong-flash");
+          document.getElementById("chunkTip").textContent = "顺序不对哦，请按从左到右的顺序点第 " + (state.learnChunkStep + 1) + " 块。";
+          setTimeout(function() { btn.classList.remove("wrong-flash"); }, 450);
+        }
+      };
+    });
+    document.getElementById("nextLearnBtn").onclick = function() {
+      if (state.wordIdx + 1 < cfg.words.length) {
+        state.wordIdx++; state.learnChunkStep = 0; render();
+      } else {
+        startTrack1();
+      }
+    };
+  }
+
+  function startTrack1() {
+    state.stage = "track1"; state.wordIdx = 0; prepareTrack1Item(); render();
+  }
+  function prepareTrack1Item() {
+    var item = CURRICULUM[state.gradeId].words[state.t1Order[state.wordIdx]];
+    state.itemAnswered = false;
+    state.currentOptions = shuffle([{ text: item.meaningShort, isCorrect: true }].concat(item.meaningDistractors.map(function(d) { return { text: d, isCorrect: false }; })));
+  }
+  function renderTrack1() {
+    var cfg = CURRICULUM[state.gradeId];
+    var item = cfg.words[state.t1Order[state.wordIdx]];
+    var rec = state.records.track1[state.wordIdx];
+    var optsHtml = state.currentOptions.map(function(opt, idx) {
+      var cls = "opt-btn";
+      if (state.itemAnswered) {
+        if (opt.isCorrect) cls += " correct";
+        else if (rec && rec.chosen === opt.text) cls += " wrong";
+      }
+      return '<button type="button" class="' + cls + '" data-opt-idx="' + idx + '" data-testid="t1-opt-' + idx + '" data-correct="' + opt.isCorrect + '" ' + (state.itemAnswered ? "disabled" : "") + '>' + opt.text + '</button>';
+    }).join("");
+    var fbHtml = state.itemAnswered ? (
+      '<div class="feedback ' + (rec.correct ? "ok" : "err") + '" data-testid="t1-feedback">' + (rec.correct ? "选对了！能直接从英文想到它的真实意思。" : "没选对。<b>" + item.word + "</b> 的真实意思是「" + item.meaningShort + "」。") + '</div>' +
+      '<div class="btn-row"><button type="button" class="btn btn-primary" id="t1NextBtn" data-testid="t1-next-btn">' + (state.wordIdx + 1 < cfg.words.length ? "下一题" : "进入轨 2｜拼写辨认与排错") + '</button></div>'
+    ) : "";
+    root.innerHTML =
+      '<div class="card" data-testid="track1-card">' +
+      '  <span class="stage-badge">轨 1｜词义辨认（' + (state.wordIdx + 1) + ' / ' + cfg.words.length + '）</span>' +
+      '  <h2>看到这个英文词，它指的是什么？</h2>' +
+      '  <div class="slot-box clean-slot" data-testid="t1-clean-card">' +
+      '    <div class="small" style="margin-bottom:6px;">[C类·纯净词义测试卡｜已撤除助记画面]</div>' +
+      '    <div class="word-en" style="margin-bottom:8px;">' + item.word + '</div>' +
+      '    <button type="button" class="audio-btn" id="t1AudioBtn">🔊 听读音</button>' +
+      '  </div>' +
+      '  <div class="options-list">' + optsHtml + '</div>' + fbHtml +
+      '</div>';
+    document.getElementById("t1AudioBtn").onclick = function() { speakWord(item.word); };
+    if (!state.itemAnswered) {
+      document.querySelectorAll("[data-opt-idx]").forEach(function(btn) {
+        btn.onclick = function() {
+          var opt = state.currentOptions[Number(btn.dataset.optIdx)];
+          state.itemAnswered = true;
+          state.records.track1[state.wordIdx] = { word: item.word, correct: opt.isCorrect, chosen: opt.text };
+          render();
+        };
+      });
+    } else {
+      document.getElementById("t1NextBtn").onclick = function() {
+        if (state.wordIdx + 1 < cfg.words.length) { state.wordIdx++; prepareTrack1Item(); render(); }
+        else startTrack2();
+      };
+    }
+  }
+
+  function startTrack2() {
+    state.stage = "track2"; state.wordIdx = 0; prepareTrack2Item(); render();
+  }
+  function prepareTrack2Item() {
+    var item = CURRICULUM[state.gradeId].words[state.t2Order[state.wordIdx]];
+    state.itemAnswered = false;
+    state.currentOptions = shuffle([{ text: item.word, isCorrect: true, errType: "" }].concat(item.spellDistractors.map(function(d) { return { text: d.text, isCorrect: false, errType: d.errType }; })));
+  }
+  function renderTrack2() {
+    var cfg = CURRICULUM[state.gradeId];
+    var item = cfg.words[state.t2Order[state.wordIdx]];
+    var rec = state.records.track2[state.wordIdx];
+    var optsHtml = state.currentOptions.map(function(opt, idx) {
+      var cls = "opt-btn mono-word";
+      if (state.itemAnswered) {
+        if (opt.isCorrect) cls += " correct";
+        else if (rec && rec.chosen === opt.text) cls += " wrong";
+      }
+      return '<button type="button" class="' + cls + '" data-opt-idx="' + idx + '" data-testid="t2-opt-' + idx + '" data-correct="' + opt.isCorrect + '" ' + (state.itemAnswered ? "disabled" : "") + '>' + opt.text + '</button>';
+    }).join("");
+    var fbHtml = state.itemAnswered ? (
+      '<div class="feedback ' + (rec.correct ? "ok" : "err") + '" data-testid="t2-feedback">' + (rec.correct ? "找对了！正确拼写是 <b>" + item.word + "</b>（拆块：" + item.chunks.join(" - ") + "）。" : "注意易混陷阱（" + rec.errType + "）。正确拼写是 <b>" + item.word + "</b>（拆块：" + item.chunks.join(" - ") + "）。") + '</div>' +
+      '<div class="btn-row"><button type="button" class="btn btn-primary" id="t2NextBtn" data-testid="t2-next-btn">' + (state.wordIdx + 1 < cfg.words.length ? "下一题" : "进入轨 3｜撤图独立拼写") + '</button></div>'
+    ) : "";
+    root.innerHTML =
+      '<div class="card" data-testid="track2-card">' +
+      '  <span class="stage-badge">轨 2｜拼写辨认与排错（' + (state.wordIdx + 1) + ' / ' + cfg.words.length + '）</span>' +
+      '  <h2>哪一个拼写完全正确？</h2>' +
+      '  <div class="slot-box clean-slot" data-testid="t2-clean-card">' +
+      '    <div class="small" style="margin-bottom:6px;">[C类·纯净拼写辨认卡｜已撤除英文原词与助记图]</div>' +
+      '    <div style="font-size:20px;font-weight:800;color:var(--primary-dark);margin-bottom:8px;">' + item.meaning + '</div>' +
+      '    <button type="button" class="audio-btn" id="t2AudioBtn">🔊 听读音辨拼写</button>' +
+      '  </div>' +
+      '  <div class="options-list">' + optsHtml + '</div>' + fbHtml +
+      '</div>';
+    document.getElementById("t2AudioBtn").onclick = function() { speakWord(item.word); };
+    if (!state.itemAnswered) {
+      document.querySelectorAll("[data-opt-idx]").forEach(function(btn) {
+        btn.onclick = function() {
+          var opt = state.currentOptions[Number(btn.dataset.optIdx)];
+          state.itemAnswered = true;
+          state.records.track2[state.wordIdx] = { word: item.word, correct: opt.isCorrect, chosen: opt.text, errType: opt.errType };
+          render();
+        };
+      });
+    } else {
+      document.getElementById("t2NextBtn").onclick = function() {
+        if (state.wordIdx + 1 < cfg.words.length) { state.wordIdx++; prepareTrack2Item(); render(); }
+        else startTrack3();
+      };
+    }
+  }
+
+  function startTrack3() {
+    state.stage = "track3"; state.wordIdx = 0; prepareTrack3Item(); render();
+  }
+  function prepareTrack3Item() {
+    var cfg = CURRICULUM[state.gradeId];
+    var item = cfg.words[state.t3Order[state.wordIdx]];
+    state.t3Phase = "first";
+    state.spellMode = cfg.spellModeDefault;
+    resetSpellInput(item);
+  }
+  function resetSpellInput(item) {
+    state.spellInputVal = "";
+    state.spellSelectedTileIds = [];
+    if (item.tileDistractors) {
+      var allLetters = item.word.split("").concat(item.tileDistractors);
+      var shuffled = shuffleTilesNoIdentity(allLetters, item.word);
+      state.spellTiles = shuffled.map(function(ch, idx) { return { id: idx, ch: ch }; });
+    } else {
+      state.spellTiles = [];
+    }
+  }
+  function getCurrentSpellAttempt() {
+    if (state.spellMode === "tiles" && state.spellTiles.length > 0) {
+      return state.spellSelectedTileIds.map(function(id) {
+        var t = state.spellTiles.find(function(x) { return x.id === id; });
+        return t ? t.ch : "";
+      }).join("");
+    }
+    return state.spellInputVal.trim().toLowerCase();
+  }
+  function renderTrack3() {
+    var cfg = CURRICULUM[state.gradeId];
+    var item = cfg.words[state.t3Order[state.wordIdx]];
+    var rec = state.records.track3[state.wordIdx];
+
+    if (state.t3Phase === "clue") {
+      var anchorsHtml = item.anchors.map(function(a) { return '<span class="anchor-pill"><b>' + a.ch + '</b>' + a.desc + '</span>'; }).join("");
+      root.innerHTML =
+        '<div class="card" data-testid="track3-clue-card">' +
+        '  <span class="stage-badge gold">拼写诊断与线索回顾（不计入首次独立成绩）</span>' +
+        '  <h2>先修补画面，再撤图独立补拼一次</h2>' +
+        '  <div class="feedback err" style="margin-top:0;margin-bottom:10px;">你的首次拼写：<b>' + (rec.firstInput || "（空）") + '</b><br/>诊断：' + rec.errDiag + '</div>' +
+        '  <div class="box-fact"><div class="box-label"><span>正确拼写与真实拆块</span><span>' + item.ipa + '</span></div>' +
+        '    <div style="font-size:22px;font-weight:800;color:var(--primary-dark);letter-spacing:1.5px;">' + item.chunks.join(" · ") + '</div>' +
+        '    <p class="small" style="margin-top:4px;margin-bottom:0;">' + item.realLinguistics + '</p></div>' +
+        '  <div class="box-cue"><div class="box-label"><span>B类助记线索回顾（非词源）</span><span>' + item.cueSlot.id + '</span></div>' +
+        '    <p style="margin-bottom:6px;">' + item.mnemonicNote + '</p><div class="anchor-strip">' + anchorsHtml + '</div></div>' +
+        '  <div class="btn-row"><button type="button" class="btn btn-gold" id="startRetestBtn" data-testid="t3-start-retest-btn">看清了，撤掉提示重新拼写</button></div>' +
+        '</div>';
+      document.getElementById("startRetestBtn").onclick = function() {
+        state.t3Phase = "retest"; resetSpellInput(item); render();
+      };
+      return;
+    }
+
+    var isRetest = state.t3Phase === "retest";
+    var isDone = state.t3Phase === "done";
+    var canToggleMode = state.gradeId === "g34" && !isDone;
+    var attemptStr = getCurrentSpellAttempt();
+    var inputAreaHtml = "";
+    if (!isDone) {
+      if (state.spellMode === "tiles" && state.spellTiles.length > 0) {
+        var slotsHtml = item.word.split("").map(function(_, i) {
+          var ch = attemptStr[i] || "";
+          return '<div class="spell-slot ' + (ch ? "" : "empty") + '" data-testid="spell-slot-' + i + '">' + ch + '</div>';
+        }).join("");
+        var tilesHtml = state.spellTiles.map(function(t) {
+          var used = state.spellSelectedTileIds.indexOf(t.id) !== -1;
+          return '<button type="button" class="tile-btn ' + (used ? "used" : "") + '" data-tile-id="' + t.id + '" data-tile-ch="' + t.ch + '" data-testid="tile-btn-' + t.id + '">' + t.ch + '</button>';
+        }).join("");
+        inputAreaHtml =
+          '<div class="small" style="text-align:center;">按顺序点选字母块拼出单词（含 2 个干扰字母，不会全部用到）</div>' +
+          '<div class="spell-slots">' + slotsHtml + '</div>' +
+          '<div class="tile-bank">' + tilesHtml + '</div>' +
+          '<div class="btn-row"><button type="button" class="btn btn-secondary" id="backspaceTileBtn" style="flex:0.6;">退格</button>' +
+          '<button type="button" class="btn btn-primary" id="submitSpellBtn" data-testid="t3-submit-btn" ' + (attemptStr.length === 0 ? "disabled" : "") + '>确认提交拼写</button></div>';
+      } else {
+        inputAreaHtml =
+          '<div class="small" style="text-align:center;">请直接输入完整英文拼写（已关闭自动联想与拼写纠错）</div>' +
+          '<input type="text" id="spellInput" class="spell-input" data-testid="t3-keyboard-input" value="' + state.spellInputVal + '" placeholder="输入英文单词..." autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" />' +
+          '<div class="btn-row"><button type="button" class="btn btn-primary" id="submitSpellBtn" data-testid="t3-submit-btn" ' + (state.spellInputVal.trim().length === 0 ? "disabled" : "") + '>确认提交拼写</button></div>';
+      }
+    }
+    var toggleHtml = canToggleMode ? ('<div class="mode-switch"><button type="button" class="link-btn" id="toggleSpellModeBtn" data-testid="toggle-spell-mode">' + (state.spellMode === "tiles" ? "切换为直接键盘拼写" : "切换为字母块拼装") + '</button></div>') : "";
+    var doneHtml = isDone ? (
+      '<div class="feedback ' + (rec.firstCorrect || rec.retestPassed ? "ok" : "err") + '" data-testid="t3-feedback">' +
+      (rec.firstCorrect ? ("无提示首次独立拼写正确！<b>" + item.word + "</b>（" + item.ipa + "）。") : (rec.retestPassed ? ("撤图补拼通过了！<b>" + item.word + "</b>。（注：本词首次独立拼写未过，已分开记录并列入后续复习建议）") : ("补拼仍未过（你拼了 " + (rec.retestInput || "空") + "），正确拼写是 <b>" + item.word + "</b>。本词已记入后续复习清单，先继续下一词。"))) +
+      '</div><div class="btn-row"><button type="button" class="btn btn-primary" id="t3NextBtn" data-testid="t3-next-btn">' + (state.wordIdx + 1 < cfg.words.length ? "下一个词" : "进入轨 4｜语境运用与新词迁移") + '</button></div>'
+    ) : "";
+
+    root.innerHTML =
+      '<div class="card" data-testid="track3-card">' +
+      '  <span class="stage-badge ' + (isRetest ? "gold" : "") + '">轨 3｜' + (isRetest ? "撤图补拼复测" : "无提示独立拼写") + '（' + (state.wordIdx + 1) + ' / ' + cfg.words.length + '）</span>' +
+      '  <h2>' + (isRetest ? "线索已撤除，请再独立拼写一次" : "不看字母提示，自己把这个词拼出来") + '</h2>' +
+      '  <div class="slot-box clean-slot" data-testid="t3-clean-card">' +
+      '    <div class="small" style="margin-bottom:6px;">[C类·纯净独立拼写卡｜已彻底撤除英文原词、拆块与助记图]</div>' +
+      '    <div style="font-size:20px;font-weight:800;color:var(--primary-dark);margin-bottom:8px;">' + item.meaning + '</div>' +
+      '    <button type="button" class="audio-btn" id="t3AudioBtn">🔊 听读音拼写</button>' +
+      '  </div>' + toggleHtml + inputAreaHtml + doneHtml +
+      '</div>';
+
+    document.getElementById("t3AudioBtn").onclick = function() { speakWord(item.word); };
+    if (canToggleMode) {
+      document.getElementById("toggleSpellModeBtn").onclick = function() {
+        state.spellMode = state.spellMode === "tiles" ? "keyboard" : "tiles";
+        state.spellInputVal = ""; state.spellSelectedTileIds = []; render();
+      };
+    }
+    if (!isDone) {
+      if (state.spellMode === "tiles" && state.spellTiles.length > 0) {
+        document.querySelectorAll(".tile-btn").forEach(function(btn) {
+          btn.onclick = function() {
+            var id = Number(btn.dataset.tileId);
+            if (state.spellSelectedTileIds.indexOf(id) === -1 && state.spellSelectedTileIds.length < item.word.length + 2) {
+              state.spellSelectedTileIds.push(id); render();
+            }
+          };
+        });
+        document.getElementById("backspaceTileBtn").onclick = function() { state.spellSelectedTileIds.pop(); render(); };
+      } else {
+        var inpEl = document.getElementById("spellInput");
+        inpEl.focus();
+        inpEl.oninput = function(e) {
+          state.spellInputVal = e.target.value;
+          document.getElementById("submitSpellBtn").disabled = state.spellInputVal.trim().length === 0;
+        };
+        inpEl.onkeydown = function(e) {
+          if (e.key === "Enter" && state.spellInputVal.trim().length > 0) handleTrack3Submit(item);
+        };
+      }
+      document.getElementById("submitSpellBtn").onclick = function() { handleTrack3Submit(item); };
+    } else {
+      document.getElementById("t3NextBtn").onclick = function() {
+        if (state.wordIdx + 1 < cfg.words.length) { state.wordIdx++; prepareTrack3Item(); render(); }
+        else startTrack4Ctx();
+      };
+    }
+  }
+
+  function handleTrack3Submit(item) {
+    var attempt = getCurrentSpellAttempt();
+    var isCorrect = attempt === item.word;
+    if (state.t3Phase === "first") {
+      state.records.track3[state.wordIdx] = {
+        word: item.word, firstCorrect: isCorrect, firstInput: attempt,
+        errDiag: diagnoseSpellingError(attempt, item.word),
+        retestDone: false, retestPassed: false, retestInput: ""
+      };
+      state.t3Phase = isCorrect ? "done" : "clue";
+      render();
+    } else if (state.t3Phase === "retest") {
+      var rec = state.records.track3[state.wordIdx];
+      rec.retestDone = true; rec.retestPassed = isCorrect; rec.retestInput = attempt;
+      state.t3Phase = "done";
+      render();
+    }
+  }
+
+  function startTrack4Ctx() {
+    state.stage = "track4_ctx"; state.wordIdx = 0; prepareTrack4CtxItem(); render();
+  }
+  function prepareTrack4CtxItem() {
+    var item = state.t4CtxWords[state.wordIdx];
+    state.itemAnswered = false; state.spellInputVal = "";
+    if (state.gradeId === "g34" && item.sentence.options) {
+      state.currentOptions = shuffle(item.sentence.options.map(function(w) { return { text: w, isCorrect: w === item.word }; }));
+    } else {
+      state.currentOptions = [];
+    }
+  }
+  function renderTrack4Ctx() {
+    var item = state.t4CtxWords[state.wordIdx];
+    var rec = state.records.track4Ctx[state.wordIdx];
+    var sentHtml = item.sentence.en.replace("___", '<span class="blank-pill">' + (state.itemAnswered ? item.word : "____") + '</span>');
+    var bodyHtml = "";
+    if (state.gradeId === "g34") {
+      bodyHtml = '<div class="options-list">' + state.currentOptions.map(function(opt, idx) {
+        var cls = "opt-btn mono-word";
+        if (state.itemAnswered) {
+          if (opt.isCorrect) cls += " correct";
+          else if (rec && rec.input === opt.text) cls += " wrong";
+        }
+        return '<button type="button" class="' + cls + '" data-ctx-opt="' + idx + '" data-testid="t4-ctx-opt-' + idx + '" data-correct="' + opt.isCorrect + '" ' + (state.itemAnswered ? "disabled" : "") + '>' + opt.text + '</button>';
+      }).join("") + '</div>';
+    } else if (!state.itemAnswered) {
+      bodyHtml =
+        '<div class="small">根据句意，直接拼出横线上缺少的本关英文词（不提供词库）：</div>' +
+        '<input type="text" id="ctxInput" class="spell-input" data-testid="t4-ctx-input" value="' + state.spellInputVal + '" placeholder="输入英文单词..." autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" />' +
+        '<div class="btn-row"><button type="button" class="btn btn-primary" id="ctxSubmitBtn" data-testid="t4-ctx-submit" ' + (state.spellInputVal.trim().length === 0 ? "disabled" : "") + '>提交句子填空</button></div>';
+    }
+    var fbHtml = state.itemAnswered ? (
+      '<div class="feedback ' + (rec.correct ? "ok" : "err") + '" data-testid="t4-ctx-feedback">' + (rec.correct ? ("用对了！在真实句子里也能准确用出 <b>" + item.word + "</b>。") : ("这句应填入 <b>" + item.word + "</b>（你填了 " + (rec.input || "空") + "）。")) + '</div>' +
+      '<div class="btn-row"><button type="button" class="btn btn-primary" id="t4CtxNextBtn" data-testid="t4-ctx-next-btn">' + (state.wordIdx + 1 < state.t4CtxWords.length ? "下一句" : "进入未教新词迁移验证") + '</button></div>'
+    ) : "";
+    root.innerHTML =
+      '<div class="card" data-testid="track4-ctx-card">' +
+      '  <span class="stage-badge">轨 4｜句子语境运用（' + (state.wordIdx + 1) + ' / ' + state.t4CtxWords.length + '）</span>' +
+      '  <h2>把学过的词放进句子里用出来</h2>' +
+      '  <div class="sentence-box">' + sentHtml + '</div>' +
+      '  <p class="muted">中文提示：' + item.sentence.zhHint + '</p>' + bodyHtml + fbHtml +
+      '</div>';
+    if (!state.itemAnswered) {
+      if (state.gradeId === "g34") {
+        document.querySelectorAll("[data-ctx-opt]").forEach(function(btn) {
+          btn.onclick = function() {
+            var opt = state.currentOptions[Number(btn.dataset.ctxOpt)];
+            state.itemAnswered = true;
+            state.records.track4Ctx[state.wordIdx] = { word: item.word, correct: opt.isCorrect, input: opt.text };
+            render();
+          };
+        });
+      } else {
+        var inp = document.getElementById("ctxInput");
+        inp.focus();
+        inp.oninput = function(e) {
+          state.spellInputVal = e.target.value;
+          document.getElementById("ctxSubmitBtn").disabled = state.spellInputVal.trim().length === 0;
+        };
+        document.getElementById("ctxSubmitBtn").onclick = function() {
+          var val = state.spellInputVal.trim().toLowerCase();
+          state.itemAnswered = true;
+          state.records.track4Ctx[state.wordIdx] = { word: item.word, correct: val === item.word, input: val };
+          render();
+        };
+      }
+    } else {
+      document.getElementById("t4CtxNextBtn").onclick = function() {
+        if (state.wordIdx + 1 < state.t4CtxWords.length) { state.wordIdx++; prepareTrack4CtxItem(); render(); }
+        else startTrack4Transfer();
+      };
+    }
+  }
+
+  function startTrack4Transfer() {
+    var tr = CURRICULUM[state.gradeId].transfer;
+    state.stage = "track4_transfer"; state.transferStep = "spell";
+    state.transferSpellInput = ""; state.transferSelectedTileIds = [];
+    if (tr.tileDistractors) {
+      var letters = tr.word.split("").concat(tr.tileDistractors);
+      state.transferTiles = shuffleTilesNoIdentity(letters, tr.word).map(function(ch, idx) { return { id: idx, ch: ch }; });
+    } else {
+      state.transferTiles = [];
+    }
+    state.currentOptions = shuffle([{ text: tr.meaning, isCorrect: true }].concat(tr.meaningDistractors.map(function(d) { return { text: d, isCorrect: false }; })));
+    render();
+  }
+  function renderTrack4Transfer() {
+    var tr = CURRICULUM[state.gradeId].transfer;
+    var isTiles = state.gradeId === "g34" && state.transferTiles.length > 0;
+    var tileAttempt = state.transferSelectedTileIds.map(function(id) {
+      var t = state.transferTiles.find(function(x) { return x.id === id; });
+      return t ? t.ch : "";
+    }).join("");
+    if (state.transferStep === "spell") {
+      var inputHtml = "";
+      if (isTiles) {
+        var slotsHtml = tr.word.split("").map(function(_, i) { return '<div class="spell-slot ' + (tileAttempt[i] ? "" : "empty") + '">' + (tileAttempt[i] || "") + '</div>'; }).join("");
+        var tilesHtml = state.transferTiles.map(function(t) {
+          var used = state.transferSelectedTileIds.indexOf(t.id) !== -1;
+          return '<button type="button" class="tile-btn ' + (used ? "used" : "") + '" data-tr-tile="' + t.id + '" data-tile-ch="' + t.ch + '" data-testid="tr-tile-' + t.id + '">' + t.ch + '</button>';
+        }).join("");
+        inputHtml =
+          '<div class="spell-slots">' + slotsHtml + '</div><div class="tile-bank">' + tilesHtml + '</div>' +
+          '<div class="btn-row"><button type="button" class="btn btn-secondary" id="trBackBtn" style="flex:0.6;">退格</button>' +
+          '<button type="button" class="btn btn-primary" id="trSpellSubmitBtn" data-testid="tr-spell-submit" ' + (tileAttempt.length === 0 ? "disabled" : "") + '>提交新词拼写</button></div>';
+      } else {
+        inputHtml =
+          '<input type="text" id="trSpellInput" class="spell-input" data-testid="tr-spell-input" value="' + state.transferSpellInput + '" placeholder="拼出这个没教过的新词..." autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" />' +
+          '<div class="btn-row"><button type="button" class="btn btn-primary" id="trSpellSubmitBtn" data-testid="tr-spell-submit" ' + (state.transferSpellInput.trim().length === 0 ? "disabled" : "") + '>提交新词拼写</button></div>';
+      }
+      root.innerHTML =
+        '<div class="card" data-testid="track4-transfer-card">' +
+        '  <span class="stage-badge gold">新词迁移验证（本关未教过）</span>' +
+        '  <h2>用刚学会的拼读/构词规律，拼出一个新词</h2>' +
+        '  <div class="box-fact"><div class="box-label"><span>规律迁移提示</span><span>' + tr.ipa + '</span></div>' +
+        '    <p style="margin-bottom:8px;">' + tr.ruleHint + '</p>' +
+        '    <button type="button" class="audio-btn" id="trAudioBtn">🔊 听新词读音</button></div>' + inputHtml +
+        '</div>';
+      document.getElementById("trAudioBtn").onclick = function() { speakWord(tr.word); };
+      if (isTiles) {
+        document.querySelectorAll("[data-tr-tile]").forEach(function(btn) {
+          btn.onclick = function() {
+            var id = Number(btn.dataset.trTile);
+            if (state.transferSelectedTileIds.indexOf(id) === -1 && state.transferSelectedTileIds.length < tr.word.length + 2) {
+              state.transferSelectedTileIds.push(id); render();
+            }
+          };
+        });
+        document.getElementById("trBackBtn").onclick = function() { state.transferSelectedTileIds.pop(); render(); };
+      } else {
+        var inp = document.getElementById("trSpellInput");
+        inp.focus();
+        inp.oninput = function(e) {
+          state.transferSpellInput = e.target.value;
+          document.getElementById("trSpellSubmitBtn").disabled = state.transferSpellInput.trim().length === 0;
+        };
+      }
+      document.getElementById("trSpellSubmitBtn").onclick = function() {
+        var val = isTiles ? tileAttempt : state.transferSpellInput.trim().toLowerCase();
+        state.transferSpellInput = val;
+        state.transferSpellOk = val === tr.word;
+        state.transferStep = "meaning";
+        render();
+      };
+      return;
+    }
+    if (state.transferStep === "meaning") {
+      var sentHtml = tr.sentenceEn.replace("___", '<span class="blank-pill">' + tr.word + '</span>');
+      var optsHtml = state.currentOptions.map(function(opt, idx) {
+        return '<button type="button" class="opt-btn" data-tr-opt="' + idx + '" data-testid="tr-meaning-opt-' + idx + '" data-correct="' + opt.isCorrect + '">' + opt.text + '</button>';
+      }).join("");
+      root.innerHTML =
+        '<div class="card" data-testid="track4-transfer-meaning">' +
+        '  <span class="stage-badge gold">新词迁移｜第 2 步：在句子里认出意思</span>' +
+        '  <h2>这个新词 <b>' + tr.word + '</b> 在句子里是什么意思？</h2>' +
+        '  <div class="sentence-box">' + sentHtml + '</div>' +
+        '  <div class="options-list">' + optsHtml + '</div>' +
+        '</div>';
+      document.querySelectorAll("[data-tr-opt]").forEach(function(btn) {
+        btn.onclick = function() {
+          var opt = state.currentOptions[Number(btn.dataset.trOpt)];
+          state.transferMeaningOk = opt.isCorrect;
+          state.records.track4Transfer = {
+            word: tr.word, spellOk: state.transferSpellOk, meaningOk: state.transferMeaningOk,
+            passed: state.transferSpellOk && state.transferMeaningOk, input: state.transferSpellInput
+          };
+          state.stage = "report";
+          render();
+        };
+      });
+    }
+  }
+
+  function renderReport() {
+    var cfg = CURRICULUM[state.gradeId];
+    var n = cfg.words.length;
+    var t1Ok = state.records.track1.filter(function(r) { return r.correct; }).length;
+    var t2Ok = state.records.track2.filter(function(r) { return r.correct; }).length;
+    var t3FirstOk = state.records.track3.filter(function(r) { return r.firstCorrect; }).length;
+    var t3RetestOk = state.records.track3.filter(function(r) { return !r.firstCorrect && r.retestPassed; }).length;
+    var t4CtxOk = state.records.track4Ctx.filter(function(r) { return r.correct; }).length;
+    var t4CtxTotal = state.t4CtxWords.length;
+    var tr = state.records.track4Transfer || { word: cfg.transfer.word, spellOk: false, meaningOk: false, passed: false };
+    var rule = cfg.passRule;
+    var passed = t1Ok >= rule.t1Min && t2Ok >= rule.t2Min && t3FirstOk >= rule.t3Min && t4CtxOk >= rule.t4CtxMin;
+
+    var diags = [];
+    if (passed) {
+      diags.push("四条轨道均达到本关通关标准：不仅认得词义、辨得出拼写，撤除画面后也能独立拼出并放回句子运用。");
+    } else {
+      if (t1Ok >= rule.t1Min && t3FirstOk < rule.t3Min) {
+        diags.push("典型分轨差异：「会认意思，但无提示独立拼写未过关」——靠词义辨认不能代替拼写能力，需重点巩固字母顺序与拼读拆块。");
+      }
+      if (t2Ok >= rule.t2Min && t3FirstOk < rule.t3Min) {
+        diags.push("「能从选项中辨认拼写，但撤掉选项后独立拼不出」——再认不等于提取，建议遮住英文多练独立听写。");
+      }
+      if (t3FirstOk < rule.t3Min && t3RetestOk > 0) {
+        diags.push("提示线索回顾后补拼通过了 " + t3RetestOk + " 词，说明画面与拆块对你有帮助，但无提示首次独立提取尚未稳固。");
+      }
+      if (t1Ok < rule.t1Min && t3FirstOk < rule.t3Min) {
+        diags.push("词义辨认与独立拼写均未达到本关标准，建议先放慢节奏，重新按顺序点读每个词的发音与字母画面。");
+      }
+      if (t4CtxOk < rule.t4CtxMin) {
+        diags.push("孤立记词外，把词放回英文句子里的运用还不够稳，建议多读例句。");
+      }
+    }
+    if (tr.passed) {
+      diags.push("未教新词迁移（" + tr.word + "）通过：能把学过的拼读/构词规律迁移到陌生词上。");
+    } else {
+      diags.push("未教新词迁移（" + tr.word + "）待巩固（拼写：" + (tr.spellOk ? "对" : "未过") + "，句意：" + (tr.meaningOk ? "对" : "未过") + "），说明规律迁移还需多练同类词族。");
+    }
+
+    var weakItems = [];
+    cfg.words.forEach(function(w) {
+      var r1 = state.records.track1.find(function(x) { return x.word === w.word; });
+      var r2 = state.records.track2.find(function(x) { return x.word === w.word; });
+      var r3 = state.records.track3.find(function(x) { return x.word === w.word; });
+      var issues = [];
+      if (r1 && !r1.correct) issues.push("词义辨认错");
+      if (r2 && !r2.correct) issues.push("拼写排错错（" + r2.errType + "）");
+      if (r3 && !r3.firstCorrect) issues.push("首次独立拼写错（你拼了 " + (r3.firstInput || "空") + "）");
+      if (issues.length > 0) weakItems.push({ word: w.word, ipa: w.ipa, issues: issues.join("；") });
+    });
+
+    var weakHtml = weakItems.length === 0
+      ? '<p style="margin:0;">本次 4 轨首次检测全部过关，暂无即时薄弱词；仍建议隔日无提示听写复核一次。</p>'
+      : '<ul class="diag-list" data-testid="weak-list">' + weakItems.map(function(w) { return "<li><b>" + w.word + "</b> " + w.ipa + " — " + w.issues + "</li>"; }).join("") + '</ul>';
+
+    var finishHtml = state.sessionCompleted
+      ? '<button type="button" class="btn btn-secondary" disabled data-testid="finish-done-btn">已完成本次训练（可返回主路线或切换学段体验）</button>'
+      : '<button type="button" class="btn btn-primary" id="finishBtn" data-testid="finish-btn">完成本次训练</button>';
+
+    root.innerHTML =
+      '<div class="card" data-testid="report-card" data-passed="' + passed + '">' +
+      '  <span class="stage-badge ' + (passed ? "" : "danger") + '" data-testid="report-status-badge">' + (passed ? "本次训练已完成｜达到本关分轨通关标准" : "本次训练已完成｜未达通关标准（存在分轨短板）") + '</span>' +
+      '  <h1>' + cfg.label + ' · 四轨独立诊断结果</h1>' +
+      '  <div class="track-grid">' +
+      '    <div class="track-stat" data-testid="stat-t1"><div class="t-name">轨 1｜词义辨认</div><div class="t-val ' + (t1Ok < rule.t1Min ? "warn" : "") + '">' + t1Ok + ' / ' + n + '</div><div class="t-sub">看英文选真实词义（撤助记图）</div></div>' +
+      '    <div class="track-stat" data-testid="stat-t2"><div class="t-name">轨 2｜拼写辨认</div><div class="t-val ' + (t2Ok < rule.t2Min ? "warn" : "") + '">' + t2Ok + ' / ' + n + '</div><div class="t-sub">从易混错项中辨认正确拼写</div></div>' +
+      '    <div class="track-stat" data-testid="stat-t3"><div class="t-name">轨 3｜无提示独立拼写（首次）</div><div class="t-val ' + (t3FirstOk < rule.t3Min ? "warn" : "") + '">' + t3FirstOk + ' / ' + n + '</div><div class="t-sub">另：看线索后补拼通过 ' + t3RetestOk + ' 词（不计入首次）</div></div>' +
+      '    <div class="track-stat" data-testid="stat-t4"><div class="t-name">轨 4｜语境与新词迁移</div><div class="t-val ' + (t4CtxOk < rule.t4CtxMin ? "warn" : "") + '">句子 ' + t4CtxOk + '/' + t4CtxTotal + '</div><div class="t-sub">未教新词 ' + tr.word + '：' + (tr.passed ? "迁移通过" : "待巩固") + '</div></div>' +
+      '  </div>' +
+      '  <div class="box-fact" style="margin-top:8px;"><div class="box-label"><span>分轨诊断结论</span></div><ul class="diag-list" data-testid="diag-list">' + diags.map(function(d) { return "<li>" + d + "</li>"; }).join("") + '</ul></div>' +
+      '  <div class="box-cue"><div class="box-label"><span>建议隔日复核的词汇清单（英语属长期知识）</span></div>' + weakHtml + '</div>' +
+      '  <p class="small" data-testid="evidence-boundary">证据边界说明：本报告仅记录本次训练中「撤除画面后的即时表现」，不等同于长期遗忘后仍能稳定拼写；不含任何长期成绩或效果承诺。</p>' +
+      '  <div class="btn-row">' + finishHtml + '</div>' +
+      '</div>';
+
+    var finishBtn = document.getElementById("finishBtn");
+    if (finishBtn) {
+      finishBtn.onclick = function() { state.sessionCompleted = true; render(); };
+    }
+  }
+
+  document.getElementById("muteBtn").onclick = function() {
+    isMuted = !isMuted;
+    this.setAttribute("aria-pressed", String(isMuted));
+    this.textContent = isMuted ? "🔇 朗读关" : "🔊 朗读开";
+    if (isMuted && "speechSynthesis" in window) {
+      try { window.speechSynthesis.cancel(); } catch (e) {}
+    }
+  };
+  document.querySelectorAll(".grade-tab").forEach(function(btn) {
+    btn.onclick = function() { initGrade(btn.dataset.grade); };
+  });
+
+  initGrade("g34");
+})();
+</script>
+</body>
+</html>

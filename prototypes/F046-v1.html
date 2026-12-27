@@ -1,0 +1,1819 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>F046 身体桩有序记忆训练 · 元宁学习力</title>
+<style>
+  :root {
+    --bg: #F7F6F0;
+    --card: #FFFFFF;
+    --primary: #2F6B4F;
+    --primary-dark: #204A38;
+    --primary-soft: #E8F1EA;
+    --gold: #E6A23C;
+    --gold-soft: #FFF7E8;
+    --text: #252525;
+    --muted: #5F6662;
+    --border: #DCE3DD;
+    --danger: #C84B31;
+    --danger-soft: #FDEEEA;
+    --info-bg: #EEF5F0;
+    --cue-bg: #FFF9EC;
+    --cue-border: #D99B38;
+    --radius: 14px;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    margin: 0; padding: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+    line-height: 1.55;
+    overflow-x: hidden;
+  }
+  .app {
+    max-width: 480px;
+    margin: 0 auto;
+    min-height: 100vh;
+    padding: 12px 14px 40px;
+  }
+  .topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+  .brand {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--primary-dark);
+    letter-spacing: 0.2px;
+  }
+  .mute-btn {
+    border: 1px solid var(--border);
+    background: var(--card);
+    color: var(--text);
+    border-radius: 999px;
+    padding: 6px 12px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+  .mute-btn[aria-pressed="true"] {
+    background: #EFEFEA;
+    color: var(--muted);
+  }
+  .grade-tabs {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 6px;
+    margin-bottom: 12px;
+  }
+  .grade-tab {
+    border: 1.5px solid var(--border);
+    background: var(--card);
+    color: var(--muted);
+    border-radius: 10px;
+    padding: 8px 4px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    text-align: center;
+  }
+  .grade-tab.active {
+    border-color: var(--primary);
+    background: var(--primary-soft);
+    color: var(--primary-dark);
+  }
+  .progress-wrap { margin-bottom: 12px; }
+  .progress-meta {
+    display: flex;
+    justify-content: space-between;
+    font-size: 12px;
+    color: var(--muted);
+    margin-bottom: 5px;
+  }
+  .progress-bar {
+    height: 7px;
+    background: #E2E7E2;
+    border-radius: 999px;
+    overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%;
+    background: var(--primary);
+    border-radius: 999px;
+    transition: width 0.25s ease;
+  }
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 16px;
+    margin-bottom: 12px;
+    box-shadow: 0 2px 8px rgba(32, 74, 56, 0.04);
+  }
+  .badge-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-bottom: 8px;
+  }
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 3px 9px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 700;
+  }
+  .badge-green { background: var(--primary-soft); color: var(--primary-dark); }
+  .badge-gold { background: var(--gold-soft); color: #9A6312; border: 1px solid #F0D2A2; }
+  .badge-gray { background: #F0F1EE; color: var(--muted); }
+  .badge-red { background: var(--danger-soft); color: var(--danger); }
+  h1, h2, h3 { margin: 0 0 8px; line-height: 1.35; }
+  h1 { font-size: 19px; color: var(--primary-dark); }
+  h2 { font-size: 17px; color: var(--text); }
+  h3 { font-size: 15px; color: var(--primary-dark); }
+  p { margin: 0 0 10px; font-size: 14px; }
+  .small { font-size: 12px; color: var(--muted); }
+  .slot-box {
+    border-radius: 12px;
+    padding: 12px;
+    margin: 10px 0 12px;
+    border: 1.5px dashed;
+  }
+  .slot-real { background: var(--info-bg); border-color: var(--primary); }
+  .slot-cue { background: var(--cue-bg); border-color: var(--cue-border); }
+  .slot-clean { background: #F5F5F1; border-color: #B9C2BC; text-align: center; }
+  .slot-title {
+    font-size: 12px;
+    font-weight: 700;
+    margin-bottom: 4px;
+    display: flex;
+    justify-content: space-between;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+  .slot-desc { font-size: 13px; color: var(--text); margin: 0; }
+  .peg-route {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 8px;
+    margin: 10px 0;
+  }
+  .peg-pill {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: #FFFFFF;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 8px 10px;
+    font-size: 13px;
+    font-weight: 600;
+  }
+  .peg-num {
+    width: 24px;
+    height: 24px;
+    border-radius: 999px;
+    background: var(--primary);
+    color: #fff;
+    font-size: 12px;
+    font-weight: 700;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+  .btn {
+    width: 100%;
+    border: none;
+    border-radius: 12px;
+    padding: 13px 16px;
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: opacity 0.15s, transform 0.05s;
+  }
+  .btn:active { transform: scale(0.99); }
+  .btn-primary { background: var(--primary); color: #fff; }
+  .btn-primary:disabled { opacity: 0.45; cursor: not-allowed; }
+  .btn-secondary {
+    background: var(--primary-soft);
+    color: var(--primary-dark);
+    border: 1px solid #C6DBC9;
+  }
+  .btn-outline {
+    background: var(--card);
+    color: var(--text);
+    border: 1.5px solid var(--border);
+  }
+  .btn-sm { padding: 9px 12px; font-size: 13px; border-radius: 10px; }
+  .btn-row { display: flex; gap: 8px; margin-top: 10px; }
+  .btn-row .btn { flex: 1; }
+  .opt-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 8px;
+    margin: 10px 0;
+  }
+  .opt-grid.cols-3 { grid-template-columns: repeat(3, 1fr); }
+  .opt-grid.cols-1 { grid-template-columns: 1fr; }
+  .opt-btn {
+    border: 1.5px solid var(--border);
+    background: #FFFFFF;
+    color: var(--text);
+    border-radius: 11px;
+    padding: 11px 8px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    text-align: center;
+    line-height: 1.35;
+    word-break: break-word;
+  }
+  .opt-btn.selected {
+    border-color: var(--primary);
+    background: var(--primary-soft);
+    color: var(--primary-dark);
+  }
+  .opt-btn.used { opacity: 0.45; border-style: dashed; }
+  .opt-btn.correct { border-color: var(--primary); background: #DFF1E4; color: var(--primary-dark); }
+  .opt-btn.wrong { border-color: var(--danger); background: var(--danger-soft); color: var(--danger); }
+  .seq-slots {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 8px;
+    margin: 10px 0 12px;
+  }
+  .seq-slot {
+    border: 1.5px solid var(--border);
+    background: #FAFBF9;
+    border-radius: 10px;
+    padding: 8px 10px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    font-size: 13px;
+    cursor: pointer;
+    min-height: 42px;
+  }
+  .seq-slot.active { border-color: var(--gold); background: var(--gold-soft); }
+  .seq-slot.filled { border-color: var(--primary); background: var(--primary-soft); font-weight: 600; }
+  .seq-slot.ok { border-color: var(--primary); background: #DFF1E4; }
+  .seq-slot.err { border-color: var(--danger); background: var(--danger-soft); }
+  .seq-label { font-size: 12px; color: var(--muted); font-weight: 700; flex-shrink: 0; }
+  .seq-val { font-size: 13px; color: var(--text); text-align: right; overflow: hidden; text-overflow: ellipsis; }
+  .text-input {
+    width: 100%;
+    border: 1.5px solid var(--border);
+    border-radius: 10px;
+    padding: 11px 12px;
+    font-size: 15px;
+    color: var(--text);
+    background: #fff;
+    outline: none;
+  }
+  .text-input:focus { border-color: var(--primary); }
+  .feedback-box {
+    border-radius: 11px;
+    padding: 11px 12px;
+    margin: 10px 0;
+    font-size: 13px;
+  }
+  .feedback-ok { background: #E7F4EB; color: var(--primary-dark); border: 1px solid #B7DBBF; }
+  .feedback-warn { background: var(--gold-soft); color: #8A540C; border: 1px solid #F0CFA0; }
+  .feedback-err { background: var(--danger-soft); color: #9F3520; border: 1px solid #EBB9AE; }
+  .check-list { display: flex; flex-wrap: wrap; gap: 7px; margin: 10px 0; }
+  .check-chip {
+    background: #F4F6F3;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 6px 10px;
+    font-size: 13px;
+    font-weight: 600;
+  }
+  .metric-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 8px;
+    margin: 12px 0;
+  }
+  .metric-card {
+    background: #FAFBF9;
+    border: 1px solid var(--border);
+    border-radius: 11px;
+    padding: 10px;
+  }
+  .metric-label { font-size: 12px; color: var(--muted); }
+  .metric-val { font-size: 16px; font-weight: 800; color: var(--primary-dark); margin-top: 2px; }
+  .metric-sub { font-size: 11px; color: var(--muted); margin-top: 2px; }
+  .divider { height: 1px; background: var(--border); margin: 12px 0; }
+  .touch-guide {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: var(--primary-soft);
+    border-radius: 10px;
+    padding: 9px 11px;
+    font-size: 13px;
+    color: var(--primary-dark);
+    margin: 8px 0;
+  }
+  .list-simple { margin: 6px 0 10px; padding-left: 18px; font-size: 13px; }
+  .list-simple li { margin-bottom: 4px; }
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="topbar">
+    <div class="brand">元宁学习力 · F046 身体桩有序记忆</div>
+    <button id="muteBtn" class="mute-btn" aria-pressed="false" type="button">🔊 轻提示音：开</button>
+  </div>
+
+  <div class="grade-tabs" role="tablist" aria-label="学段切换">
+    <button class="grade-tab active" data-grade="g34" role="tab" aria-selected="true" type="button">三四年级</button>
+    <button class="grade-tab" data-grade="g56" role="tab" aria-selected="false" type="button">五六年级</button>
+    <button class="grade-tab" data-grade="jr" role="tab" aria-selected="false" type="button">初中</button>
+  </div>
+
+  <div class="progress-wrap">
+    <div class="progress-meta">
+      <span id="stageLabel">准备开始</span>
+      <span id="stepCounter">0 / 5</span>
+    </div>
+    <div class="progress-bar"><div id="progressFill" class="progress-fill" style="width: 0%"></div></div>
+  </div>
+
+  <main id="stageRoot"></main>
+</div>
+
+<script>
+(function() {
+  "use strict";
+
+  var muted = false;
+  var audioCtx = null;
+  function playNeutralTap() {
+    if (muted) return;
+    try {
+      var AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return;
+      if (!audioCtx) audioCtx = new AC();
+      var osc = audioCtx.createOscillator();
+      var gain = audioCtx.createGain();
+      osc.type = "sine";
+      osc.frequency.value = 520;
+      gain.gain.setValueAtTime(0.03, audioCtx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.06);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start();
+      osc.stop(audioCtx.currentTime + 0.065);
+    } catch (e) {}
+  }
+
+  function shuffle(arr) {
+    var a = arr.slice();
+    for (var i = a.length - 1; i > 0; i--) {
+      var j = Math.floor(Math.random() * (i + 1));
+      var tmp = a[i];
+      a[i] = a[j];
+      a[j] = tmp;
+    }
+    return a;
+  }
+
+  function normText(s) {
+    return String(s || "").trim().replace(/[\s，。、！？,.!?"'“”]/g, "").toLowerCase();
+  }
+
+  function escHtml(s) {
+    return String(s || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+  }
+
+  var GRADES = {
+    g34: {
+      id: "g34",
+      name: "三四年级",
+      pegCount: 6,
+      themeTitle: "春游背包 6 件物品",
+      introGoal: "先摸熟从头到脚 6 个身体大部位编号，再把 6 件春游物品牢牢挂上去，练会顺着说、倒着说、跳号点答和查漏项。",
+      bodySlotId: "F046-IMG-BODY-G34",
+      bodySlotDesc: "【A类·真实身体结构示意图槽】正面站立儿童简明示意图，单一从上到下连线标出 1头顶→2眼睛→3鼻子→4嘴巴→5肩膀→6双脚；仅在认桩阶段展示，校准与测试阶段强制撤除。",
+      pegs: [
+        { num: 1, part: "头顶", feature: "圆圆的头顶与头发", item: "草帽", aliases: ["草帽", "帽子"], demo: true,
+          slotId: "F046-IMG-G34-DEMO1",
+          cue: "头发像小钩子紧紧缠住宽边草帽，大风吹来草帽纹丝不动。",
+          visualSpec: "【B类·夸张联结示范图槽】一顶巨大的宽边草帽扣在头顶，几缕头发打结缠住帽檐，带「想象画面·非真实」徽标。" },
+        { num: 2, part: "眼睛", feature: "圆圆的一对眼眶", item: "望远镜", aliases: ["望远镜"], demo: true,
+          slotId: "F046-IMG-G34-DEMO2",
+          cue: "双眼紧贴两根圆圆的望远镜筒，一睁眼远处的山一下跳到眼前。",
+          visualSpec: "【B类·夸张联结示范图槽】一对超大双筒望远镜吸在眼眶上，镜片里映出放大的绿山，带「想象画面·非真实」徽标。" },
+        { num: 3, part: "鼻子", feature: "尖尖的鼻头和鼻孔", item: "橘子", aliases: ["橘子", "桔子"], guide: true,
+          goodCue: "鼻尖顶住剥开一半的橘子，酸甜橘子汁滋地溅出来，鼻子闻得清清楚楚。",
+          weakCue: "鼻子旁边放着一个橘子。",
+          weakReason: "只是挨着放，没有动作变化，很快就会忘。" },
+        { num: 4, part: "嘴巴", feature: "能咬能喝的嘴唇", item: "水壶", aliases: ["水壶", "水杯"], guide: true,
+          goodCue: "嘴巴紧紧咬住水壶吸管，咕噜咕噜喝了一大口凉水。",
+          weakCue: "嘴巴下面画了一个水壶。",
+          weakReason: "没有咬住和喝水的动作，画面不够牢。" },
+        { num: 5, part: "肩膀", feature: "一左一右的肩头", item: "折叠伞", aliases: ["折叠伞", "雨伞", "伞"], self: true },
+        { num: 6, part: "双脚", feature: "能踩能跳的脚掌", item: "跳绳", aliases: ["跳绳", "绳子"], self: true }
+      ],
+      distractors: ["铅笔盒", "手电筒", "雨衣", "口哨"],
+      freeRecallNums: [2, 5],
+      jumpForwardNums: [3, 6],
+      jumpReverseItems: ["草帽", "水壶"],
+      missingNums: [4],
+      hasDelayTask: false,
+      transferTitle: "睡前准备 4 件事（前 4 个身体桩）",
+      transferItems: [
+        { num: 1, item: "枕头", aliases: ["枕头"] },
+        { num: 2, item: "台灯", aliases: ["台灯"] },
+        { num: 3, item: "牙膏", aliases: ["牙膏"] },
+        { num: 4, item: "故事书", aliases: ["故事书", "绘本"] }
+      ],
+      transferDistractors: ["闹钟", "拖鞋", "毛巾"],
+      transferJumpNum: 3,
+      transferReverseItem: "台灯"
+    },
+
+    g56: {
+      id: "g56",
+      name: "五六年级",
+      pegCount: 8,
+      themeTitle: "科学自然观察箱 8 件用具",
+      introGoal: "稳固从头到脚 8 个身体桩，把科学观察用具按序挂牢，完成无选项独立写出、顺背、倒背、随机跳号、查漏项与新清单迁移。",
+      bodySlotId: "F046-IMG-BODY-G56",
+      bodySlotDesc: "【A类·真实身体结构示意图槽】清晰人体正面纵轴示意，单一从头到脚标注 1头顶→2眼睛→3鼻子→4嘴巴→5脖子→6肚子→7膝盖→8双脚，进入校准后强制撤除。",
+      pegs: [
+        { num: 1, part: "头顶", feature: "宽阔的头顶", item: "遮阳帽", aliases: ["遮阳帽", "太阳帽"], demo: true,
+          slotId: "F046-IMG-G56-DEMO1",
+          cue: "头顶扣着一顶会转动的巨大遮阳帽，帽檐把阳光全挡在外面。",
+          visualSpec: "【B类·夸张联结示范图槽】巨型遮阳帽紧紧扣住头顶并微微旋转，带「想象画面·非真实」徽标。" },
+        { num: 2, part: "眼睛", feature: "聚焦看东西的眼睛", item: "放大镜", aliases: ["放大镜"], demo: true,
+          slotId: "F046-IMG-G56-DEMO2",
+          cue: "眼前举着一面超大放大镜，镜片把一只小蚂蚁照得跟眼睛一样大。",
+          visualSpec: "【B类·夸张联结示范图槽】放大镜贴在眼前，镜片中一只巨大的蚂蚁与眼睛对视，带「想象画面·非真实」徽标。" },
+        { num: 3, part: "鼻子", feature: "灵敏闻气味的鼻孔", item: "标本瓶", aliases: ["标本瓶", "瓶子"], guide: true,
+          goodCue: "鼻尖凑近拔开塞子的标本瓶，一股浓浓的松针清香直冲鼻孔。",
+          weakCue: "鼻子前面摆着一个标本瓶。",
+          weakReason: "没有气味冲进鼻子的感受，缺少部位特征联结。" },
+        { num: 4, part: "嘴巴", feature: "能用力吹气的嘴", item: "哨子", aliases: ["哨子", "口哨"], guide: true,
+          goodCue: "嘴巴含住亮晶晶的哨子用力一吹，响亮哨声把树叶都震动了。",
+          weakCue: "嘴巴边上挂着一个哨子。",
+          weakReason: "没有吹响的动作和声音感，容易漏记。" },
+        { num: 5, part: "脖子", feature: "一圈细长的脖颈", item: "指南针", aliases: ["指南针"], self: true },
+        { num: 6, part: "肚子", feature: "平平鼓鼓的肚皮", item: "记录本", aliases: ["记录本", "笔记本", "本子"], self: true },
+        { num: 7, part: "膝盖", feature: "能弯曲蹲下的膝盖", item: "温度计", aliases: ["温度计"], self: true },
+        { num: 8, part: "双脚", feature: "踩在地上的脚掌", item: "胶鞋", aliases: ["胶鞋", "雨鞋"], self: true }
+      ],
+      distractors: ["手电筒", "镊子", "秒表", "量杯"],
+      freeRecallNums: [3, 6, 8],
+      jumpForwardNums: [4, 7],
+      jumpReverseItems: ["指南针", "放大镜"],
+      missingNums: [3, 7],
+      hasDelayTask: false,
+      transferTitle: "整理书桌 5 步清单（前 5 个身体桩）",
+      transferItems: [
+        { num: 1, item: "台灯", aliases: ["台灯"] },
+        { num: 2, item: "课表", aliases: ["课表", "课程表"] },
+        { num: 3, item: "橡皮", aliases: ["橡皮", "橡皮擦"] },
+        { num: 4, item: "红笔", aliases: ["红笔"] },
+        { num: 5, item: "书签", aliases: ["书签"] }
+      ],
+      transferDistractors: ["尺子", "胶带", "文件夹"],
+      transferJumpNum: 4,
+      transferReverseItem: "橡皮"
+    },
+
+    jr: {
+      id: "jr",
+      name: "初中",
+      pegCount: 12,
+      themeTitle: "初中化学实验操作 12 项有序清单",
+      introGoal: "稳固从头到脚 12 个完整身体桩（对齐 12 点容量），完成实验清单挂钩、抗干扰延迟、无选项写出、全串顺背/倒背、随机跳号、双漏项排查及朝代顺序迁移。",
+      bodySlotId: "F046-IMG-BODY-JR",
+      bodySlotDesc: "【A类·真实身体结构示意图槽】标准人体纵轴 12 定位点图（严格单调从头到脚：1头顶→2眼睛→3鼻子→4嘴巴→5脖子→6胸口→7肚子→8腰部→9膝盖→10小腿→11脚面→12脚底），进入校准后强制撤除。",
+      pegs: [
+        { num: 1, part: "头顶", feature: "额上发际线", item: "护目镜", aliases: ["护目镜"], demo: true,
+          slotId: "F046-IMG-JR-DEMO1",
+          cue: "防溅护目镜牢牢箍在头顶发际线，随时一把拉下护住眼睛。",
+          visualSpec: "【B类·夸张联结示范图槽】透明大护目镜弹力带紧箍在头顶，带「想象画面·非真实」徽标。" },
+        { num: 2, part: "眼睛", feature: "紧盯液面的双眼", item: "滴管", aliases: ["滴管", "胶头滴管"], demo: true,
+          slotId: "F046-IMG-JR-DEMO2",
+          cue: "竖直的胶头滴管悬在眼前，眼睛紧盯一滴滴蓝色液体垂直落下。",
+          visualSpec: "【B类·夸张联结示范图槽】放大胶头滴管垂直悬在眼前，一滴亮蓝液珠悬在管口，带「想象画面·非真实」徽标。" },
+        { num: 3, part: "鼻子", feature: "鼻前扇风闻气味", item: "扇闻", aliases: ["扇闻", "招气入鼻"], guide: true,
+          goodCue: "手掌在鼻尖前轻轻扇动空气，把一缕白雾扇进鼻孔，绝不把鼻子凑进瓶口。",
+          weakCue: "鼻子旁边写着“扇闻”两个字。",
+          weakReason: "只贴文字标签没有动作画面，考试时极易空白。" },
+        { num: 4, part: "嘴巴", feature: "上下抿住的嘴唇", item: "试纸", aliases: ["试纸", "ph试纸", "石蕊试纸"], guide: true,
+          goodCue: "嘴唇轻轻夹住一条变色试纸，一碰到酸立刻变成鲜红色。",
+          weakCue: "嘴巴下面放着一盒试纸。",
+          weakReason: "缺少接触与变色变化，不够鲜明。" },
+        { num: 5, part: "脖子", feature: "绕在脖颈一圈", item: "烧杯", aliases: ["烧杯"], self: true },
+        { num: 6, part: "胸口", feature: "紧贴胸膛测温度", item: "温度计", aliases: ["温度计"], self: true },
+        { num: 7, part: "肚子", feature: "圆滚滚的腹部", item: "酒精灯", aliases: ["酒精灯"], self: true },
+        { num: 8, part: "腰部", feature: "插在腰带上的支架", item: "铁架台", aliases: ["铁架台"], self: true },
+        { num: 9, part: "膝盖", feature: "左右对称的两只膝盖", item: "托盘天平", aliases: ["托盘天平", "天平"], self: true },
+        { num: 10, part: "小腿", feature: "包裹小腿的锥形", item: "滤纸漏斗", aliases: ["滤纸漏斗", "漏斗", "滤纸"], self: true },
+        { num: 11, part: "脚面", feature: "向上扣盖的脚背", item: "灭火灯帽", aliases: ["灭火灯帽", "灯帽"], self: true },
+        { num: 12, part: "脚底", feature: "往下踩踏的脚底板", item: "废液桶", aliases: ["废液桶"], self: true }
+      ],
+      distractors: ["量筒", "坩埚钳", "玻璃棒", "石棉网", "蒸发皿", "药匙"],
+      freeRecallNums: [3, 7, 9, 11],
+      jumpForwardNums: [5, 8, 12],
+      jumpReverseItems: ["温度计", "滤纸漏斗"],
+      missingNums: [4, 10],
+      hasDelayTask: true,
+      delayQuestions: [
+        { q: "先清一清短时记忆：17 + 26 等于多少？", opts: ["41", "43", "45", "39"], ans: "43" },
+        { q: "再来一题：8 × 7 - 12 等于多少？", opts: ["42", "44", "46", "48"], ans: "44" }
+      ],
+      transferTitle: "中国古代朝代顺序 6 站（前 6 个身体桩，抽象转具象）",
+      transferItems: [
+        { num: 1, item: "秦", aliases: ["秦", "秦朝"] },
+        { num: 2, item: "汉", aliases: ["汉", "汉朝"] },
+        { num: 3, item: "唐", aliases: ["唐", "唐朝"] },
+        { num: 4, item: "宋", aliases: ["宋", "宋朝"] },
+        { num: 5, item: "元", aliases: ["元", "元朝"] },
+        { num: 6, item: "明", aliases: ["明", "明朝"] }
+      ],
+      transferDistractors: ["周", "晋", "隋", "清"],
+      transferJumpNum: 4,
+      transferReverseItem: "唐"
+    }
+  };
+
+  var currentGradeId = "g34";
+  var state = null;
+
+  function buildCalibQuestions(g) {
+    var pickNums = g.pegCount === 6 ? [2, 5, 3, 6] : (g.pegCount === 8 ? [3, 6, 4, 8] : [4, 7, 10, 12]);
+    var qs = [];
+    for (var i = 0; i < 2; i++) {
+      var target = g.pegs[pickNums[i] - 1];
+      var others = shuffle(g.pegs.filter(function(p) { return p.num !== target.num; }).map(function(p) { return p.part; })).slice(0, 3);
+      qs.push({ type: "num2part", num: target.num, ans: target.part, options: shuffle([target.part].concat(others)) });
+    }
+    for (var j = 2; j < 4; j++) {
+      var target2 = g.pegs[pickNums[j] - 1];
+      var others2 = shuffle(g.pegs.filter(function(p) { return p.num !== target2.num; }).map(function(p) { return p.num; })).slice(0, 3);
+      qs.push({ type: "part2num", part: target2.part, ans: target2.num, options: shuffle([target2.num].concat(others2)) });
+    }
+    return qs;
+  }
+
+  function buildJumpQuestions(g) {
+    var qs = [];
+    g.jumpForwardNums.forEach(function(num) {
+      var target = g.pegs[num - 1];
+      var sameBatch = shuffle(g.pegs.filter(function(p) { return p.num !== num; }).map(function(p) { return p.item; })).slice(0, 2);
+      var extra = shuffle(g.distractors).slice(0, 1);
+      var diagOthers = shuffle(g.pegs.filter(function(p) { return p.num !== num; }).map(function(p) { return p.part; })).slice(0, 3);
+      qs.push({
+        type: "num2item",
+        num: num,
+        part: target.part,
+        ans: target.item,
+        options: shuffle([target.item].concat(sameBatch, extra)),
+        diagOptions: shuffle([target.part].concat(diagOthers))
+      });
+    });
+    g.jumpReverseItems.forEach(function(itemName) {
+      var target = g.pegs.find(function(p) { return p.item === itemName; });
+      var otherNums = shuffle(g.pegs.filter(function(p) { return p.num !== target.num; }).map(function(p) { return p.num; })).slice(0, 3);
+      qs.push({
+        type: "item2num",
+        item: target.item,
+        ans: target.num,
+        part: target.part,
+        options: shuffle([target.num].concat(otherNums))
+      });
+    });
+    return qs;
+  }
+
+  function createInitialState(gradeId) {
+    var g = GRADES[gradeId];
+    return {
+      gradeId: gradeId,
+      stage: "intro",
+      calibRound: 1,
+      calibIdx: 0,
+      calibItems: buildCalibQuestions(g),
+      calibFirstScore: 0,
+      calibFirstTotal: 5,
+      calibFinalScore: 0,
+      calibFinalTotal: 5,
+      calibSeqDone: false,
+      calibSeqPicks: [],
+      calibSeqPool: shuffle(g.pegs.map(function(p) { return p.part; })),
+      calibSeqCorrect: 0,
+      calibFeedback: null,
+
+      hookIdx: 0,
+      hookGuideChoice: null,
+      hookGuideOrder: null,
+      hookGuideOrderFor: null,
+      hookSelfNotes: {},
+
+      delayIdx: 0,
+
+      freeIdx: 0,
+      freeUseAssist: false,
+      freeAssistPool: [],
+      freeAssistPoolFor: null,
+      freeInputVal: "",
+      freeFeedback: null,
+      freeIndependentOk: 0,
+      freeAssistOk: 0,
+      freeTotal: g.freeRecallNums.length,
+
+      forwardSlots: new Array(g.pegCount).fill(null),
+      forwardActive: 0,
+      forwardPool: shuffle(g.pegs.map(function(p) { return p.item; }).concat(g.distractors)),
+      forwardSubmitted: false,
+      forwardCorrect: 0,
+
+      backwardSlots: new Array(g.pegCount).fill(null),
+      backwardActive: 0,
+      backwardPool: shuffle(g.pegs.map(function(p) { return p.item; }).concat(g.distractors)),
+      backwardSubmitted: false,
+      backwardCorrect: 0,
+
+      jumpQuestions: buildJumpQuestions(g),
+      jumpIdx: 0,
+      jumpFeedback: null,
+      jumpWaitingDiag: false,
+      jumpCorrect: 0,
+      jumpTotal: g.jumpForwardNums.length + g.jumpReverseItems.length,
+      diagPegForgot: 0,
+      diagLinkForgot: 0,
+
+      missingShown: shuffle(g.pegs.filter(function(p) { return g.missingNums.indexOf(p.num) === -1; }).map(function(p) { return p.item; })),
+      missingPool: shuffle(g.pegs.map(function(p) { return p.item; }).concat(g.distractors.slice(0, 2))),
+      missingSelected: [],
+      missingSubmitted: false,
+      missingPerfect: false,
+
+      transferBackSlots: new Array(g.transferItems.length).fill(null),
+      transferBackActive: 0,
+      transferBackPool: shuffle(g.transferItems.map(function(x) { return x.item; }).concat(g.transferDistractors)),
+      transferBackSubmitted: false,
+      transferBackCorrect: 0,
+      transferJumpAns: null,
+      transferRevAns: null,
+      transferJumpPool: shuffle(g.transferItems.map(function(x) { return x.item; }).concat(g.transferDistractors.slice(0, 2))),
+      transferRevPool: shuffle(g.transferItems.map(function(x) { return x.num; })),
+      transferJumpDone: false,
+      transferRevDone: false,
+      transferTotalOk: 0,
+      transferTotalCount: g.transferItems.length + 2
+    };
+  }
+
+  var STAGE_PROGRESS = {
+    intro: { step: 0, label: "任务准备", pct: 4 },
+    learnPegs: { step: 1, label: "步骤一 · 认识身体桩", pct: 15 },
+    calib: { step: 1, label: "步骤一 · 空桩定位校准", pct: 26 },
+    hook: { step: 2, label: "步骤二 · 身体部位挂钩", pct: 42 },
+    delay: { step: 3, label: "步骤三 · 清理短时缓冲", pct: 50 },
+    freeRecall: { step: 3, label: "步骤三 · 无选项独立写出", pct: 58 },
+    forward: { step: 3, label: "步骤三 · 按序连续顺背", pct: 68 },
+    backward: { step: 3, label: "步骤三 · 倒背如流", pct: 77 },
+    jump: { step: 3, label: "步骤三 · 随机跳号定位", pct: 85 },
+    missing: { step: 3, label: "步骤三 · 漏项排查", pct: 91 },
+    transferLearn: { step: 4, label: "步骤四 · 新清单独立挂桩", pct: 95 },
+    transferTest: { step: 4, label: "步骤四 · 新清单倒序与跳号", pct: 98 },
+    summary: { step: 5, label: "本次训练报告", pct: 100 },
+    done: { step: 5, label: "已完成本次训练", pct: 100 }
+  };
+
+  function updateProgress() {
+    var info = STAGE_PROGRESS[state.stage] || STAGE_PROGRESS.intro;
+    document.getElementById("stageLabel").textContent = info.label;
+    document.getElementById("stepCounter").textContent = info.step + " / 5";
+    document.getElementById("progressFill").style.width = info.pct + "%";
+  }
+
+  function exposeDebug() {
+    var g = GRADES[state.gradeId];
+    window.__F046_DEBUG__ = {
+      gradeId: state.gradeId,
+      stage: state.stage,
+      pegCount: g.pegCount,
+      muted: muted,
+      state: JSON.parse(JSON.stringify(state)),
+      gradeMeta: {
+        pegs: g.pegs.map(function(p) { return { num: p.num, part: p.part, item: p.item }; }),
+        missingNums: g.missingNums,
+        freeRecallNums: g.freeRecallNums,
+        transferItems: g.transferItems,
+        transferJumpNum: g.transferJumpNum,
+        transferReverseItem: g.transferReverseItem
+      }
+    };
+  }
+
+  function render() {
+    updateProgress();
+    exposeDebug();
+    var root = document.getElementById("stageRoot");
+    var g = GRADES[state.gradeId];
+
+    if (state.stage === "intro") renderIntro(root, g);
+    else if (state.stage === "learnPegs") renderLearnPegs(root, g);
+    else if (state.stage === "calib") renderCalib(root, g);
+    else if (state.stage === "hook") renderHook(root, g);
+    else if (state.stage === "delay") renderDelay(root, g);
+    else if (state.stage === "freeRecall") renderFreeRecall(root, g);
+    else if (state.stage === "forward") renderSequence(root, g, "forward");
+    else if (state.stage === "backward") renderSequence(root, g, "backward");
+    else if (state.stage === "jump") renderJump(root, g);
+    else if (state.stage === "missing") renderMissing(root, g);
+    else if (state.stage === "transferLearn") renderTransferLearn(root, g);
+    else if (state.stage === "transferTest") renderTransferTest(root, g);
+    else if (state.stage === "summary") renderSummary(root, g);
+    else if (state.stage === "done") renderDone(root, g);
+  }
+
+  function renderIntro(root, g) {
+    root.innerHTML =
+      '<div class="card">' +
+        '<div class="badge-row">' +
+          '<span class="badge badge-green">' + g.name + ' · ' + g.pegCount + ' 个身体桩</span>' +
+          '<span class="badge badge-gold">单一路线：从头到脚</span>' +
+        '</div>' +
+        '<h1>身体桩有序记忆训练</h1>' +
+        '<p>' + g.introGoal + '</p>' +
+        '<div class="divider"></div>' +
+        '<h3>本关怎么学、怎么测？</h3>' +
+        '<ol class="list-simple">' +
+          '<li><strong>先稳空桩</strong>：按从头到脚顺序摸熟 ' + g.pegCount + ' 个身体部位，撤图校准编号。</li>' +
+          '<li><strong>部位挂钩</strong>：把「' + g.themeTitle + '」用夸张动作牢牢挂在对应部位上。</li>' +
+          '<li><strong>五维检验</strong>：无选项写出 → 顺背 → 倒背 → 跳号点答 → 乱序清单查漏项。</li>' +
+          '<li><strong>新清单迁移</strong>：不给身体图和提示，换一份全新清单独立检验。</li>' +
+        '</ol>' +
+        '<button id="startBtn" class="btn btn-primary" type="button">开始认识身体桩</button>' +
+      '</div>';
+    document.getElementById("startBtn").onclick = function() {
+      playNeutralTap();
+      state.stage = "learnPegs";
+      render();
+    };
+  }
+
+  function renderLearnPegs(root, g) {
+    var pills = g.pegs.map(function(p) {
+      return '<div class="peg-pill"><span class="peg-num">' + p.num + '</span><span>' + p.part + '</span></div>';
+    }).join("");
+
+    root.innerHTML =
+      '<div class="card">' +
+        '<div class="badge-row">' +
+          '<span class="badge badge-green">步骤一 · 先稳空桩</span>' +
+          '<span class="badge badge-gray">仅此步显示编号与示意图</span>' +
+        '</div>' +
+        '<h2>按「从头到脚」顺序摸一遍</h2>' +
+        '<div class="touch-guide"><span>✋</span><span>边看边用手从头顶一路往下摸，心里默念「1号是头顶、2号是眼睛……」，等下会收起这张图来考编号！</span></div>' +
+        '<div class="slot-box slot-real">' +
+          '<div class="slot-title"><span>A类 · 真实身体结构示意图槽</span><span>' + g.bodySlotId + '</span></div>' +
+          '<p class="slot-desc">' + g.bodySlotDesc + '</p>' +
+        '</div>' +
+        '<div class="peg-route">' + pills + '</div>' +
+        '<button id="goCalibBtn" class="btn btn-primary" type="button">我摸熟了，收起示意图开始校准</button>' +
+      '</div>';
+    document.getElementById("goCalibBtn").onclick = function() {
+      playNeutralTap();
+      state.stage = "calib";
+      state.calibIdx = 0;
+      state.calibFeedback = null;
+      state.calibFirstScore = 0;
+      state.calibFirstTotal = state.calibItems.length + 1;
+      state.calibFinalScore = 0;
+      state.calibFinalTotal = state.calibFirstTotal;
+      state.calibSeqDone = false;
+      state.calibSeqPicks = [];
+      state.calibSeqPool = shuffle(g.pegs.map(function(p) { return p.part; }));
+      render();
+    };
+  }
+
+  function renderCalib(root, g) {
+    var inSeqStep = state.calibIdx >= state.calibItems.length;
+    if (!inSeqStep) {
+      var q = state.calibItems[state.calibIdx];
+      var prompt = q.type === "num2part"
+        ? "从头到脚数，<strong>第 " + q.num + " 号桩</strong>是身体的哪个部位？"
+        : "按从头到脚顺序，<strong>「" + q.part + "」</strong>是第几号桩？";
+
+      var optsHtml = q.options.map(function(opt) {
+        var label = q.type === "part2num" ? ("第 " + opt + " 号") : opt;
+        var cls = "opt-btn";
+        if (state.calibFeedback) {
+          if (String(opt) === String(q.ans)) cls += " correct";
+          else if (String(opt) === String(state.calibFeedback.picked)) cls += " wrong";
+        }
+        return '<button class="' + cls + '" data-opt="' + opt + '" ' + (state.calibFeedback ? "disabled" : "") + ' type="button">' + label + '</button>';
+      }).join("");
+
+      root.innerHTML =
+        '<div class="card">' +
+          '<div class="badge-row">' +
+            '<span class="badge badge-green">空桩定位校准' + (state.calibRound === 2 ? "（补固）" : "") + '</span>' +
+            '<span class="badge badge-gray">第 ' + (state.calibIdx + 1) + ' / ' + (state.calibItems.length + 1) + ' 题</span>' +
+          '</div>' +
+          '<div class="slot-box slot-clean"><div class="slot-title"><span>C类 · 纯净无图回忆卡</span><span>已撤除身体图与编号表</span></div></div>' +
+          '<h2>' + prompt + '</h2>' +
+          '<div class="opt-grid">' + optsHtml + '</div>' +
+          (state.calibFeedback
+            ? '<div class="feedback-box ' + (state.calibFeedback.ok ? "feedback-ok" : "feedback-warn") + '">' + state.calibFeedback.msg + '</div>' +
+              '<button id="calibNextBtn" class="btn btn-primary" type="button">下一题</button>'
+            : "") +
+        '</div>';
+
+      root.querySelectorAll(".opt-btn").forEach(function(btn) {
+        btn.onclick = function() {
+          playNeutralTap();
+          var picked = btn.dataset.opt;
+          var ok = String(picked) === String(q.ans);
+          if (ok) {
+            if (state.calibRound === 1) state.calibFirstScore++;
+            state.calibFinalScore++;
+          }
+          state.calibFeedback = {
+            ok: ok,
+            picked: picked,
+            msg: ok
+              ? "定位准确！空桩很稳。"
+              : (q.type === "num2part"
+                ? "差一点：从头到脚第 " + q.num + " 号是「" + q.ans + "」，用手轻轻摸一下记住位置。"
+                : "差一点：「" + q.part + "」排在第 " + q.ans + " 号，可以顺着头顶往下默数核对。")
+          };
+          render();
+        };
+      });
+
+      var nextBtn = document.getElementById("calibNextBtn");
+      if (nextBtn) {
+        nextBtn.onclick = function() {
+          playNeutralTap();
+          state.calibIdx++;
+          state.calibFeedback = null;
+          render();
+        };
+      }
+      return;
+    }
+
+    var expectedParts = g.pegs.map(function(p) { return p.part; });
+    var slotHtml = expectedParts.map(function(_, i) {
+      var val = state.calibSeqPicks[i] || "";
+      var cls = "seq-slot";
+      if (!state.calibSeqDone && i === state.calibSeqPicks.length) cls += " active";
+      else if (!state.calibSeqDone && val) cls += " filled";
+      if (state.calibSeqDone) cls += (val === expectedParts[i]) ? " ok" : " err";
+      return '<div class="' + cls + '" data-slot="' + i + '"><span class="seq-label">第 ' + (i + 1) + ' 站</span><span class="seq-val">' + (val || "待点选") + '</span></div>';
+    }).join("");
+
+    var poolHtml = state.calibSeqPool.map(function(part) {
+      var used = state.calibSeqPicks.indexOf(part) !== -1;
+      return '<button class="opt-btn ' + (used ? "used" : "") + '" data-part="' + part + '" ' + (used || state.calibSeqDone ? "disabled" : "") + ' type="button">' + part + '</button>';
+    }).join("");
+
+    var passFinal = state.calibFinalScore / state.calibFinalTotal >= 0.8;
+
+    root.innerHTML =
+      '<div class="card">' +
+        '<div class="badge-row">' +
+          '<span class="badge badge-green">空桩连续顺点' + (state.calibRound === 2 ? "（补固）" : "") + '</span>' +
+          '<span class="badge badge-gray">第 ' + (state.calibItems.length + 1) + ' / ' + (state.calibItems.length + 1) + ' 题</span>' +
+        '</div>' +
+        '<h2>按从头到脚顺序，依次点出全部 ' + g.pegCount + ' 个部位</h2>' +
+        '<p class="small">部位按钮已打乱且不带编号。点错可点「撤回上一个」。</p>' +
+        '<div class="seq-slots">' + slotHtml + '</div>' +
+        (!state.calibSeqDone
+          ? '<div class="opt-grid cols-3">' + poolHtml + '</div>' +
+            '<div class="btn-row">' +
+              '<button id="undoCalibSeq" class="btn btn-outline btn-sm" type="button" ' + (state.calibSeqPicks.length === 0 ? "disabled" : "") + '>撤回上一个</button>' +
+              '<button id="submitCalibSeq" class="btn btn-primary btn-sm" type="button" ' + (state.calibSeqPicks.length < g.pegCount ? "disabled" : "") + '>提交空桩顺序</button>' +
+            '</div>'
+          : '<div class="feedback-box ' + (state.calibSeqCorrect === g.pegCount ? "feedback-ok" : "feedback-warn") + '">' +
+              (state.calibSeqCorrect === g.pegCount
+                ? "全对！你的 " + g.pegCount + " 个身体桩已经按序排稳。"
+                : "本轮连续顺点对了 " + state.calibSeqCorrect + "/" + g.pegCount + " 个部位。空桩当前合计：" + state.calibFinalScore + "/" + state.calibFinalTotal + "。") +
+            '</div>' +
+            ((!passFinal && state.calibRound === 1)
+              ? '<div class="btn-row"><button id="retryCalibBtn" class="btn btn-secondary" type="button">再稳固 1 轮空桩（推荐）</button><button id="goHookAnywayBtn" class="btn btn-outline" type="button">直接进入挂钩</button></div>'
+              : '<button id="goHookBtn" class="btn btn-primary" type="button">空桩就位，开始挂钩记忆</button>')) +
+      '</div>';
+
+    root.querySelectorAll("[data-part]").forEach(function(btn) {
+      btn.onclick = function() {
+        playNeutralTap();
+        if (state.calibSeqPicks.length < g.pegCount) {
+          state.calibSeqPicks.push(btn.dataset.part);
+          render();
+        }
+      };
+    });
+
+    var undoBtn = document.getElementById("undoCalibSeq");
+    if (undoBtn) {
+      undoBtn.onclick = function() {
+        playNeutralTap();
+        state.calibSeqPicks.pop();
+        render();
+      };
+    }
+
+    var submitSeq = document.getElementById("submitCalibSeq");
+    if (submitSeq) {
+      submitSeq.onclick = function() {
+        playNeutralTap();
+        var okCount = 0;
+        expectedParts.forEach(function(p, idx) { if (state.calibSeqPicks[idx] === p) okCount++; });
+        state.calibSeqCorrect = okCount;
+        state.calibSeqDone = true;
+        if (okCount === g.pegCount) {
+          if (state.calibRound === 1) state.calibFirstScore++;
+          state.calibFinalScore++;
+        }
+        render();
+      };
+    }
+
+    var retryBtn = document.getElementById("retryCalibBtn");
+    if (retryBtn) {
+      retryBtn.onclick = function() {
+        playNeutralTap();
+        state.calibRound = 2;
+        state.calibIdx = 0;
+        state.calibItems = buildCalibQuestions(g);
+        state.calibFinalScore = 0;
+        state.calibSeqDone = false;
+        state.calibSeqPicks = [];
+        state.calibSeqPool = shuffle(g.pegs.map(function(p) { return p.part; }));
+        state.calibFeedback = null;
+        render();
+      };
+    }
+
+    var goHook = document.getElementById("goHookBtn") || document.getElementById("goHookAnywayBtn");
+    if (goHook) {
+      goHook.onclick = function() {
+        playNeutralTap();
+        state.stage = "hook";
+        state.hookIdx = 0;
+        state.hookGuideChoice = null;
+        render();
+      };
+    }
+  }
+
+  function renderHook(root, g) {
+    var p = g.pegs[state.hookIdx];
+    var isLast = state.hookIdx === g.pegs.length - 1;
+
+    if (p.demo) {
+      root.innerHTML =
+        '<div class="card">' +
+          '<div class="badge-row">' +
+            '<span class="badge badge-gold">示范挂钩 · 第 ' + p.num + ' / ' + g.pegCount + ' 桩</span>' +
+            '<span class="badge badge-green">' + g.themeTitle + '</span>' +
+          '</div>' +
+          '<h2>第 ' + p.num + ' 号桩（' + p.part + '）←→ ' + p.item + '</h2>' +
+          '<p class="small">抓住部位特征：<strong>' + p.feature + '</strong>，让物品和部位发生明显动作变化。</p>' +
+          '<div class="slot-box slot-cue">' +
+            '<div class="slot-title"><span>B类 · 夸张联结示范图槽</span><span>' + p.slotId + '</span></div>' +
+            '<p class="slot-desc">' + p.visualSpec + '</p>' +
+          '</div>' +
+          '<div class="feedback-box feedback-ok"><strong>动作画面：</strong>' + p.cue + '</div>' +
+          '<button id="hookNextBtn" class="btn btn-primary" type="button">我看清画面了，记下一桩</button>' +
+        '</div>';
+      document.getElementById("hookNextBtn").onclick = function() {
+        playNeutralTap();
+        state.hookIdx++;
+        render();
+      };
+      return;
+    }
+
+    if (p.guide) {
+      if (!state.hookGuideOrder || state.hookGuideOrderFor !== p.num) {
+        state.hookGuideOrder = Math.random() < 0.5 ? ["good", "weak"] : ["weak", "good"];
+        state.hookGuideOrderFor = p.num;
+      }
+      var choices = state.hookGuideOrder.map(function(kind) {
+        return { kind: kind, text: kind === "good" ? p.goodCue : p.weakCue };
+      });
+
+      root.innerHTML =
+        '<div class="card">' +
+          '<div class="badge-row">' +
+            '<span class="badge badge-green">引导挑画面 · 第 ' + p.num + ' / ' + g.pegCount + ' 桩</span>' +
+            '<span class="badge badge-gray">已撤除现成插图</span>' +
+          '</div>' +
+          '<h2>第 ' + p.num + ' 号桩（' + p.part + '）←→ ' + p.item + '</h2>' +
+          '<p>哪一种想象更能把「' + p.item + '」牢牢挂在「' + p.part + '」上？</p>' +
+          '<div class="opt-grid cols-1">' +
+            choices.map(function(c) {
+              var cls = "opt-btn";
+              if (state.hookGuideChoice) {
+                if (c.kind === "good") cls += " correct";
+                else if (state.hookGuideChoice === "weak") cls += " wrong";
+              }
+              return '<button class="' + cls + '" data-kind="' + c.kind + '" ' + (state.hookGuideChoice ? "disabled" : "") + ' type="button">' + c.text + '</button>';
+            }).join("") +
+          '</div>' +
+          (state.hookGuideChoice
+            ? '<div class="feedback-box ' + (state.hookGuideChoice === "good" ? "feedback-ok" : "feedback-warn") + '">' +
+                (state.hookGuideChoice === "good"
+                  ? "选对了！抓住了部位动作与感官变化，闭眼过一遍这个画面。"
+                  : "注意看：" + p.weakReason + " 建议改用上面绿框里带动作变化的画面。") +
+              '</div>' +
+              '<button id="hookNextBtn" class="btn btn-primary" type="button">画面定格好了，下一桩</button>'
+            : "") +
+        '</div>';
+
+      root.querySelectorAll("[data-kind]").forEach(function(btn) {
+        btn.onclick = function() {
+          playNeutralTap();
+          state.hookGuideChoice = btn.dataset.kind;
+          render();
+        };
+      });
+
+      var nextBtn = document.getElementById("hookNextBtn");
+      if (nextBtn) {
+        nextBtn.onclick = function() {
+          playNeutralTap();
+          state.hookIdx++;
+          state.hookGuideChoice = null;
+          render();
+        };
+      }
+      return;
+    }
+
+    var savedNote = state.hookSelfNotes[p.num] || "";
+    root.innerHTML =
+      '<div class="card">' +
+        '<div class="badge-row">' +
+          '<span class="badge badge-gold">自主挂钩 · 第 ' + p.num + ' / ' + g.pegCount + ' 桩</span>' +
+          '<span class="badge badge-gray">无现成画面与文案</span>' +
+        '</div>' +
+        '<h2>第 ' + p.num + ' 号桩（' + p.part + '）←→ ' + p.item + '</h2>' +
+        '<div class="slot-box slot-clean">' +
+          '<div class="slot-title"><span>C类 · 自主想象留白槽</span><span>请自己在脑中造画面</span></div>' +
+          '<p class="slot-desc">想一想「' + p.part + '（' + p.feature + '）」怎么和「' + p.item + '」撞上、挂住或发生夸张变化？</p>' +
+        '</div>' +
+        '<label class="small" for="selfCueInput">可选：用 2~6 个字记下你的动作词（不填也可直接脑中定格）</label>' +
+        '<input id="selfCueInput" class="text-input" maxlength="20" placeholder="例如：夹住 / 踩扁 / 挂紧" value="' + escHtml(savedNote) + '" />' +
+        '<div class="btn-row">' +
+          '<button id="hookNextBtn" class="btn btn-primary" type="button">' + (isLast ? "全部挂牢，进入多维检验" : "我想好画面了，下一桩") + '</button>' +
+        '</div>' +
+      '</div>';
+
+    var inputEl = document.getElementById("selfCueInput");
+    inputEl.oninput = function() { state.hookSelfNotes[p.num] = inputEl.value; };
+    document.getElementById("hookNextBtn").onclick = function() {
+      playNeutralTap();
+      if (!isLast) {
+        state.hookIdx++;
+      } else {
+        state.stage = g.hasDelayTask ? "delay" : "freeRecall";
+        state.delayIdx = 0;
+        state.freeIdx = 0;
+        state.freeUseAssist = false;
+        state.freeInputVal = "";
+        state.freeFeedback = null;
+      }
+      render();
+    };
+  }
+
+  function renderDelay(root, g) {
+    var dq = g.delayQuestions[state.delayIdx];
+    root.innerHTML =
+      '<div class="card">' +
+        '<div class="badge-row">' +
+          '<span class="badge badge-gold">初中抗干扰 · 清空短时缓冲</span>' +
+          '<span class="badge badge-gray">第 ' + (state.delayIdx + 1) + ' / ' + g.delayQuestions.length + ' 题</span>' +
+        '</div>' +
+        '<h2>' + dq.q + '</h2>' +
+        '<p class="small">做完这两道轻算术题再考身体桩，检验是不是真的用画面记住了，而不是靠嘴巴默念。</p>' +
+        '<div class="opt-grid">' +
+          dq.opts.map(function(o) { return '<button class="opt-btn" data-ans="' + o + '" type="button">' + o + '</button>'; }).join("") +
+        '</div>' +
+      '</div>';
+
+    root.querySelectorAll("[data-ans]").forEach(function(btn) {
+      btn.onclick = function() {
+        playNeutralTap();
+        if (state.delayIdx + 1 < g.delayQuestions.length) {
+          state.delayIdx++;
+        } else {
+          state.stage = "freeRecall";
+          state.freeIdx = 0;
+          state.freeUseAssist = false;
+          state.freeInputVal = "";
+          state.freeFeedback = null;
+        }
+        render();
+      };
+    });
+  }
+
+  function renderFreeRecall(root, g) {
+    var targetNum = g.freeRecallNums[state.freeIdx];
+    var target = g.pegs[targetNum - 1];
+    var isLast = state.freeIdx === g.freeRecallNums.length - 1;
+
+    if (state.freeUseAssist && state.freeAssistPoolFor !== targetNum) {
+      var sameBatch = shuffle(g.pegs.filter(function(p) { return p.num !== targetNum; }).map(function(p) { return p.item; })).slice(0, 3);
+      var extra = shuffle(g.distractors).slice(0, 2);
+      state.freeAssistPool = shuffle([target.item].concat(sameBatch, extra));
+      state.freeAssistPoolFor = targetNum;
+    }
+
+    var bodyHtml = "";
+    if (!state.freeUseAssist) {
+      bodyHtml =
+        '<input id="freeInput" class="text-input" placeholder="直接输入物品或要点名称" value="' + escHtml(state.freeInputVal) + '" ' + (state.freeFeedback ? "disabled" : "") + ' />' +
+        (!state.freeFeedback
+          ? '<div class="btn-row">' +
+              '<button id="freeSubmitBtn" class="btn btn-primary" type="button">提交答案</button>' +
+              '<button id="freeSwitchAssistBtn" class="btn btn-outline btn-sm" type="button">不方便打字，切辅助词卡</button>' +
+            '</div>' +
+            '<p class="small" style="margin-top:6px;">提示：切辅助词卡仍可完成，但系统会如实单独记为「辅助再认」，不计入无选项独立还原。</p>'
+          : "");
+    } else {
+      bodyHtml =
+        '<div class="badge-row"><span class="badge badge-gold">当前为辅助词卡模式（记入辅助再认轨）</span></div>' +
+        '<div class="opt-grid cols-3">' +
+          state.freeAssistPool.map(function(item) {
+            var cls = "opt-btn";
+            if (state.freeFeedback) {
+              if (item === target.item) cls += " correct";
+              else if (item === state.freeFeedback.picked) cls += " wrong";
+            }
+            return '<button class="' + cls + '" data-item="' + item + '" ' + (state.freeFeedback ? "disabled" : "") + ' type="button">' + item + '</button>';
+          }).join("") +
+        '</div>';
+    }
+
+    root.innerHTML =
+      '<div class="card">' +
+        '<div class="badge-row">' +
+          '<span class="badge badge-green">3A · 无选项独立还原</span>' +
+          '<span class="badge badge-gray">第 ' + (state.freeIdx + 1) + ' / ' + g.freeRecallNums.length + ' 题</span>' +
+        '</div>' +
+        '<div class="slot-box slot-clean"><div class="slot-title"><span>C类 · 纯净桩号回忆卡</span><span>无部位名 · 无物品列表</span></div></div>' +
+        '<h2>请直接写出：<strong>第 ' + targetNum + ' 号桩</strong>上挂着什么？</h2>' +
+        '<p class="small">先按身体顺序找到第 ' + targetNum + ' 号部位，再回想上面的动作画面。</p>' +
+        bodyHtml +
+        (state.freeFeedback
+          ? '<div class="feedback-box ' + (state.freeFeedback.ok ? "feedback-ok" : "feedback-warn") + '">' + state.freeFeedback.msg + '</div>' +
+            '<button id="freeNextBtn" class="btn btn-primary" type="button">' + (isLast ? "进入 3B：按序连续顺背" : "下一题") + '</button>'
+          : "") +
+      '</div>';
+
+    var inputEl = document.getElementById("freeInput");
+    if (inputEl) inputEl.oninput = function() { state.freeInputVal = inputEl.value; };
+
+    var submitBtn = document.getElementById("freeSubmitBtn");
+    if (submitBtn) {
+      submitBtn.onclick = function() {
+        playNeutralTap();
+        var val = normText(state.freeInputVal);
+        var ok = val.length > 0 && target.aliases.some(function(a) { return normText(a) === val; });
+        if (ok) state.freeIndependentOk++;
+        state.freeFeedback = {
+          ok: ok,
+          msg: ok
+            ? "独立写对了！第 " + targetNum + " 号桩确实是「" + target.item + "」。"
+            : "本题未匹配：第 " + targetNum + " 号桩（" + target.part + "）上挂的是「" + target.item + "」。"
+        };
+        render();
+      };
+    }
+
+    var switchBtn = document.getElementById("freeSwitchAssistBtn");
+    if (switchBtn) {
+      switchBtn.onclick = function() {
+        playNeutralTap();
+        state.freeUseAssist = true;
+        render();
+      };
+    }
+
+    root.querySelectorAll("[data-item]").forEach(function(btn) {
+      btn.onclick = function() {
+        playNeutralTap();
+        var picked = btn.dataset.item;
+        var ok = picked === target.item;
+        if (ok) state.freeAssistOk++;
+        state.freeFeedback = {
+          ok: ok,
+          picked: picked,
+          msg: ok
+            ? "辅助词卡选对了：第 " + targetNum + " 号桩是「" + target.item + "」（已记入辅助再认轨）。"
+            : "选错了：第 " + targetNum + " 号桩（" + target.part + "）挂的是「" + target.item + "」。"
+        };
+        render();
+      };
+    });
+
+    var nextBtn = document.getElementById("freeNextBtn");
+    if (nextBtn) {
+      nextBtn.onclick = function() {
+        playNeutralTap();
+        if (!isLast) {
+          state.freeIdx++;
+          state.freeUseAssist = false;
+          state.freeInputVal = "";
+          state.freeFeedback = null;
+        } else {
+          state.stage = "forward";
+        }
+        render();
+      };
+    }
+  }
+
+  function renderSequence(root, g, mode) {
+    var isForward = mode === "forward";
+    var slots = isForward ? state.forwardSlots : state.backwardSlots;
+    var activeIdx = isForward ? state.forwardActive : state.backwardActive;
+    var pool = isForward ? state.forwardPool : state.backwardPool;
+    var submitted = isForward ? state.forwardSubmitted : state.backwardSubmitted;
+    var orderNums = g.pegs.map(function(p) { return p.num; });
+    if (!isForward) orderNums.reverse();
+
+    var slotsHtml = orderNums.map(function(pegNum, idx) {
+      var val = slots[idx];
+      var expected = g.pegs[pegNum - 1].item;
+      var cls = "seq-slot";
+      if (!submitted && idx === activeIdx) cls += " active";
+      else if (!submitted && val) cls += " filled";
+      if (submitted) cls += (val === expected) ? " ok" : " err";
+      return '<div class="' + cls + '" data-slot="' + idx + '"><span class="seq-label">第 ' + pegNum + ' 号</span><span class="seq-val">' + (val || "空") + '</span></div>';
+    }).join("");
+
+    var usedMap = {};
+    slots.forEach(function(v) { if (v) usedMap[v] = true; });
+    var allFilled = slots.every(function(v) { return Boolean(v); });
+    var score = isForward ? state.forwardCorrect : state.backwardCorrect;
+
+    root.innerHTML =
+      '<div class="card">' +
+        '<div class="badge-row">' +
+          '<span class="badge ' + (isForward ? "badge-green" : "badge-gold") + '">' + (isForward ? ("3B · 按序连续顺背（1→" + g.pegCount + "）") : ("3C · 倒背如流（" + g.pegCount + "→1）")) + '</span>' +
+          '<span class="badge badge-gray">含干扰项 · 统一判分</span>' +
+        '</div>' +
+        '<h2>' + (isForward ? ("从第 1 号连续顺背到第 " + g.pegCount + " 号") : ("从第 " + g.pegCount + " 号一路倒着背回第 1 号")) + '</h2>' +
+        '<p class="small">' + (isForward
+          ? "只给桩号、不给部位名；下方词卡混入了未学干扰项，全部填完后统一判分。点已填格子可清空重选。"
+          : "倒着沿身体从脚回到头！不显示刚才的顺背答案，检验是否真的挂在身体桩上。") + '</p>' +
+        '<div class="seq-slots">' + slotsHtml + '</div>' +
+        (!submitted
+          ? '<div class="opt-grid cols-3">' +
+              pool.map(function(item) {
+                var u = Boolean(usedMap[item]);
+                return '<button class="opt-btn ' + (u ? "used" : "") + '" data-card="' + item + '" ' + (u ? "disabled" : "") + ' type="button">' + item + '</button>';
+              }).join("") +
+            '</div>' +
+            '<div class="btn-row">' +
+              '<button id="clearAllSeqBtn" class="btn btn-outline btn-sm" type="button">清空重填</button>' +
+              '<button id="submitSeqBtn" class="btn btn-primary btn-sm" type="button" ' + (!allFilled ? "disabled" : "") + '>统一提交判分</button>' +
+            '</div>'
+          : '<div class="feedback-box ' + (score === g.pegCount ? "feedback-ok" : "feedback-warn") + '">' +
+              (isForward ? "顺背" : "倒背") + '结果：<strong>' + score + ' / ' + g.pegCount + '</strong> 正确。' +
+              (score < g.pegCount ? "红框为错位或漏记桩位，可记住对应桩号继续下一项检验。" : "整串顺序全部准确！") +
+            '</div>' +
+            '<button id="nextFromSeqBtn" class="btn btn-primary" type="button">' + (isForward ? "进入 3C：倒背如流" : "进入 3D：随机跳号定位") + '</button>') +
+      '</div>';
+
+    if (!submitted) {
+      root.querySelectorAll("[data-slot]").forEach(function(el) {
+        el.onclick = function() {
+          playNeutralTap();
+          var idx = Number(el.dataset.slot);
+          if (slots[idx]) slots[idx] = null;
+          if (isForward) state.forwardActive = idx;
+          else state.backwardActive = idx;
+          render();
+        };
+      });
+
+      root.querySelectorAll("[data-card]").forEach(function(btn) {
+        btn.onclick = function() {
+          playNeutralTap();
+          var card = btn.dataset.card;
+          var targetIdx = activeIdx;
+          if (slots[targetIdx]) {
+            var firstEmpty = slots.findIndex(function(v) { return !v; });
+            if (firstEmpty === -1) return;
+            targetIdx = firstEmpty;
+          }
+          slots[targetIdx] = card;
+          var nextEmpty = slots.findIndex(function(v, i) { return !v && i > targetIdx; });
+          var fallbackEmpty = slots.findIndex(function(v) { return !v; });
+          var nextAct = nextEmpty !== -1 ? nextEmpty : (fallbackEmpty !== -1 ? fallbackEmpty : targetIdx);
+          if (isForward) state.forwardActive = nextAct;
+          else state.backwardActive = nextAct;
+          render();
+        };
+      });
+
+      document.getElementById("clearAllSeqBtn").onclick = function() {
+        playNeutralTap();
+        for (var i = 0; i < slots.length; i++) slots[i] = null;
+        if (isForward) state.forwardActive = 0;
+        else state.backwardActive = 0;
+        render();
+      };
+
+      document.getElementById("submitSeqBtn").onclick = function() {
+        playNeutralTap();
+        var ok = 0;
+        orderNums.forEach(function(pegNum, idx) {
+          if (slots[idx] === g.pegs[pegNum - 1].item) ok++;
+        });
+        if (isForward) {
+          state.forwardSubmitted = true;
+          state.forwardCorrect = ok;
+        } else {
+          state.backwardSubmitted = true;
+          state.backwardCorrect = ok;
+        }
+        render();
+      };
+    } else {
+      document.getElementById("nextFromSeqBtn").onclick = function() {
+        playNeutralTap();
+        if (isForward) {
+          state.stage = "backward";
+        } else {
+          state.stage = "jump";
+          state.jumpIdx = 0;
+          state.jumpFeedback = null;
+          state.jumpWaitingDiag = false;
+          state.jumpCorrect = 0;
+          state.jumpTotal = state.jumpQuestions.length;
+        }
+        render();
+      };
+    }
+  }
+
+  function renderJump(root, g) {
+    var q = state.jumpQuestions[state.jumpIdx];
+    var isLast = state.jumpIdx === state.jumpQuestions.length - 1;
+    var prompt = q.type === "num2item"
+      ? "直接跳到 <strong>第 " + q.num + " 号桩</strong>，上面挂着什么？"
+      : "以物找号：<strong>「" + q.item + "」</strong>挂在第几号桩？";
+
+    var tailHtml = "";
+    if (state.jumpWaitingDiag) {
+      tailHtml =
+        '<div class="feedback-box feedback-warn"><strong>快速诊断原因：</strong>刚才答错了。请你选一下，<strong>第 ' + q.num + ' 号桩</strong>对应身体的哪个部位？</div>' +
+        '<div class="opt-grid">' +
+          q.diagOptions.map(function(part) { return '<button class="opt-btn" data-diag="' + part + '" type="button">' + part + '</button>'; }).join("") +
+        '</div>';
+    } else if (state.jumpFeedback) {
+      tailHtml =
+        '<div class="feedback-box ' + (state.jumpFeedback.ok ? "feedback-ok" : "feedback-warn") + '">' + state.jumpFeedback.msg + '</div>' +
+        '<button id="jumpNextBtn" class="btn btn-primary" type="button">' + (isLast ? "进入 3E：漏项排查" : "下一题") + '</button>';
+    }
+
+    root.innerHTML =
+      '<div class="card">' +
+        '<div class="badge-row">' +
+          '<span class="badge badge-green">3D · 随机跳号定位</span>' +
+          '<span class="badge badge-gray">第 ' + (state.jumpIdx + 1) + ' / ' + state.jumpQuestions.length + ' 题</span>' +
+        '</div>' +
+        '<div class="slot-box slot-clean"><div class="slot-title"><span>C类 · 纯净跳号索引卡</span><span>不提示身体部位名称</span></div></div>' +
+        '<h2>' + prompt + '</h2>' +
+        '<div class="opt-grid">' +
+          q.options.map(function(opt) {
+            var label = q.type === "item2num" ? ("第 " + opt + " 号") : opt;
+            var cls = "opt-btn";
+            if (state.jumpFeedback) {
+              if (String(opt) === String(q.ans)) cls += " correct";
+              else if (String(opt) === String(state.jumpFeedback.picked)) cls += " wrong";
+            }
+            return '<button class="' + cls + '" data-jopt="' + opt + '" ' + (state.jumpFeedback ? "disabled" : "") + ' type="button">' + label + '</button>';
+          }).join("") +
+        '</div>' +
+        tailHtml +
+      '</div>';
+
+    root.querySelectorAll("[data-jopt]").forEach(function(btn) {
+      btn.onclick = function() {
+        playNeutralTap();
+        var picked = btn.dataset.jopt;
+        var ok = String(picked) === String(q.ans);
+        if (ok) {
+          state.jumpCorrect++;
+          state.jumpFeedback = {
+            ok: true,
+            picked: picked,
+            msg: q.type === "num2item"
+              ? "跳号准确！第 " + q.num + " 号桩（" + q.part + "）直接定位到「" + q.ans + "」。"
+              : "反向找号准确！「" + q.item + "」挂在第 " + q.ans + " 号桩（" + q.part + "）。"
+          };
+        } else if (q.type === "num2item") {
+          state.jumpFeedback = { ok: false, picked: picked, msg: "" };
+          state.jumpWaitingDiag = true;
+        } else {
+          state.diagLinkForgot++;
+          state.jumpFeedback = {
+            ok: false,
+            picked: picked,
+            msg: "差一点：「" + q.item + "」挂在第 " + q.ans + " 号桩（" + q.part + "）。"
+          };
+        }
+        render();
+      };
+    });
+
+    root.querySelectorAll("[data-diag]").forEach(function(btn) {
+      btn.onclick = function() {
+        playNeutralTap();
+        var pickedPart = btn.dataset.diag;
+        state.jumpWaitingDiag = false;
+        if (pickedPart === q.part) {
+          state.diagLinkForgot++;
+          state.jumpFeedback.msg = "诊断结果：你记住了第 " + q.num + " 号是「" + q.part + "」，属于<strong>挂钩画面遗忘</strong>（正确物品：" + q.ans + "）。";
+        } else {
+          state.diagPegForgot++;
+          state.jumpFeedback.msg = "诊断结果：第 " + q.num + " 号其实是「" + q.part + "」，属于<strong>空桩编号不熟</strong>导致提取失败（正确物品：" + q.ans + "）。";
+        }
+        render();
+      };
+    });
+
+    var nextBtn = document.getElementById("jumpNextBtn");
+    if (nextBtn) {
+      nextBtn.onclick = function() {
+        playNeutralTap();
+        if (!isLast) {
+          state.jumpIdx++;
+          state.jumpFeedback = null;
+          state.jumpWaitingDiag = false;
+        } else {
+          state.stage = "missing";
+        }
+        render();
+      };
+    }
+  }
+
+  function renderMissing(root, g) {
+    var needCount = g.missingNums.length;
+    var missingItems = g.missingNums.map(function(n) { return g.pegs[n - 1].item; });
+
+    root.innerHTML =
+      '<div class="card">' +
+        '<div class="badge-row">' +
+          '<span class="badge badge-gold">3E · 漏项排查（防遗漏实战）</span>' +
+          '<span class="badge badge-gray">漏了 ' + needCount + ' 项</span>' +
+        '</div>' +
+        '<h2>下面这份已打乱的清单，漏掉了哪 ' + needCount + ' 项？</h2>' +
+        '<p class="small">清单顺序已完全打乱，不能靠排位猜。请沿着你的身体桩从头到脚扫一遍，找出缺掉的 ' + needCount + ' 项！</p>' +
+        '<div class="slot-box slot-clean" style="text-align:left;">' +
+          '<div class="slot-title"><span>当前拿到的残缺清单（已乱序）</span><span>实有 ' + state.missingShown.length + ' / ' + g.pegCount + ' 项</span></div>' +
+          '<div class="check-list">' +
+            state.missingShown.map(function(x) { return '<span class="check-chip">' + x + '</span>'; }).join("") +
+          '</div>' +
+        '</div>' +
+        '<p class="small"><strong>请点选漏掉的 ' + needCount + ' 项：</strong></p>' +
+        '<div class="opt-grid cols-3">' +
+          state.missingPool.map(function(item) {
+            var isSel = state.missingSelected.indexOf(item) !== -1;
+            var cls = "opt-btn";
+            if (!state.missingSubmitted && isSel) cls += " selected";
+            if (state.missingSubmitted) {
+              if (missingItems.indexOf(item) !== -1) cls += " correct";
+              else if (isSel) cls += " wrong";
+            }
+            return '<button class="' + cls + '" data-mitem="' + item + '" ' + (state.missingSubmitted ? "disabled" : "") + ' type="button">' + item + '</button>';
+          }).join("") +
+        '</div>' +
+        (!state.missingSubmitted
+          ? '<button id="submitMissingBtn" class="btn btn-primary" type="button" ' + (state.missingSelected.length !== needCount ? "disabled" : "") + '>确认漏项（已选 ' + state.missingSelected.length + ' / ' + needCount + '）</button>'
+          : '<div class="feedback-box ' + (state.missingPerfect ? "feedback-ok" : "feedback-warn") + '">' +
+              (state.missingPerfect
+                ? "全部抓漏成功！沿着身体桩一扫就能发现漏掉了：" + g.missingNums.map(function(n) { return "第" + n + "号「" + g.pegs[n - 1].item + "」"; }).join("、") + "。"
+                : "漏项核对：真正漏掉的是 " + g.missingNums.map(function(n) { return "第" + n + "号（" + g.pegs[n - 1].part + "）「" + g.pegs[n - 1].item + "」"; }).join("、") + "。") +
+            '</div>' +
+            '<button id="goTransferBtn" class="btn btn-primary" type="button">进入步骤四：换全新清单迁移</button>') +
+      '</div>';
+
+    root.querySelectorAll("[data-mitem]").forEach(function(btn) {
+      btn.onclick = function() {
+        playNeutralTap();
+        var item = btn.dataset.mitem;
+        var idx = state.missingSelected.indexOf(item);
+        if (idx !== -1) state.missingSelected.splice(idx, 1);
+        else if (state.missingSelected.length < needCount) state.missingSelected.push(item);
+        render();
+      };
+    });
+
+    var subBtn = document.getElementById("submitMissingBtn");
+    if (subBtn) {
+      subBtn.onclick = function() {
+        playNeutralTap();
+        state.missingSubmitted = true;
+        state.missingPerfect = missingItems.every(function(m) { return state.missingSelected.indexOf(m) !== -1; })
+          && state.missingSelected.length === missingItems.length;
+        render();
+      };
+    }
+
+    var nextBtn = document.getElementById("goTransferBtn");
+    if (nextBtn) {
+      nextBtn.onclick = function() {
+        playNeutralTap();
+        state.stage = "transferLearn";
+        render();
+      };
+    }
+  }
+
+  function renderTransferLearn(root, g) {
+    root.innerHTML =
+      '<div class="card">' +
+        '<div class="badge-row">' +
+          '<span class="badge badge-gold">步骤四 · 新清单独立迁移</span>' +
+          '<span class="badge badge-gray">全撤除身体图与动作提示</span>' +
+        '</div>' +
+        '<h2>' + g.transferTitle + '</h2>' +
+        '<p class="small">这次<strong>不给身体部位名、不给任何示范画面</strong>。请你直接用刚刚熟悉的前 ' + g.transferItems.length + ' 个身体桩，自己在脑中逐一挂牢！</p>' +
+        '<div class="peg-route">' +
+          g.transferItems.map(function(x) {
+            return '<div class="peg-pill"><span class="peg-num">' + x.num + '</span><span>' + x.item + '</span></div>';
+          }).join("") +
+        '</div>' +
+        '<button id="startTransferTestBtn" class="btn btn-primary" type="button">我已独立挂好，收起清单开始检验</button>' +
+      '</div>';
+
+    document.getElementById("startTransferTestBtn").onclick = function() {
+      playNeutralTap();
+      state.stage = "transferTest";
+      render();
+    };
+  }
+
+  function renderTransferTest(root, g) {
+    var orderNums = g.transferItems.map(function(x) { return x.num; }).reverse();
+    var slots = state.transferBackSlots;
+    var usedMap = {};
+    slots.forEach(function(v) { if (v) usedMap[v] = true; });
+    var allFilled = slots.every(function(v) { return Boolean(v); });
+    var jumpTarget = g.transferItems.find(function(x) { return x.num === g.transferJumpNum; });
+    var revTarget = g.transferItems.find(function(x) { return x.item === g.transferReverseItem; });
+
+    root.innerHTML =
+      '<div class="card">' +
+        '<div class="badge-row">' +
+          '<span class="badge badge-gold">新清单独立检验</span>' +
+          '<span class="badge badge-gray">倒序提取 + 跳号定位</span>' +
+        '</div>' +
+        '<h3>1. 新清单倒背（第 ' + g.transferItems.length + ' 号 → 第 1 号）</h3>' +
+        '<div class="seq-slots">' +
+          orderNums.map(function(pegNum, idx) {
+            var val = slots[idx];
+            var expected = g.transferItems.find(function(x) { return x.num === pegNum; }).item;
+            var cls = "seq-slot";
+            if (!state.transferBackSubmitted && idx === state.transferBackActive) cls += " active";
+            else if (!state.transferBackSubmitted && val) cls += " filled";
+            if (state.transferBackSubmitted) cls += (val === expected) ? " ok" : " err";
+            return '<div class="' + cls + '" data-tslot="' + idx + '"><span class="seq-label">第 ' + pegNum + ' 号</span><span class="seq-val">' + (val || "空") + '</span></div>';
+          }).join("") +
+        '</div>' +
+        (!state.transferBackSubmitted
+          ? '<div class="opt-grid cols-3">' +
+              state.transferBackPool.map(function(item) {
+                var u = Boolean(usedMap[item]);
+                return '<button class="opt-btn ' + (u ? "used" : "") + '" data-tcard="' + item + '" ' + (u ? "disabled" : "") + ' type="button">' + item + '</button>';
+              }).join("") +
+            '</div>' +
+            '<button id="submitTransferBackBtn" class="btn btn-secondary btn-sm" type="button" ' + (!allFilled ? "disabled" : "") + '>提交新清单倒背</button>'
+          : '<div class="feedback-box ' + (state.transferBackCorrect === g.transferItems.length ? "feedback-ok" : "feedback-warn") + '">新清单倒背：' + state.transferBackCorrect + ' / ' + g.transferItems.length + ' 正确。</div>' +
+            '<div class="divider"></div>' +
+            '<h3>2. 新清单正跳号：第 ' + g.transferJumpNum + ' 号桩是什么？</h3>' +
+            '<div class="opt-grid cols-3">' +
+              state.transferJumpPool.map(function(item) {
+                var cls = "opt-btn";
+                if (state.transferJumpDone) {
+                  if (item === jumpTarget.item) cls += " correct";
+                  else if (item === state.transferJumpAns) cls += " wrong";
+                }
+                return '<button class="' + cls + '" data-tjump="' + item + '" ' + (state.transferJumpDone ? "disabled" : "") + ' type="button">' + item + '</button>';
+              }).join("") +
+            '</div>' +
+            '<div class="divider"></div>' +
+            '<h3>3. 新清单反找号：「' + g.transferReverseItem + '」在第几号桩？</h3>' +
+            '<div class="opt-grid cols-3">' +
+              state.transferRevPool.map(function(num) {
+                var cls = "opt-btn";
+                if (state.transferRevDone) {
+                  if (num === revTarget.num) cls += " correct";
+                  else if (num === state.transferRevAns) cls += " wrong";
+                }
+                return '<button class="' + cls + '" data-trev="' + num + '" ' + (state.transferRevDone ? "disabled" : "") + ' type="button">第 ' + num + ' 号</button>';
+              }).join("") +
+            '</div>' +
+            (state.transferJumpDone && state.transferRevDone
+              ? '<button id="goSummaryBtn" class="btn btn-primary" type="button" style="margin-top:12px;">查看本次训练报告</button>'
+              : "")) +
+      '</div>';
+
+    if (!state.transferBackSubmitted) {
+      root.querySelectorAll("[data-tslot]").forEach(function(el) {
+        el.onclick = function() {
+          playNeutralTap();
+          var idx = Number(el.dataset.tslot);
+          if (slots[idx]) slots[idx] = null;
+          state.transferBackActive = idx;
+          render();
+        };
+      });
+      root.querySelectorAll("[data-tcard]").forEach(function(btn) {
+        btn.onclick = function() {
+          playNeutralTap();
+          var tIdx = state.transferBackActive;
+          if (slots[tIdx]) {
+            var fe = slots.findIndex(function(v) { return !v; });
+            if (fe === -1) return;
+            tIdx = fe;
+          }
+          slots[tIdx] = btn.dataset.tcard;
+          var ne = slots.findIndex(function(v, i) { return !v && i > tIdx; });
+          var fe2 = slots.findIndex(function(v) { return !v; });
+          state.transferBackActive = ne !== -1 ? ne : (fe2 !== -1 ? fe2 : tIdx);
+          render();
+        };
+      });
+      document.getElementById("submitTransferBackBtn").onclick = function() {
+        playNeutralTap();
+        var ok = 0;
+        orderNums.forEach(function(pegNum, idx) {
+          var exp = g.transferItems.find(function(x) { return x.num === pegNum; }).item;
+          if (slots[idx] === exp) ok++;
+        });
+        state.transferBackCorrect = ok;
+        state.transferBackSubmitted = true;
+        render();
+      };
+    } else {
+      root.querySelectorAll("[data-tjump]").forEach(function(btn) {
+        btn.onclick = function() {
+          playNeutralTap();
+          state.transferJumpAns = btn.dataset.tjump;
+          state.transferJumpDone = true;
+          render();
+        };
+      });
+      root.querySelectorAll("[data-trev]").forEach(function(btn) {
+        btn.onclick = function() {
+          playNeutralTap();
+          state.transferRevAns = Number(btn.dataset.trev);
+          state.transferRevDone = true;
+          render();
+        };
+      });
+      var sumBtn = document.getElementById("goSummaryBtn");
+      if (sumBtn) {
+        sumBtn.onclick = function() {
+          playNeutralTap();
+          var tJumpOk = state.transferJumpAns === jumpTarget.item ? 1 : 0;
+          var tRevOk = state.transferRevAns === revTarget.num ? 1 : 0;
+          state.transferTotalOk = state.transferBackCorrect + tJumpOk + tRevOk;
+          state.stage = "summary";
+          render();
+        };
+      }
+    }
+  }
+
+  function renderSummary(root, g) {
+    var calibFinalRate = state.calibFinalScore / state.calibFinalTotal;
+    var seqRate = (state.forwardCorrect + state.backwardCorrect) / (g.pegCount * 2);
+    var backRate = state.backwardCorrect / g.pegCount;
+    var jumpRate = state.jumpTotal > 0 ? state.jumpCorrect / state.jumpTotal : 0;
+    var transferRate = state.transferTotalOk / state.transferTotalCount;
+
+    var needFreeIndep = g.id !== "g34";
+    var freeIndepRate = state.freeTotal > 0 ? (state.freeIndependentOk / state.freeTotal) : 1;
+    var corePassed = calibFinalRate >= 0.8
+      && seqRate >= 0.8
+      && backRate >= 0.75
+      && jumpRate >= 0.75
+      && state.missingPerfect
+      && transferRate >= 0.75;
+    var passed = corePassed && (!needFreeIndep || freeIndepRate >= 0.5);
+
+    var statusBadge = "badge-gold";
+    var statusTitle = "本次训练已完成 · 仍需巩固再挑战";
+    var statusDesc = "你已走完本次身体桩全部流程，部分多维提取（倒背、跳号、查漏或新清单迁移）尚未达到本关标准，下次可从课程路线再次挑战。";
+
+    if (passed) {
+      statusBadge = "badge-green";
+      statusTitle = "本次训练已完成 · 达到本关身体桩标准";
+      statusDesc = "你已稳固身体桩顺序，并在无选项提取、倒背、随机跳号、乱序查漏项与新清单迁移中给出稳定表现。";
+    } else if (corePassed && needFreeIndep && freeIndepRate < 0.5) {
+      statusBadge = "badge-gold";
+      statusTitle = "本次训练已完成 · 达到再认提取标准（缺无选项独立写出）";
+      statusDesc = "顺背、倒背、跳号、查漏与新清单迁移已达标，但无选项独立写出不足一半；建议下次不切换辅助词卡再验一次。";
+    } else if (calibFinalRate < 0.8) {
+      statusBadge = "badge-red";
+      statusTitle = "本次训练已完成 · 建议先稳固身体桩位";
+      statusDesc = "空桩定位还不算牢，下次练习前先按从头到脚多摸认几遍部位编号。";
+    } else if (state.forwardCorrect / g.pegCount >= 0.8 && backRate < 0.75) {
+      statusTitle = "本次训练已完成 · 已建立顺背基础，倒序与跳号需加强";
+      statusDesc = "顺着背已经比较顺，但倒着提取或跳号索引还容易卡住，说明挂钩画面还需要更鲜明。";
+    }
+
+    var diagText = (state.diagPegForgot === 0 && state.diagLinkForgot === 0)
+      ? "跳号提取中未出现桩位或挂钩失误。"
+      : "跳号错因分布：空桩编号不熟 " + state.diagPegForgot + " 次 ｜ 桩稳但挂钩画面遗忘 " + state.diagLinkForgot + " 次。";
+
+    root.innerHTML =
+      '<div class="card">' +
+        '<div class="badge-row">' +
+          '<span class="badge ' + statusBadge + '">' + g.name + ' · ' + g.pegCount + ' 桩</span>' +
+          '<span class="badge badge-gray">单次当堂记录</span>' +
+        '</div>' +
+        '<h1>' + statusTitle + '</h1>' +
+        '<p>' + statusDesc + '</p>' +
+        '<div class="metric-grid">' +
+          '<div class="metric-card"><div class="metric-label">空桩熟悉度（首次/终值）</div><div class="metric-val">' + state.calibFirstScore + '/' + state.calibFirstTotal + (state.calibRound === 2 ? (' → ' + state.calibFinalScore + '/' + state.calibFinalTotal) : '') + '</div><div class="metric-sub">' + (calibFinalRate >= 0.8 ? "桩位已稳" : "建议先稳空桩") + '</div></div>' +
+          '<div class="metric-card"><div class="metric-label">无选项独立写出</div><div class="metric-val">' + state.freeIndependentOk + '/' + state.freeTotal + '</div><div class="metric-sub">辅助词卡再认：' + state.freeAssistOk + ' 题</div></div>' +
+          '<div class="metric-card"><div class="metric-label">按序连续顺背</div><div class="metric-val">' + state.forwardCorrect + '/' + g.pegCount + '</div><div class="metric-sub">1 → ' + g.pegCount + ' 号</div></div>' +
+          '<div class="metric-card"><div class="metric-label">倒背如流</div><div class="metric-val">' + state.backwardCorrect + '/' + g.pegCount + '</div><div class="metric-sub">' + g.pegCount + ' → 1 号</div></div>' +
+          '<div class="metric-card"><div class="metric-label">随机跳号定位</div><div class="metric-val">' + state.jumpCorrect + '/' + state.jumpTotal + '</div><div class="metric-sub">正跳号 + 以物找号</div></div>' +
+          '<div class="metric-card"><div class="metric-label">漏项检查 &amp; 新清单迁移</div><div class="metric-val">' + (state.missingPerfect ? "抓漏全对" : "抓漏未全") + ' · ' + state.transferTotalOk + '/' + state.transferTotalCount + '</div><div class="metric-sub">撤图换新清单独立检验</div></div>' +
+        '</div>' +
+        '<div class="feedback-box feedback-ok" style="background:#F5F7F5;border-color:var(--border);color:var(--text);"><strong>错误归因诊断：</strong>' + diagText + '</div>' +
+        '<p class="small">说明：本报告仅如实反映本次单次训练的可观测结果，用于判断当下是否达到本关身体桩运用标准，不代表长期保持。如需再次挑战，可回到课程路线重新进入。</p>' +
+        '<button id="finishBtn" class="btn btn-primary" type="button">完成本次训练，返回课程路线</button>' +
+      '</div>';
+
+    document.getElementById("finishBtn").onclick = function() {
+      playNeutralTap();
+      state.stage = "done";
+      render();
+    };
+  }
+
+  function renderDone(root, g) {
+    root.innerHTML =
+      '<div class="card" style="text-align:center;padding:24px 16px;">' +
+        '<div class="badge-row" style="justify-content:center;"><span class="badge badge-green">本次训练已结束</span></div>' +
+        '<h2>已回到课程路线（F046 · ' + g.name + '）</h2>' +
+        '<p class="small">本次身体桩训练已清晰收尾，不再自动循环弹出重练。如需体验其他学段，可点击上方学段标签切换。</p>' +
+      '</div>';
+  }
+
+  document.getElementById("muteBtn").onclick = function() {
+    muted = !muted;
+    var btn = document.getElementById("muteBtn");
+    btn.setAttribute("aria-pressed", String(muted));
+    btn.textContent = muted ? "🔇 轻提示音：关" : "🔊 轻提示音：开";
+    exposeDebug();
+  };
+
+  document.querySelectorAll(".grade-tab").forEach(function(tab) {
+    tab.onclick = function() {
+      playNeutralTap();
+      document.querySelectorAll(".grade-tab").forEach(function(t) {
+        t.classList.remove("active");
+        t.setAttribute("aria-selected", "false");
+      });
+      tab.classList.add("active");
+      tab.setAttribute("aria-selected", "true");
+      currentGradeId = tab.dataset.grade;
+      state = createInitialState(currentGradeId);
+      render();
+    };
+  });
+
+  state = createInitialState(currentGradeId);
+  render();
+})();
+</script>
+</body>
+</html>
