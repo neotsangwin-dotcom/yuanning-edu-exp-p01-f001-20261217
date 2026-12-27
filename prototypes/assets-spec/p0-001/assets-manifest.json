@@ -1,0 +1,311 @@
+{
+  "batchId": "p0-001",
+  "schemaVersion": "1.0",
+  "title": "First authorized batch of 3 formal teaching illustrations",
+  "scope": "Only these 3 assets are authorized in this batch: F025-GD-ELEPHANT-B1, F017-G34-bed-REAL, F017-G34-bed-CUE. Guangdong action image B2, other English words, history, and body-peg illustrations are out of scope.",
+  "statusFlow": {
+    "spec_ready": "Teaching specification prepared",
+    "design_approved": "Creative direction reviewed and approved",
+    "delivered": "Asset delivered and waiting for teaching acceptance",
+    "edu_accepted": "Teaching acceptance passed",
+    "published": "Authorized experience version published",
+    "rework": "Rework required"
+  },
+  "allowedStatuses": [
+    "spec_ready",
+    "design_approved",
+    "delivered",
+    "edu_accepted",
+    "published",
+    "rework"
+  ],
+  "publishGateRule": "An asset that has not reached edu_accepted must not be published automatically to any public experience page. Delivery alone is not acceptance.",
+  "deliveryTargetDir": "prototypes/assets-delivered/p0-001/",
+  "governanceNote": "This public repository is used only for the authorized requirement list, outline reference, and later independent candidate experience pages of this batch. Formal asset storage remains on the existing Google Drive responsibility. This batch does not change global material governance.",
+  "filenameConvention": "{assetId}_v{specVersion}.{ext}",
+  "assets": [
+    {
+      "assetId": "F025-GD-ELEPHANT-B1",
+      "slotId": "F025-GD-ELEPHANT-B1",
+      "slotNote": "F025-v1 has no explicit image-slot id. The Guangdong association is currently a text visualBrief on items with key gd, shared by grades 3-4 and 5-6. This assetId is the proposed slot id for later independent candidate embedding. Existing prototype files are not modified in this phase.",
+      "course": "F025 map-outline observation and image association",
+      "gradeBand": "Grades 3-4 primary; reusable for grades 5-6 Guangdong learning",
+      "teachingStep": "After pure-outline observation and feature finding; before withdrawal and name recall. Corresponds to feature-to-image conversion.",
+      "teachingGoal": "Help the learner see how the real Guangdong outline becomes a left-facing elephant head, and later recover the place name Guangdong from the pure outline by recalling that elephant, including the wide east-side ear.",
+      "expectedStudentBehavior": [
+        "Look at the pure Guangdong outline and point to the southwest peninsula that hangs down.",
+        "On the overlay image, match five outline features to elephant-head parts without the outline being redrawn.",
+        "Notice that the large ear is on the east (right) side and is the brightest warm area.",
+        "After the elephant image is removed, look at the pure outline and say Guangdong, pointing again to the southwest trunk-like peninsula and the east ear."
+      ],
+      "originalKnowledgeObject": "Simplified outline of Guangdong Province, used as a teaching composition reference. It is not presented as an official precise administrative boundary.",
+      "coreFeaturesAndMapping": {
+        "orientation": "Elephant faces left / southwest. Do not mirror.",
+        "subject": "Elephant head only: forehead, crown, trunk, and one large ear. No full body.",
+        "mapping": [
+          {
+            "feature": "Southwest Leizhou Peninsula, thin and hanging down",
+            "imagePart": "Long trunk hanging down and slightly curved",
+            "anchor": "1"
+          },
+          {
+            "feature": "Northwest slope",
+            "imagePart": "Forehead and bridge of the trunk",
+            "anchor": "2"
+          },
+          {
+            "feature": "Northern rounded dome",
+            "imagePart": "Rounded top of the head",
+            "anchor": "3"
+          },
+          {
+            "feature": "Eastern broad wing",
+            "imagePart": "Large fan ear opening backward toward the east",
+            "anchor": "4"
+          },
+          {
+            "feature": "South-central Pearl River mouth notch",
+            "imagePart": "Natural gap between the chin and the lower edge of the ear",
+            "anchor": "5"
+          }
+        ],
+        "nameRecovery": {
+          "problem": "Seeing an elephant is not yet recovering the name Guangdong.",
+          "chosenScheme": "Use the already-required east ear as the name cue, without adding text and without changing the boundary. Make the east ear clearly the widest part of the head, and light it with a warm morning glow coming from the right (east). The wide ear supports 广 as broad; the east-side light supports 东. A short spoken line during learning, not printed in the image: 宽宽的大耳朵，朝东边亮起来，广东.",
+          "whyThisScheme": "The cue stays inside the contour-locked elephant. It does not add a gate, a label, or a second animal. It gives the learner two visible checks: which side is east, and which part is widest.",
+          "rejectedAlternatives": [
+            "A gate drawn with the character 东, or any Chinese, pinyin, or English in the picture. This leaks the answer and is forbidden.",
+            "A separate cartoon elephant placed beside the map. The learner can remember a word pair without matching the real outline.",
+            "Relying only on a sound association for the place name, with no shape cue. That does not help the learner return from the picture to the outline.",
+            "Drawing a full elephant body to make the animal easier to name. Legs and belly would force the boundary to be distorted."
+          ],
+          "limit": "The picture can make wide and east visible. The spoken line is still needed in the learning step to bind those cues to the name. The recall test removes both the overlay and the spoken line."
+        },
+        "henanDistinction": {
+          "finding": "In the current F025 prototype, grades 5-6 transfer for Henan uses a right-pointing bow or a leaf, with no elephant. Junior-high Henan text says the outline looks like a right-drawn bow, and also like an elephant head facing right, because the abbreviation 豫 is associated with 象. That junior wording is the interference risk.",
+          "outlineCheck": "The simplified Henan outline in the same prototype points to the east and does not have a southwest hanging peninsula. It is a poor elephant-head silhouette compared with Guangdong.",
+          "scheme": [
+            "Guangdong keeps the contour-locked left-facing elephant head, with the Leizhou trunk and the bright east ear.",
+            "Henan map-outline association should stay with the right-pointing bow already used for the outline. Do not turn the Henan outline into an elephant.",
+            "If the abbreviation 豫 is taught later, keep it as a separate abbreviation scene: a whole small elephant with a person leading it, not overlaid on the Henan outline, and not a single elephant head shaped like a coast.",
+            "This batch does not edit the existing F025 prototype. The junior Henan wording is recorded as a later teaching revision candidate."
+          ]
+        }
+      },
+      "visualConcept": "A left-facing elephant head whose outer edge is the unchanged Guangdong outline. The real boundary remains visible as a semi-transparent line over the elephant, about 25% to 35% opacity of a clear dark line, so the learner can switch between seeing the map and seeing the elephant.",
+      "composition": "Square canvas aligned to the 200 by 200 reference frame. Keep the outline in the same position and scale as the reference SVG. Do not crop the Leizhou Peninsula. Do not fill the Pearl River mouth notch.",
+      "subject": "One elephant head facing left.",
+      "focalPoint": "Primary focus: the southwest trunk, because it is the most distinctive outline feature. Secondary focus: the wide east ear with warm light, used for name recovery.",
+      "colorAndStyleGuidance": {
+        "background": "Warm off-white #F7F6F0, or transparent if the page background is the same off-white.",
+        "head": "Clear warm gray-blue or light cobalt, friendly and high contrast against the background.",
+        "ear": "Inner ear warm orange or amber, brighter than the head, so the east ear is easy to notice.",
+        "eastLight": "Soft warm morning glow on the east ear only. No sun face, no compass, no letters.",
+        "outline": "Real boundary line remains visible, dark green #204A38 or #2F6B4F, semi-transparent, not erased by color.",
+        "style": "Clear subject, vivid but not noisy, readable at phone size. First glance should read as an elephant head."
+      },
+      "mustKeepElements": [
+        "The reference outline path, including the southwest peninsula and the Pearl River mouth notch.",
+        "Five anchor correspondences.",
+        "Left-facing orientation.",
+        "A visible eye so the head direction is clear.",
+        "Semi-transparent real boundary.",
+        "Wide, warm east ear."
+      ],
+      "forbiddenElements": [
+        "Any Chinese character, pinyin, English, or place-name label inside the image.",
+        "Mirroring the map or turning the elephant to face right.",
+        "Straightening the Pearl River mouth or shortening the Leizhou Peninsula.",
+        "Adding legs, belly, or tail outside the outline.",
+        "A generic elephant standing beside the map.",
+        "A gate, flag, or extra object that changes the outer boundary.",
+        "Calling this outline an official precise administrative boundary."
+      ],
+      "reverseRecoveryAndAcceptance": {
+        "teachingSequence": [
+          "1. Pure outline: the learner observes the real simplified Guangdong outline and finds the southwest hanging peninsula.",
+          "2. Feature mapping: five anchors are matched to trunk, forehead, crown, east ear, and the mouth notch.",
+          "3. Overlay B1: the elephant head appears inside the same outline, with the boundary still visible.",
+          "4. Withdrawal: elephant, color, glow, and labels are removed. The learner sees the pure outline and recovers Guangdong."
+        ],
+        "checks": [
+          "Overlay the delivered image on the reference SVG at 50% opacity. The five anchors should stay within about 3% of the reference frame.",
+          "With all words covered, a viewer should recognize a left-facing elephant head, trunk at lower left, large ear on the right.",
+          "The viewer should be able to point to the wide east ear as the name cue after the spoken learning line has been taught.",
+          "The pure recall card must not show the elephant, the glow, or any answer text.",
+          "On a phone-width view, trunk, ear, eye, and boundary remain distinguishable.",
+          "If the image fails to load, the pure outline learning path must still work. This is checked in the later candidate page, not in this specification file."
+        ]
+      },
+      "dimensionsAndFormat": {
+        "ratio": "1:1 canvas, because the reference frame is viewBox 0 0 200 200. The Guangdong shape itself is about 1.32:1.",
+        "pixels": "1200 x 1200 PNG",
+        "format": "PNG"
+      },
+      "transparentBackground": "Preferred transparent PNG, with an off-white #F7F6F0 fallback if transparency makes the boundary hard to see.",
+      "reuseScope": "F025 grades 3-4 and 5-6 Guangdong association, later review, and a possible future map knowledge set. Not authorized for production beyond this one image now.",
+      "referenceMaterialsAndSource": {
+        "file": "prototypes/assets-spec/p0-001/refs/F025-GD-outline-ref.svg",
+        "source": "Simplified vector already embedded in the public prototype prototypes/F025-v1.html, contour key gd, 71 vertices.",
+        "sourceNote": "The prototype research record describes the Chinese provincial outlines as public administrative boundary vectors from DataV GeoAtlas, scaled with a center-latitude correction and simplified. This is a low-precision teaching reference.",
+        "precisionBoundary": "Use it to check composition and anchor positions. Do not describe it as an official precise administrative boundary. A formal product basemap, if needed later, must use a standard map with an official map-review number and is outside this batch.",
+        "anchorsInReference": {
+          "1": "Southwest tip of the Leizhou Peninsula, about (23.6, 162.4)",
+          "2": "Northwest slope, about (62, 78)",
+          "3": "Northern high point, about (94.1, 37.9)",
+          "4": "Easternmost point, about (182.0, 83.5)",
+          "5": "Pearl River mouth notch, about (106.0, 103.0)"
+        }
+      },
+      "specVersion": "1",
+      "deliveryFilename": "F025-GD-ELEPHANT-B1_v1.png",
+      "status": "spec_ready"
+    },
+    {
+      "assetId": "F017-G34-bed-REAL",
+      "slotId": "F017-G34-bed-REAL",
+      "slotNote": "Existing slot in F017-v1. The slot is a dashed text placeholder. No fixed image aspect ratio is defined in the page CSS.",
+      "course": "F017 English word meaning and letter-shape association",
+      "gradeBand": "Grades 3-4",
+      "teachingStep": "Learning step, real-meaning picture beside the pronunciation and phonics note. Six-step flow remains listen, read, choose, look, act, write. This picture supports look.",
+      "teachingGoal": "Let the learner recognize a familiar bed directly, as the meaning of bed, without spelling help.",
+      "expectedStudentBehavior": [
+        "Look at the picture and recognize a bed for sleeping.",
+        "Connect that object with the spoken word, without reading letters from the picture."
+      ],
+      "originalKnowledgeObject": "The English word bed, meaning a bed.",
+      "coreFeaturesAndMapping": [
+        {
+          "feature": "Headboard",
+          "role": "Shows it is a bed, not a table"
+        },
+        {
+          "feature": "Pillow",
+          "role": "Familiar sleeping cue"
+        },
+        {
+          "feature": "Folded thin blanket",
+          "role": "Familiar sleeping cue"
+        },
+        {
+          "feature": "Footboard and four legs",
+          "role": "Complete, recognizable bed structure"
+        }
+      ],
+      "visualConcept": "One warm, familiar single wooden bed. The object is the whole picture.",
+      "composition": "Slightly elevated three-quarter or side view. The bed occupies about 65% to 75% of the frame. Background is plain and quiet.",
+      "subject": "One single wooden bed.",
+      "focalPoint": "The bed itself, especially headboard, pillow, and blanket.",
+      "colorAndStyleGuidance": "Warm wood, soft pillow and blanket, cream background #F7F6F0. Clear edges. No dramatic decoration.",
+      "mustKeepElements": [
+        "Headboard, pillow, folded blanket, footboard, and four legs.",
+        "A single bed that a child can recognize immediately."
+      ],
+      "forbiddenElements": [
+        "Any English letters, pinyin, Chinese words, or spelling hints.",
+        "People, toys, or clutter that pulls attention away from the bed.",
+        "A second piece of furniture that could be mistaken for the target."
+      ],
+      "reverseRecoveryAndAcceptance": {
+        "checks": [
+          "With no text, the picture is recognized as a bed.",
+          "No letter or word is visible.",
+          "The bed remains clear at phone size.",
+          "This picture must not preview the letter shapes used in the cue picture."
+        ]
+      },
+      "dimensionsAndFormat": {
+        "ratio": "4:3",
+        "pixels": "1200 x 900 PNG",
+        "format": "PNG"
+      },
+      "transparentBackground": "Not required. Opaque warm off-white background is preferred.",
+      "reuseScope": "F017 grades 3-4 bed meaning slot. Later reuse in English word review is possible, but not part of this batch.",
+      "referenceMaterialsAndSource": {
+        "slotDescription": "Existing slot text asks for a realistic small wooden bed, with headboard, pillow, and footboard, and no English letters.",
+        "source": "Public prototype prototypes/F017-v1.html, word bed, realSlot id F017-G34-bed-REAL."
+      },
+      "specVersion": "1",
+      "deliveryFilename": "F017-G34-bed-REAL_v1.png",
+      "status": "spec_ready"
+    },
+    {
+      "assetId": "F017-G34-bed-CUE",
+      "slotId": "F017-G34-bed-CUE",
+      "slotNote": "Existing slot in F017-v1. Current slot text says a green bold b becomes the tall headboard, e becomes a round pillow or blanket corner, and d becomes the footboard. This specification keeps that head-pillow-foot idea, and tightens letter accuracy.",
+      "course": "F017 English word meaning and letter-shape association",
+      "gradeBand": "Grades 3-4",
+      "teachingStep": "Learning step, letter-shape cue after the real meaning picture. Pronunciation stays with audio and the phonics step.",
+      "teachingGoal": "Let the learner see lowercase b, e, and d as parts of one bed, in left-to-right spelling order, and later rebuild the spelling bed from that picture.",
+      "expectedStudentBehavior": [
+        "See one bed whose parts are the three letters.",
+        "Read the letters from left to right as b, then e, then d.",
+        "Notice that b has its tall stroke on the left, and d has its tall stroke on the right.",
+        "After the picture is removed, write or choose bed, not deb."
+      ],
+      "originalKnowledgeObject": "The spelling b-e-d and the meaning bed.",
+      "coreFeaturesAndMapping": [
+        {
+          "letter": "b",
+          "position": "left",
+          "structure": "A tall rounded headboard post is the left stem of b. A full curved pillow or left mattress end, attached on the right of that post, is the bowl of b. The bowl must not sit on the left of the stem."
+        },
+        {
+          "letter": "e",
+          "position": "middle",
+          "structure": "A rolled pillow or rolled blanket in the middle of the bed forms a lowercase e: a clear horizontal bar, an upper curve, and an opening at the lower right. It must not become a plain oval, o, or c."
+        },
+        {
+          "letter": "d",
+          "position": "right",
+          "structure": "A full curved cushion or blanket end is the bowl of d, and the tall footboard post on its right is the stem of d. The bowl must not sit on the right of the stem."
+        }
+      ],
+      "visualConcept": "One side-view bed built from the three lowercase letters. The letters are the bed parts, not labels placed next to a bed.",
+      "composition": "Front side view, horizontal. Left to right order is strictly b, e, d. Baselines of the three letters are level. The bed structure connects them without adding extra letter-like strokes.",
+      "subject": "One bed formed by b, e, and d.",
+      "focalPoint": "The three letter shapes, especially the opposite stems of b and d, and the open e.",
+      "colorAndStyleGuidance": "Deep warm wood color for the letter skeleton, soft bedding colors for pillow and blanket. Letters stay darker and clearer than the bedding. Do not rely on green lettering if it weakens contrast.",
+      "mustKeepElements": [
+        "Accurate lowercase b, e, and d.",
+        "Left-to-right order b-e-d.",
+        "Level baseline.",
+        "Visible difference between b and d.",
+        "A readable lowercase e with its middle bar and lower-right opening."
+      ],
+      "forbiddenElements": [
+        "Mirrored b or d.",
+        "Missing, extra, or badly deformed letters.",
+        "A normal bed picture with the word bed printed beside it.",
+        "IPA, phonics arrows, or sound labels inside the image.",
+        "Chinese or pinyin hints."
+      ],
+      "reverseRecoveryAndAcceptance": {
+        "checks": [
+          "Cover any surrounding text. The three letters can be read as b, e, d in that order.",
+          "b is not mirrored into d, and d is not mirrored into b.",
+          "e is not an oval.",
+          "The picture still reads as a bed.",
+          "The learner can rebuild the spelling from the picture.",
+          "The image does not claim to explain pronunciation. Phonics remains a separate step.",
+          "Letters remain distinguishable at phone size."
+        ],
+        "phonicsBoundary": "This cue connects letter shape, spelling order, and the meaning bed. It is a memory cue, not a spelling-sound rule. The short e sound is taught by audio and phonics, not by this picture."
+      },
+      "dimensionsAndFormat": {
+        "ratio": "4:3",
+        "pixels": "1200 x 900 PNG",
+        "format": "PNG"
+      },
+      "transparentBackground": "Optional. Opaque warm off-white background is acceptable.",
+      "reuseScope": "F017 grades 3-4 bed cue slot. Not authorized for other words in this batch.",
+      "referenceMaterialsAndSource": {
+        "slotDescription": "Existing cue: left b as tall headboard, middle e as round pillow, right d as footboard. Follow the order from head to pillow to foot so b and d are not reversed.",
+        "source": "Public prototype prototypes/F017-v1.html, word bed, cueSlot id F017-G34-bed-CUE."
+      },
+      "specVersion": "1",
+      "deliveryFilename": "F017-G34-bed-CUE_v1.png",
+      "status": "spec_ready"
+    }
+  ]
+}

@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" width="1200" height="1200" role="img" aria-label="Guangdong simplified outline reference">
+  <!-- Low-precision simplified outline for teaching composition reference only. Not an official or legally precise administrative boundary. -->
+  <!-- Source: simplified vector already embedded in the public prototype F025-v1.html (key gd), 71 vertices, viewBox 0 0 200 200, shape aspect about 1.32:1. -->
+  <!-- Source note recorded by the prototype research draft: public administrative boundary vectors (DataV GeoAtlas), equirectangular-style scaling with center-latitude cosine correction, Douglas-Peucker simplification. -->
+  <!-- Formal product basemaps must use a standard map with an official map-review number. This file is not that basemap. -->
+  <!-- Anchor markers sit outside the outline and do not change the path. 1 Leizhou Peninsula (SW) 2 northwest slope 3 north dome 4 east wing 5 Pearl River mouth notch. -->
+  <rect width="200" height="200" fill="#F7F6F0"/>
+  <path id="gd-outline" d="M92.7,117.4L96.6,123.4L103.1,118.7L106.0,103.0L110.2,110.0L121.2,106.2L123.6,110.1L126.2,108.5L123.7,104.8L128.0,101.8L131.8,107.7L138.6,101.0L146.8,105.0L148.0,100.1L152.1,103.1L167.0,98.4L168.4,93.6L173.8,91.9L175.6,84.5L182.0,83.5L177.0,76.5L173.5,57.2L167.6,58.9L164.6,52.5L161.5,54.4L153.8,51.1L150.8,55.5L152.7,59.9L143.3,54.5L121.9,61.7L116.2,56.9L128.5,46.7L124.3,39.7L113.4,43.7L112.5,39.1L103.5,42.3L94.1,37.9L87.6,41.7L91.5,44.8L88.0,52.0L83.4,46.4L73.1,45.2L72.7,52.8L67.4,58.3L70.4,64.5L66.4,67.8L67.7,73.5L56.0,85.7L55.1,99.4L42.0,106.7L40.3,116.3L33.1,115.8L33.9,123.0L25.2,123.3L23.3,128.7L20.4,128.2L23.4,133.9L18.0,146.7L23.6,162.4L33.1,161.5L37.5,156.7L34.1,148.3L29.5,146.6L30.1,142.7L42.8,135.2L66.2,130.8L72.0,125.3L74.7,127.6L86.4,122.2L89.6,124.1L92.7,117.4Z" fill="#E7F0EA" stroke="#204A38" stroke-width="1.1" stroke-linejoin="round"/>
+  <g id="anchor-markers" fill="none" stroke="#7C2946" stroke-width="0.6">
+    <circle cx="23.6" cy="162.4" r="1.6" fill="#7C2946"/>
+    <circle cx="62" cy="78" r="1.6" fill="#7C2946"/>
+    <circle cx="94.1" cy="37.9" r="1.6" fill="#7C2946"/>
+    <circle cx="182" cy="83.5" r="1.6" fill="#7C2946"/>
+    <circle cx="106" cy="103" r="1.6" fill="#7C2946"/>
+    <line x1="23.6" y1="164.2" x2="23.6" y2="176"/>
+    <line x1="60.4" y1="78" x2="40" y2="78"/>
+    <line x1="94.1" y1="36.1" x2="94.1" y2="22"/>
+    <line x1="183.8" y1="83.5" x2="190" y2="83.5"/>
+    <line x1="106" y1="104.8" x2="106" y2="150"/>
+  </g>
+  <g id="anchor-numbers" font-family="Arial, sans-serif" font-size="7" font-weight="700" fill="#7C2946" text-anchor="middle">
+    <text x="23.6" y="186">1</text>
+    <text x="34" y="80.5">2</text>
+    <text x="94.1" y="18">3</text>
+    <text x="195" y="86">4</text>
+    <text x="106" y="160">5</text>
+  </g>
+</svg>
