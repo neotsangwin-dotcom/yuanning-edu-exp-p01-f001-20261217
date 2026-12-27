@@ -1,0 +1,2014 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>F026 历史关键词提取与图像转化 · 元宁学习力</title>
+<style>
+  :root {
+    --bg: #F7F6F0;
+    --card: #FFFFFF;
+    --primary: #2F6B4F;
+    --primary-dark: #204A38;
+    --primary-soft: #E8F1EA;
+    --gold: #E6A23C;
+    --gold-soft: #FFF7E8;
+    --text: #252525;
+    --muted: #5F6662;
+    --border: #DCE3DD;
+    --danger: #C84B31;
+    --danger-soft: #FDEEEA;
+    --fact-bg: #EEF5F0;
+    --fact-border: #2F6B4F;
+    --cue-bg: #FFF9EC;
+    --cue-border: #D99B38;
+    --radius: 14px;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    margin: 0; padding: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+    line-height: 1.55;
+    overflow-x: hidden;
+  }
+  .app {
+    max-width: 480px;
+    margin: 0 auto;
+    min-height: 100vh;
+    padding: 12px 14px 36px;
+  }
+  .topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+  .brand {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--primary-dark);
+    letter-spacing: 0.3px;
+  }
+  .mute-btn {
+    border: 1px solid var(--border);
+    background: var(--card);
+    color: var(--text);
+    border-radius: 999px;
+    padding: 6px 12px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .mute-btn[aria-pressed="true"] {
+    background: #EFEFEA;
+    color: var(--muted);
+  }
+  .grade-tabs {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 6px;
+    margin-bottom: 12px;
+  }
+  .grade-tab {
+    border: 1.5px solid var(--border);
+    background: var(--card);
+    color: var(--muted);
+    border-radius: 10px;
+    padding: 8px 4px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    text-align: center;
+  }
+  .grade-tab.active {
+    border-color: var(--primary);
+    background: var(--primary-soft);
+    color: var(--primary-dark);
+  }
+  .progress-wrap {
+    margin-bottom: 14px;
+  }
+  .progress-meta {
+    display: flex;
+    justify-content: space-between;
+    font-size: 12px;
+    color: var(--muted);
+    margin-bottom: 5px;
+  }
+  .progress-bar {
+    height: 7px;
+    background: #E2E7E2;
+    border-radius: 999px;
+    overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%;
+    background: var(--primary);
+    border-radius: 999px;
+    transition: width 0.25s ease;
+  }
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 16px;
+    margin-bottom: 12px;
+    box-shadow: 0 2px 8px rgba(32, 74, 56, 0.04);
+  }
+  h1, h2, h3 {
+    margin: 0 0 8px;
+    color: var(--primary-dark);
+    line-height: 1.35;
+  }
+  h1 { font-size: 20px; }
+  h2 { font-size: 18px; }
+  h3 { font-size: 15px; }
+  p { margin: 0 0 10px; font-size: 15px; }
+  .sub { font-size: 13px; color: var(--muted); }
+  .pill {
+    display: inline-block;
+    font-size: 12px;
+    font-weight: 700;
+    padding: 3px 9px;
+    border-radius: 999px;
+    background: var(--primary-soft);
+    color: var(--primary-dark);
+    margin-bottom: 8px;
+  }
+  .pill-gold {
+    background: var(--gold-soft);
+    color: #9A6312;
+  }
+  .fact-box {
+    background: var(--fact-bg);
+    border: 1.5px solid var(--fact-border);
+    border-left-width: 5px;
+    border-radius: 12px;
+    padding: 12px 13px;
+    margin: 10px 0;
+  }
+  .fact-tag {
+    display: inline-block;
+    font-size: 11px;
+    font-weight: 700;
+    color: #FFFFFF;
+    background: var(--primary);
+    padding: 2px 8px;
+    border-radius: 6px;
+    margin-bottom: 6px;
+  }
+  .cue-box {
+    background: var(--cue-bg);
+    border: 1.5px dashed var(--cue-border);
+    border-radius: 12px;
+    padding: 12px 13px;
+    margin: 10px 0;
+  }
+  .cue-tag {
+    display: inline-block;
+    font-size: 11px;
+    font-weight: 700;
+    color: #7D4E07;
+    background: #FDE5B7;
+    padding: 2px 8px;
+    border-radius: 6px;
+    margin-bottom: 6px;
+  }
+  .bad-box {
+    background: #F7F5F2;
+    border: 1.5px solid #D3CEC6;
+    border-radius: 12px;
+    padding: 12px 13px;
+    margin: 10px 0;
+  }
+  .bad-tag {
+    display: inline-block;
+    font-size: 11px;
+    font-weight: 700;
+    color: #6B5B4B;
+    background: #E6E0D8;
+    padding: 2px 8px;
+    border-radius: 6px;
+    margin-bottom: 6px;
+  }
+  .kw-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 10px 0 12px;
+  }
+  .kw-chip {
+    border: 1.5px solid var(--border);
+    background: #FAFBF9;
+    color: var(--text);
+    border-radius: 10px;
+    padding: 8px 12px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    min-height: 40px;
+  }
+  .kw-chip.selected {
+    border-color: var(--primary);
+    background: var(--primary-soft);
+    color: var(--primary-dark);
+  }
+  .kw-chip.correct-mark {
+    border-color: var(--primary);
+    background: var(--primary);
+    color: #FFFFFF;
+  }
+  .kw-chip.wrong-mark {
+    border-color: var(--danger);
+    background: var(--danger-soft);
+    color: var(--danger);
+  }
+  .btn {
+    display: block;
+    width: 100%;
+    border: none;
+    border-radius: 12px;
+    padding: 13px 16px;
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+    min-height: 48px;
+    text-align: center;
+  }
+  .btn-primary {
+    background: var(--primary);
+    color: #FFFFFF;
+  }
+  .btn-primary:disabled {
+    background: #B9C8BE;
+    cursor: not-allowed;
+  }
+  .btn-secondary {
+    background: var(--card);
+    color: var(--primary-dark);
+    border: 1.5px solid var(--primary);
+  }
+  .btn-soft {
+    background: #F1F4F1;
+    color: var(--text);
+    border: 1px solid var(--border);
+  }
+  .btn-row {
+    display: flex;
+    gap: 8px;
+    margin-top: 10px;
+  }
+  .btn-row .btn { flex: 1; }
+  .opt-list {
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+    margin: 10px 0;
+  }
+  .opt-btn {
+    width: 100%;
+    text-align: left;
+    border: 1.5px solid var(--border);
+    background: var(--card);
+    color: var(--text);
+    border-radius: 12px;
+    padding: 12px 13px;
+    font-size: 14.5px;
+    line-height: 1.45;
+    cursor: pointer;
+    min-height: 48px;
+  }
+  .opt-btn.selected {
+    border-color: var(--primary);
+    background: var(--primary-soft);
+    color: var(--primary-dark);
+    font-weight: 600;
+  }
+  .opt-btn.correct {
+    border-color: var(--primary);
+    background: var(--primary-soft);
+    color: var(--primary-dark);
+    font-weight: 700;
+  }
+  .opt-btn.wrong {
+    border-color: var(--danger);
+    background: var(--danger-soft);
+    color: var(--danger);
+  }
+  .feedback {
+    border-radius: 10px;
+    padding: 10px 12px;
+    font-size: 14px;
+    margin: 10px 0;
+  }
+  .feedback.ok {
+    background: var(--primary-soft);
+    color: var(--primary-dark);
+    border: 1px solid #BBD5C4;
+  }
+  .feedback.warn {
+    background: var(--gold-soft);
+    color: #7D4E07;
+    border: 1px solid #F0CFA0;
+  }
+  .feedback.err {
+    background: var(--danger-soft);
+    color: #93321F;
+    border: 1px solid #EABDB4;
+  }
+  .cue-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(115px, 1fr));
+    gap: 8px;
+    margin: 8px 0;
+  }
+  .cue-mini {
+    background: #FFFFFF;
+    border: 1px solid #EBD4AA;
+    border-radius: 10px;
+    padding: 8px 9px;
+    font-size: 13px;
+  }
+  .cue-mini strong {
+    display: block;
+    color: var(--primary-dark);
+    font-size: 13.5px;
+    margin-bottom: 2px;
+  }
+  .timeline-slot-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin: 10px 0;
+  }
+  .timeline-slot {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    border: 1.5px dashed var(--border);
+    border-radius: 11px;
+    padding: 10px 12px;
+    background: #FAFBF9;
+    min-height: 46px;
+    font-size: 14px;
+  }
+  .timeline-slot.filled {
+    border-style: solid;
+    border-color: var(--primary);
+    background: var(--primary-soft);
+    cursor: pointer;
+  }
+  .slot-num {
+    width: 24px;
+    height: 24px;
+    border-radius: 999px;
+    background: var(--primary);
+    color: #FFFFFF;
+    font-size: 12px;
+    font-weight: 700;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+  .score-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 8px;
+    margin: 12px 0;
+  }
+  .score-item {
+    background: #FAFBF9;
+    border: 1px solid var(--border);
+    border-radius: 11px;
+    padding: 10px;
+  }
+  .score-label {
+    font-size: 12px;
+    color: var(--muted);
+    margin-bottom: 4px;
+  }
+  .score-val {
+    font-size: 18px;
+    font-weight: 800;
+    color: var(--primary-dark);
+  }
+  .review-item {
+    border: 1px solid var(--border);
+    border-left: 4px solid var(--gold);
+    background: #FFFCF6;
+    border-radius: 10px;
+    padding: 10px 12px;
+    margin-bottom: 8px;
+    font-size: 13.5px;
+  }
+  .review-item strong {
+    color: var(--primary-dark);
+    display: block;
+    margin-bottom: 3px;
+  }
+  .check-label {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    padding: 10px 12px;
+    border-radius: 10px;
+    background: #FAFBF9;
+    border: 1px solid var(--border);
+    font-size: 14px;
+    margin: 10px 0;
+    cursor: pointer;
+  }
+  .check-label input {
+    margin-top: 3px;
+    width: 18px;
+    height: 18px;
+    accent-color: var(--primary);
+    flex-shrink: 0;
+  }
+  .divider {
+    height: 1px;
+    background: var(--border);
+    margin: 12px 0;
+  }
+  .status-banner {
+    border-radius: 12px;
+    padding: 14px;
+    margin-bottom: 12px;
+  }
+  .status-banner.passed {
+    background: var(--primary-soft);
+    border: 1.5px solid var(--primary);
+  }
+  .status-banner.not-passed {
+    background: var(--gold-soft);
+    border: 1.5px solid var(--gold);
+  }
+</style>
+</head>
+<body>
+<div class="app" id="app"></div>
+
+<script>
+(function() {
+  "use strict";
+
+  // ===================== 工具与轻音效（测试阶段严禁泄题） =====================
+  let audioCtx = null;
+  function playTone(type) {
+    if (state.muted) return;
+    // 严格防泄题：正式双向测试、时间轴排序、藏答案复测期间严禁播放场景提示音
+    if (state.step === "recall_test" || state.step === "timeline_test" || state.step === "retest") return;
+    try {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return;
+      if (!audioCtx) audioCtx = new AC();
+      if (audioCtx.state === "suspended") audioCtx.resume();
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      const now = audioCtx.currentTime;
+      if (type === "tap") {
+        osc.frequency.setValueAtTime(520, now);
+        gain.gain.setValueAtTime(0.05, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.08);
+        osc.start(now); osc.stop(now + 0.08);
+      } else if (type === "ok") {
+        osc.frequency.setValueAtTime(587, now);
+        osc.frequency.setValueAtTime(784, now + 0.09);
+        gain.gain.setValueAtTime(0.06, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.22);
+        osc.start(now); osc.stop(now + 0.22);
+      } else if (type === "complete") {
+        osc.frequency.setValueAtTime(523, now);
+        osc.frequency.setValueAtTime(659, now + 0.1);
+        osc.frequency.setValueAtTime(784, now + 0.2);
+        gain.gain.setValueAtTime(0.07, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.35);
+        osc.start(now); osc.stop(now + 0.35);
+      }
+    } catch (_) {}
+  }
+
+  function shuffle(arr) {
+    const a = arr.slice();
+    for (let i = a.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [a[i], a[j]] = [a[j], a[i]];
+    }
+    return a;
+  }
+
+  function countInversions(orderArr) {
+    let inv = 0;
+    for (let i = 0; i < orderArr.length; i++) {
+      for (let j = i + 1; j < orderArr.length; j++) {
+        if (orderArr[i] > orderArr[j]) inv++;
+      }
+    }
+    return inv;
+  }
+
+  // ===================== 引导与示范数据（零重叠） =====================
+  const GUIDED_ITEMS = [
+    {
+      id: "gd1",
+      shortText: "北宋时期，平民毕昇发明了泥活字印刷术，让印书变得更加灵便。",
+      chunks: ["北宋", "时期，平民", "毕昇", "发明了", "泥活字印刷术", "让印书更灵便"],
+      targetChunks: ["北宋", "毕昇", "泥活字印刷术"],
+      fact: "北宋庆历年间，平民毕昇发明泥活字印刷术，比欧洲活字印刷早约四百年。",
+      question: "下面哪个想象画面能帮你同时想出「北宋」和「活字印刷术」？",
+      options: [
+        {
+          id: "a",
+          text: "北风里背着松树的人举起升空的毛笔，一排小泥字块排成方阵滚印书页",
+          isRight: true,
+          why: "背松树提醒「北宋」，毛笔升空提醒「毕昇」，小泥字块排阵提醒「泥活字印刷术」，三个关键线索都在画里。"
+        },
+        {
+          id: "b",
+          text: "工坊里一位安静的工匠慢慢把木块排整齐，再刷上墨汁印出很多书页",
+          isRight: false,
+          why: "这幅画只有印书过程，没有把「北宋」和「毕昇」变成画面，考朝代时容易卡住。"
+        },
+        {
+          id: "c",
+          text: "图书馆书架上整整齐齐摆着很多厚书，书页散发着淡淡的墨水味道",
+          isRight: false,
+          why: "静止的书架既没有「北宋」线索，也没有「活字排版」动作，很难还原史实。"
+        }
+      ]
+    },
+    {
+      id: "gd2",
+      shortText: "唐朝高僧鉴真历经六次东渡，最终抵达日本传播佛经与医药文化。",
+      chunks: ["唐朝", "高僧", "鉴真", "历经六次", "东渡日本", "传播佛经医药"],
+      targetChunks: ["唐朝", "鉴真", "东渡日本"],
+      fact: "唐朝时期，高僧鉴真历经六次东渡抵达日本，传播佛经、医药、建筑等唐代文化。",
+      question: "下面哪个想象画面能帮你同时想出「唐朝」和「鉴真东渡日本」？",
+      options: [
+        {
+          id: "a",
+          text: "一艘巨大的糖果帆船挂着明亮铜镜，迎着东方朝阳破浪航行送去经卷",
+          isRight: true,
+          why: "糖果提醒「唐朝」，明亮铜镜提醒「鉴真」，向东破浪送经卷提醒「东渡日本」。"
+        },
+        {
+          id: "b",
+          text: "一艘普通木船在蓝色大海上慢慢向前漂行，海面上飞过几只白色海鸥",
+          isRight: false,
+          why: "这幅画里没有「唐朝」也没有「鉴真」的专属线索，容易和其他航海事件混在一起。"
+        },
+        {
+          id: "c",
+          text: "两位古代学者坐在安静的房间里认真阅读经卷，桌上放着几本旧医书",
+          isRight: false,
+          why: "缺少「唐朝」转化物，也缺少「向东渡海」的动作，很难双向还原。"
+        }
+      ]
+    }
+  ];
+
+  const RESCUE_ITEM = {
+    fact: "1839年，清朝钦差大臣林则徐在广东虎门海滩当众销毁收缴的鸦片，史称虎门销烟。",
+    keywords: ["清朝", "林则徐", "虎门销烟"],
+    conversions: [
+      { kw: "清朝", method: "同音变身", img: "清澈的青泉水" },
+      { kw: "林则徐＋虎门", method: "拆字拼画", img: "森林大门旁威风的大老虎" },
+      { kw: "销烟", method: "动作画面", img: "青泉巨浪冲散滚滚黑烟" }
+    ],
+    scene: "清澈的青泉巨浪从森林虎门冲出，把成堆黑烟彻底冲散化作白雾。",
+    checkQ: "看刚才的画面，哪一个线索专门用来帮你还原「清朝」？",
+    checkOpts: [
+      { id: "r1", text: "清澈的青泉巨浪", isRight: true },
+      { id: "r2", text: "滚滚冒出的黑烟", isRight: false },
+      { id: "r3", text: "海滩上的木头箱子", isRight: false }
+    ]
+  };
+
+  // ===================== 三学段差异化史实库（100%零重叠，严格核对课标） =====================
+  const GRADE_CONFIG = {
+    g34: {
+      id: "g34",
+      label: "三四年级",
+      desc: "4 条经典科技与文化史实 · 朝代/人物 ↔ 事件双向还原 ＋ 先后排序",
+      passRecallMin: 3,
+      passMaxInv: 0,
+      guidedDemoCount: 2,
+      items: [
+        {
+          id: "g34_1", order: 1,
+          dynasty: "战国", person: "李冰", event: "修建都江堰",
+          dynastyPerson: "战国 · 李冰",
+          shortText: "战国时期，李冰主持修建都江堰水利工程，让成都平原变成丰收沃野。",
+          chunks: ["战国", "时期，", "李冰", "主持", "修建都江堰", "让平原丰收"],
+          targetChunks: ["战国", "李冰", "修建都江堰"],
+          fact: "战国时期，秦国蜀郡郡守李冰主持修建大型水利工程都江堰，使成都平原成为沃野（“天府之国”）。",
+          conversions: [
+            { kw: "战国", method: "熟物搭桥", img: "咚咚响的大战鼓" },
+            { kw: "李冰", method: "拆字拼画", img: "晶莹的大冰块" },
+            { kw: "修建都江堰", method: "动作画面", img: "大石坝把湍急江水分流进农田" }
+          ],
+          mnemonicScene: "咚咚响的大战鼓滚来巨大冰块，稳稳挡住奔腾的江水，把江水分流浇灌成片绿油油的农田。",
+          hintText: "想想「大战鼓」和「巨大冰块」一起把江水分流进农田的画面。",
+          altCue: "也可以把「战国」想成两把交叉的木剑，想想木剑怎么和「冰块」「江水大坝」产生一个夸张动作？",
+          distractorDynasties: ["东汉 · 张衡", "唐朝 · 玄奘", "明朝 · 李时珍"],
+          distractorEvents: ["发明候风地动仪", "西行天竺取经", "编写《本草纲目》"],
+          testDir: "toDynasty"
+        },
+        {
+          id: "g34_2", order: 2,
+          dynasty: "东汉", person: "张衡", event: "发明候风地动仪",
+          dynastyPerson: "东汉 · 张衡",
+          shortText: "东汉科学家张衡发明了候风地动仪，用来测定发生地震的方位。",
+          chunks: ["东汉", "科学家", "张衡", "发明了", "候风地动仪", "测定地震方位"],
+          targetChunks: ["东汉", "张衡", "候风地动仪"],
+          fact: "东汉科学家张衡发明了候风地动仪，是世界上公认最早测定地震方位的仪器（注意：是测方位，不是预测地震）。",
+          conversions: [
+            { kw: "东汉", method: "同音变身", img: "冬天冰天雪地满头大汗" },
+            { kw: "张衡", method: "拆字拼画", img: "张开双臂走平衡木" },
+            { kw: "候风地动仪", method: "动作画面", img: "铜龙张嘴吐出铜珠落进蛤蟆口" }
+          ],
+          mnemonicScene: "冰天雪地里满头大汗的人张开双臂走平衡木，脚下一晃，旁边大铜龙张嘴吐出铜珠叮当掉进蛤蟆嘴里。",
+          hintText: "想想「冬天流汗」的人走平衡木，晃得「铜龙吐珠」的画面。",
+          altCue: "也可以把「张衡」想成一张写满刻度的天平，想想它怎么和「冬天流汗」「铜龙吐珠」连成一个动作？",
+          distractorDynasties: ["战国 · 李冰", "西汉 · 司马迁", "唐朝 · 玄奘"],
+          distractorEvents: ["修建都江堰", "西行天竺取经", "编写《本草纲目》"],
+          testDir: "toEvent"
+        },
+        {
+          id: "g34_3", order: 3,
+          dynasty: "唐朝", person: "玄奘", event: "西行天竺取经",
+          dynastyPerson: "唐朝 · 玄奘",
+          shortText: "唐朝高僧玄奘不畏艰险西行天竺取经，带回大量珍贵佛经。",
+          chunks: ["唐朝", "高僧", "玄奘", "不畏艰险", "西行天竺取经", "带回珍贵佛经"],
+          targetChunks: ["唐朝", "玄奘", "西行天竺取经"],
+          fact: "唐朝初年，高僧玄奘西行前往天竺（今印度一带）求取佛经，回国后口述成《大唐西域记》。",
+          conversions: [
+            { kw: "唐朝", method: "同音变身", img: "一颗闪亮的大糖果" },
+            { kw: "玄奘", method: "同音变身", img: "悬在半空的大行囊" },
+            { kw: "西行天竺取经", method: "动作画面", img: "一路向西抱回高高一摞经卷" }
+          ],
+          mnemonicScene: "一颗巨大糖果背着悬在半空的大行囊，大步向西跨过沙漠，抱回高高一摞经卷。",
+          hintText: "想想「大糖果」背着「悬空行囊」向西抱回一摞经卷的画面。",
+          altCue: "也可以把「唐朝」想成一碗热气腾腾的甜汤，想想它怎么和「向西取经」产生互动？",
+          distractorDynasties: ["战国 · 李冰", "东汉 · 张衡", "明朝 · 李时珍"],
+          distractorEvents: ["修建都江堰", "发明候风地动仪", "编写《本草纲目》"],
+          testDir: "toDynasty"
+        },
+        {
+          id: "g34_4", order: 4,
+          dynasty: "明朝", person: "李时珍", event: "编写《本草纲目》",
+          dynastyPerson: "明朝 · 李时珍",
+          shortText: "明朝医药学家李时珍翻山越岭采药考察，编成药物学巨著《本草纲目》。",
+          chunks: ["明朝", "医药学家", "李时珍", "翻山越岭", "编写《本草纲目》", "记录草药"],
+          targetChunks: ["明朝", "李时珍", "编写《本草纲目》"],
+          fact: "明朝医药学家李时珍历时多年实地考察，编成药物学巨著《本草纲目》。",
+          conversions: [
+            { kw: "明朝", method: "拆字拼画", img: "挂在天空的明亮朝阳" },
+            { kw: "李时珍", method: "拆字拼画", img: "手拿十根珍贵草药" },
+            { kw: "《本草纲目》", method: "动作画面", img: "厚厚草药大书翻开冒出清香" }
+          ],
+          mnemonicScene: "明亮的朝阳照在山坡上，有人举起十根闪光草药往厚厚大书里一贴，书页哗啦翻开冒出清香。",
+          hintText: "想想「明亮朝阳」照着「十根珍贵草药」贴进厚厚大书的画面。",
+          altCue: "也可以把「明朝」想成太阳和月亮并排发光（日＋月＝明），想想它们怎么照亮草药大书？",
+          distractorDynasties: ["战国 · 李冰", "东汉 · 张衡", "唐朝 · 玄奘"],
+          distractorEvents: ["修建都江堰", "发明候风地动仪", "西行天竺取经"],
+          testDir: "toEvent"
+        }
+      ]
+    },
+
+    g56: {
+      id: "g56",
+      label: "五六年级",
+      desc: "5 条跨朝代重点史实 · 三要素提取 ＋ 双向还原 ＋ 五节点时间轴",
+      passRecallMin: 4,
+      passMaxInv: 1,
+      guidedDemoCount: 2,
+      items: [
+        {
+          id: "g56_1", order: 1,
+          dynasty: "秦朝", person: "秦始皇", event: "以小篆统一全国文字",
+          dynastyPerson: "秦朝 · 秦始皇",
+          shortText: "秦朝建立后，秦始皇推行“书同文”，以小篆统一全国规范文字。",
+          chunks: ["秦朝", "建立后，", "秦始皇", "推行书同文，", "以小篆统一全国文字", "方便各地交流"],
+          targetChunks: ["秦朝", "秦始皇", "以小篆统一全国文字"],
+          fact: "公元前221年秦灭六国建立秦朝，秦始皇推行“书同文”，以小篆作为全国通用规范文字。",
+          conversions: [
+            { kw: "秦朝", method: "同音变身", img: "一把木质古琴" },
+            { kw: "统一文字（小篆）", method: "动作画面", img: "琴弦一拨弹出整齐划一的小篆方块字" }
+          ],
+          mnemonicScene: "皇冠落在巨大古琴上，琴弦用力一拨，各地歪歪扭扭的字瞬间弹跳排成整齐的小篆方阵。",
+          hintText: "想想「古琴」一拨，把各地杂乱字弹成整齐小篆的画面。",
+          altCue: "也可以把「秦朝」想成一片青色竹林，想想竹林怎么把各地不同的文字统一起来？",
+          distractorDynasties: ["西汉 · 司马迁", "南北朝 · 祖冲之", "隋朝 · 隋炀帝"],
+          distractorEvents: ["撰写纪传体通史《史记》", "精确计算圆周率到第七位", "开凿贯通南北的大运河"],
+          testDir: "toDynasty"
+        },
+        {
+          id: "g56_2", order: 2,
+          dynasty: "西汉", person: "司马迁", event: "撰写纪传体通史《史记》",
+          dynastyPerson: "西汉 · 司马迁",
+          shortText: "西汉史学家司马迁忍辱负重，撰写了第一部纪传体通史《史记》。",
+          chunks: ["西汉", "史学家", "司马迁", "忍辱负重，", "撰写纪传体通史《史记》", "流传后世"],
+          targetChunks: ["西汉", "司马迁", "撰写纪传体通史《史记》"],
+          fact: "西汉史学家司马迁撰写了中国古代第一部纪传体通史《史记》。",
+          conversions: [
+            { kw: "西汉", method: "同音变身", img: "西边烈日下抱着大西瓜流汗" },
+            { kw: "司马迁", method: "拆字拼画", img: "牵着四匹马搬家" },
+            { kw: "《史记》", method: "动作画面", img: "马背驮着刻满人物故事的竹简" }
+          ],
+          mnemonicScene: "西边烈日下流汗的人牵着四匹骏马搬家，马背上堆满哗啦作响的竹简，每片竹简都刻着历史人物故事。",
+          hintText: "想想「西边流汗」的人牵着「四匹马」驮着竹简的画面。",
+          altCue: "注意和「东汉（冬天流汗）」拉开反差：西汉用「西边烈日大西瓜流汗」，想想怎么和竹简故事联动？",
+          distractorDynasties: ["东汉 · 蔡伦", "秦朝 · 秦始皇", "隋朝 · 隋炀帝"],
+          distractorEvents: ["以小篆统一全国文字", "精确计算圆周率到第七位", "创作长篇小说《红楼梦》"],
+          testDir: "toEvent"
+        },
+        {
+          id: "g56_3", order: 3,
+          dynasty: "南北朝", person: "祖冲之", event: "精确计算圆周率到第七位",
+          dynastyPerson: "南北朝 · 祖冲之",
+          shortText: "南北朝数学家祖冲之把圆周率精确计算到小数点后第七位数字。",
+          chunks: ["南北朝", "数学家", "祖冲之", "把圆周率", "精确计算到小数点后第七位", "领先世界近千年"],
+          targetChunks: ["南北朝", "祖冲之", "精确计算到小数点后第七位"],
+          fact: "南北朝时期（南朝宋、齐）数学家祖冲之把圆周率精确到小数点后第七位（3.1415926与3.1415927之间），领先世界近千年。",
+          conversions: [
+            { kw: "南北朝", method: "熟物搭桥", img: "一头指“南”一头指“北”的大指针" },
+            { kw: "祖冲之", method: "同音变身", img: "往前冲刺的翠绿竹子" },
+            { kw: "圆周率第七位", method: "动作画面", img: "竹尖在地面画出闪亮大圆圈和数字7" }
+          ],
+          mnemonicScene: "巨型南北指针咔嗒一转，一根往前冲的翠绿竹子当圆规，唰地画出一个闪亮大圆圈，圈边跳出数字7。",
+          hintText: "想想「南北大指针」带着「往前冲的竹子」画大圆圈的画面。",
+          altCue: "也可以把「南北朝」想成南极企鹅和北极熊面对面站着，想想它们怎么一起量圆圈？",
+          distractorDynasties: ["西汉 · 司马迁", "隋朝 · 隋炀帝", "清朝 · 曹雪芹"],
+          distractorEvents: ["以小篆统一全国文字", "撰写纪传体通史《史记》", "开凿贯通南北的大运河"],
+          testDir: "toDynasty"
+        },
+        {
+          id: "g56_4", order: 4,
+          dynasty: "隋朝", person: "隋炀帝", event: "开凿贯通南北的大运河",
+          dynastyPerson: "隋朝 · 隋炀帝",
+          shortText: "隋朝时期，隋炀帝下令开凿贯通南北的大运河，加强南北交流。",
+          chunks: ["隋朝", "时期，", "隋炀帝", "下令", "开凿贯通南北的大运河", "加强南北交流"],
+          targetChunks: ["隋朝", "隋炀帝", "开凿贯通南北的大运河"],
+          fact: "隋朝时期（隋炀帝杨广在位时）开凿贯通南北的大运河，以洛阳为中心，加强了南北经济文化交流。",
+          conversions: [
+            { kw: "隋朝", method: "同音变身", img: "随风摇晃的金色稻穗" },
+            { kw: "大运河", method: "动作画面", img: "稻穗排成一条长长水渠让大粮船穿梭" }
+          ],
+          mnemonicScene: "无数随风摇晃的金色稻穗在地面刨出一条笔直长水渠，满载货物的木船顺水从南开到北。",
+          hintText: "想想「金色稻穗」刨出长长水渠、大船南北穿梭的画面。",
+          altCue: "也可以把「隋朝」想成碎裂的石块（碎→隋），想想石块被挖开变成宽阔运河的画面？",
+          distractorDynasties: ["秦朝 · 秦始皇", "南北朝 · 祖冲之", "清朝 · 曹雪芹"],
+          distractorEvents: ["以小篆统一全国文字", "精确计算圆周率到第七位", "创作长篇小说《红楼梦》"],
+          testDir: "toEvent"
+        },
+        {
+          id: "g56_5", order: 5,
+          dynasty: "清朝", person: "曹雪芹", event: "创作长篇小说《红楼梦》",
+          dynastyPerson: "清朝 · 曹雪芹",
+          shortText: "清朝作家曹雪芹倾注心血，创作出中国古典长篇小说高峰《红楼梦》。",
+          chunks: ["清朝", "作家", "曹雪芹", "倾注心血，", "创作长篇小说《红楼梦》", "成为文学高峰"],
+          targetChunks: ["清朝", "曹雪芹", "创作长篇小说《红楼梦》"],
+          fact: "清朝作家曹雪芹创作了中国古典长篇小说高峰《红楼梦》（前八十回）。",
+          conversions: [
+            { kw: "清朝", method: "拆字拼画", img: "清澈冒气泡的青泉水" },
+            { kw: "曹雪芹", method: "拆字拼画", img: "草丛里顶着雪花的白芹菜" },
+            { kw: "《红楼梦》", method: "动作画面", img: "一座大红楼阁浮在梦境云朵里" }
+          ],
+          mnemonicScene: "清澈的青泉水浇在草丛雪芹菜上，芹菜猛地长高，稳稳托起一座飘在云朵梦境里的大红楼阁。",
+          hintText: "想想「青泉水」浇大「雪白芹菜」，托起云中「大红楼阁」的画面。",
+          altCue: "也可以把「清朝」想成一只翠绿蜻蜓，想想蜻蜓怎么飞进大红楼阁的梦境里？",
+          distractorDynasties: ["西汉 · 司马迁", "南北朝 · 祖冲之", "隋朝 · 隋炀帝"],
+          distractorEvents: ["撰写纪传体通史《史记》", "精确计算圆周率到第七位", "开凿贯通南北的大运河"],
+          testDir: "toDynasty"
+        }
+      ]
+    },
+
+    junior: {
+      id: "junior",
+      label: "初中",
+      desc: "6 条课标重点史实（含年份） · 易混朝代辨析 ＋ 双向还原 ＋ 六节点时间轴",
+      passRecallMin: 5,
+      passMaxInv: 1,
+      guidedDemoCount: 3,
+      items: [
+        {
+          id: "jr_1", order: 1,
+          dynasty: "战国（前356年）", person: "商鞅", event: "主持秦国商鞅变法",
+          dynastyPerson: "战国（前356年）· 商鞅",
+          shortText: "战国公元前356年，秦孝公任用商鞅主持变法，使秦国国力大增。",
+          chunks: ["战国", "公元前356年，", "秦孝公任用", "商鞅", "主持秦国变法", "使国力大增"],
+          targetChunks: ["战国", "公元前356年，", "商鞅", "主持秦国变法"],
+          fact: "公元前356年（战国），秦孝公任用商鞅主持变法（确立县制、奖励耕织与军功等），为秦统一全国奠定基础。",
+          conversions: [
+            { kw: "战国", method: "熟物搭桥", img: "咚咚战鼓" },
+            { kw: "前356", method: "数字转化", img: "三座山(3)旁立着五六根木桩(56)" },
+            { kw: "商鞅变法", method: "拆字拼画", img: "扛着秧苗宣布新法令的使者" }
+          ],
+          mnemonicScene: "战鼓敲响，三座山旁立起五六根木桩，扛着秧苗的使者大步搬动木桩宣布推行新法。",
+          hintText: "想想「战鼓」旁「三座山与五六根木桩」和扛秧苗宣布新法的画面。",
+          altCue: "也可以用「立木为信」串联「前356」：想想怎么把数字 3、5、6 按顺序放进变法场景里？",
+          distractorDynasties: ["秦朝（前221年）· 秦始皇", "西汉（前138年）· 张骞", "东汉末（208年）· 孙刘联军"],
+          distractorEvents: ["灭六国建立统一秦朝", "首次出使西域沟通中原", "以火攻大败曹军于赤壁"],
+          testDir: "toDynasty"
+        },
+        {
+          id: "jr_2", order: 2,
+          dynasty: "秦朝（前221年）", person: "秦始皇", event: "灭六国建立统一秦朝",
+          dynastyPerson: "秦朝（前221年）· 秦始皇",
+          shortText: "公元前221年，秦王嬴政灭六国完成统一，建立秦朝并推行郡县制。",
+          chunks: ["公元前221年，", "秦王嬴政", "灭六国完成统一，", "建立秦朝", "并推行郡县制", "定都咸阳"],
+          targetChunks: ["公元前221年，", "灭六国完成统一，", "建立秦朝"],
+          fact: "公元前221年，秦王嬴政灭六国完成统一，建立中国历史上第一个统一的多民族封建国家——秦朝，推行郡县制。",
+          conversions: [
+            { kw: "秦朝", method: "同音变身", img: "巨大古琴" },
+            { kw: "前221", method: "数字转化", img: "两只大鹅(22)叼着一根权杖(1)" },
+            { kw: "灭六国统一", method: "动作画面", img: "把六块碎地图拼合成一整张" }
+          ],
+          mnemonicScene: "古琴上站着两只大鹅，合力叼起一根权杖猛地一压，把六块分散地图牢牢拼成一整张。",
+          hintText: "想想「古琴」上「两只大鹅叼一根权杖(221)」拼合六块地图的画面。",
+          altCue: "221 也可以按「双鹅一印」想象，注意 22 在前、1 在后，防止记反顺序。",
+          distractorDynasties: ["战国（前356年）· 商鞅", "西汉（前138年）· 张骞", "北宋（960年）· 赵匡胤"],
+          distractorEvents: ["主持秦国商鞅变法", "首次出使西域沟通中原", "陈桥兵变建立北宋"],
+          testDir: "toEvent"
+        },
+        {
+          id: "jr_3", order: 3,
+          dynasty: "西汉（前138年）", person: "张骞", event: "首次出使西域沟通中原",
+          dynastyPerson: "西汉（前138年）· 张骞",
+          shortText: "西汉公元前138年，汉武帝派张骞首次出使西域，加强中原与西域联系。",
+          chunks: ["西汉", "公元前138年，", "汉武帝派", "张骞", "首次出使西域", "加强两地联系"],
+          targetChunks: ["西汉", "公元前138年，", "张骞", "首次出使西域"],
+          fact: "公元前138年，西汉汉武帝派张骞首次出使西域，加强了汉朝与西域各国的了解与往来，为丝绸之路奠基。",
+          conversions: [
+            { kw: "西汉", method: "同音变身", img: "西边烈日大西瓜流汗" },
+            { kw: "前138", method: "数字转化", img: "一把雨伞(13)挂着大葫芦(8)" },
+            { kw: "张骞出使西域", method: "动作画面", img: "张手牵着骆驼穿过沙漠送丝绸" }
+          ],
+          mnemonicScene: "西边烈日下满头大汗的人撑着挂大葫芦的雨伞(138)，张手牵着骆驼穿过沙漠把丝绸送到西域。",
+          hintText: "想想「西边流汗」的人撑「挂葫芦的雨伞(138)」牵骆驼穿沙漠。",
+          altCue: "注意与东汉区分：西汉用「西边烈日」，再把 138 的顺序固定在骆驼出发动作里。",
+          distractorDynasties: ["东汉末（208年）· 孙刘联军", "秦朝（前221年）· 秦始皇", "明朝（1405年）· 郑和"],
+          distractorEvents: ["主持秦国商鞅变法", "以火攻大败曹军于赤壁", "率庞大船队首次下西洋"],
+          testDir: "toDynasty"
+        },
+        {
+          id: "jr_4", order: 4,
+          dynasty: "东汉末（208年）", person: "孙刘联军", event: "以火攻大败曹军于赤壁",
+          dynastyPerson: "东汉末（208年）· 孙刘联军",
+          shortText: "东汉末年公元208年，孙刘联军在赤壁以火攻大败曹军，奠定三国鼎立基础。",
+          chunks: ["东汉末年", "公元208年，", "孙刘联军", "在赤壁", "以火攻大败曹军", "奠定三国基础"],
+          targetChunks: ["东汉末年", "公元208年，", "孙刘联军", "以火攻大败曹军"],
+          fact: "公元208年（东汉末年），孙权与刘备联军在赤壁以火攻大败曹操军队，为三国鼎立局面的形成奠定基础。",
+          conversions: [
+            { kw: "东汉末", method: "同音变身", img: "冬天雪地大汗滴进江里" },
+            { kw: "208", method: "数字转化", img: "大鹅(2)抱圆盾(0)吹大喇叭(8)" },
+            { kw: "火攻赤壁", method: "动作画面", img: "熊熊火船冲向铁索连船烧红峭壁" }
+          ],
+          mnemonicScene: "冬夜寒江边大汗淋漓，一只大鹅抱着圆盾吹响大喇叭(208)，瞬间点燃火船冲向江面烧红整片赤壁。",
+          hintText: "想想「冬夜大汗」＋「大鹅抱圆盾吹喇叭(208)」点火烧红赤壁的画面。",
+          altCue: "208 也可以用「两艘圆底小船冲破八字阵」，想想怎么把「东汉末」和「赤壁火攻」锁在一起？",
+          distractorDynasties: ["西汉（前138年）· 张骞", "北宋（960年）· 赵匡胤", "战国（前356年）· 商鞅"],
+          distractorEvents: ["首次出使西域沟通中原", "陈桥兵变建立北宋", "率庞大船队首次下西洋"],
+          testDir: "toEvent"
+        },
+        {
+          id: "jr_5", order: 5,
+          dynasty: "北宋（960年）", person: "赵匡胤", event: "陈桥兵变建立北宋",
+          dynastyPerson: "北宋（960年）· 赵匡胤",
+          shortText: "公元960年，赵匡胤在陈桥驿发动兵变，夺取政权建立北宋。",
+          chunks: ["公元960年，", "赵匡胤", "在陈桥驿", "发动兵变，", "建立北宋", "定都开封"],
+          targetChunks: ["公元960年，", "赵匡胤", "建立北宋"],
+          fact: "公元960年，后周大将赵匡胤在陈桥驿发动兵变（“黄袍加身”），建立北宋，定都开封。",
+          conversions: [
+            { kw: "北宋", method: "同音变身", img: "北风里背着松树" },
+            { kw: "960", method: "数字转化", img: "酒壶(9)倒出绿豆(6)滚成圆圈(0)" },
+            { kw: "陈桥兵变", method: "动作画面", img: "石桥上披起闪亮黄袍" }
+          ],
+          mnemonicScene: "北风中背着松树走上石桥，酒壶倒出绿豆滚成圆圈(960)，众人立刻把闪亮黄袍披在肩上。",
+          hintText: "想想「背松树」上石桥、「酒壶倒绿豆滚圆圈(960)」披黄袍的画面。",
+          altCue: "注意区分北宋(960)与南宋，想想怎样在画面里突出「北」字线索？",
+          distractorDynasties: ["南宋（1127年）· 赵构", "明朝（1405年）· 郑和", "东汉末（208年）· 孙刘联军"],
+          distractorEvents: ["灭六国建立统一秦朝", "以火攻大败曹军于赤壁", "率庞大船队首次下西洋"],
+          testDir: "toDynasty"
+        },
+        {
+          id: "jr_6", order: 6,
+          dynasty: "明朝（1405年）", person: "郑和", event: "率庞大船队首次下西洋",
+          dynastyPerson: "明朝（1405年）· 郑和",
+          shortText: "明朝公元1405年，明成祖派郑和率领庞大船队首次下西洋远航。",
+          chunks: ["明朝", "公元1405年，", "明成祖派", "郑和", "率庞大船队首次下西洋", "促进亚非交流"],
+          targetChunks: ["明朝", "公元1405年，", "郑和", "率庞大船队首次下西洋"],
+          fact: "公元1405年，明朝明成祖（朱棣）派郑和率领船队首次下西洋，先后七次远航，最远到达非洲东海岸和红海沿岸。",
+          conversions: [
+            { kw: "明朝", method: "拆字拼画", img: "明亮朝阳" },
+            { kw: "1405", method: "数字转化", img: "钥匙(14)拧开圆盘(0)扬起五面帆(5)" },
+            { kw: "郑和下西洋", method: "动作画面", img: "巨型宝船劈波斩浪驶向远洋" }
+          ],
+          mnemonicScene: "明亮朝阳照在海面，一把大钥匙拧开圆指南盘、瞬间升起五面巨帆(1405)，宝船劈波斩浪驶向大洋。",
+          hintText: "想想「明亮朝阳」下「钥匙拧圆盘升五帆(1405)」宝船远航的画面。",
+          altCue: "1405 也可记为「一艘大船四层甲板、零风险扬五帆」，注意数字顺序从左到右不颠倒。",
+          distractorDynasties: ["北宋（960年）· 赵匡胤", "西汉（前138年）· 张骞", "秦朝（前221年）· 秦始皇"],
+          distractorEvents: ["首次出使西域沟通中原", "以火攻大败曹军于赤壁", "陈桥兵变建立北宋"],
+          testDir: "toEvent"
+        }
+      ]
+    }
+  };
+
+  // ===================== 轻量认知清屏题（与历史条目零交集，防干扰污染） =====================
+  const CLEAR_QUESTIONS = [
+    { q: "日常小判断：一年有四个季节，对吗？", ans: true },
+    { q: "日常小判断：太阳每天从西边升起，对吗？", ans: false },
+    { q: "日常小判断：冰块放进热水里会慢慢融化，对吗？", ans: true }
+  ];
+
+  // ===================== 状态机 =====================
+  const STEP_META = [
+    { key: "intro", label: "第1步 · 任务说明", pct: 8 },
+    { key: "demo", label: "第2步 · 方法示范", pct: 18 },
+    { key: "guided", label: "第3步 · 引导练手", pct: 30 },
+    { key: "rescue", label: "第3步 · 慢动作带练", pct: 35 },
+    { key: "build", label: "第4步 · 自主提取与造画", pct: 52 },
+    { key: "clear", label: "第5步 · 认知清屏", pct: 64 },
+    { key: "recall_test", label: "第6步 · 双向还原测试", pct: 76 },
+    { key: "timeline_test", label: "第7步 · 时间轴先后排序", pct: 86 },
+    { key: "reinforce", label: "第8步 · 画面加固", pct: 92 },
+    { key: "retest", label: "第8步 · 藏答案复测", pct: 96 },
+    { key: "summary", label: "第9步 · 本次训练完成", pct: 100 },
+    { key: "returned", label: "已返回课程主路线", pct: 100 }
+  ];
+
+  const state = {
+    grade: "g34",
+    muted: false, // 跨学段严格保持
+    step: "intro",
+    // demo
+    demoChecked: false,
+    demoAnswerText: "",
+    // guided
+    guidedIdx: 0,
+    guidedStage: "kw", // kw -> pic
+    guidedPickedKw: [],
+    guidedKwTries: 0,
+    guidedKwDone: false,
+    guidedKwFeedback: "",
+    guidedShuffledOpts: [],
+    guidedPicAnswered: false,
+    guidedPicRight: false,
+    guidedPicFeedback: "",
+    guidedCorrectCount: 0,
+    // rescue
+    rescueChecked: false,
+    rescueShuffledOpts: [],
+    rescueFeedback: "",
+    // build
+    buildIdx: 0,
+    buildStage: "kw", // kw -> scene
+    buildPickedKw: [],
+    buildKwTries: 0,
+    buildKwFeedback: "",
+    buildShowAlt: false,
+    buildConfirmed: false,
+    // clear
+    clearIdx: 0,
+    // recall_test
+    recallQueue: [],
+    recallIdx: 0,
+    recallOptions: [],
+    recallHintOpen: false,
+    recallAnswered: false,
+    recallChosenIdx: -1,
+    recallRecords: [], // { itemId, dir, firstResult: 'independent'|'hinted'|'wrong', usedHint }
+    // timeline_test
+    timelinePool: [],
+    timelinePlaced: [],
+    timelineSubmitted: false,
+    timelineInversions: 0,
+    timelineExactCount: 0,
+    // reinforce + retest
+    reinforceItems: [],
+    reinforceIdx: 0,
+    reinforceAltOpen: false,
+    retestQueue: [],
+    retestIdx: 0,
+    retestOptions: [],
+    retestAnswered: false,
+    retestChosenIdx: -1,
+    retestRecords: [] // { itemId, right }
+  };
+
+  function getGradeCfg() {
+    return GRADE_CONFIG[state.grade];
+  }
+
+  function resetForGrade(newGrade) {
+    // 注意：保留 state.muted 不变！
+    state.grade = newGrade;
+    state.step = "intro";
+    state.demoChecked = false;
+    state.demoAnswerText = "";
+    state.guidedIdx = 0;
+    state.guidedStage = "kw";
+    state.guidedPickedKw = [];
+    state.guidedKwTries = 0;
+    state.guidedKwDone = false;
+    state.guidedKwFeedback = "";
+    state.guidedShuffledOpts = [];
+    state.guidedPicAnswered = false;
+    state.guidedPicRight = false;
+    state.guidedPicFeedback = "";
+    state.guidedCorrectCount = 0;
+    state.rescueChecked = false;
+    state.rescueShuffledOpts = [];
+    state.rescueFeedback = "";
+    state.buildIdx = 0;
+    state.buildStage = "kw";
+    state.buildPickedKw = [];
+    state.buildKwTries = 0;
+    state.buildKwFeedback = "";
+    state.buildShowAlt = false;
+    state.buildConfirmed = false;
+    state.clearIdx = 0;
+    state.recallQueue = [];
+    state.recallIdx = 0;
+    state.recallOptions = [];
+    state.recallHintOpen = false;
+    state.recallAnswered = false;
+    state.recallChosenIdx = -1;
+    state.recallRecords = [];
+    state.timelinePool = [];
+    state.timelinePlaced = [];
+    state.timelineSubmitted = false;
+    state.timelineInversions = 0;
+    state.timelineExactCount = 0;
+    state.reinforceItems = [];
+    state.reinforceIdx = 0;
+    state.reinforceAltOpen = false;
+    state.retestQueue = [];
+    state.retestIdx = 0;
+    state.retestOptions = [];
+    state.retestAnswered = false;
+    state.retestChosenIdx = -1;
+    state.retestRecords = [];
+    render();
+  }
+
+  function initGuidedItem(idx) {
+    state.guidedIdx = idx;
+    state.guidedStage = "kw";
+    state.guidedPickedKw = [];
+    state.guidedKwTries = 0;
+    state.guidedKwDone = false;
+    state.guidedKwFeedback = "";
+    state.guidedShuffledOpts = shuffle(GUIDED_ITEMS[idx].options);
+    state.guidedPicAnswered = false;
+    state.guidedPicRight = false;
+    state.guidedPicFeedback = "";
+  }
+
+  function initBuildItem(idx) {
+    state.buildIdx = idx;
+    state.buildStage = "kw";
+    state.buildPickedKw = [];
+    state.buildKwTries = 0;
+    state.buildKwFeedback = "";
+    state.buildShowAlt = false;
+    state.buildConfirmed = false;
+  }
+
+  function buildRecallQuestionOptions(item) {
+    if (item.testDir === "toDynasty") {
+      return shuffle([
+        { text: item.dynastyPerson, isRight: true },
+        ...item.distractorDynasties.map(t => ({ text: t, isRight: false }))
+      ]);
+    } else {
+      return shuffle([
+        { text: item.event, isRight: true },
+        ...item.distractorEvents.map(t => ({ text: t, isRight: false }))
+      ]);
+    }
+  }
+
+  function startRecallTest() {
+    const items = getGradeCfg().items;
+    state.recallQueue = shuffle(items);
+    state.recallIdx = 0;
+    state.recallRecords = [];
+    setupRecallCurrent();
+    state.step = "recall_test";
+  }
+
+  function setupRecallCurrent() {
+    const item = state.recallQueue[state.recallIdx];
+    state.recallOptions = buildRecallQuestionOptions(item);
+    state.recallHintOpen = false;
+    state.recallAnswered = false;
+    state.recallChosenIdx = -1;
+  }
+
+  function startTimelineTest() {
+    const items = getGradeCfg().items;
+    state.timelinePool = shuffle(items.map(it => it.id));
+    state.timelinePlaced = [];
+    state.timelineSubmitted = false;
+    state.timelineInversions = 0;
+    state.timelineExactCount = 0;
+    state.step = "timeline_test";
+  }
+
+  function startReinforceOrSummary() {
+    const cfg = getGradeCfg();
+    const needIds = state.recallRecords
+      .filter(r => r.firstResult !== "independent")
+      .map(r => r.itemId);
+    if (needIds.length === 0) {
+      state.step = "summary";
+      playTone("complete");
+      return;
+    }
+    state.reinforceItems = needIds.map(id => cfg.items.find(it => it.id === id));
+    state.reinforceIdx = 0;
+    state.reinforceAltOpen = false;
+    state.step = "reinforce";
+  }
+
+  function startRetest() {
+    state.retestQueue = shuffle(state.reinforceItems.slice());
+    state.retestIdx = 0;
+    state.retestRecords = [];
+    setupRetestCurrent();
+    state.step = "retest";
+  }
+
+  function setupRetestCurrent() {
+    const item = state.retestQueue[state.retestIdx];
+    state.retestOptions = buildRecallQuestionOptions(item);
+    state.retestAnswered = false;
+    state.retestChosenIdx = -1;
+  }
+
+  function computeSummary() {
+    const cfg = getGradeCfg();
+    const total = cfg.items.length;
+    const indep = state.recallRecords.filter(r => r.firstResult === "independent").length;
+    const hinted = state.recallRecords.filter(r => r.firstResult === "hinted").length;
+    const firstWrong = state.recallRecords.filter(r => r.firstResult === "wrong").length;
+    const retestTotal = state.retestRecords.length;
+    const retestRight = state.retestRecords.filter(r => r.right).length;
+    const recallPass = indep >= cfg.passRecallMin;
+    const timelinePass = state.timelineInversions <= cfg.passMaxInv;
+    const passed = recallPass && timelinePass;
+    const weakItems = state.recallRecords
+      .filter(r => r.firstResult !== "independent")
+      .map(r => cfg.items.find(it => it.id === r.itemId));
+    return {
+      total, indep, hinted, firstWrong,
+      retestTotal, retestRight,
+      recallPass, timelinePass, passed,
+      recallGap: Math.max(0, cfg.passRecallMin - indep),
+      invGap: Math.max(0, state.timelineInversions - cfg.passMaxInv),
+      weakItems
+    };
+  }
+
+  // ===================== 渲染 =====================
+  function escapeHtml(s) {
+    return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+  }
+
+  function renderHeader() {
+    const meta = STEP_META.find(m => m.key === state.step) || STEP_META[0];
+    return `
+      <div class="topbar">
+        <div class="brand">元宁学习力 · F026 历史关键词与图像转化</div>
+        <button class="mute-btn" data-action="toggle-mute" data-testid="mute-btn" aria-pressed="${state.muted ? "true" : "false"}">
+          ${state.muted ? "音效已关" : "音效已开"}
+        </button>
+      </div>
+      <div class="grade-tabs" role="tablist">
+        ${Object.values(GRADE_CONFIG).map(g => `
+          <button class="grade-tab ${state.grade === g.id ? "active" : ""}" data-action="switch-grade" data-grade="${g.id}" data-testid="grade-${g.id}">
+            ${g.label}
+          </button>
+        `).join("")}
+      </div>
+      <div class="progress-wrap">
+        <div class="progress-meta">
+          <span data-testid="step-label">${meta.label}</span>
+          <span>${meta.pct}%</span>
+        </div>
+        <div class="progress-bar"><div class="progress-fill" style="width:${meta.pct}%"></div></div>
+      </div>
+    `;
+  }
+
+  function renderIntro() {
+    const cfg = getGradeCfg();
+    return `
+      <div class="card" data-step="intro">
+        <span class="pill">${cfg.label} · 历史知识训练</span>
+        <h1>从画面里把朝代和史实一起拿回来</h1>
+        <p>背历史最怕只记住过程、一考朝代就卡壳。今天你用四步来练真本事：</p>
+        <p class="sub">1. 从历史短句里亲手挑出关键词（朝代、人物、核心事件${state.grade === "junior" ? "、年份" : ""}）；<br>
+        2. 把抽象词变成能画出来的画面，连成动作；<br>
+        3. 双向还原测试：给事件想朝代，给朝代想事件；<br>
+        4. 按从早到晚排出历史时间轴。</p>
+        <div class="fact-box">
+          <span class="fact-tag">本关通关标准（${cfg.label}）</span>
+          <p style="margin:0;font-size:14px;">双向还原首次无提示答对 <strong>${cfg.passRecallMin} / ${cfg.items.length}</strong> 条，且时间轴先后顺序${cfg.passMaxInv === 0 ? "<strong>全部排对</strong>" : "<strong>最多只差 1 处顺序</strong>"}。</p>
+        </div>
+        <p class="sub">${cfg.desc}</p>
+        <button class="btn btn-primary" data-action="start-demo" data-testid="btn-start">开始今天的历史训练</button>
+      </div>
+    `;
+  }
+
+  function renderDemo() {
+    return `
+      <div class="card" data-step="demo">
+        <span class="pill">第2步 · 先看清一个常见坑</span>
+        <h2>东汉 · 蔡伦 · 改进造纸术</h2>
+        <div class="bad-box">
+          <span class="bad-tag">常见漏线索画面（容易丢分）</span>
+          <p style="margin:0;font-size:14.5px;">画面里只有「大木槌咚咚捣碎树皮，竹帘捞出一张雪白的新纸」。</p>
+        </div>
+        ${!state.demoChecked ? `
+          <p style="font-weight:600;">先自己判断一下：只看上面这幅画，你能直接看出这是哪个朝代吗？</p>
+          <div class="btn-row">
+            <button class="btn btn-soft" data-action="demo-check" data-val="no" data-testid="demo-no">看不出朝代</button>
+            <button class="btn btn-soft" data-action="demo-check" data-val="yes" data-testid="demo-yes">好像能猜到</button>
+          </div>
+        ` : `
+          <div class="feedback ok">${state.demoAnswerText}</div>
+          <div class="cue-box" data-testid="demo-mnemonic-box">
+            <span class="cue-tag">助记线索 · 非真实史实</span>
+            <p style="font-weight:600;margin-bottom:6px;">把「东汉」和「蔡伦」也放进动作画里：</p>
+            <div class="cue-grid">
+              <div class="cue-mini"><strong>东汉 → 冬天流汗</strong>同音变身：冰天雪地满头大汗</div>
+              <div class="cue-mini"><strong>蔡伦 → 踩木轮</strong>同音变身：脚踩巨大木轮</div>
+              <div class="cue-mini"><strong>改进造纸术</strong>抽出一张轻薄新纸擦汗</div>
+            </div>
+            <p style="margin:6px 0 0;font-size:14px;">完整动作：冰天雪地里，有人猛踩木轮累得满头大汗（东汉＋蔡伦），顺手从纸槽抽出一张轻薄结实的新纸猛擦额头（改进造纸术）。</p>
+          </div>
+          <div class="fact-box" data-testid="demo-fact-box">
+            <span class="fact-tag">真实史实（请与助记区分）</span>
+            <p style="margin:0;font-size:14px;">西汉时期中国已经出现早期麻纸；<strong>东汉蔡伦</strong>总结前人经验，<strong>改进造纸术</strong>，使纸张更轻便实惠，推动了造纸术的普及。「冬天流汗」「踩木轮」只是帮大脑找回词语的想象线索，不是真实历史。</p>
+          </div>
+          <button class="btn btn-primary" data-action="go-guided" data-testid="btn-go-guided">明白了，去做 2 组引导练手</button>
+        `}
+      </div>
+    `;
+  }
+
+  function renderGuided() {
+    const item = GUIDED_ITEMS[state.guidedIdx];
+    return `
+      <div class="card" data-step="guided">
+        <span class="pill">第3步 · 引导练手（${state.guidedIdx + 1} / ${GUIDED_ITEMS.length}）</span>
+        <h2>先挑关键词，再辨认完整画面</h2>
+        <div class="fact-box">
+          <span class="fact-tag">历史短材料</span>
+          <p style="margin:0;">${escapeHtml(item.shortText)}</p>
+        </div>
+        ${state.guidedStage === "kw" ? `
+          <p class="sub">请点选出最核心的 <strong>${item.targetChunks.length} 个关键词</strong>（朝代、人物、核心事件）：</p>
+          <div class="kw-chips">
+            ${item.chunks.map((c, i) => {
+              const sel = state.guidedPickedKw.includes(c);
+              return `<button class="kw-chip ${sel ? "selected" : ""}" data-action="guided-toggle-kw" data-chunk="${escapeHtml(c)}" data-testid="guided-kw-${i}">${escapeHtml(c)}</button>`;
+            }).join("")}
+          </div>
+          ${state.guidedKwFeedback ? `<div class="feedback warn">${state.guidedKwFeedback}</div>` : ""}
+          <button class="btn btn-primary" data-action="guided-check-kw" data-testid="btn-guided-kw" ${state.guidedPickedKw.length === 0 ? "disabled" : ""}>核对关键词</button>
+        ` : `
+          <div class="feedback ok">关键词已锁定：${item.targetChunks.join(" ＋ ")}</div>
+          <p style="font-weight:600;margin-top:8px;">${escapeHtml(item.question)}</p>
+          <div class="opt-list">
+            ${state.guidedShuffledOpts.map((o, idx) => {
+              let cls = "opt-btn";
+              if (state.guidedPicAnswered) {
+                if (o.isRight) cls += " correct";
+                else if (state.guidedPicChosen === idx) cls += " wrong";
+              }
+              return `<button class="${cls}" data-action="guided-pick-pic" data-idx="${idx}" data-right="${o.isRight ? "1" : "0"}" data-testid="guided-opt-${idx}" ${state.guidedPicAnswered ? "disabled" : ""}>${escapeHtml(o.text)}</button>`;
+            }).join("")}
+          </div>
+          ${state.guidedPicAnswered ? `
+            <div class="feedback ${state.guidedPicRight ? "ok" : "warn"}">${state.guidedPicFeedback}</div>
+            <div class="fact-box">
+              <span class="fact-tag">真实史实</span>
+              <p style="margin:0;font-size:13.5px;">${escapeHtml(item.fact)}</p>
+            </div>
+            <button class="btn btn-primary" data-action="guided-next" data-testid="btn-guided-next">
+              ${state.guidedIdx + 1 < GUIDED_ITEMS.length ? "下一组引导练手" : "继续下一步"}
+            </button>
+          ` : ""}
+        `}
+      </div>
+    `;
+  }
+
+  function renderRescue() {
+    return `
+      <div class="card" data-step="rescue" data-testid="rescue-card">
+        <span class="pill pill-gold">慢动作带练（1 组）</span>
+        <h2>别着急，我们放慢一步一起走 1 组</h2>
+        <p class="sub">刚才两题全错，可能是题目读得太快，或者还没摸顺「把朝代放进画面」的节奏。我们花半分钟看清这 1 组：</p>
+        <div class="fact-box">
+          <span class="fact-tag">真实史实</span>
+          <p style="margin:0;font-size:14px;">${escapeHtml(RESCUE_ITEM.fact)}</p>
+        </div>
+        <div class="cue-box">
+          <span class="cue-tag">助记线索 · 非真实史实</span>
+          <div class="cue-grid">
+            ${RESCUE_ITEM.conversions.map(c => `
+              <div class="cue-mini"><strong>${escapeHtml(c.kw)} → ${escapeHtml(c.img)}</strong>${escapeHtml(c.method)}</div>
+            `).join("")}
+          </div>
+          <p style="margin:6px 0 0;font-size:14px;">联动画面：${escapeHtml(RESCUE_ITEM.scene)}</p>
+        </div>
+        <p style="font-weight:600;">${escapeHtml(RESCUE_ITEM.checkQ)}</p>
+        <div class="opt-list">
+          ${state.rescueShuffledOpts.map((o, idx) => {
+            let cls = "opt-btn";
+            if (state.rescueChecked) {
+              if (o.isRight) cls += " correct";
+              else if (state.rescueChosen === idx) cls += " wrong";
+            }
+            return `<button class="${cls}" data-action="rescue-pick" data-idx="${idx}" data-right="${o.isRight ? "1" : "0"}" data-testid="rescue-opt-${idx}" ${state.rescueChecked ? "disabled" : ""}>${escapeHtml(o.text)}</button>`;
+          }).join("")}
+        </div>
+        ${state.rescueChecked ? `
+          <div class="feedback ok">${state.rescueFeedback}</div>
+          <button class="btn btn-primary" data-action="rescue-done" data-testid="btn-rescue-done">看清方法了，开始自主提取</button>
+        ` : ""}
+      </div>
+    `;
+  }
+
+  function renderBuild() {
+    const cfg = getGradeCfg();
+    const item = cfg.items[state.buildIdx];
+    const isGuidedDemo = state.buildIdx < cfg.guidedDemoCount;
+    return `
+      <div class="card" data-step="build">
+        <span class="pill">第4步 · 自主提取与造画（${state.buildIdx + 1} / ${cfg.items.length}）</span>
+        <h2>${isGuidedDemo ? "先挑关键词，再看转化思路" : "先挑关键词，再自己造画面"}</h2>
+        <div class="fact-box">
+          <span class="fact-tag">历史短材料</span>
+          <p style="margin:0;">${escapeHtml(item.shortText)}</p>
+        </div>
+        ${state.buildStage === "kw" ? `
+          <p class="sub">请点选核心关键词（共 <strong>${item.targetChunks.length}</strong> 个）：</p>
+          <div class="kw-chips">
+            ${item.chunks.map((c, i) => {
+              const sel = state.buildPickedKw.includes(c);
+              return `<button class="kw-chip ${sel ? "selected" : ""}" data-action="build-toggle-kw" data-chunk="${escapeHtml(c)}" data-testid="build-kw-${i}">${escapeHtml(c)}</button>`;
+            }).join("")}
+          </div>
+          ${state.buildKwFeedback ? `<div class="feedback warn">${state.buildKwFeedback}</div>` : ""}
+          <button class="btn btn-primary" data-action="build-check-kw" data-testid="btn-build-kw" ${state.buildPickedKw.length === 0 ? "disabled" : ""}>核对关键词</button>
+        ` : `
+          <div class="fact-box" data-testid="build-fact-card">
+            <span class="fact-tag">真实史实（要记住的知识）</span>
+            <p style="margin:0;font-size:14px;">${escapeHtml(item.fact)}</p>
+          </div>
+          ${isGuidedDemo ? `
+            <div class="cue-box" data-testid="build-cue-card">
+              <span class="cue-tag">助记线索 · 非真实史实</span>
+              <div class="cue-grid">
+                ${item.conversions.map(c => `
+                  <div class="cue-mini"><strong>${escapeHtml(c.kw)} → ${escapeHtml(c.img)}</strong>${escapeHtml(c.method)}</div>
+                `).join("")}
+              </div>
+              <p style="margin:6px 0 0;font-size:14px;">参考动作：${escapeHtml(item.mnemonicScene)}</p>
+              ${!state.buildShowAlt ? `
+                <button class="btn btn-soft" style="margin-top:8px;padding:8px 12px;min-height:38px;font-size:13px;" data-action="build-show-alt" data-testid="btn-build-alt">换个线索角度想</button>
+              ` : `
+                <div class="feedback warn" style="margin-top:8px;margin-bottom:0;">${escapeHtml(item.altCue)}</div>
+              `}
+            </div>
+          ` : `
+            <div class="cue-box" data-testid="build-open-card">
+              <span class="cue-tag">自主造画 · 非真实史实</span>
+              <p style="font-size:14px;margin-bottom:6px;">这一条不给现成画面，由你在脑海里自己导演：</p>
+              <p class="sub" style="margin-bottom:6px;">1. 用「同音变身 / 拆字拼画 / 熟物搭桥」把 <strong>${escapeHtml(item.dynasty)}</strong>${state.grade === "junior" ? "（含年份）" : ""} 和 <strong>${escapeHtml(item.person)}</strong> 变成具体东西；<br>
+              2. 让它们和 <strong>${escapeHtml(item.event)}</strong> 发生一个夸张、清晰的动作变化。</p>
+              ${!state.buildShowAlt ? `
+                <button class="btn btn-soft" style="margin-top:4px;padding:8px 12px;min-height:38px;font-size:13px;" data-action="build-show-alt" data-testid="btn-build-alt">卡住了？看 1 条转化方向</button>
+              ` : `
+                <div class="feedback warn" style="margin-top:8px;margin-bottom:0;">${escapeHtml(item.altCue)}</div>
+              `}
+            </div>
+          `}
+          <label class="check-label">
+            <input type="checkbox" data-action="build-confirm" data-testid="build-confirm" ${state.buildConfirmed ? "checked" : ""} />
+            <span>我已经在脑海里想清画面，确认能同时想回「${escapeHtml(item.dynasty)}」和「${escapeHtml(item.event)}」。</span>
+          </label>
+          <button class="btn btn-primary" data-action="build-next" data-testid="btn-build-next" ${!state.buildConfirmed ? "disabled" : ""}>
+            ${state.buildIdx + 1 < cfg.items.length ? "记住这一条，看下一条史实" : "全部造画完成，进入认知清屏"}
+          </button>
+        `}
+      </div>
+    `;
+  }
+
+  function renderClear() {
+    const q = CLEAR_QUESTIONS[state.clearIdx];
+    return `
+      <div class="card" data-step="clear">
+        <span class="pill">第5步 · 认知清屏（${state.clearIdx + 1} / ${CLEAR_QUESTIONS.length}）</span>
+        <h2>先做 3 道日常小判断，清掉嘴边默念</h2>
+        <p class="sub">这几题和刚才的历史无关，用来检验等会儿你是靠脑中画面找回，还是靠刚念完的顺口溜。</p>
+        <div class="fact-box" style="background:#FAFBF9;border-color:var(--border);">
+          <p style="margin:0;font-size:16px;font-weight:700;">${escapeHtml(q.q)}</p>
+        </div>
+        <div class="btn-row">
+          <button class="btn btn-secondary" data-action="clear-ans" data-val="true" data-testid="clear-true">对</button>
+          <button class="btn btn-secondary" data-action="clear-ans" data-val="false" data-testid="clear-false">不对</button>
+        </div>
+      </div>
+    `;
+  }
+
+  function renderRecallTest() {
+    const item = state.recallQueue[state.recallIdx];
+    const total = state.recallQueue.length;
+    const isToDynasty = item.testDir === "toDynasty";
+    return `
+      <div class="card" data-step="recall_test" data-testid="recall-card">
+        <span class="pill">第6步 · 双向还原测试（${state.recallIdx + 1} / ${total}）</span>
+        <h2>${isToDynasty ? "看事件，还原朝代与人物" : "看朝代与人物，还原核心事件"}</h2>
+        <p class="sub">请先在脑海里回放你刚才的画面，再选出准确史实（正式测试期间不播放场景音）。</p>
+        <div class="fact-box">
+          <span class="fact-tag">${isToDynasty ? "已知历史事件" : "已知朝代与人物"}</span>
+          <p style="margin:0;font-size:16px;font-weight:700;">${escapeHtml(isToDynasty ? item.event : item.dynastyPerson)}</p>
+        </div>
+        ${!state.recallAnswered ? `
+          ${!state.recallHintOpen ? `
+            <button class="btn btn-soft" style="padding:9px 12px;min-height:40px;font-size:13px;margin-bottom:8px;" data-action="recall-hint" data-testid="btn-recall-hint">想不起来？看 1 条画面小线索</button>
+          ` : `
+            <div class="feedback warn" data-testid="recall-hint-box">小线索：${escapeHtml(item.hintText)}（使用线索答对会单独记录为「借提示还原」）</div>
+          `}
+        ` : ""}
+        <div class="opt-list">
+          ${state.recallOptions.map((o, idx) => {
+            let cls = "opt-btn";
+            if (state.recallAnswered) {
+              if (o.isRight) cls += " correct";
+              else if (state.recallChosenIdx === idx) cls += " wrong";
+            }
+            return `<button class="${cls}" data-action="recall-pick" data-idx="${idx}" data-right="${o.isRight ? "1" : "0"}" data-testid="recall-opt-${idx}" ${state.recallAnswered ? "disabled" : ""}>${escapeHtml(o.text)}</button>`;
+          }).join("")}
+        </div>
+        ${state.recallAnswered ? `
+          ${(() => {
+            const rec = state.recallRecords[state.recallRecords.length - 1];
+            if (rec.firstResult === "independent") {
+              return `<div class="feedback ok">准确无提示还原！已计入首次独立成绩。</div>`;
+            } else if (rec.firstResult === "hinted") {
+              return `<div class="feedback warn">借助小线索找回了答案！本条已单独记为「借提示还原」，稍后会再加固一次。</div>`;
+            } else {
+              return `<div class="feedback err">这条暂时没还原出来，正确答案是「${escapeHtml(isToDynasty ? item.dynastyPerson : item.event)}」。稍后进入画面加固。</div>`;
+            }
+          })()}
+          <button class="btn btn-primary" data-action="recall-next" data-testid="btn-recall-next">
+            ${state.recallIdx + 1 < total ? "下一题" : "进入时间轴先后排序"}
+          </button>
+        ` : ""}
+      </div>
+    `;
+  }
+
+  function renderTimelineTest() {
+    const cfg = getGradeCfg();
+    const itemsById = Object.fromEntries(cfg.items.map(it => [it.id, it]));
+    const unplaced = state.timelinePool.filter(id => !state.timelinePlaced.includes(id));
+    const sortedItems = cfg.items.slice().sort((a, b) => a.order - b.order);
+
+    return `
+      <div class="card" data-step="timeline_test" data-testid="timeline-card">
+        <span class="pill">第7步 · 时间轴先后排序</span>
+        <h2>按「从早到晚」排好这 ${cfg.items.length} 件史实</h2>
+        <p class="sub">下面隐藏了朝代和年份。请依次点击事件卡放入时间轴；点已放入的卡片可以撤回调整。</p>
+        <div class="timeline-slot-list">
+          ${cfg.items.map((_, idx) => {
+            const pid = state.timelinePlaced[idx];
+            if (pid) {
+              const it = itemsById[pid];
+              return `<div class="timeline-slot filled" data-action="${state.timelineSubmitted ? "" : "timeline-remove"}" data-id="${pid}" data-testid="timeline-slot-${idx}">
+                <span class="slot-num">${idx + 1}</span>
+                <span><strong>${escapeHtml(it.person)}</strong> · ${escapeHtml(it.event)}</span>
+              </div>`;
+            }
+            return `<div class="timeline-slot" data-testid="timeline-slot-${idx}">
+              <span class="slot-num" style="background:#BFC8C1;">${idx + 1}</span>
+              <span class="sub">第 ${idx + 1} 早发生的史实</span>
+            </div>`;
+          }).join("")}
+        </div>
+        ${!state.timelineSubmitted ? `
+          <div class="divider"></div>
+          <p class="sub">待排入的历史事件（点按即可按顺序放入）：</p>
+          <div class="opt-list">
+            ${unplaced.map((id, i) => {
+              const it = itemsById[id];
+              return `<button class="opt-btn" data-action="timeline-add" data-id="${id}" data-order="${it.order}" data-testid="timeline-pool-${i}">
+                <strong>${escapeHtml(it.person)}</strong> · ${escapeHtml(it.event)}
+              </button>`;
+            }).join("")}
+          </div>
+          <button class="btn btn-primary" data-action="timeline-submit" data-testid="btn-timeline-submit" ${state.timelinePlaced.length < cfg.items.length ? "disabled" : ""}>确认时间顺序</button>
+        ` : `
+          <div class="feedback ${state.timelineInversions <= cfg.passMaxInv ? "ok" : "warn"}" data-testid="timeline-feedback">
+            ${state.timelineInversions === 0
+              ? "全部按从早到晚排对了！你把历史脉络接得很稳。"
+              : `本次有 <strong>${state.timelineInversions}</strong> 处先后顺序颠倒（准确位置 ${state.timelineExactCount} / ${cfg.items.length}）。对照下面真实时间轴看一眼：`}
+          </div>
+          <div class="fact-box">
+            <span class="fact-tag">真实历史先后顺序</span>
+            ${sortedItems.map((it, idx) => `
+              <p style="margin:3px 0;font-size:13.5px;"><strong>${idx + 1}. ${escapeHtml(it.dynasty)}</strong> · ${escapeHtml(it.person)} — ${escapeHtml(it.event)}</p>
+            `).join("")}
+          </div>
+          <button class="btn btn-primary" data-action="timeline-next" data-testid="btn-timeline-next">
+            ${state.recallRecords.some(r => r.firstResult !== "independent") ? "去加固刚才卡壳的画面" : "查看本次训练结果"}
+          </button>
+        `}
+      </div>
+    `;
+  }
+
+  function renderReinforce() {
+    const item = state.reinforceItems[state.reinforceIdx];
+    return `
+      <div class="card" data-step="reinforce" data-testid="reinforce-card">
+        <span class="pill pill-gold">第8步 · 画面加固（${state.reinforceIdx + 1} / ${state.reinforceItems.length}）</span>
+        <h2>检查刚才的画面：是不是漏了朝代或动作？</h2>
+        <p class="sub">先对照真实史实，再把脑中画面调得更鲜明。一会儿会彻底藏起答案和画面重新测一遍。</p>
+        <div class="fact-box">
+          <span class="fact-tag">真实史实</span>
+          <p style="margin:0;font-size:14px;"><strong>${escapeHtml(item.dynastyPerson)}</strong>：${escapeHtml(item.fact)}</p>
+        </div>
+        <div class="cue-box" data-testid="reinforce-cue-box">
+          <span class="cue-tag">助记线索 · 非真实史实</span>
+          <p style="margin:0 0 6px;font-size:14px;">${escapeHtml(item.mnemonicScene)}</p>
+          ${!state.reinforceAltOpen ? `
+            <button class="btn btn-soft" style="padding:8px 12px;min-height:38px;font-size:13px;" data-action="reinforce-alt" data-testid="btn-reinforce-alt">换个线索角度想一想</button>
+          ` : `
+            <div class="feedback warn" style="margin-top:6px;margin-bottom:0;">${escapeHtml(item.altCue)}</div>
+          `}
+        </div>
+        <button class="btn btn-primary" data-action="reinforce-next" data-testid="btn-reinforce-next">
+          ${state.reinforceIdx + 1 < state.reinforceItems.length ? "这一条调清楚了，看下一条" : "画面调好了，藏起答案再测"}
+        </button>
+      </div>
+    `;
+  }
+
+  function renderRetest() {
+    const item = state.retestQueue[state.retestIdx];
+    const isToDynasty = item.testDir === "toDynasty";
+    return `
+      <div class="card" data-step="retest" data-testid="retest-card">
+        <span class="pill">第8步 · 藏答案后复测（${state.retestIdx + 1} / ${state.retestQueue.length}）</span>
+        <h2>答案和助记画面已全部藏起，再来试一次</h2>
+        <p class="sub">复测结果单独记录，不会覆盖你的首次独立成绩。</p>
+        <div class="fact-box">
+          <span class="fact-tag">${isToDynasty ? "已知历史事件" : "已知朝代与人物"}</span>
+          <p style="margin:0;font-size:16px;font-weight:700;">${escapeHtml(isToDynasty ? item.event : item.dynastyPerson)}</p>
+        </div>
+        <div class="opt-list">
+          ${state.retestOptions.map((o, idx) => {
+            let cls = "opt-btn";
+            if (state.retestAnswered) {
+              if (o.isRight) cls += " correct";
+              else if (state.retestChosenIdx === idx) cls += " wrong";
+            }
+            return `<button class="${cls}" data-action="retest-pick" data-idx="${idx}" data-right="${o.isRight ? "1" : "0"}" data-testid="retest-opt-${idx}" ${state.retestAnswered ? "disabled" : ""}>${escapeHtml(o.text)}</button>`;
+          }).join("")}
+        </div>
+        ${state.retestAnswered ? `
+          <div class="feedback ${state.retestRecords[state.retestRecords.length - 1].right ? "ok" : "warn"}">
+            ${state.retestRecords[state.retestRecords.length - 1].right
+              ? "这次藏起答案后找回来了。已单独记入复测表现，并保留进课后间隔复习清单。"
+              : `这条还需要过两天再回看巩固，真实史实是「${escapeHtml(isToDynasty ? item.dynastyPerson : item.event)}」。`}
+          </div>
+          <button class="btn btn-primary" data-action="retest-next" data-testid="btn-retest-next">
+            ${state.retestIdx + 1 < state.retestQueue.length ? "下一条复测" : "查看本次训练结果"}
+          </button>
+        ` : ""}
+      </div>
+    `;
+  }
+
+  function renderSummary() {
+    const cfg = getGradeCfg();
+    const s = computeSummary();
+    return `
+      <div class="card" data-step="summary" data-testid="summary-card">
+        <div class="status-banner ${s.passed ? "passed" : "not-passed"}" data-testid="summary-status">
+          <span class="pill ${s.passed ? "" : "pill-gold"}" style="margin-bottom:6px;">
+            ${s.passed ? "本次训练已完成 · 达到本关通关标准" : "本次训练已完成 · 暂未达到通关标准"}
+          </span>
+          <h2 style="margin-bottom:6px;">
+            ${s.passed ? "干得漂亮！你顺利完成了本关历史训练并达标通关" : "你认真完成了整轮历史训练，离通关已经很近了"}
+          </h2>
+          <p style="margin:0;font-size:14px;">
+            ${s.passed
+              ? "本关双向还原与时间轴排序均达到通关要求，接下来可以挑战下一关。提醒：单次有选项还原达标还不代表长期牢记，建议按下方复习卡隔天回看。"
+              : `这次表现已诚实记录：${s.recallGap > 0 ? `双向无提示还原还差 ${s.recallGap} 条；` : "双向还原已达标；"}${s.invGap > 0 ? `时间轴顺序还需再理顺 ${s.invGap} 处。` : "时间轴顺序已达标。"}返回课程主路线后，你可以随时再次进入本关重新挑战。`}
+          </p>
+        </div>
+
+        <h3>本次分项表现</h3>
+        <div class="score-grid">
+          <div class="score-item" data-testid="score-indep">
+            <div class="score-label">首次无提示独立还原</div>
+            <div class="score-val">${s.indep} / ${s.total}</div>
+          </div>
+          <div class="score-item" data-testid="score-hinted">
+            <div class="score-label">借小线索找回</div>
+            <div class="score-val">${s.hinted} / ${s.total}</div>
+          </div>
+          <div class="score-item" data-testid="score-timeline">
+            <div class="score-label">时间轴先后顺序</div>
+            <div class="score-val">${state.timelineInversions === 0 ? "全部排对" : `差 ${state.timelineInversions} 处顺序`}</div>
+          </div>
+          <div class="score-item" data-testid="score-retest">
+            <div class="score-label">藏答案后复测找回</div>
+            <div class="score-val">${s.retestTotal > 0 ? `${s.retestRight} / ${s.retestTotal}` : "无需复测"}</div>
+          </div>
+        </div>
+        ${s.retestTotal > 0 ? `<p class="sub">说明：借线索找回与藏答案后复测找回均单独呈现，不混入首次无提示独立成绩，也不直接等同通关。</p>` : ""}
+
+        <div class="divider"></div>
+        <h3>建议间隔复习的历史知识卡</h3>
+        <p class="sub">历史知识需要长期巩固（建议 1 天后、3 天后、7 天后各回看 1 次）。以下只列真实史实：</p>
+        <div data-testid="review-list">
+          ${(s.weakItems.length > 0 ? s.weakItems : cfg.items).map(it => `
+            <div class="review-item">
+              <strong>${escapeHtml(it.dynastyPerson)} — ${escapeHtml(it.event)}</strong>
+              <span>${escapeHtml(it.fact)}</span>
+            </div>
+          `).join("")}
+        </div>
+
+        <button class="btn btn-primary" style="margin-top:12px;" data-action="finish-return" data-testid="btn-finish-return">
+          完成本次训练，返回课程主路线
+        </button>
+      </div>
+    `;
+  }
+
+  function renderReturned() {
+    const s = computeSummary();
+    return `
+      <div class="card" data-step="returned" data-testid="returned-card">
+        <span class="pill">本次训练已结束</span>
+        <h2>已返回课程主路线</h2>
+        <p>本次 <strong>${getGradeCfg().label}</strong> 历史训练已完整收尾（${s.passed ? "已达到本关通关标准" : "本轮暂未通关，已保留当前关重新挑战机会"}）。</p>
+        <p class="sub">本次训练已完整收尾。需要再次挑战或学习其他关卡时，请从课程主路线进入。</p>
+      </div>
+    `;
+  }
+
+  function render() {
+    const app = document.getElementById("app");
+    let body = "";
+    switch (state.step) {
+      case "intro": body = renderIntro(); break;
+      case "demo": body = renderDemo(); break;
+      case "guided": body = renderGuided(); break;
+      case "rescue": body = renderRescue(); break;
+      case "build": body = renderBuild(); break;
+      case "clear": body = renderClear(); break;
+      case "recall_test": body = renderRecallTest(); break;
+      case "timeline_test": body = renderTimelineTest(); break;
+      case "reinforce": body = renderReinforce(); break;
+      case "retest": body = renderRetest(); break;
+      case "summary": body = renderSummary(); break;
+      case "returned": body = renderReturned(); break;
+    }
+    app.innerHTML = renderHeader() + body;
+    window.__F026_STATE__ = {
+      grade: state.grade,
+      muted: state.muted,
+      step: state.step,
+      guidedCorrectCount: state.guidedCorrectCount,
+      recallRecords: state.recallRecords.slice(),
+      timelineInversions: state.timelineInversions,
+      retestRecords: state.retestRecords.slice(),
+      summary: state.step === "summary" || state.step === "returned" ? computeSummary() : null
+    };
+  }
+
+  // ===================== 事件委托 =====================
+  document.addEventListener("click", function(e) {
+    const el = e.target.closest("[data-action]");
+    if (!el) return;
+    const act = el.getAttribute("data-action");
+    if (!act) return;
+
+    if (act === "toggle-mute") {
+      state.muted = !state.muted;
+      render();
+      return;
+    }
+    if (act === "switch-grade") {
+      const g = el.getAttribute("data-grade");
+      if (g && g !== state.grade) resetForGrade(g);
+      return;
+    }
+    if (act === "start-demo") {
+      playTone("tap");
+      state.step = "demo";
+      render();
+      return;
+    }
+    if (act === "demo-check") {
+      playTone("tap");
+      const val = el.getAttribute("data-val");
+      state.demoChecked = true;
+      state.demoAnswerText = val === "no"
+        ? "判断很准！画面里只有造纸动作，没有「东汉」线索，一考朝代就容易漏掉。"
+        : "就算现在凭印象猜得出，过几天学了更多朝代后，只看造纸画面就很难确定是东汉还是西汉。";
+      render();
+      return;
+    }
+    if (act === "go-guided") {
+      playTone("tap");
+      initGuidedItem(0);
+      state.step = "guided";
+      render();
+      return;
+    }
+    if (act === "guided-toggle-kw") {
+      playTone("tap");
+      const ch = el.getAttribute("data-chunk");
+      const i = state.guidedPickedKw.indexOf(ch);
+      if (i >= 0) state.guidedPickedKw.splice(i, 1);
+      else state.guidedPickedKw.push(ch);
+      render();
+      return;
+    }
+    if (act === "guided-check-kw") {
+      const item = GUIDED_ITEMS[state.guidedIdx];
+      const exact = item.targetChunks.length === state.guidedPickedKw.length &&
+        item.targetChunks.every(t => state.guidedPickedKw.includes(t));
+      if (exact) {
+        playTone("ok");
+        state.guidedStage = "pic";
+        state.guidedKwFeedback = "";
+      } else {
+        state.guidedKwTries++;
+        if (state.guidedKwTries >= 2) {
+          state.guidedPickedKw = item.targetChunks.slice();
+          state.guidedStage = "pic";
+          state.guidedKwFeedback = "";
+        } else {
+          state.guidedKwFeedback = `再看看句子里最关键的 ${item.targetChunks.length} 块：谁、在哪个朝代、做了什么事。`;
+        }
+      }
+      render();
+      return;
+    }
+    if (act === "guided-pick-pic") {
+      const idx = Number(el.getAttribute("data-idx"));
+      const opt = state.guidedShuffledOpts[idx];
+      state.guidedPicAnswered = true;
+      state.guidedPicChosen = idx;
+      state.guidedPicRight = opt.isRight;
+      if (opt.isRight) {
+        playTone("ok");
+        state.guidedCorrectCount++;
+      }
+      state.guidedPicFeedback = opt.why;
+      render();
+      return;
+    }
+    if (act === "guided-next") {
+      playTone("tap");
+      if (state.guidedIdx + 1 < GUIDED_ITEMS.length) {
+        initGuidedItem(state.guidedIdx + 1);
+      } else if (state.guidedCorrectCount === 0) {
+        state.rescueChecked = false;
+        state.rescueShuffledOpts = shuffle(RESCUE_ITEM.checkOpts);
+        state.rescueFeedback = "";
+        state.step = "rescue";
+      } else {
+        initBuildItem(0);
+        state.step = "build";
+      }
+      render();
+      return;
+    }
+    if (act === "rescue-pick") {
+      const idx = Number(el.getAttribute("data-idx"));
+      const opt = state.rescueShuffledOpts[idx];
+      state.rescueChecked = true;
+      state.rescueChosen = idx;
+      if (opt.isRight) playTone("ok");
+      state.rescueFeedback = opt.isRight
+        ? "抓得很准！「清澈的青泉巨浪」专门用来帮大脑还原「清朝」。"
+        : "再看一眼：「清澈的青泉巨浪」用同音变身把「清朝」锁进了画面里。";
+      render();
+      return;
+    }
+    if (act === "rescue-done") {
+      playTone("tap");
+      initBuildItem(0);
+      state.step = "build";
+      render();
+      return;
+    }
+    if (act === "build-toggle-kw") {
+      playTone("tap");
+      const ch = el.getAttribute("data-chunk");
+      const i = state.buildPickedKw.indexOf(ch);
+      if (i >= 0) state.buildPickedKw.splice(i, 1);
+      else state.buildPickedKw.push(ch);
+      render();
+      return;
+    }
+    if (act === "build-check-kw") {
+      const item = getGradeCfg().items[state.buildIdx];
+      const exact = item.targetChunks.length === state.buildPickedKw.length &&
+        item.targetChunks.every(t => state.buildPickedKw.includes(t));
+      if (exact) {
+        playTone("ok");
+        state.buildStage = "scene";
+        state.buildKwFeedback = "";
+      } else {
+        state.buildKwTries++;
+        if (state.buildKwTries >= 2) {
+          state.buildPickedKw = item.targetChunks.slice();
+          state.buildStage = "scene";
+          state.buildKwFeedback = "";
+        } else {
+          state.buildKwFeedback = `请找齐 ${item.targetChunks.length} 个核心词（朝代${state.grade === "junior" ? "、年份" : ""}、人物、核心事件），修饰词可以不选。`;
+        }
+      }
+      render();
+      return;
+    }
+    if (act === "build-show-alt") {
+      playTone("tap");
+      state.buildShowAlt = true;
+      render();
+      return;
+    }
+    if (act === "build-next") {
+      playTone("tap");
+      const cfg = getGradeCfg();
+      if (state.buildIdx + 1 < cfg.items.length) {
+        initBuildItem(state.buildIdx + 1);
+      } else {
+        state.clearIdx = 0;
+        state.step = "clear";
+      }
+      render();
+      return;
+    }
+    if (act === "clear-ans") {
+      playTone("tap");
+      if (state.clearIdx + 1 < CLEAR_QUESTIONS.length) {
+        state.clearIdx++;
+      } else {
+        startRecallTest();
+      }
+      render();
+      return;
+    }
+    if (act === "recall-hint") {
+      state.recallHintOpen = true;
+      render();
+      return;
+    }
+    if (act === "recall-pick") {
+      const idx = Number(el.getAttribute("data-idx"));
+      const opt = state.recallOptions[idx];
+      const item = state.recallQueue[state.recallIdx];
+      state.recallAnswered = true;
+      state.recallChosenIdx = idx;
+      let res = "wrong";
+      if (opt.isRight) {
+        res = state.recallHintOpen ? "hinted" : "independent";
+      }
+      state.recallRecords.push({
+        itemId: item.id,
+        dir: item.testDir,
+        firstResult: res,
+        usedHint: state.recallHintOpen
+      });
+      render();
+      return;
+    }
+    if (act === "recall-next") {
+      if (state.recallIdx + 1 < state.recallQueue.length) {
+        state.recallIdx++;
+        setupRecallCurrent();
+      } else {
+        startTimelineTest();
+      }
+      render();
+      return;
+    }
+    if (act === "timeline-add") {
+      const id = el.getAttribute("data-id");
+      if (id && !state.timelinePlaced.includes(id)) {
+        state.timelinePlaced.push(id);
+        render();
+      }
+      return;
+    }
+    if (act === "timeline-remove") {
+      const id = el.getAttribute("data-id");
+      state.timelinePlaced = state.timelinePlaced.filter(x => x !== id);
+      render();
+      return;
+    }
+    if (act === "timeline-submit") {
+      const cfg = getGradeCfg();
+      const itemsById = Object.fromEntries(cfg.items.map(it => [it.id, it]));
+      const orderSeq = state.timelinePlaced.map(id => itemsById[id].order);
+      state.timelineInversions = countInversions(orderSeq);
+      state.timelineExactCount = orderSeq.filter((ord, i) => ord === i + 1).length;
+      state.timelineSubmitted = true;
+      render();
+      return;
+    }
+    if (act === "timeline-next") {
+      startReinforceOrSummary();
+      render();
+      return;
+    }
+    if (act === "reinforce-alt") {
+      playTone("tap");
+      state.reinforceAltOpen = true;
+      render();
+      return;
+    }
+    if (act === "reinforce-next") {
+      playTone("tap");
+      if (state.reinforceIdx + 1 < state.reinforceItems.length) {
+        state.reinforceIdx++;
+        state.reinforceAltOpen = false;
+      } else {
+        startRetest();
+      }
+      render();
+      return;
+    }
+    if (act === "retest-pick") {
+      const idx = Number(el.getAttribute("data-idx"));
+      const opt = state.retestOptions[idx];
+      const item = state.retestQueue[state.retestIdx];
+      state.retestAnswered = true;
+      state.retestChosenIdx = idx;
+      state.retestRecords.push({ itemId: item.id, right: opt.isRight });
+      render();
+      return;
+    }
+    if (act === "retest-next") {
+      if (state.retestIdx + 1 < state.retestQueue.length) {
+        state.retestIdx++;
+        setupRetestCurrent();
+      } else {
+        state.step = "summary";
+        playTone("complete");
+      }
+      render();
+      return;
+    }
+    if (act === "finish-return") {
+      playTone("tap");
+      state.step = "returned";
+      render();
+      return;
+    }
+  });
+
+  document.addEventListener("change", function(e) {
+    const el = e.target.closest("[data-action='build-confirm']");
+    if (el) {
+      state.buildConfirmed = !!el.checked;
+      render();
+    }
+  });
+
+  render();
+})();
+</script>
+</body>
+</html>
