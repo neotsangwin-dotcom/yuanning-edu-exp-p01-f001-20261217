@@ -1,0 +1,323 @@
+{
+  "schemaVersion": "1.0",
+  "levelId": "F017",
+  "candidateVersion": "F017-v2-p0-009",
+  "updatedAtCST": "2026-12-29",
+  "productionStatus": {
+    "formalVisualAssets": "paused_waiting_character_and_batch_auth",
+    "formalAudioAssets": "pending_neon_coordination",
+    "alreadyAcceptedReusedAssets": [
+      "./assets-delivered/p0-001/F017-G34-bed-REAL_v1.png",
+      "./assets-delivered/p0-001/F017-G34-bed-CUE_v1.png"
+    ]
+  },
+  "assetRetrievalSummary": {
+    "checkedSources": [
+      "元宁既有助记词库快照（内部归档）",
+      "元宁候选词包目录（内部归档）",
+      "./assets-delivered/p0-001/"
+    ],
+    "foundInSnapshot": [
+      "eye",
+      "book",
+      "house",
+      "cloud",
+      "sound",
+      "mouse",
+      "island",
+      "believe",
+      "friend",
+      "separate"
+    ],
+    "notInSnapshot": [
+      "bed",
+      "look"
+    ],
+    "reusedAcceptedImages": [
+      "bed (REAL_v1 + CUE_v1)"
+    ],
+    "missingImpact": "bed 已直接复用已验收的 2D 正式图（b床头/e绿色卷被/d床尾）；look 沿用既有 -ook 词族与 oo 双眼象形逻辑；其余 10 词均核对并继承快照中的核心象形/词族/熟词锚点，仅对 separate 的词性/发音冲突进行了权威词典校准。"
+  },
+  "linguisticAuthorityAudit": [
+    {
+      "word": "bed",
+      "gradeBand": "g34",
+      "pos": "n.",
+      "ipaUS": "/bed/",
+      "meaningZh": "床",
+      "syllables": "bed（单音节）",
+      "phonicsOrIrregular": "规则闭音节自然拼读 b /b/ + e /e/ + d /d/",
+      "mnemonicVsEtymology": "b床头/e卷被/d床尾为象形拼写抓手，非词源",
+      "sourceRef": "Oxford Learner's / Merriam-Webster; 元宁已验收正式配图"
+    },
+    {
+      "word": "eye",
+      "gradeBand": "g34",
+      "pos": "n.",
+      "ipaUS": "/aɪ/",
+      "meaningZh": "眼睛",
+      "syllables": "eye（单音节）",
+      "phonicsOrIrregular": "不规则发音，整体读 /aɪ/，不可逐字母硬拼，须听读配合",
+      "mnemonicVsEtymology": "e-y-e 左右对称双眼＋鼻梁为象形抓手，非词源",
+      "sourceRef": "Oxford Learner's / Merriam-Webster; 2188词库 starter-g34"
+    },
+    {
+      "word": "look",
+      "gradeBand": "g34",
+      "pos": "v.",
+      "ipaUS": "/lʊk/",
+      "meaningZh": "看",
+      "syllables": "look（单音节）",
+      "phonicsOrIrregular": "自然拼读 l /l/ + oo /ʊ/（短音）+ k /k/，-ook 词族",
+      "mnemonicVsEtymology": "oo 像睁大的双眼为象形辅助，与自然拼读并列",
+      "sourceRef": "Oxford Learner's / Merriam-Webster"
+    },
+    {
+      "word": "book",
+      "gradeBand": "g34",
+      "pos": "n.",
+      "ipaUS": "/bʊk/",
+      "meaningZh": "书",
+      "syllables": "book（单音节）",
+      "phonicsOrIrregular": "自然拼读 b /b/ + oo /ʊ/ + k /k/，与 look 同属 -ook 词族（音形双迁移）",
+      "mnemonicVsEtymology": "词族迁移为主，oo 像翻开书本/专注双眼为辅",
+      "sourceRef": "Oxford Learner's / Merriam-Webster; 2188词库 starter-g34"
+    },
+    {
+      "word": "mouse",
+      "gradeBand": "g56",
+      "pos": "n.",
+      "ipaUS": "/maʊs/",
+      "meaningZh": "老鼠；鼠标",
+      "syllables": "mouse（单音节）",
+      "phonicsOrIrregular": "m /m/ + ou /aʊ/ + se /s/（词尾 e 不发音）",
+      "mnemonicVsEtymology": "元宁经典字形象形（m双开门/ous老鼠外形/e奶酪）；声音提示仅作辅助不替代 /maʊs/",
+      "sourceRef": "Oxford Learner's / Merriam-Webster; 2188词库 demo-core"
+    },
+    {
+      "word": "house",
+      "gradeBand": "g56",
+      "pos": "n.",
+      "ipaUS": "/haʊs/",
+      "meaningZh": "房子；住宅",
+      "syllables": "house（单音节）",
+      "phonicsOrIrregular": "h /h/ + ou /aʊ/ + se /s/（词尾 e 不发音），与 mouse 同属 -ouse 词族",
+      "mnemonicVsEtymology": "词族迁移 -ouse 为主，h 像带烟囱的小屋/门框为辅",
+      "sourceRef": "Oxford Learner's / Merriam-Webster; 2188词库 demo-core"
+    },
+    {
+      "word": "cloud",
+      "gradeBand": "g56",
+      "pos": "n.",
+      "ipaUS": "/klaʊd/",
+      "meaningZh": "云；云彩",
+      "syllables": "cloud（单音节）",
+      "phonicsOrIrregular": "辅音连缀 cl /kl/ + 组块 ou /aʊ/ + d /d/",
+      "mnemonicVsEtymology": "拼读组块 cl+ou+d 为主，c卷云边/ou蓬松云团为象形辅佐",
+      "sourceRef": "Oxford Learner's / Merriam-Webster; 2188词库 pep7b-u06"
+    },
+    {
+      "word": "sound",
+      "gradeBand": "g56",
+      "pos": "n. & v.",
+      "ipaUS": "/saʊnd/",
+      "meaningZh": "声音；听起来",
+      "syllables": "sound（单音节）",
+      "phonicsOrIrregular": "s /s/ + 组块 ou /aʊ/ + nd /nd/，迁移 ou /aʊ/ 音形组块",
+      "mnemonicVsEtymology": "拼读组块迁移为主，s声波/ou入耳为可选象形辅助",
+      "sourceRef": "Oxford Learner's / Merriam-Webster; 2188词库 pep7a-u03"
+    },
+    {
+      "word": "island",
+      "gradeBand": "junior",
+      "pos": "n.",
+      "ipaUS": "/ˈaɪlənd/",
+      "meaningZh": "岛；岛屿",
+      "syllables": "is-land（两音节，s 不发音）",
+      "phonicsOrIrregular": "重点处理不发音字母 s；i 发 /aɪ/，land 弱读 /lənd/",
+      "mnemonicVsEtymology": "land 为真实熟词；s 弯弯海浪是创意拼写抓手（历史词源为古英语 igland，16世纪受拉丁语 insula 影响补入 s，不把海浪当词源）",
+      "sourceRef": "Oxford Learner's / Merriam-Webster; 2188词库 junior-core-100"
+    },
+    {
+      "word": "separate",
+      "gradeBand": "junior",
+      "pos": "v.（本关主词性）；adj.（拓展区分）",
+      "ipaUS": "v. /ˈsepəreɪt/（主练）；adj. /ˈsepərət/（拓展注明）",
+      "meaningZh": "v. 分开；隔开（adj. 单独的；分开的）",
+      "syllables": "sep-a-rate（动词三音节）",
+      "phonicsOrIrregular": "必须按词性区分尾音节读音：动词结尾 -ate 读 /eɪt/，形容词弱读 /ət/，不得混用",
+      "mnemonicVsEtymology": "明确三层区分：①音节划分 sep-a-rate；②易错拼写抓手：中间藏着 a rat（防止把中间 a 写成 e）；③真实词源：拉丁语 se-（分开）+ parare（准备/排列），绝不把 a rat 冒充真实词根",
+      "sourceRef": "Oxford Learner's Dictionary / Merriam-Webster（修正原快照将 adj. 读音 /ˈseprət/ 与动词义混排的缺陷）"
+    },
+    {
+      "word": "believe",
+      "gradeBand": "junior",
+      "pos": "v.",
+      "ipaUS": "/bɪˈliːv/",
+      "meaningZh": "相信；认为",
+      "syllables": "be-lieve（两音节）",
+      "phonicsOrIrregular": "be 弱读 /bɪ/，lieve 中 ie 发长音 /iː/，末尾 e 不发音",
+      "mnemonicVsEtymology": "正中藏着熟词 lie 为拼写顺序抓手（锁死 i 在 e 前），非真实词源",
+      "sourceRef": "Oxford Learner's / Merriam-Webster; 2188词库 pep7b-u08"
+    },
+    {
+      "word": "friend",
+      "gradeBand": "junior",
+      "pos": "n.",
+      "ipaUS": "/frend/",
+      "meaningZh": "朋友",
+      "syllables": "friend（单音节）",
+      "phonicsOrIrregular": "不规则发音：ie 在 friend 中读短音 /e/（i 不单独发音），与 believe 中的 /iː/ 不同！",
+      "mnemonicVsEtymology": "fri + end（陪你到最后）为拼写结构迁移策略（只迁移「锁住 i-e 顺序」的拼写策略，绝不迁移发音规律）",
+      "sourceRef": "Oxford Learner's / Merriam-Webster; 2188词库 bridge-g56-junior"
+    }
+  ],
+  "audioDesignSpec": {
+    "principle": "标准美式英文真人/高质量语音为英语正式教学样板必要验收项；当前样板未接正式音频，界面如实说明待接入，不宣称听读已通过验收。音频制作与播放实现由 Neon 统筹专业岗位。",
+    "playbackRequiredStages": [
+      {
+        "stage": "learn_first_exposure",
+        "action": "自动或一键播放标准单词读音＋慢速音节/组块分读",
+        "purpose": "初识即建立「声音—字形—词义」三向联结，避免先看中文或谐音跑偏发音"
+      },
+      {
+        "stage": "learn_follow_read",
+        "action": "跟读提示＋音形高亮同步（如 b-e-d、cl-ou-d、sep-a-rate）",
+        "purpose": "感知自然拼读规则词的音形对应，以及 eye/island/friend 等不规则词的读音例外"
+      },
+      {
+        "stage": "remedy_wakeup",
+        "action": "补救唤醒阶段允许重听一次标准读音，进入复拼前撤音",
+        "purpose": "帮助拼错音节/元音的学生借助声音校准字母位置"
+      }
+    ],
+    "playbackForbiddenStages": [
+      {
+        "stage": "recallA_free_spelling",
+        "reason": "本环节验证「看义独立拼写」，须撤除声音提示，避免听音拼写与看义拼写证据混淆"
+      },
+      {
+        "stage": "recallB_context_choice",
+        "reason": "验证语境读词辨义，避免语音直接提示答案"
+      },
+      {
+        "stage": "transferRecall_free_spelling",
+        "reason": "验证新词策略迁移后的无提示独立拼写，撤除音频与助记图"
+      }
+    ],
+    "fourAbilityEvidenceBoundaries": {
+      "listenToMeaning": "听音辨义：仅能证明声音→词义通路已建立，不能证明会拼写或认字形",
+      "readToMeaning": "看词认义（如本关语境选词）：证明字形→词义与语境匹配，不能单独证明能默写",
+      "listenToSpell": "听音拼写（待正式音频接入后可设独立题）：证明音→形编码能力，对规则拼读词证据较强，但会给不规则词额外线索",
+      "meaningToFreeSpell": "看义独立拼写（本关核心拼写测）：在无声音、无图、无选项条件下由语义直接提取准确字形，拼写提取证据最强"
+    }
+  },
+  "visualSlotsSpec": [
+    {
+      "slotKey": "bed-real",
+      "word": "bed",
+      "gradeBand": "g34",
+      "timing": "demo_direct",
+      "status": "delivered_reused",
+      "assetPath": "./assets-delivered/p0-001/F017-G34-bed-REAL_v1.png",
+      "purpose": "真实小木床语义理解图"
+    },
+    {
+      "slotKey": "bed-cue",
+      "word": "bed",
+      "gradeBand": "g34",
+      "timing": "demo_direct_and_remedy_recall",
+      "status": "delivered_reused",
+      "assetPath": "./assets-delivered/p0-001/F017-G34-bed-CUE_v1.png",
+      "purpose": "b床头/e绿色卷被/d床尾 2D卡通象形助记图"
+    },
+    {
+      "slotKey": "eye-cue",
+      "word": "eye",
+      "gradeBand": "g34",
+      "timing": "guided_reveal_after_think_and_remedy",
+      "status": "spec_ready_paused",
+      "composition": "明亮2D卡通正面小笑脸：左右两个圆润字母e化作一双大眼睛，中间字母y化作挺拔小鼻梁，画面直接对准「眼睛」本义"
+    },
+    {
+      "slotKey": "look-cue",
+      "word": "look",
+      "gradeBand": "g34",
+      "timing": "auto_expand_on_demand_and_remedy",
+      "status": "spec_ready_paused",
+      "composition": "2D卡通画面：中间两个圆圆的oo化作一双睁大的亮眼睛正看向远方，左右以l和k自然收束"
+    },
+    {
+      "slotKey": "book-cue",
+      "word": "book",
+      "gradeBand": "g34",
+      "timing": "transfer_remedy_only",
+      "status": "spec_ready_paused",
+      "composition": "2D卡通画面：翻开的彩色绘本，中间oo化作专注阅读的双眼，呼应-ook词族"
+    },
+    {
+      "slotKey": "mouse-cue",
+      "word": "mouse",
+      "gradeBand": "g56",
+      "timing": "demo_direct_and_remedy_recall",
+      "status": "spec_ready_paused",
+      "composition": "沿用元宁经典构图：m双开门＋o圆头u鼓身s弯尾组成小老鼠＋e字母形状奶酪，明亮2D卡通"
+    },
+    {
+      "slotKey": "house-cue",
+      "word": "house",
+      "gradeBand": "g56",
+      "timing": "guided_reveal_after_think_and_remedy",
+      "status": "spec_ready_paused",
+      "composition": "明亮2D卡通：左侧高竖起烟囱、右侧拱起小屋顶的字母h小房子，里面住着mouse的-ouse小老鼠一家，保持角色颜色连续"
+    },
+    {
+      "slotKey": "cloud-cue",
+      "word": "cloud",
+      "gradeBand": "g56",
+      "timing": "auto_expand_on_demand_and_remedy",
+      "status": "spec_ready_paused",
+      "composition": "明亮2D卡通蓝天白云：c卷起云边，中间ou鼓成蓬松白云团，d托住云底"
+    },
+    {
+      "slotKey": "sound-cue",
+      "word": "sound",
+      "gradeBand": "g56",
+      "timing": "transfer_remedy_only",
+      "status": "spec_ready_paused",
+      "composition": "明亮2D卡通：s形彩色声波曲线飘向ou张开的耳朵轮廓，表现声音传来"
+    },
+    {
+      "slotKey": "island-cue",
+      "word": "island",
+      "gradeBand": "junior",
+      "timing": "demo_direct_and_remedy_recall",
+      "status": "spec_ready_paused",
+      "composition": "明亮2D卡通海岛：四面环海的陆地（land）上立着灯塔i，一条弯弯的s形海浪悄悄绕在i与land之间（标注静音提醒）"
+    },
+    {
+      "slotKey": "separate-cue",
+      "word": "separate",
+      "gradeBand": "junior",
+      "timing": "guided_reveal_after_think_and_remedy",
+      "status": "spec_ready_paused",
+      "composition": "明亮2D卡通拼写锚定图：sep与rate被分成左右两块木板，正中间一只调皮小老鼠举着醒目的字母a（a rat）站在缝隙里把两块木板隔开，突出中间是a不是e"
+    },
+    {
+      "slotKey": "believe-cue",
+      "word": "believe",
+      "gradeBand": "junior",
+      "timing": "auto_expand_on_demand_and_remedy",
+      "status": "spec_ready_paused",
+      "composition": "明亮2D卡通拼写锚定图：手持放大镜照向believe正中央，高亮里面的熟词lie（i在e前），提醒辨别真假再相信"
+    },
+    {
+      "slotKey": "friend-cue",
+      "word": "friend",
+      "gradeBand": "junior",
+      "timing": "transfer_remedy_only",
+      "status": "spec_ready_paused",
+      "composition": "明亮2D卡通：两位好朋友肩并肩一路走到终点牌end，上方高亮fri+end中的ie顺序"
+    }
+  ]
+}
