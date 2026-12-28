@@ -168,8 +168,17 @@
       },
       "specVersion": "1",
       "deliveryFilename": "F025-YN-PEACOCK-B1_v1.png",
-      "status": "spec_ready",
-      "statusNote": "Specification only. Not approved, not delivered, not accepted, not published."
+      "status": "published",
+      "statusNote": "Specification only. Not approved, not delivered, not accepted, not published.",
+      "deliveredFile": "F025-YN-PEACOCK-B1_v1.png",
+      "deliveredRelativePath": "../../assets-delivered/p0-003/F025-YN-PEACOCK-B1_v1.png",
+      "deliveredSizeBytes": 866851,
+      "deliveredDimensions": "1200x1200",
+      "deliveredColorMode": "RGBA",
+      "deliveredMd5": "e1f61c1f61276b8b80c2335a5741d4ed",
+      "eduAcceptedAt": "2026-12-28",
+      "eduAcceptanceSummary": "Passed EDU visual & outline-overlay check (1200x1200 RGBA, bright 2D cartoon). Tight match to Yunnan 120-pt outline with GPT-adjusted anchors: northeast protrusion as head & short beak facing east, crest right above head, northwest/west/southwest as fanned emerald-gold-blue tail feathers. Zero text/watermark. Transparent RGBA renders cleanly on off-white card.",
+      "outlineAnchorAdjustment": "Updated per GPT review: northeast head + crest right above head + northwest fanned tail feathers."
     },
     {
       "assetId": "F025-YN-PEACOCK-B2",
@@ -278,8 +287,16 @@
       },
       "specVersion": "1",
       "deliveryFilename": "F025-YN-PEACOCK-B2_v1.png",
-      "status": "spec_ready",
-      "statusNote": "Specification only. Not approved, not delivered, not accepted, not published."
+      "status": "published",
+      "statusNote": "Specification only. Not approved, not delivered, not accepted, not published.",
+      "deliveredFile": "F025-YN-PEACOCK-B2_v1.png",
+      "deliveredRelativePath": "../../assets-delivered/p0-003/F025-YN-PEACOCK-B2_v1.png",
+      "deliveredSizeBytes": 1802049,
+      "deliveredDimensions": "1200x1200",
+      "deliveredColorMode": "RGB",
+      "deliveredMd5": "bc3d344a82a82695eace3f748f63d20e",
+      "eduAcceptedAt": "2026-12-28",
+      "eduAcceptanceSummary": "Passed EDU visual check (1200x1200 RGB, bright 2D cartoon). Same blue-green peacock with 3-tip golden crest standing on pastel colorful cloud, leaning down to pick up a big orange pumpkin by its green stem (cloud -> Yun, pumpkin -> Nan). Clean composition, zero lakes/rivers/watermelon/drum/sunrise/text/watermark."
     },
     {
       "assetId": "F025-SD-CAMEL-B1",
@@ -417,8 +434,16 @@
       },
       "specVersion": "1",
       "deliveryFilename": "F025-SD-CAMEL-B1_v1.png",
-      "status": "spec_ready",
-      "statusNote": "Specification only. Not approved, not delivered, not accepted, not published."
+      "status": "published",
+      "statusNote": "Specification only. Not approved, not delivered, not accepted, not published.",
+      "deliveredFile": "F025-SD-CAMEL-B1_v1.png",
+      "deliveredRelativePath": "../../assets-delivered/p0-003/F025-SD-CAMEL-B1_v1.png",
+      "deliveredSizeBytes": 455776,
+      "deliveredDimensions": "1200x1200",
+      "deliveredColorMode": "RGBA",
+      "deliveredMd5": "d471a084f67aa64b919d92795fd66905",
+      "eduAcceptedAt": "2026-12-28",
+      "eduAcceptanceSummary": "Passed EDU visual & outline-overlay check (1200x1200 RGBA, bright 2D cartoon). Tight match to Shandong 120-pt outline: kneeling warm-sand camel facing east (Jiaodong Peninsula as neck/head, north double bulges as caramel-tufted humps, low flat south edge as folded legs/hooves). Zero text/watermark."
     },
     {
       "assetId": "F025-SD-CAMEL-B2",
@@ -528,8 +553,18 @@
       },
       "specVersion": "1",
       "deliveryFilename": "F025-SD-CAMEL-B2_v1.png",
-      "status": "spec_ready",
-      "statusNote": "Specification only. Not approved, not delivered, not accepted, not published."
+      "status": "published",
+      "statusNote": "Specification only. Not approved, not delivered, not accepted, not published.",
+      "deliveredFile": "F025-SD-CAMEL-B2_v1.png",
+      "deliveredRelativePath": "../../assets-delivered/p0-003/F025-SD-CAMEL-B2_v1.png",
+      "deliveredSizeBytes": 1155928,
+      "deliveredDimensions": "1200x1200",
+      "deliveredColorMode": "RGB",
+      "deliveredMd5": "0445e4bf6c3d452d08b4a3e49fc73aad",
+      "eduAcceptedAt": "2026-12-28",
+      "eduAcceptanceSummary": "Passed EDU visual check (1200x1200 RGB, bright 2D cartoon). Same warm-sand camel standing and striding east with a snow-capped green twin-peak mountain on its back toward a bright golden sunrise on the right (mountain -> Shan, east sunrise -> Dong). Strictly separated from Guangdong: zero square/drum/elephant/blue body/melons/text/watermark."
     }
-  ]
+  ],
+  "phase": "phase2_accepted_published",
+  "deliveryNotes": "All 4 formal 2D assets delivered via Google Drive, visually verified (1200x1200 PNG, B1 outline overlay verified), accepted by EDU on 2026-12-28, and published for F025-v1-p0-003.html."
 }
