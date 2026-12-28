@@ -1,0 +1,1727 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>F017 英语词义与拼写训练（三学段独立候选）· 元宁学习力</title>
+<style>
+  :root {
+    --primary: #2F6B4F;
+    --primary-dark: #204A38;
+    --primary-soft: #E8F1EA;
+    --bg: #F7F6F0;
+    --card: #FFFFFF;
+    --text: #26312B;
+    --muted: #5C6B63;
+    --border: #DCE5DE;
+    --accent: #E6A23C;
+    --accent-soft: #FDF5E6;
+    --danger: #C94A4A;
+    --danger-soft: #FDECEC;
+    --ok: #2A7B52;
+    --ok-soft: #E7F5ED;
+    --radius: 16px;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    margin: 0; padding: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+    line-height: 1.55;
+    overflow-x: hidden;
+  }
+  .app {
+    max-width: 460px;
+    margin: 0 auto;
+    min-height: 100vh;
+    padding: 12px 14px 36px;
+  }
+  .topbar {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+  .topbar-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--primary-dark);
+    background: var(--primary-soft);
+    padding: 4px 10px;
+    border-radius: 999px;
+  }
+  .ver-tag {
+    font-size: 11px;
+    color: var(--muted);
+  }
+  .grade-tabs {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 6px;
+    background: #ECEFE9;
+    padding: 4px;
+    border-radius: 12px;
+  }
+  .grade-tab {
+    border: none;
+    background: transparent;
+    color: var(--muted);
+    font-size: 13px;
+    font-weight: 600;
+    padding: 8px 4px;
+    border-radius: 9px;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .grade-tab.active {
+    background: var(--primary);
+    color: #FFFFFF;
+    box-shadow: 0 2px 6px rgba(47, 107, 79, 0.22);
+  }
+  .progress-wrap {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+  .progress-bar {
+    flex: 1;
+    height: 7px;
+    background: #E2E8E3;
+    border-radius: 999px;
+    overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%;
+    background: var(--primary);
+    border-radius: 999px;
+    transition: width 0.25s ease;
+  }
+  .progress-text {
+    font-size: 12px;
+    color: var(--muted);
+    white-space: nowrap;
+  }
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 16px;
+    box-shadow: 0 2px 10px rgba(38, 49, 43, 0.04);
+    margin-bottom: 12px;
+  }
+  .step-kicker {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--primary);
+    letter-spacing: 0.4px;
+    margin-bottom: 4px;
+  }
+  h1, h2, h3 {
+    margin: 0 0 8px;
+    line-height: 1.35;
+  }
+  h2 { font-size: 19px; }
+  h3 { font-size: 16px; }
+  p { margin: 0 0 10px; font-size: 14px; }
+  .muted { color: var(--muted); font-size: 13px; }
+  .word-hero {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px;
+    padding: 10px 12px;
+    background: var(--primary-soft);
+    border-radius: 12px;
+    margin-bottom: 12px;
+  }
+  .word-en {
+    font-size: 28px;
+    font-weight: 800;
+    letter-spacing: 1px;
+    color: var(--primary-dark);
+  }
+  .word-ipa {
+    font-size: 14px;
+    color: var(--muted);
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  }
+  .word-cn {
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--text);
+  }
+  .tag-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-bottom: 10px;
+  }
+  .method-tag {
+    font-size: 11px;
+    font-weight: 700;
+    padding: 3px 8px;
+    border-radius: 6px;
+  }
+  .tag-creative { background: var(--accent-soft); color: #9A6412; border: 1px solid #F3D9A6; }
+  .tag-real { background: var(--primary-soft); color: var(--primary-dark); border: 1px solid #C6DEC9; }
+  .tag-warn { background: #F1F4F2; color: #4A5B52; border: 1px solid #D5DED8; }
+
+  .img-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+  .img-box {
+    background: #FAFBF9;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 8px;
+    text-align: center;
+  }
+  .img-box img {
+    width: 100%;
+    aspect-ratio: 1 / 1;
+    object-fit: contain;
+    border-radius: 8px;
+    display: block;
+    background: #FFFFFF;
+  }
+  .img-cap {
+    font-size: 12px;
+    color: var(--muted);
+    margin-top: 6px;
+    font-weight: 600;
+  }
+  .img-fallback {
+    width: 100%;
+    aspect-ratio: 1 / 1;
+    border-radius: 8px;
+    border: 1.5px dashed #B9C8BE;
+    background: #F4F7F4;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 10px;
+    font-size: 12px;
+    color: var(--muted);
+  }
+  .slot-box {
+    border: 1.5px dashed #B8C7BD;
+    background: #F9FBF9;
+    border-radius: 12px;
+    padding: 12px;
+    margin-bottom: 12px;
+  }
+  .slot-head {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--primary-dark);
+    margin-bottom: 4px;
+  }
+  .slot-desc {
+    font-size: 13px;
+    color: var(--text);
+    margin: 0;
+  }
+  .slot-note {
+    font-size: 11px;
+    color: var(--muted);
+    margin-top: 6px;
+  }
+  .chunk-strip {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin: 10px 0;
+  }
+  .chunk-pill {
+    flex: 1;
+    min-width: 78px;
+    background: #FAFBF9;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 8px 6px;
+    text-align: center;
+  }
+  .chunk-letters {
+    font-size: 18px;
+    font-weight: 800;
+    color: var(--primary-dark);
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  }
+  .chunk-meaning {
+    font-size: 12px;
+    color: var(--muted);
+    margin-top: 2px;
+  }
+  .btn {
+    width: 100%;
+    border: none;
+    border-radius: 12px;
+    padding: 12px 14px;
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: transform 0.08s, opacity 0.15s;
+  }
+  .btn:active { transform: scale(0.985); }
+  .btn-primary { background: var(--primary); color: #FFFFFF; }
+  .btn-secondary { background: var(--primary-soft); color: var(--primary-dark); }
+  .btn-ghost { background: transparent; color: var(--muted); border: 1px solid var(--border); }
+  .btn-accent { background: var(--accent-soft); color: #8F5A0B; border: 1px solid #F0D298; }
+  .btn + .btn { margin-top: 8px; }
+  .btn-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }
+  .btn-row .btn + .btn { margin-top: 0; }
+
+  .choice-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin: 10px 0;
+  }
+  .choice-btn {
+    width: 100%;
+    text-align: left;
+    padding: 11px 12px;
+    border-radius: 12px;
+    border: 1.5px solid var(--border);
+    background: #FFFFFF;
+    color: var(--text);
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .choice-btn.selected {
+    border-color: var(--primary);
+    background: var(--primary-soft);
+    color: var(--primary-dark);
+  }
+  .check-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    padding: 10px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    margin-bottom: 8px;
+    background: #FAFBF9;
+    font-size: 13px;
+    cursor: pointer;
+  }
+  .check-item input { margin-top: 3px; accent-color: var(--primary); width: 16px; height: 16px; }
+  .text-input {
+    width: 100%;
+    padding: 12px 14px;
+    font-size: 18px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    border: 2px solid var(--border);
+    border-radius: 12px;
+    outline: none;
+    background: #FFFFFF;
+    color: var(--text);
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  }
+  .text-input:focus { border-color: var(--primary); }
+  .text-input:disabled { background: #F2F4F2; color: var(--muted); }
+  .memo-input {
+    width: 100%;
+    padding: 9px 11px;
+    font-size: 13px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    margin-bottom: 10px;
+  }
+  .kbd-toggle {
+    font-size: 12px;
+    color: var(--primary);
+    background: none;
+    border: none;
+    padding: 4px 0;
+    cursor: pointer;
+    text-decoration: underline;
+    margin-top: 4px;
+  }
+  .mini-kbd {
+    display: grid;
+    grid-template-columns: repeat(9, 1fr);
+    gap: 4px;
+    margin-top: 8px;
+    background: #F0F3F0;
+    padding: 6px;
+    border-radius: 10px;
+  }
+  .mini-key {
+    border: 1px solid #D3DDD6;
+    background: #FFFFFF;
+    border-radius: 6px;
+    padding: 8px 0;
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--text);
+    cursor: pointer;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  }
+  .mini-key.wide { grid-column: span 2; background: #E9EFEA; font-size: 12px; }
+  .notice {
+    padding: 10px 12px;
+    border-radius: 10px;
+    font-size: 13px;
+    margin: 10px 0;
+  }
+  .notice-info { background: var(--primary-soft); color: var(--primary-dark); }
+  .notice-warn { background: var(--accent-soft); color: #87550B; }
+  .notice-err { background: var(--danger-soft); color: #9E3232; }
+  .notice-ok { background: var(--ok-soft); color: #1F5F3E; }
+
+  .buffer-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    margin: 12px 0;
+  }
+  .buffer-cell {
+    height: 68px;
+    border-radius: 12px;
+    border: 1.5px solid var(--border);
+    background: #FFFFFF;
+    font-size: 24px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .buffer-cell.hit {
+    background: var(--primary-soft);
+    border-color: var(--primary);
+  }
+  .diff-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    margin: 8px 0;
+    align-items: center;
+  }
+  .diff-char {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 28px;
+    height: 32px;
+    padding: 0 6px;
+    border-radius: 7px;
+    font-size: 17px;
+    font-weight: 800;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  }
+  .diff-same { background: #E9F3EC; color: var(--primary-dark); }
+  .diff-err { background: var(--danger-soft); color: var(--danger); border: 1px solid #F0B7B7; }
+  .diff-miss { background: var(--accent-soft); color: #9A6412; border: 1px dashed #E0AE5B; }
+
+  .stat-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin: 10px 0;
+  }
+  .stat-card {
+    background: #FAFBF9;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 10px;
+  }
+  .stat-num { font-size: 20px; font-weight: 800; color: var(--primary-dark); }
+  .stat-lbl { font-size: 12px; color: var(--muted); }
+  .record-item {
+    border-top: 1px solid var(--border);
+    padding: 8px 0;
+    font-size: 13px;
+  }
+  .record-item:first-child { border-top: none; }
+  .pill-sm {
+    display: inline-block;
+    font-size: 11px;
+    font-weight: 700;
+    padding: 2px 7px;
+    border-radius: 999px;
+    margin-left: 6px;
+  }
+  .pill-ok { background: var(--ok-soft); color: #1F5F3E; }
+  .pill-hint { background: var(--accent-soft); color: #8A560B; }
+  .pill-err { background: var(--danger-soft); color: #9E3232; }
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="topbar">
+    <div class="topbar-row">
+      <span class="badge">F017 英语词义与拼写训练</span>
+      <span class="ver-tag">独立候选 v2-p0-005</span>
+    </div>
+    <div class="grade-tabs" role="tablist" aria-label="学段切换">
+      <button class="grade-tab" data-grade="g34" id="tab-g34">三四年级</button>
+      <button class="grade-tab" data-grade="g56" id="tab-g56">五六年级</button>
+      <button class="grade-tab" data-grade="junior" id="tab-junior">初中</button>
+    </div>
+  </div>
+
+  <div class="progress-wrap">
+    <div class="progress-bar"><div class="progress-fill" id="progress-fill" style="width:10%"></div></div>
+    <div class="progress-text" id="progress-text">准备开始</div>
+  </div>
+
+  <main id="stage"></main>
+</div>
+
+<script>
+(function () {
+  "use strict";
+
+  const BED_REAL_IMG = "./assets-delivered/p0-001/F017-G34-bed-REAL_v1.png";
+  const BED_CUE_IMG = "./assets-delivered/p0-001/F017-G34-bed-CUE_v1.png";
+
+  const CURRICULUM = {
+    g34: {
+      id: "g34",
+      label: "三四年级",
+      subtitle: "启蒙具象象形 ＋ 基础自然拼读",
+      passRuleNote: "三四年级试行参考：核心词首次无提示拼对 ≥ 2/3 ＋ 语境选词 ≥ 1/2 ＋ 陌生新词独立拼对 1/1（非全 110 关统一规则）",
+      showMiniKbdDefault: true,
+      words: [
+        {
+          role: "demo",
+          roleLabel: "第 1 词 · 完整示范",
+          word: "bed",
+          ipa: "/bed/",
+          cn: "床",
+          methodTags: [
+            { text: "创意象形抓手", cls: "tag-creative" },
+            { text: "自然拼读 b-e-d", cls: "tag-real" }
+          ],
+          hasOfficialImages: true,
+          realImg: BED_REAL_IMG,
+          cueImg: BED_CUE_IMG,
+          chunks: [
+            { l: "b", m: "左侧床头" },
+            { l: "e", m: "卷起的绿色被子" },
+            { l: "d", m: "右侧床尾" }
+          ],
+          story: "把 bed 三个字母看成一张小木床：b 是高高的床头，中间 e 是卷起来的绿色被子，d 是右侧的床尾。",
+          phonicsNote: "读音按自然拼读 b /b/ + e /e/ + d /d/ 拼读；字形帮我们把 b 和 d 的方向记牢，不再写反。",
+          hintText: "首字母是 b，一共 3 个字母（左右对称像一张小床）。",
+          remedyWake: "闭眼摸一摸床的两头：左边高床头肚子朝右是 b，中间卷被子是 e，右边床尾肚子朝左是 d。",
+          contextSentence: "It is 9 o'clock. Time to go to ___ .",
+          contextCn: "九点了，该上___睡觉啦。",
+          distractors: ["eye", "look", "cup"]
+        },
+        {
+          role: "guided",
+          roleLabel: "第 2 词 · 部分引导",
+          word: "eye",
+          ipa: "/aɪ/",
+          cn: "眼睛",
+          methodTags: [
+            { text: "创意象形抓手", cls: "tag-creative" },
+            { text: "读音需听读配合 /aɪ/", cls: "tag-warn" }
+          ],
+          hasOfficialImages: false,
+          slotId: "F017-G34-eye-CUE",
+          slotDesc: "待打样 2D 卡通图槽：左右两个圆润字母 e 化作一对大眼睛，中间 y 化作挺拔小鼻梁，组成一张明亮笑脸。",
+          guidePrompt: "先自己观察 eye 这三个字母：哪两个字母长得一模一样，像脸上的什么部位？",
+          guideOptions: [
+            { text: "左右两个 e 像一对圆眼睛，中间 y 像小鼻梁", ok: true, fb: "观察很准！左右对称的两个 e 就是两只眼睛，中间 y 撑起鼻梁。" },
+            { text: "三个字母像一只趴着的小猫", ok: false, fb: "再仔细看看对称结构：最左边和最右边都是圆圆的 e，中间夹着一个 y，像不像脸上的两只眼睛和小鼻梁？" },
+            { text: "看起来像一根直直的铅笔", ok: false, fb: "看看两边圆圆的 e，把它们当成一对眼睛，中间的 y 当成鼻梁，画面会更贴合「眼睛」的意思哦。" }
+          ],
+          chunks: [
+            { l: "e", m: "左眼" },
+            { l: "y", m: "中间小鼻梁" },
+            { l: "e", m: "右眼" }
+          ],
+          story: "左右两个 e 像一对圆眼睛，中间的 y 像小鼻梁，三个字母对称排开就是 eye（眼睛）。",
+          phonicsNote: "特别提醒：eye 的读音是 /aɪ/，不按字母逐个硬拼，要结合听读记住读音，用象形记住拼写。",
+          hintText: "左右对称，首尾都是同一个字母 e，共 3 个字母。",
+          remedyWake: "摸摸自己的两只眼睛和中间的鼻梁：左眼 e、中间鼻梁 y、右眼还是 e。",
+          contextSentence: "Open your ___ and look at the star.",
+          contextCn: "睁开你的___，看看星星。",
+          distractors: ["bed", "look", "pen"]
+        },
+        {
+          role: "auto",
+          roleLabel: "第 3 词 · 自主尝试",
+          word: "look",
+          ipa: "/lʊk/",
+          cn: "看",
+          methodTags: [
+            { text: "可自主选法", cls: "tag-real" },
+            { text: "自然拼读 l + oo + k", cls: "tag-real" }
+          ],
+          hasOfficialImages: false,
+          slotId: "F017-G34-look-CUE",
+          slotDesc: "待打样 2D 卡通图槽：中间双写 oo 化作一双好奇的大眼睛向前望去（仅在孩子主动查看参考时展示）。",
+          autoPrompt: "先不看参考！观察 look 的字母样子和读音 /lʊk/，你想怎么记住「看」的拼写？",
+          selfChecks: [
+            "我找到至少 1 个字母特征或读音线索（比如中间的 oo 或读音 l-oo-k）",
+            "我在脑海里默拼了一遍，能把 4 个字母按顺序写出来"
+          ],
+          chunks: [
+            { l: "l", m: "开头音 /l/" },
+            { l: "oo", m: "像两只睁大的圆眼睛（读 /ʊ/）" },
+            { l: "k", m: "结尾音 /k/" }
+          ],
+          story: "参考抓手：中间两个圆圆的 oo 像一双睁大的眼睛正在「看」，前后配上拼读音 l 和 k。",
+          phonicsNote: "这里把创意象形（oo 像眼睛）和真实自然拼读（l + oo + k）结合使用。",
+          hintText: "首字母 l，中间有两个一样的圆字母，共 4 个字母。",
+          remedyWake: "想想「看」要用什么部位？中间藏着两个圆圆的字母 oo，前面是 l，后面是 k。",
+          remedySelfWake: "刚才你用自己的方法记了「看」（4 个字母）。先回想一下你盯住的是哪几个字母，再试一次。",
+          contextSentence: "Please ___ at the blackboard.",
+          contextCn: "请___黑板。",
+          distractors: ["bed", "eye", "dog"]
+        }
+      ],
+      transfer: {
+        word: "book",
+        ipa: "/bʊk/",
+        cn: "书",
+        methodNote: "陌生新词迁移：观察它和刚才学过的 look 有什么相似处，或自己想一个画面/拼读抓手。",
+        hintText: "和 look 同属 -ook 词族，只换了开头字母（共 4 个字母）。",
+        remedyWake: "对比 look（看）和 book（书）：后面都是 -ook，开头换成 b /b/。",
+        chunks: [
+          { l: "b", m: "开头音 /b/" },
+          { l: "oo", m: "像专注看书的双眼（-ook 词族）" },
+          { l: "k", m: "结尾音 /k/" }
+        ]
+      }
+    },
+
+    g56: {
+      id: "g56",
+      label: "五六年级",
+      subtitle: "象形示范 ＋ 真实词族迁移 ＋ 多字母组块",
+      passRuleNote: "五六年级试行参考：核心词首次无提示拼对 ≥ 2/3 ＋ 语境选词 ≥ 1/2 ＋ 陌生新词独立拼对 1/1（非全 110 关统一规则）",
+      showMiniKbdDefault: false,
+      words: [
+        {
+          role: "demo",
+          roleLabel: "第 1 词 · 经典象形示范",
+          word: "mouse",
+          ipa: "/maʊs/",
+          cn: "老鼠；鼠标",
+          methodTags: [
+            { text: "元宁经典象形抓手", cls: "tag-creative" },
+            { text: "组块 ou /aʊ/ ＋ 声音辅助", cls: "tag-real" }
+          ],
+          hasOfficialImages: false,
+          slotId: "F017-G56-mouse-CUE",
+          slotDesc: "待打样 2D 卡通图槽（参考元宁既有 mouse 官方构图）：m 是双开门，o 圆头、u 鼓鼓身子、s 弯长尾组成偷吃奶酪的小老鼠，e 是一块字母形状奶酪。",
+          chunks: [
+            { l: "m", m: "双开门" },
+            { l: "o·u·s", m: "头·身·尾巴构成老鼠外形" },
+            { l: "e", m: "字母形状奶酪（不发音）" }
+          ],
+          story: "m 是双开门，一只小老鼠钻进来：o 是小脑袋、u 是鼓鼓的身子、s 是弯弯细尾巴，前面 e 是一块字母形状的奶酪。",
+          phonicsNote: "声音联想可辅助记「老鼠被猫咬死了」，但朗读必须以标准读音 /maʊs/ 为准；其中 ou 发 /aʊ/，结尾 e 不发音。",
+          hintText: "首字母 m，中间藏着老鼠外形 ous，结尾有不发音的 e（共 5 个字母）。",
+          remedyWake: "回到双开门 m：钻出来的老鼠是 o 头、u 身子、s 尾巴，别漏了它正盯着的那块奶酪 e。",
+          contextSentence: "The little ___ ran quickly behind the door.",
+          contextCn: "那只小___飞快地跑到了门后。",
+          distractors: ["house", "cloud", "soup"]
+        },
+        {
+          role: "guided",
+          roleLabel: "第 2 词 · 词族迁移引导",
+          word: "house",
+          ipa: "/haʊs/",
+          cn: "房子；住宅",
+          methodTags: [
+            { text: "真实词族迁移 -ouse", cls: "tag-real" },
+            { text: "首字母 h 轻象形", cls: "tag-creative" }
+          ],
+          hasOfficialImages: false,
+          slotId: "F017-G56-house-CUE",
+          slotDesc: "待打样 2D 卡通图槽：复用 -ouse 词族，字母 h 左竖像烟囱、右拱像屋顶小房子，屋里住着熟悉的老鼠一家。",
+          guidePrompt: "记住 house 不需要重新硬编 5 个字母！对比刚才的 mouse，最省力的记法是哪一种？",
+          guideOptions: [
+            { text: "直接复用 -ouse 词族，只把开头 m 换成 h（像带烟囱的小房子）", ok: true, fb: "非常棒！能走真实词族迁移时，优先复用 -ouse 组块，不生硬拆词。" },
+            { text: "把 h、o、u、s、e 五个字母各编一个全新故事", ok: false, fb: "那样记忆负担太大啦！house 和 mouse 后面 4 个字母完全相同（-ouse），只换开头字母 h 就够了。" },
+            { text: "只背中文谐音，不管里面有几个字母", ok: false, fb: "只靠中文谐音很容易漏掉 u 或结尾 e；复用 -ouse 组块才能把拼写写准。" }
+          ],
+          chunks: [
+            { l: "h", m: "左竖烟囱＋右拱小屋" },
+            { l: "ouse", m: "直接复用 mouse 的 -ouse 词族" }
+          ],
+          story: "复用 mouse 的 -ouse 组块：开头 h 像一座带高烟囱的小房子，屋里住着刚才那只小老鼠。",
+          phonicsNote: "核心原则：能用词族迁移就不用重编象形，ou 同样发 /aʊ/，结尾 e 不发音。",
+          hintText: "和 mouse 同属 -ouse 词族，首字母是 h（共 5 个字母）。",
+          remedyWake: "先写出 mouse 的后半段 -ouse，再把双开门 m 换成带烟囱的小房子 h。",
+          contextSentence: "My grandparents live in a warm wooden ___ .",
+          contextCn: "我的祖父母住在一栋温暖的木___里。",
+          distractors: ["mouse", "cloud", "mouth"]
+        },
+        {
+          role: "auto",
+          roleLabel: "第 3 词 · 自主选法尝试",
+          word: "cloud",
+          ipa: "/klaʊd/",
+          cn: "云；云彩",
+          methodTags: [
+            { text: "自主选法：拼读组块 / 图像", cls: "tag-real" },
+            { text: "组块 ou /aʊ/", cls: "tag-real" }
+          ],
+          hasOfficialImages: false,
+          slotId: "F017-G56-cloud-CUE",
+          slotDesc: "待打样 2D 卡通图槽：c 卷起云边，ou 鼓起蓬松白云团，d 托住云底（仅在孩子主动查看参考时展示）。",
+          autoPrompt: "观察 cloud /klaʊd/（云）：它同样含 ou /aʊ/。你可以选自然拼读组块（cl + ou + d），也可以自己想画面，不必和参考一样。",
+          selfChecks: [
+            "我选定了自己的记法（自然拼读 cl+ou+d，或我自己的云朵画面）",
+            "我确认了自己能记住中间的 ou，不会漏写 u"
+          ],
+          chunks: [
+            { l: "cl", m: "开头辅音连缀 /kl/" },
+            { l: "ou", m: "蓬松云团（与 mouse 同组块 /aʊ/）" },
+            { l: "d", m: "结尾音 /d/" }
+          ],
+          story: "参考抓手：既可按拼读切块 cl + ou + d，也可把 c 看成卷云边、ou 看成鼓鼓的云团。",
+          phonicsNote: "注意对比：mouse/house/cloud 中间都含 ou /aʊ/，最容易漏写的是 u。",
+          hintText: "首字母 c，中间含 ou 组块，共 5 个字母。",
+          remedyWake: "按音切块：开头 cl /kl/，中间和 mouse 一样是 ou /aʊ/，结尾 d /d/。",
+          remedySelfWake: "回想你刚才给「云」（5 个字母）定的抓手：特别检查中间的 ou 组块有没有漏掉字母。",
+          contextSentence: "A big white ___ is floating in the blue sky.",
+          contextCn: "一朵大白___正飘在蓝天上。",
+          distractors: ["mouse", "house", "rain"]
+        }
+      ],
+      transfer: {
+        word: "sound",
+        ipa: "/saʊnd/",
+        cn: "声音；听起来",
+        methodNote: "陌生新词迁移：利用本关练过的 ou /aʊ/ 组块，或自建画面抓手，准备撤提示独立拼写。",
+        hintText: "首字母 s，中间含 ou 组块，结尾是 nd（共 5 个字母）。",
+        remedyWake: "拆成 s + ou + nd：中间还是熟悉的 ou /aʊ/ 组块，结尾记住 n 和 d。",
+        chunks: [
+          { l: "s", m: "声波曲线 /s/" },
+          { l: "ou", m: "熟悉组块 /aʊ/" },
+          { l: "nd", m: "结尾鼻音＋/d/" }
+        ]
+      }
+    },
+
+    junior: {
+      id: "junior",
+      label: "初中",
+      subtitle: "真实构词与音节优先 ＋ 难拼写点精准视觉锚定",
+      passRuleNote: "初中试行参考：核心词首次无提示拼对 ≥ 2/3 ＋ 语境选词 ≥ 1/2 ＋ 陌生新词独立拼对 1/1（非全 110 关统一规则）",
+      showMiniKbdDefault: false,
+      words: [
+        {
+          role: "demo",
+          roleLabel: "第 1 词 · 静默字母精准锚定示范",
+          word: "island",
+          ipa: "/ˈaɪlənd/",
+          cn: "岛；岛屿",
+          methodTags: [
+            { text: "熟词 land（陆地）", cls: "tag-real" },
+            { text: "创意拼写抓手（非词源）", cls: "tag-creative" }
+          ],
+          hasOfficialImages: false,
+          slotId: "F017-JR-island-CUE",
+          slotDesc: "待打样 2D 卡通图槽：四面环海的陆地（land）上立着灯塔 i，一条弯弯的 s 形海浪/小溪悄悄绕在旁边（提醒 s 不发音）。",
+          chunks: [
+            { l: "i", m: "岛上灯塔/小人" },
+            { l: "s", m: "弯弯海浪（不发音痛点！）" },
+            { l: "land", m: "真实熟词：陆地" }
+          ],
+          story: "先抓真实熟词 land（陆地），专攻最容易漏的静默字母 s：想象一条弯弯的 s 形海浪悄悄绕在灯塔 i 和陆地 land 之间。",
+          phonicsNote: "严谨说明：用「s 形海浪」记住 s 只是拼写抓手，不是历史词源；朗读时 s 完全不发音，读 /ˈaɪlənd/。",
+          hintText: "后半是熟词 land，前半 2 个字母里藏着 1 个不发音的 s（共 6 个字母）。",
+          remedyWake: "先写出陆地 land，再检查前面：除了灯塔 i，别漏了那条不发音的弯弯海浪 s（is + land）。",
+          contextSentence: "We took a boat to a quiet ___ in the sea.",
+          contextCn: "我们乘船去了海上一座安静的___。",
+          distractors: ["separate", "believe", "beach"]
+        },
+        {
+          role: "guided",
+          roleLabel: "第 2 词 · 高频易错字母精准锚定",
+          word: "separate",
+          ipa: "/ˈseprət/",
+          cn: "分开的；分离",
+          methodTags: [
+            { text: "音节切分 sep-a-rate", cls: "tag-real" },
+            { text: "创意拼写抓手（非词源）", cls: "tag-creative" }
+          ],
+          hasOfficialImages: false,
+          slotId: "F017-JR-separate-CUE",
+          slotDesc: "待打样 2D 卡通图槽：字母串 sep 与 rate 之间，一个醒目的字母 a 化作大剪刀/分界桩把左右隔开。",
+          guidePrompt: "初中生拼写 separate 时，超过一半错在同一个位置。你先判断哪一处最容易写错？",
+          guideOptions: [
+            { text: "中间容易把 a 错写成 e（写成 seperate）", ok: true, fb: "一针见血！因为读音弱化，中间的 a 最容易被写成 e，我们就把注意力集中钉在这一处。" },
+            { text: "开头容易把 s 写成 c", ok: false, fb: "开头 s 发 /s/ 一般不容易错，真正的陷阱在中间弱读的 a（常被错写成 seperate）。" },
+            { text: "结尾容易多写两个 t", ok: false, fb: "结尾就是常见的 -rate；最常丢分的是中间那个弱读的 a，常被写成 e。" }
+          ],
+          chunks: [
+            { l: "sep", m: "第一音节 /sep/" },
+            { l: "a", m: "像大剪刀把左右隔开（不是 e！）" },
+            { l: "rate", m: "常见结尾 -rate" }
+          ],
+          story: "不必逐字母硬编故事！只盯住痛点：音节 sep - a - rate，正中间的 a 像一把大剪刀把左右两半隔开（par 中间有 a）。",
+          phonicsNote: "严谨说明：「a 像剪刀」是针对 a/e 混淆的创意拼写抓手，并非词源解释；配合三音节切分 sep-a-rate 更稳。",
+          hintText: "三段切分 sep + _ + rate，共 8 个字母，注意中间不是 e。",
+          remedyWake: "把 separate 切成 sep - a - rate：想想那把把左右隔开的大剪刀，中间是 a 不是 e！",
+          contextSentence: "Please keep the wet clothes ___ from the dry ones.",
+          contextCn: "请把湿衣服和干衣服___放。",
+          distractors: ["island", "believe", "different"]
+        },
+        {
+          role: "auto",
+          roleLabel: "第 3 词 · 自主锚定尝试",
+          word: "believe",
+          ipa: "/bɪˈliːv/",
+          cn: "相信；认为",
+          methodTags: [
+            { text: "自主选法：熟词锚点 / 音节", cls: "tag-real" },
+            { text: "易错点 ie 顺序", cls: "tag-warn" }
+          ],
+          hasOfficialImages: false,
+          slotId: "F017-JR-believe-CUE",
+          slotDesc: "待打样 2D 卡通图槽：放大镜照出 believe 正中间藏着的 lie（仅在孩子主动查看参考时展示）。",
+          autoPrompt: "believe（相信）的高频错法是把 ie 写成 ei。先不看参考，你想用什么方法锁死 ie 顺序？",
+          selfChecks: [
+            "我确定了自己的锚点（比如词中藏熟词、音节切分或自己的记忆口令）",
+            "我默拼了一遍，确认 i 在 e 前面，结尾有 e"
+          ],
+          chunks: [
+            { l: "be", m: "前缀音节 /bɪ/" },
+            { l: "lie", m: "拼写正中藏着熟词 lie（i 在 e 前）" },
+            { l: "ve", m: "结尾 /v/ ＋ 不发音 e" }
+          ],
+          story: "参考抓手：be + lie + ve——「相信（believe）之前，先看清中间有没有藏着谎言（lie）」，这样 i 一定在 e 前面。",
+          phonicsNote: "严谨说明：词中藏 lie 属于创意拼写抓手（非真实词源），用来专攻 ie/ei 颠倒。",
+          hintText: "开头 be，结尾 ve，中间藏着 3 个字母的常见词（共 7 个字母）。",
+          remedyWake: "拆成 be + lie + ve：确认中间是 l-i-e（i 在 e 前），不要把 ie 写反成 ei。",
+          remedySelfWake: "回想你刚才给「相信」（7 个字母）设的锚点：重点核对中间的 i 和 e 谁在前面，以及结尾的 e。",
+          contextSentence: "I ___ you can finish the task on time.",
+          contextCn: "我___你能按时完成任务。",
+          distractors: ["island", "separate", "remember"]
+        }
+      ],
+      transfer: {
+        word: "friend",
+        ipa: "/frend/",
+        cn: "朋友",
+        methodNote: "陌生新词迁移：同样含易颠倒的 ie 组合！先自己观察结构并设定锚点，稍后撤提示独立拼写。",
+        hintText: "后半是熟词 end，前半 3 个字母含 ie 顺序（共 6 个字母）。",
+        remedyWake: "拆成 fri + end（真朋友陪你到最后 end），注意前半 fri 是 i 在 e 前。",
+        chunks: [
+          { l: "fri", m: "i 在 e 前（防写反）" },
+          { l: "end", m: "熟词：最后/尽头" }
+        ]
+      }
+    }
+  };
+
+  function getInitialGrade() {
+    try {
+      const p = new URLSearchParams(window.location.search).get("grade");
+      if (p && CURRICULUM[p]) return p;
+    } catch (_) {}
+    return "g34";
+  }
+
+  function shuffle(arr) {
+    const a = arr.slice();
+    for (let i = a.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      const t = a[i]; a[i] = a[j]; a[j] = t;
+    }
+    return a;
+  }
+
+  function buildNonOriginalOrder(words) {
+    const idxs = words.map((_, i) => i);
+    for (let k = 0; k < 12; k++) {
+      const s = shuffle(idxs);
+      const isSame = s.every((v, i) => v === i);
+      if (!isSame && s[0] !== words.length - 1) return s;
+    }
+    return [1, 0, 2];
+  }
+
+  // Pure fact-based spelling diagnosis (no guessing hidden mental causes)
+  function diagnoseSpelling(attemptRaw, targetRaw) {
+    const a = String(attemptRaw || "").trim().toLowerCase();
+    const t = String(targetRaw || "").trim().toLowerCase();
+    if (!a) return { type: "blank_or_far", label: "未拼出完整词形", detail: "当前为空或未提交有效字母" };
+    if (a === t) return { type: "exact", label: "拼写完全一致", detail: "" };
+
+    // 1. Adjacent transposition check (same length, 1 adjacent swap)
+    if (a.length === t.length) {
+      const diffs = [];
+      for (let i = 0; i < t.length; i++) if (a[i] !== t[i]) diffs.push(i);
+      if (diffs.length === 2 && diffs[1] === diffs[0] + 1 && a[diffs[0]] === t[diffs[1]] && a[diffs[1]] === t[diffs[0]]) {
+        const pair = t[diffs[0]] + t[diffs[1]];
+        return {
+          type: "transposition",
+          label: "字母顺序颠倒",
+          detail: "第 " + (diffs[0] + 1) + "-" + (diffs[1] + 1) + " 位把「" + pair + "」写反成了「" + a[diffs[0]] + a[diffs[1]] + "」",
+          diffIndices: diffs
+        };
+      }
+      if (diffs.length <= 2) {
+        return {
+          type: "substitution",
+          label: "个别字母替换",
+          detail: "第 " + diffs.map(i => i + 1).join("、") + " 位字母有替换（你写了「" + a + "」）",
+          diffIndices: diffs
+        };
+      }
+    }
+
+    // 2. Missing letter(s): attempt is a subsequence of target
+    if (a.length < t.length && a.length >= Math.max(2, t.length - 2)) {
+      let ai = 0;
+      const missingPos = [];
+      for (let ti = 0; ti < t.length; ti++) {
+        if (ai < a.length && a[ai] === t[ti]) ai++;
+        else missingPos.push(ti);
+      }
+      if (ai === a.length && missingPos.length > 0 && missingPos.length <= 2) {
+        const missChars = missingPos.map(i => t[i]).join("、");
+        return {
+          type: "missing_letter",
+          label: "缺漏字母",
+          detail: "漏掉了第 " + missingPos.map(i => i + 1).join("、") + " 位的「" + missChars + "」",
+          missingPos
+        };
+      }
+    }
+
+    // 3. Extra letter
+    if (a.length === t.length + 1) {
+      let ti = 0;
+      const extraPos = [];
+      for (let ai = 0; ai < a.length; ai++) {
+        if (ti < t.length && a[ai] === t[ti]) ti++;
+        else extraPos.push(ai);
+      }
+      if (ti === t.length && extraPos.length === 1) {
+        return {
+          type: "extra_letter",
+          label: "多写了字母",
+          detail: "多写了第 " + (extraPos[0] + 1) + " 位的「" + a[extraPos[0]] + "」"
+        };
+      }
+    }
+
+    return {
+      type: "blank_or_far",
+      label: "整体词形偏差较大",
+      detail: "你提交了「" + a + "」，与目标词长或字母组合差异较大"
+    };
+  }
+
+  function renderDiffVisual(attemptRaw, targetRaw, diag) {
+    const a = String(attemptRaw || "").trim().toLowerCase();
+    const t = String(targetRaw || "").trim().toLowerCase();
+    if (diag.type === "missing_letter" && diag.missingPos) {
+      const missSet = new Set(diag.missingPos);
+      return '<div class="diff-row"><span class="muted" style="margin-right:4px">字母位对比：</span>' +
+        t.split("").map((ch, idx) => missSet.has(idx)
+          ? '<span class="diff-char diff-miss">_</span>'
+          : '<span class="diff-char diff-same">' + ch + '</span>'
+        ).join("") + '</div>';
+    }
+    if (diag.type === "transposition" && diag.diffIndices) {
+      const dSet = new Set(diag.diffIndices);
+      return '<div class="diff-row"><span class="muted" style="margin-right:4px">你的拼写：</span>' +
+        a.split("").map((ch, idx) => dSet.has(idx)
+          ? '<span class="diff-char diff-err">' + ch + '</span>'
+          : '<span class="diff-char diff-same">' + ch + '</span>'
+        ).join("") + '</div>';
+    }
+    if (diag.type === "substitution" && diag.diffIndices) {
+      const dSet = new Set(diag.diffIndices);
+      return '<div class="diff-row"><span class="muted" style="margin-right:4px">你的拼写：</span>' +
+        a.split("").map((ch, idx) => dSet.has(idx)
+          ? '<span class="diff-char diff-err">' + ch + '</span>'
+          : '<span class="diff-char diff-same">' + ch + '</span>'
+        ).join("") + '</div>';
+    }
+    return '<div class="diff-row"><span class="muted">你的首次拼写：</span><strong style="margin-left:6px;font-family:monospace">' + (a || "（未填）") + '</strong></div>';
+  }
+
+  let state = null;
+
+  function initGrade(gradeId) {
+    const cur = CURRICULUM[gradeId] || CURRICULUM.g34;
+    const orderA = buildNonOriginalOrder(cur.words);
+    const ctxOrder = shuffle([0, 1, 2]).slice(0, 2);
+    state = {
+      grade: cur.id,
+      phase: "learn", // learn | buffer | recallA | recallB | transferLearn | transferBuffer | transferRecall | remedy | summary
+      learnIdx: 0,
+      guidedChoice: null,
+      guidedPassed: false,
+      autoBranch: null, // null | "self" | "ref"
+      autoChecks: [false, false],
+      autoMemo: "",
+      autoSkippedRef: false,
+      autoRefViewed: false,
+
+      bufferTargets: [],
+      bufferHits: 0,
+
+      orderA,
+      recallAIdx: 0,
+      recallAHintUsed: false,
+      recallAErrorMsg: "",
+      showKbd: cur.showMiniKbdDefault,
+      firstSpelling: {}, // word -> { word, attempt, usedHint, status, diag }
+
+      ctxOrder,
+      recallBIdx: 0,
+      ctxChoice: null,
+      ctxRecords: [], // { word, choice, correct }
+
+      transferMemo: "",
+      transferChecks: [false, false],
+      transferBufDone: false,
+      transferHintUsed: false,
+      transferErrorMsg: "",
+      transferFirst: null, // { word, attempt, usedHint, status, diag }
+
+      remedyQueue: [], // [{ key, wordObj, isTransfer, firstRec, step: 'wake'|'cue'|'retry'|'done', shownRef: false, retryAttempt: '', retryOk: false, usedSelfPath: false }]
+      remedyIdx: 0,
+      remedyErrorMsg: "",
+
+      imgStats: { loaded: 0, failed: 0, urls: [] }
+    };
+    initBufferBoard();
+    render();
+  }
+
+  function initBufferBoard() {
+    const shapes = ["★", "●", "▲", "★", "■", "●", "★", "◆", "▲"];
+    state.bufferBoard = shuffle(shapes);
+    state.bufferClicked = {};
+    state.bufferHits = 0;
+  }
+
+  function computeSummary() {
+    const cur = CURRICULUM[state.grade];
+    const coreWords = cur.words.map(w => w.word);
+    const coreRecs = coreWords.map(w => state.firstSpelling[w]).filter(Boolean);
+    const coreAutoCorrect = coreRecs.filter(r => r.status === "first_independent_correct").length;
+    const coreHintCorrect = coreRecs.filter(r => r.status === "hint_correct").length;
+    const ctxCorrect = state.ctxRecords.filter(r => r.correct).length;
+    const transferIndep = Boolean(state.transferFirst && state.transferFirst.status === "first_independent_correct");
+    const transferHint = Boolean(state.transferFirst && state.transferFirst.status === "hint_correct");
+    const remedyRecovered = state.remedyQueue.filter(q => q.retryOk).length;
+    const remedyTotal = state.remedyQueue.length;
+
+    // Trial pass: core independent >= 2/3 AND context >= 1/2 AND transfer independent === true
+    const trialPass = coreAutoCorrect >= 2 && ctxCorrect >= 1 && transferIndep;
+    return {
+      coreTotal: coreWords.length,
+      coreAutoCorrect,
+      coreHintCorrect,
+      ctxTotal: state.ctxRecords.length || 2,
+      ctxCorrect,
+      transferIndep,
+      transferHint,
+      remedyTotal,
+      remedyRecovered,
+      trialPass
+    };
+  }
+
+  function syncAudit() {
+    window.__F017_P005_AUDIT__ = {
+      version: "F017-v2-p0-005",
+      grade: state.grade,
+      phase: state.phase,
+      learnIdx: state.learnIdx,
+      autoBranch: state.autoBranch,
+      autoSkippedRef: state.autoSkippedRef,
+      autoRefViewed: state.autoRefViewed,
+      orderA: state.orderA.slice(),
+      recallAIdx: state.recallAIdx,
+      recallBIdx: state.recallBIdx,
+      firstSpelling: JSON.parse(JSON.stringify(state.firstSpelling)),
+      ctxRecords: JSON.parse(JSON.stringify(state.ctxRecords)),
+      transferFirst: state.transferFirst ? JSON.parse(JSON.stringify(state.transferFirst)) : null,
+      remedyQueue: state.remedyQueue.map(q => ({
+        word: q.wordObj.word,
+        isTransfer: q.isTransfer,
+        diagType: q.firstRec.diag.type,
+        step: q.step,
+        shownRef: q.shownRef,
+        usedSelfPath: q.usedSelfPath,
+        retryAttempt: q.retryAttempt,
+        retryOk: q.retryOk
+      })),
+      summary: computeSummary(),
+      imgStats: JSON.parse(JSON.stringify(state.imgStats))
+    };
+  }
+
+  function updateProgress() {
+    const map = {
+      learn: [15, "学习阶段 (" + (state.learnIdx + 1) + "/3)"],
+      buffer: [38, "轻量注意力切换"],
+      recallA: [52, "正式回忆 · 拼写 (" + (state.recallAIdx + 1) + "/3)"],
+      recallB: [66, "正式回忆 · 语境 (" + (state.recallBIdx + 1) + "/2)"],
+      transferLearn: [74, "陌生新词迁移 · 观察"],
+      transferBuffer: [80, "陌生新词迁移 · 切换"],
+      transferRecall: [86, "陌生新词迁移 · 拼写"],
+      remedy: [92, "批后精准拼写补救 (" + (state.remedyIdx + 1) + "/" + Math.max(1, state.remedyQueue.length) + ")"],
+      summary: [100, "本轮训练小结"]
+    };
+    const [pct, txt] = map[state.phase] || [10, ""];
+    document.getElementById("progress-fill").style.width = pct + "%";
+    document.getElementById("progress-text").textContent = txt;
+
+    document.querySelectorAll(".grade-tab").forEach(btn => {
+      btn.classList.toggle("active", btn.getAttribute("data-grade") === state.grade);
+    });
+  }
+
+  function bindImageHandlers(container) {
+    container.querySelectorAll("img[data-official-img]").forEach(img => {
+      const src = img.getAttribute("src");
+      img.addEventListener("load", () => {
+        state.imgStats.loaded++;
+        if (!state.imgStats.urls.includes(src)) state.imgStats.urls.push(src);
+        syncAudit();
+      });
+      img.addEventListener("error", () => {
+        state.imgStats.failed++;
+        const wrap = img.parentElement;
+        if (wrap) {
+          const cap = img.getAttribute("alt") || "配图暂未加载";
+          const fb = document.createElement("div");
+          fb.className = "img-fallback";
+          fb.textContent = "图片暂不可用，文字线索可继续学习：" + cap;
+          wrap.replaceChild(fb, img);
+        }
+        syncAudit();
+      });
+    });
+  }
+
+  function renderMiniKbd(inputId) {
+    if (!state.showKbd) {
+      return '<button type="button" class="kbd-toggle" id="btn-toggle-kbd">展开字母辅助键盘（A-Z）</button>';
+    }
+    const letters = "abcdefghijklmnopqrstuvwxyz".split("");
+    return '<button type="button" class="kbd-toggle" id="btn-toggle-kbd">收起字母辅助键盘</button>' +
+      '<div class="mini-kbd" data-target="' + inputId + '">' +
+      letters.map(ch => '<button type="button" class="mini-key" data-ch="' + ch + '">' + ch + '</button>').join("") +
+      '<button type="button" class="mini-key wide" data-act="back">退格</button>' +
+      '</div>';
+  }
+
+  function bindMiniKbd(stage, inputId) {
+    const tog = stage.querySelector("#btn-toggle-kbd");
+    if (tog) {
+      tog.onclick = () => {
+        const inp = stage.querySelector("#" + inputId);
+        const curVal = inp ? inp.value : "";
+        state.showKbd = !state.showKbd;
+        render();
+        const inp2 = document.getElementById(inputId);
+        if (inp2) { inp2.value = curVal; inp2.focus(); }
+      };
+    }
+    stage.querySelectorAll(".mini-key").forEach(btn => {
+      btn.onclick = () => {
+        const inp = document.getElementById(inputId);
+        if (!inp || inp.disabled) return;
+        const act = btn.getAttribute("data-act");
+        if (act === "back") inp.value = inp.value.slice(0, -1);
+        else inp.value += btn.getAttribute("data-ch");
+        inp.focus();
+      };
+    });
+  }
+
+  function renderLearn(stage, cur) {
+    const w = cur.words[state.learnIdx];
+    const tagsHtml = w.methodTags.map(t => '<span class="method-tag ' + t.cls + '">' + t.text + '</span>').join("");
+
+    let visualHtml = "";
+    if (w.role === "demo" && w.hasOfficialImages) {
+      visualHtml =
+        '<div class="img-grid">' +
+          '<div class="img-box"><img data-official-img="1" src="' + w.realImg + '" alt="真实木床词义图" /><div class="img-cap">图 1 · 真实词义（已验收 2D）</div></div>' +
+          '<div class="img-box"><img data-official-img="1" src="' + w.cueImg + '" alt="bed 象形助记图：b床头 e绿被子 d床尾" /><div class="img-cap">图 2 · 象形抓手（已验收 2D）</div></div>' +
+        '</div>';
+    } else if (w.role === "demo") {
+      visualHtml =
+        '<div class="slot-box">' +
+          '<div class="slot-head">正式配图槽位：' + w.slotId + '（待制作，当前文字占位）</div>' +
+          '<p class="slot-desc">' + w.slotDesc + '</p>' +
+          '<div class="slot-note">说明：占位文字仅用于流程验证，不等同于正式 2D 配图视觉效果已验证。</div>' +
+        '</div>';
+    }
+
+    if (w.role === "demo") {
+      stage.innerHTML =
+        '<div class="card">' +
+          '<div class="step-kicker">' + cur.label + ' · ' + w.roleLabel + '</div>' +
+          '<div class="word-hero"><div><span class="word-en">' + w.word + '</span> <span class="word-ipa">' + w.ipa + '</span></div><span class="word-cn">' + w.cn + '</span></div>' +
+          '<div class="tag-row">' + tagsHtml + '</div>' +
+          visualHtml +
+          '<div class="chunk-strip">' + w.chunks.map(c => '<div class="chunk-pill"><div class="chunk-letters">' + c.l + '</div><div class="chunk-meaning">' + c.m + '</div></div>').join("") + '</div>' +
+          '<p><strong>画面与拼写抓手：</strong>' + w.story + '</p>' +
+          '<p class="muted">' + w.phonicsNote + '</p>' +
+          '<button class="btn btn-primary" id="btn-learn-next">记清字母与抓手，进入第 2 词</button>' +
+        '</div>';
+      bindImageHandlers(stage);
+      document.getElementById("btn-learn-next").onclick = () => { state.learnIdx = 1; render(); };
+      return;
+    }
+
+    if (w.role === "guided") {
+      const optHtml = w.guideOptions.map((o, idx) =>
+        '<button type="button" class="choice-btn' + (state.guidedChoice === idx ? ' selected' : '') + '" data-gidx="' + idx + '">' + o.text + '</button>'
+      ).join("");
+      let fbHtml = "";
+      let revealHtml = "";
+      if (state.guidedChoice !== null) {
+        const chosen = w.guideOptions[state.guidedChoice];
+        fbHtml = '<div class="notice ' + (chosen.ok ? 'notice-ok' : 'notice-warn') + '">' + chosen.fb + '</div>';
+        if (chosen.ok) {
+          revealHtml =
+            '<div class="slot-box"><div class="slot-head">正式配图槽位：' + w.slotId + '（待打样）</div><p class="slot-desc">' + w.slotDesc + '</p></div>' +
+            '<div class="chunk-strip">' + w.chunks.map(c => '<div class="chunk-pill"><div class="chunk-letters">' + c.l + '</div><div class="chunk-meaning">' + c.m + '</div></div>').join("") + '</div>' +
+            '<p><strong>核心抓手：</strong>' + w.story + '</p>' +
+            '<p class="muted">' + w.phonicsNote + '</p>' +
+            '<button class="btn btn-primary" id="btn-learn-next">记牢第 2 词，进入自主尝试</button>';
+        }
+      }
+      stage.innerHTML =
+        '<div class="card">' +
+          '<div class="step-kicker">' + cur.label + ' · ' + w.roleLabel + '</div>' +
+          '<div class="word-hero"><div><span class="word-en">' + w.word + '</span> <span class="word-ipa">' + w.ipa + '</span></div><span class="word-cn">' + w.cn + '</span></div>' +
+          '<div class="tag-row">' + tagsHtml + '</div>' +
+          '<p><strong>先观察再记：</strong>' + w.guidePrompt + '</p>' +
+          '<div class="choice-list">' + optHtml + '</div>' +
+          fbHtml +
+          revealHtml +
+        '</div>';
+      stage.querySelectorAll("[data-gidx]").forEach(btn => {
+        btn.onclick = () => {
+          state.guidedChoice = Number(btn.getAttribute("data-gidx"));
+          if (w.guideOptions[state.guidedChoice].ok) state.guidedPassed = true;
+          render();
+        };
+      });
+      const nxt = document.getElementById("btn-learn-next");
+      if (nxt) nxt.onclick = () => { state.learnIdx = 2; render(); };
+      return;
+    }
+
+    // Auto word (true fork: skip system reference vs view reference)
+    let branchHtml = "";
+    if (state.autoBranch === null) {
+      branchHtml =
+        '<div class="notice notice-info">' + w.autoPrompt + '</div>' +
+        '<button class="btn btn-primary" id="btn-auto-self">我想好了自己的记法（跳过系统参考）</button>' +
+        '<button class="btn btn-secondary" id="btn-auto-ref">需要参考：看看系统拆解与抓手</button>';
+    } else if (state.autoBranch === "self") {
+      const bothChecked = state.autoChecks[0] && state.autoChecks[1];
+      branchHtml =
+        '<div class="notice notice-ok">很好！保留你自己的观察和画面，不强塞系统参考图。轻点确认两项自检即可直接进入考验：</div>' +
+        w.selfChecks.map((txt, i) =>
+          '<label class="check-item"><input type="checkbox" data-sc="' + i + '"' + (state.autoChecks[i] ? ' checked' : '') + ' /><span>' + txt + '</span></label>'
+        ).join("") +
+        '<input type="text" class="memo-input" id="auto-memo" placeholder="可选备忘（不强迫打字）：写几个字记下你的抓手" value="' + (state.autoMemo || '').replace(/"/g, '&quot;') + '" />' +
+        '<button class="btn btn-primary" id="btn-go-buffer"' + (bothChecked ? '' : ' disabled style="opacity:0.5"') + '>保留我的记法，进入考验前切换</button>' +
+        '<button class="btn btn-ghost" id="btn-switch-ref">还是想看看系统参考</button>';
+    } else {
+      branchHtml =
+        '<div class="slot-box"><div class="slot-head">正式配图槽位：' + w.slotId + '（按需查看 · 待打样）</div><p class="slot-desc">' + w.slotDesc + '</p></div>' +
+        '<div class="chunk-strip">' + w.chunks.map(c => '<div class="chunk-pill"><div class="chunk-letters">' + c.l + '</div><div class="chunk-meaning">' + c.m + '</div></div>').join("") + '</div>' +
+        '<p>' + w.story + '</p>' +
+        '<p class="muted">' + w.phonicsNote + '</p>' +
+        '<button class="btn btn-primary" id="btn-go-buffer">记好了，进入考验前切换</button>';
+    }
+
+    stage.innerHTML =
+      '<div class="card">' +
+        '<div class="step-kicker">' + cur.label + ' · ' + w.roleLabel + '</div>' +
+        '<div class="word-hero"><div><span class="word-en">' + w.word + '</span> <span class="word-ipa">' + w.ipa + '</span></div><span class="word-cn">' + w.cn + '</span></div>' +
+        '<div class="tag-row">' + tagsHtml + '</div>' +
+        branchHtml +
+      '</div>';
+
+    const bSelf = document.getElementById("btn-auto-self");
+    if (bSelf) bSelf.onclick = () => { state.autoBranch = "self"; state.autoSkippedRef = true; render(); };
+    const bRef = document.getElementById("btn-auto-ref");
+    if (bRef) bRef.onclick = () => { state.autoBranch = "ref"; state.autoSkippedRef = false; state.autoRefViewed = true; render(); };
+    const bSw = document.getElementById("btn-switch-ref");
+    if (bSw) bSw.onclick = () => { state.autoBranch = "ref"; state.autoSkippedRef = false; state.autoRefViewed = true; render(); };
+
+    stage.querySelectorAll("[data-sc]").forEach(chk => {
+      chk.onchange = () => {
+        const idx = Number(chk.getAttribute("data-sc"));
+        const memoEl = document.getElementById("auto-memo");
+        if (memoEl) state.autoMemo = memoEl.value;
+        state.autoChecks[idx] = chk.checked;
+        render();
+      };
+    });
+    const bGo = document.getElementById("btn-go-buffer");
+    if (bGo) {
+      bGo.onclick = () => {
+        const memoEl = document.getElementById("auto-memo");
+        if (memoEl) state.autoMemo = memoEl.value;
+        state.phase = "buffer";
+        initBufferBoard();
+        render();
+      };
+    }
+  }
+
+  function renderBuffer(stage) {
+    stage.innerHTML =
+      '<div class="card">' +
+        '<div class="step-kicker">短时记忆清屏</div>' +
+        '<h2>先让眼睛休息一下：点出全部 3 颗 ★</h2>' +
+        '<p class="muted">做完这个小切换后，所有提示都会撤掉，开始正式独立拼写考验。</p>' +
+        '<div class="buffer-grid">' +
+          state.bufferBoard.map((sym, i) => {
+            const hit = Boolean(state.bufferClicked[i]);
+            return '<button type="button" class="buffer-cell' + (hit ? ' hit' : '') + '" data-bi="' + i + '">' + sym + '</button>';
+          }).join("") +
+        '</div>' +
+        '<p class="muted">已点中：<strong>' + state.bufferHits + ' / 3</strong></p>' +
+        (state.bufferHits >= 3 ? '<button class="btn btn-primary" id="btn-start-recall">开始整批静默考验（共 5 题）</button>' : '') +
+      '</div>';
+
+    stage.querySelectorAll("[data-bi]").forEach(btn => {
+      btn.onclick = () => {
+        const i = Number(btn.getAttribute("data-bi"));
+        if (state.bufferBoard[i] === "★" && !state.bufferClicked[i]) {
+          state.bufferClicked[i] = true;
+          state.bufferHits++;
+          render();
+        }
+      };
+    });
+    const go = document.getElementById("btn-start-recall");
+    if (go) go.onclick = () => { state.phase = "recallA"; state.recallAIdx = 0; state.recallAHintUsed = false; state.recallAErrorMsg = ""; render(); };
+  }
+
+  function renderRecallA(stage, cur) {
+    const wIdx = state.orderA[state.recallAIdx];
+    const w = cur.words[wIdx];
+    // Strict zero-leakage UI: NO mnemonic image, NO story, NO chunks, NO target word, NO back button, NO immediate right/wrong
+    stage.innerHTML =
+      '<div class="card">' +
+        '<div class="step-kicker">阶段 A · 独立拼写（第 ' + (state.recallAIdx + 1) + ' / 3 题 · 整批静默记录）</div>' +
+        '<h2>看中文意思，独立写出英文单词</h2>' +
+        '<div class="word-hero"><span class="word-cn" style="font-size:22px">' + w.cn + '</span><span class="muted">撤图独立拼写</span></div>' +
+        (state.recallAHintUsed ? '<div class="notice notice-warn">小提示：' + w.hintText + '</div>' : '') +
+        '<input type="text" id="spell-input" class="text-input" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" placeholder="请输入英文拼写" />' +
+        (state.recallAErrorMsg ? '<div class="notice notice-warn">' + state.recallAErrorMsg + '</div>' : '') +
+        renderMiniKbd("spell-input") +
+        '<div style="margin-top:12px">' +
+          '<button class="btn btn-primary" id="btn-submit-a">提交本题（提交后锁定）</button>' +
+          (!state.recallAHintUsed ? '<button class="btn btn-accent" id="btn-hint-a">暂时想不起来，给我 1 个小提示</button>' : '') +
+        '</div>' +
+      '</div>';
+
+    bindMiniKbd(stage, "spell-input");
+    const hBtn = document.getElementById("btn-hint-a");
+    if (hBtn) {
+      hBtn.onclick = () => { state.recallAHintUsed = true; state.recallAErrorMsg = ""; render(); };
+    }
+    const sBtn = document.getElementById("btn-submit-a");
+    sBtn.onclick = () => {
+      const inp = document.getElementById("spell-input");
+      const raw = (inp.value || "").trim().toLowerCase();
+      if (!raw) {
+        state.recallAErrorMsg = "还没有输入字母哦！先试着拼一拼，实在想不起来可以点下方小提示。";
+        render();
+        return;
+      }
+      inp.disabled = true;
+      const isRight = raw === w.word.toLowerCase();
+      const status = isRight
+        ? (state.recallAHintUsed ? "hint_correct" : "first_independent_correct")
+        : (state.recallAHintUsed ? "hint_wrong" : "first_independent_wrong");
+      state.firstSpelling[w.word] = {
+        word: w.word,
+        attempt: raw,
+        usedHint: state.recallAHintUsed,
+        status,
+        diag: diagnoseSpelling(raw, w.word)
+      };
+      state.recallAHintUsed = false;
+      state.recallAErrorMsg = "";
+      if (state.recallAIdx + 1 < state.orderA.length) {
+        state.recallAIdx++;
+      } else {
+        state.phase = "recallB";
+        state.recallBIdx = 0;
+        state.ctxChoice = null;
+      }
+      render();
+    };
+  }
+
+  function renderRecallB(stage, cur) {
+    const wIdx = state.ctxOrder[state.recallBIdx];
+    const w = cur.words[wIdx];
+    if (!state.ctxOptionsCache) state.ctxOptionsCache = {};
+    const cacheKey = state.grade + "_" + state.recallBIdx;
+    if (!state.ctxOptionsCache[cacheKey]) {
+      state.ctxOptionsCache[cacheKey] = shuffle([w.word, ...w.distractors]);
+    }
+    const opts = state.ctxOptionsCache[cacheKey];
+
+    stage.innerHTML =
+      '<div class="card">' +
+        '<div class="step-kicker">阶段 B · 语境应用（第 ' + (state.recallBIdx + 1) + ' / 2 题 · 静默记录）</div>' +
+        '<h2>把合适的词放进句子里</h2>' +
+        '<div class="notice notice-info" style="font-size:15px"><strong>' + w.contextSentence + '</strong><div class="muted" style="margin-top:4px">' + w.contextCn + '</div></div>' +
+        '<div class="choice-list">' +
+          opts.map(opt => '<button type="button" class="choice-btn' + (state.ctxChoice === opt ? ' selected' : '') + '" data-copt="' + opt + '">' + opt + '</button>').join("") +
+        '</div>' +
+        '<button class="btn btn-primary" id="btn-submit-b"' + (state.ctxChoice ? '' : ' disabled style="opacity:0.5"') + '>确认并继续</button>' +
+      '</div>';
+
+    stage.querySelectorAll("[data-copt]").forEach(btn => {
+      btn.onclick = () => { state.ctxChoice = btn.getAttribute("data-copt"); render(); };
+    });
+    document.getElementById("btn-submit-b").onclick = () => {
+      if (!state.ctxChoice) return;
+      state.ctxRecords.push({ word: w.word, choice: state.ctxChoice, correct: state.ctxChoice === w.word });
+      state.ctxChoice = null;
+      if (state.recallBIdx + 1 < state.ctxOrder.length) {
+        state.recallBIdx++;
+      } else {
+        state.phase = "transferLearn";
+      }
+      render();
+    };
+  }
+
+  function renderTransferLearn(stage, cur) {
+    const tr = cur.transfer;
+    const bothChecked = state.transferChecks[0] && state.transferChecks[1];
+    stage.innerHTML =
+      '<div class="card">' +
+        '<div class="step-kicker">阶段 C · 陌生新词迁移（第 1 步：自主观察）</div>' +
+        '<h2>换一个没教过的新词，试试自己用方法记住它</h2>' +
+        '<div class="word-hero"><div><span class="word-en">' + tr.word + '</span> <span class="word-ipa">' + tr.ipa + '</span></div><span class="word-cn">' + tr.cn + '</span></div>' +
+        '<p class="muted">' + tr.methodNote + '</p>' +
+        '<label class="check-item"><input type="checkbox" data-tc="0"' + (state.transferChecks[0] ? ' checked' : '') + ' /><span>我找到了自己的拼写抓手（字母样子、熟悉组块或音节切分）</span></label>' +
+        '<label class="check-item"><input type="checkbox" data-tc="1"' + (state.transferChecks[1] ? ' checked' : '') + ' /><span>我闭眼默拼了一遍，准备撤掉单词独立写出来</span></label>' +
+        '<input type="text" class="memo-input" id="tr-memo" placeholder="可选备忘：写下你的抓手" value="' + (state.transferMemo || '').replace(/"/g, '&quot;') + '" />' +
+        '<button class="btn btn-primary" id="btn-tr-next"' + (bothChecked ? '' : ' disabled style="opacity:0.5"') + '>我记好了，进入简短切换</button>' +
+      '</div>';
+
+    stage.querySelectorAll("[data-tc]").forEach(chk => {
+      chk.onchange = () => {
+        const m = document.getElementById("tr-memo");
+        if (m) state.transferMemo = m.value;
+        state.transferChecks[Number(chk.getAttribute("data-tc"))] = chk.checked;
+        render();
+      };
+    });
+    document.getElementById("btn-tr-next").onclick = () => {
+      const m = document.getElementById("tr-memo");
+      if (m) state.transferMemo = m.value;
+      state.phase = "transferBuffer";
+      state.transferBufDone = false;
+      render();
+    };
+  }
+
+  function renderTransferBuffer(stage) {
+    stage.innerHTML =
+      '<div class="card">' +
+        '<div class="step-kicker">阶段 C · 简短注意力切换</div>' +
+        '<h2>快速心算一题，清一清短时记忆</h2>' +
+        '<p style="font-size:18px;font-weight:700;margin:12px 0">7 ＋ 6 ＝ ？</p>' +
+        '<div class="btn-row">' +
+          '<button class="btn btn-secondary" data-ans="12">12</button>' +
+          '<button class="btn btn-secondary" data-ans="13">13</button>' +
+        '</div>' +
+        (state.transferBufDone ? '<div class="notice notice-ok">算对啦！现在撤掉所有提示，拼出刚才的陌生新词。</div><button class="btn btn-primary" id="btn-tr-recall">独立拼写新词</button>' : '') +
+      '</div>';
+
+    stage.querySelectorAll("[data-ans]").forEach(btn => {
+      btn.onclick = () => {
+        if (btn.getAttribute("data-ans") === "13") { state.transferBufDone = true; render(); }
+      };
+    });
+    const go = document.getElementById("btn-tr-recall");
+    if (go) go.onclick = () => { state.phase = "transferRecall"; state.transferHintUsed = false; state.transferErrorMsg = ""; render(); };
+  }
+
+  function buildRemedyQueue(cur) {
+    const q = [];
+    for (const w of cur.words) {
+      const rec = state.firstSpelling[w.word];
+      if (rec && (rec.status === "first_independent_wrong" || rec.status === "hint_wrong")) {
+        q.push({
+          key: w.word,
+          wordObj: w,
+          isTransfer: false,
+          firstRec: rec,
+          usedSelfPath: w.role === "auto" && state.autoSkippedRef,
+          step: "wake", // wake -> cue(optional) -> retry -> done
+          shownRef: false,
+          retryAttempt: "",
+          retryOk: false
+        });
+      }
+    }
+    if (state.transferFirst && (state.transferFirst.status === "first_independent_wrong" || state.transferFirst.status === "hint_wrong")) {
+      q.push({
+        key: cur.transfer.word,
+        wordObj: cur.transfer,
+        isTransfer: true,
+        firstRec: state.transferFirst,
+        usedSelfPath: true,
+        step: "wake",
+        shownRef: false,
+        retryAttempt: "",
+        retryOk: false
+      });
+    }
+    return q;
+  }
+
+  function renderTransferRecall(stage, cur) {
+    const tr = cur.transfer;
+    stage.innerHTML =
+      '<div class="card">' +
+        '<div class="step-kicker">阶段 C · 陌生新词独立拼写</div>' +
+        '<h2>凭刚才自己建的抓手，写出这个新词</h2>' +
+        '<div class="word-hero"><span class="word-cn" style="font-size:22px">' + tr.cn + '</span><span class="muted">新词独立拼写</span></div>' +
+        (state.transferHintUsed ? '<div class="notice notice-warn">小提示：' + tr.hintText + '</div>' : '') +
+        '<input type="text" id="tr-spell-input" class="text-input" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" placeholder="请输入新词拼写" />' +
+        (state.transferErrorMsg ? '<div class="notice notice-warn">' + state.transferErrorMsg + '</div>' : '') +
+        renderMiniKbd("tr-spell-input") +
+        '<div style="margin-top:12px">' +
+          '<button class="btn btn-primary" id="btn-submit-tr">交卷并揭晓全部结果</button>' +
+          (!state.transferHintUsed ? '<button class="btn btn-accent" id="btn-hint-tr">想不起来，给我 1 个小提示</button>' : '') +
+        '</div>' +
+      '</div>';
+
+    bindMiniKbd(stage, "tr-spell-input");
+    const hBtn = document.getElementById("btn-hint-tr");
+    if (hBtn) hBtn.onclick = () => { state.transferHintUsed = true; state.transferErrorMsg = ""; render(); };
+
+    document.getElementById("btn-submit-tr").onclick = () => {
+      const inp = document.getElementById("tr-spell-input");
+      const raw = (inp.value || "").trim().toLowerCase();
+      if (!raw) {
+        state.transferErrorMsg = "先试着拼一拼哦，或者点下方小提示。";
+        render();
+        return;
+      }
+      inp.disabled = true;
+      const isRight = raw === tr.word.toLowerCase();
+      const status = isRight
+        ? (state.transferHintUsed ? "hint_correct" : "first_independent_correct")
+        : (state.transferHintUsed ? "hint_wrong" : "first_independent_wrong");
+      state.transferFirst = {
+        word: tr.word,
+        attempt: raw,
+        usedHint: state.transferHintUsed,
+        status,
+        diag: diagnoseSpelling(raw, tr.word)
+      };
+      state.remedyQueue = buildRemedyQueue(cur);
+      state.remedyIdx = 0;
+      state.remedyErrorMsg = "";
+      state.phase = state.remedyQueue.length > 0 ? "remedy" : "summary";
+      render();
+    };
+  }
+
+  function renderRemedy(stage) {
+    const item = state.remedyQueue[state.remedyIdx];
+    if (!item) { state.phase = "summary"; render(); return; }
+    const w = item.wordObj;
+    const diag = item.firstRec.diag;
+    const wakeText = (item.usedSelfPath && w.remedySelfWake && !item.shownRef) ? w.remedySelfWake : w.remedyWake;
+
+    let bodyHtml = "";
+    if (item.step === "wake") {
+      bodyHtml =
+        '<div class="notice notice-err"><strong>拼写偏差事实（' + diag.label + '）：</strong>' + diag.detail + '</div>' +
+        renderDiffVisual(item.firstRec.attempt, w.word, diag) +
+        '<div class="notice notice-info"><strong>先唤醒线索：</strong>' + wakeText + '</div>' +
+        '<button class="btn btn-primary" id="btn-rem-try">我找到线索了，撤除提示再拼 1 次</button>' +
+        '<button class="btn btn-secondary" id="btn-rem-show-cue">还是有点模糊，先看一眼拆解抓手</button>';
+    } else if (item.step === "cue") {
+      const imgHtml = w.hasOfficialImages
+        ? '<div class="img-box" style="margin-bottom:10px"><img data-official-img="1" src="' + w.cueImg + '" alt="bed 象形助记图" /><div class="img-cap">复看象形抓手（即将撤除再拼）</div></div>'
+        : '';
+      bodyHtml =
+        imgHtml +
+        '<div class="chunk-strip">' + w.chunks.map(c => '<div class="chunk-pill"><div class="chunk-letters">' + c.l + '</div><div class="chunk-meaning">' + c.m + '</div></div>').join("") + '</div>' +
+        '<p class="muted">' + (w.story || w.remedyWake) + '</p>' +
+        '<button class="btn btn-primary" id="btn-rem-try">记住了，撤掉提示再拼 1 次</button>';
+    } else if (item.step === "retry") {
+      // Zero leakage during retry!
+      bodyHtml =
+        '<p class="muted">提示已撤除，请独立再拼写 1 次（补救结果单独记录，不覆盖首次成绩）：</p>' +
+        '<div class="word-hero"><span class="word-cn" style="font-size:20px">' + w.cn + '</span><span class="muted">撤提示再拼 1 次</span></div>' +
+        '<input type="text" id="rem-input" class="text-input" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" placeholder="再次独立拼写" />' +
+        (state.remedyErrorMsg ? '<div class="notice notice-warn">' + state.remedyErrorMsg + '</div>' : '') +
+        renderMiniKbd("rem-input") +
+        '<div style="margin-top:10px"><button class="btn btn-primary" id="btn-rem-submit">提交本次补救拼写</button></div>';
+    } else {
+      // done
+      if (item.retryOk) {
+        const msg = item.shownRef
+          ? "复看拆解抓手后，撤掉提示把「" + w.word + "」写对啦！（记录为：看抓手后补救写对）"
+          : "根据字母线索提示，撤掉提示把「" + w.word + "」找回来啦！（记录为：提示后补救写对）";
+        bodyHtml = '<div class="notice notice-ok">' + msg + '</div>';
+      } else {
+        bodyHtml =
+          '<div class="notice notice-warn">没关系，这次先记住完整拼写 <strong>' + w.word + '</strong>（' + w.cn + '）。' + w.remedyWake + '</div>';
+      }
+      const isLast = state.remedyIdx + 1 >= state.remedyQueue.length;
+      bodyHtml += '<button class="btn btn-primary" id="btn-rem-next">' + (isLast ? '查看本轮完整小结' : '修复下一题') + '</button>';
+    }
+
+    stage.innerHTML =
+      '<div class="card">' +
+        '<div class="step-kicker">批后精准拼写补救（第 ' + (state.remedyIdx + 1) + ' / ' + state.remedyQueue.length + ' 题）</div>' +
+        '<h2>' + (item.isTransfer ? '陌生新词：' : '') + w.cn + (item.step === "retry" ? '' : ' ' + w.ipa) + '</h2>' +
+        bodyHtml +
+      '</div>';
+
+    bindImageHandlers(stage);
+    const bTry = document.getElementById("btn-rem-try");
+    if (bTry) bTry.onclick = () => { item.step = "retry"; state.remedyErrorMsg = ""; render(); };
+    const bCue = document.getElementById("btn-rem-show-cue");
+    if (bCue) bCue.onclick = () => { item.step = "cue"; item.shownRef = true; render(); };
+    if (item.step === "retry") bindMiniKbd(stage, "rem-input");
+
+    const bSub = document.getElementById("btn-rem-submit");
+    if (bSub) {
+      bSub.onclick = () => {
+        const inp = document.getElementById("rem-input");
+        const raw = (inp.value || "").trim().toLowerCase();
+        if (!raw) { state.remedyErrorMsg = "请先输入字母再提交哦。"; render(); return; }
+        item.retryAttempt = raw;
+        item.retryOk = raw === w.word.toLowerCase();
+        item.step = "done";
+        state.remedyErrorMsg = "";
+        render();
+      };
+    }
+    const bNext = document.getElementById("btn-rem-next");
+    if (bNext) {
+      bNext.onclick = () => {
+        if (state.remedyIdx + 1 < state.remedyQueue.length) state.remedyIdx++;
+        else state.phase = "summary";
+        render();
+      };
+    }
+  }
+
+  function statusBadge(status) {
+    if (status === "first_independent_correct") return '<span class="pill-sm pill-ok">首次无提示写对</span>';
+    if (status === "hint_correct") return '<span class="pill-sm pill-hint">看提示写对</span>';
+    return '<span class="pill-sm pill-err">首次未写对</span>';
+  }
+
+  function renderSummary(stage, cur) {
+    const s = computeSummary();
+    const verdictHtml = s.trialPass
+      ? '<div class="notice notice-ok"><strong>本轮训练达到试行参考标准！</strong> 核心词首次独立拼写、语境选词与陌生新词迁移均已达标。（长期保持仍需后续间隔复习验证）</div>'
+      : '<div class="notice notice-warn"><strong>本轮训练已完成，暂未达到试行通关参考标准。</strong> ' +
+          (!s.transferIndep ? '陌生新词迁移未首次独立拼对，说明把方法搬到新词上还需要再练一次。' : '核心词首次独立拼写或语境应用还有提升空间。') +
+        '</div>';
+
+    const rowsHtml = cur.words.map(w => {
+      const r = state.firstSpelling[w.word];
+      const rem = state.remedyQueue.find(q => q.wordObj.word === w.word);
+      const remTxt = rem ? (rem.retryOk ? ' ｜ 补救后写对（不覆盖首次）' : ' ｜ 补救后仍需巩固') : '';
+      return '<div class="record-item"><strong>' + w.word + '</strong>（' + w.cn + '）' +
+        (r ? statusBadge(r.status) + '<div class="muted">首次提交：' + r.attempt + (r.diag.type !== 'exact' ? ' · ' + r.diag.label : '') + remTxt + '</div>' : '') +
+      '</div>';
+    }).join("");
+
+    const tr = state.transferFirst;
+    const trRem = state.remedyQueue.find(q => q.isTransfer);
+    const trHtml = tr
+      ? '<div class="record-item"><strong>新词迁移：' + tr.word + '</strong>（' + cur.transfer.cn + '）' + statusBadge(tr.status) +
+        '<div class="muted">首次提交：' + tr.attempt + (tr.diag.type !== 'exact' ? ' · ' + tr.diag.label : '') +
+        (trRem ? (trRem.retryOk ? ' ｜ 补救后写对（不覆盖首次）' : ' ｜ 补救后仍需巩固') : '') + '</div></div>'
+      : '';
+
+    const autoNote = state.autoSkippedRef
+      ? '自主尝试词选择了「保留自己的记法（全程未看系统参考）」。'
+      : '自主尝试词查看了系统参考拆解。';
+
+    stage.innerHTML =
+      '<div class="card">' +
+        '<div class="step-kicker">' + cur.label + ' · 诚实分项小结</div>' +
+        '<h2>F017 英语词义与拼写训练记录</h2>' +
+        verdictHtml +
+        '<div class="stat-grid">' +
+          '<div class="stat-card"><div class="stat-num">' + s.coreAutoCorrect + ' / ' + s.coreTotal + '</div><div class="stat-lbl">首次无提示独立拼写</div></div>' +
+          '<div class="stat-card"><div class="stat-num">' + (s.transferIndep ? '1 / 1' : '0 / 1') + '</div><div class="stat-lbl">陌生新词独立迁移</div></div>' +
+          '<div class="stat-card"><div class="stat-num">' + s.ctxCorrect + ' / ' + s.ctxTotal + '</div><div class="stat-lbl">语境选词应用</div></div>' +
+          '<div class="stat-card"><div class="stat-num">' + s.remedyRecovered + ' / ' + s.remedyTotal + '</div><div class="stat-lbl">批后补救找回（单列）</div></div>' +
+        '</div>' +
+        '<p class="muted">' + autoNote + '</p>' +
+        '<div>' + rowsHtml + trHtml + '</div>' +
+        '<div class="notice notice-info" style="font-size:12px">' + cur.passRuleNote + '</div>' +
+        '<p class="muted" style="font-size:11px">注：三四年级 bed 使用已验收 2D 正式图，其余词条当前为文字图槽占位；尚待真实学生试测与延迟保持验证。</p>' +
+        '<button class="btn btn-primary" id="btn-restart">重新体验本学段</button>' +
+      '</div>';
+
+    document.getElementById("btn-restart").onclick = () => initGrade(state.grade);
+  }
+
+  function render() {
+    updateProgress();
+    const cur = CURRICULUM[state.grade];
+    const stage = document.getElementById("stage");
+    if (state.phase === "learn") renderLearn(stage, cur);
+    else if (state.phase === "buffer") renderBuffer(stage);
+    else if (state.phase === "recallA") renderRecallA(stage, cur);
+    else if (state.phase === "recallB") renderRecallB(stage, cur);
+    else if (state.phase === "transferLearn") renderTransferLearn(stage, cur);
+    else if (state.phase === "transferBuffer") renderTransferBuffer(stage);
+    else if (state.phase === "transferRecall") renderTransferRecall(stage, cur);
+    else if (state.phase === "remedy") renderRemedy(stage);
+    else renderSummary(stage, cur);
+    syncAudit();
+  }
+
+  document.querySelectorAll(".grade-tab").forEach(btn => {
+    btn.onclick = () => initGrade(btn.getAttribute("data-grade"));
+  });
+
+  initGrade(getInitialGrade());
+})();
+</script>
+</body>
+</html>

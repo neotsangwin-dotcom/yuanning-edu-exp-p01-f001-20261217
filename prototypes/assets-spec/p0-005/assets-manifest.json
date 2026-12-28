@@ -1,0 +1,586 @@
+{
+  "batch_id": "p0-005",
+  "title": "p0-005 正式配图需求总表（F017 英语 / F026 历史 / F046 身体桩）",
+  "status": "spec_ready",
+  "status_flow": [
+    "spec_ready",
+    "design_approved",
+    "delivered",
+    "edu_accepted",
+    "published",
+    "rework"
+  ],
+  "publish_gate": "未完成教学验收的素材不得自动发布到公开体验页。本清单只提交需求，不授权制作。",
+  "visual_style": "明亮、清晰、色彩鲜明、主体突出、儿童友好的 2D 卡通。避免偏写实 3D。真实知识理解图与夸张助记图分开。",
+  "scope_note": "F025 本轮不新增地理配图，故不计入本表。占位不等于视觉教学效果已经验证。",
+  "summary": {
+    "total_slots": 28,
+    "published_reused": 2,
+    "spec_ready_new": 26,
+    "blank_slots": 5,
+    "wave_1_pilot": 10,
+    "wave_1_pilot_ids": [
+      "F017-G34-eye-CUE",
+      "F017-G56-mouse-CUE",
+      "F017-G56-house-CUE",
+      "F017-JR-island-CUE",
+      "F026-G34-CAILUN-REAL",
+      "F026-G34-CAILUN-CUE",
+      "F026-JR-QIN-CUE",
+      "F046-BODY-G34-V1",
+      "F046-BODY-G56-JR-V1",
+      "F046-G34-DEMO-01"
+    ],
+    "by_lesson": [
+      {
+        "lesson_id": "F017",
+        "title": "英语词义与拼写",
+        "total_slots": 13,
+        "published_reused": 2,
+        "spec_ready_new": 11,
+        "blank_slots": 3,
+        "wave_1_pilot": 4,
+        "wave_1_pilot_ids": [
+          "F017-G34-eye-CUE",
+          "F017-G56-mouse-CUE",
+          "F017-G56-house-CUE",
+          "F017-JR-island-CUE"
+        ],
+        "published_ids": [
+          "F017-G34-bed-REAL",
+          "F017-G34-bed-CUE"
+        ],
+        "blank_ids": [
+          "F017-G34-book-BLANK",
+          "F017-G56-sound-BLANK",
+          "F017-JR-friend-BLANK"
+        ]
+      },
+      {
+        "lesson_id": "F026",
+        "title": "历史关键词提取与图像转化",
+        "total_slots": 8,
+        "published_reused": 0,
+        "spec_ready_new": 8,
+        "blank_slots": 1,
+        "wave_1_pilot": 3,
+        "wave_1_pilot_ids": [
+          "F026-G34-CAILUN-REAL",
+          "F026-G34-CAILUN-CUE",
+          "F026-JR-QIN-CUE"
+        ],
+        "published_ids": [],
+        "blank_ids": [
+          "F026-SELF-BLANK-CANVAS"
+        ]
+      },
+      {
+        "lesson_id": "F046",
+        "title": "身体桩有序记忆训练",
+        "total_slots": 7,
+        "published_reused": 0,
+        "spec_ready_new": 7,
+        "blank_slots": 1,
+        "wave_1_pilot": 3,
+        "wave_1_pilot_ids": [
+          "F046-BODY-G34-V1",
+          "F046-BODY-G56-JR-V1",
+          "F046-G34-DEMO-01"
+        ],
+        "published_ids": [],
+        "blank_ids": [
+          "F046-SELF-BLANK"
+        ]
+      }
+    ],
+    "counting_note": "留白槽计入总槽与 spec_ready，同时单列 blank_slots。published 仅统计已验收并复用的正式图。首批最小打样只统计 priority_wave = wave_1_pilot。统计由脚本读取三份结构化清单自动核算。"
+  },
+  "existing_asset_audit": {
+    "F026": {
+      "reusable_found": 0,
+      "checked_locations": [
+        "prototypes/assets-delivered/p0-001",
+        "prototypes/assets-delivered/p0-002",
+        "prototypes/assets-delivered/p0-003"
+      ],
+      "v13_reference": "已对齐本地元宁 v13 数字编码（元宁本地数字编码资料）：1铅笔、6口哨、05礼物、13医生打针、18雪人、22双胞胎、40四轮车、68喇叭；公元前采用零冲突蓝白大冰川锚点。",
+      "note": "既有已发布正式图库仅覆盖英语 bed 与地理三省，历史类尚无已交付 2D 正式配图，全部需按本清单新制。"
+    },
+    "F046": {
+      "reusable_found": 0,
+      "checked_locations": [
+        "prototypes/assets-delivered/p0-001",
+        "prototypes/assets-delivered/p0-002",
+        "prototypes/assets-delivered/p0-003",
+        "internal_historical_asset_archive"
+      ],
+      "note": "既有图库为英语单词与地理轮廓配图，无身体空桩全身定位图或身体桩感官联结示范图，全部需按本清单新制。"
+    }
+  },
+  "assets": [
+    {
+      "asset_id": "F017-G34-bed-REAL",
+      "level": "F017",
+      "grade": "g34",
+      "word": "bed",
+      "slot_type": "真实知识示意图",
+      "reused_from": "prototypes/assets-delivered/p0-001/F017-G34-bed-REAL_v1.png",
+      "status": "published",
+      "teaching_goal": "让三四年级学习者先建立 bed=床 的真实物象认知，不掺杂字母提示。",
+      "visual_spec": "已验收 2D 明亮卡通单人木床，米白干净底，床头、枕头、折被与床尾清晰完整，零文字。",
+      "reverse_recall_logic": "看到木床直接对应词义「床」，与图 2 象形助记形成真实物象→字形映射。",
+      "priority_wave": "already_published",
+      "lesson_id": "F017"
+    },
+    {
+      "asset_id": "F017-G34-bed-CUE",
+      "level": "F017",
+      "grade": "g34",
+      "word": "bed",
+      "slot_type": "夸张助记图",
+      "reused_from": "prototypes/assets-delivered/p0-001/F017-G34-bed-CUE_v1.png",
+      "status": "published",
+      "teaching_goal": "利用字母外形同时锁定 bed 词义与 b/d 方向顺序，解决 b/d 写反痛点。",
+      "visual_spec": "已验收 2D 明亮卡通图：左侧 b 化作高床头、中间 e 化作卷起的绿色被子、右侧 d 化作床尾，保留元宁既有核心联想逻辑。",
+      "reverse_recall_logic": "撤图后想到「床」→ 左床头朝右 b、中间绿卷被 e、右床尾朝左 d → 独立还原拼写 bed。",
+      "priority_wave": "already_published",
+      "lesson_id": "F017"
+    },
+    {
+      "asset_id": "F017-G34-eye-CUE",
+      "level": "F017",
+      "grade": "g34",
+      "word": "eye",
+      "slot_type": "夸张助记图",
+      "reused_from": "wordpacks-candidate/pack-starter-g34-v1/words/eye.json（沿用对称象形文案，尚无正式 2D 图）",
+      "status": "spec_ready",
+      "teaching_goal": "用左右对称结构锁定 eye 三字母拼写，弥补读音 /aɪ/ 与字形不一致的拼写难点。",
+      "visual_spec": "明亮 2D 卡通（1200x1200，米白净底）：左右两个圆润字母 e 化作一对灵动大眼睛，中间小写 y 化作小鼻梁，整体构成亲切笑脸局部；严禁多余中文或音标文字。",
+      "reverse_recall_logic": "想到「眼睛」→ 脸上左右对称双眼 e、中间鼻梁 y → 还原 e-y-e。",
+      "priority_wave": "wave_1_pilot",
+      "lesson_id": "F017"
+    },
+    {
+      "asset_id": "F017-G34-look-CUE",
+      "level": "F017",
+      "grade": "g34",
+      "word": "look",
+      "slot_type": "夸张助记图",
+      "reused_from": null,
+      "status": "spec_ready",
+      "teaching_goal": "仅在自主尝试环节孩子主动点「看参考」时出现，强化中间双写 oo 像一双正在看的圆眼睛。",
+      "visual_spec": "明亮 2D 卡通（1200x1200，米白净底）：单词 look 中间的双写 oo 化作一双向前好奇张望的大眼睛，l 与 k 保持清晰可读字母轮廓不生硬变形。",
+      "reverse_recall_logic": "想到「看」→ 拼读开头 l、中间双眼 oo、结尾 k → 还原 look。",
+      "priority_wave": "wave_2",
+      "lesson_id": "F017"
+    },
+    {
+      "asset_id": "F017-G34-book-BLANK",
+      "level": "F017",
+      "grade": "g34",
+      "word": "book",
+      "slot_type": "自主留白",
+      "reused_from": "wordpacks-candidate/pack-starter-g34-v1/words/book.json（仅作教研校验依据，页面留白不给图）",
+      "status": "spec_ready",
+      "teaching_goal": "陌生新词迁移阶段刻意不提供成品助记图，留白给孩子自主迁移 -ook 词族或自建画面。",
+      "visual_spec": "无需生图；页面以纯净留白卡呈现单词、音标与自检框。",
+      "reverse_recall_logic": "孩子自主提取 -ook 词族或自创线索 → 撤词独立拼写 book。",
+      "priority_wave": "wave_none_blank",
+      "lesson_id": "F017"
+    },
+    {
+      "asset_id": "F017-G56-mouse-CUE",
+      "level": "F017",
+      "grade": "g56",
+      "word": "mouse",
+      "slot_type": "夸张助记图",
+      "reused_from": "wordpacks-candidate/pack-demo-core-v1/words/mouse.json；本地网页仓库存在 mouse_official.webp 可作构图参考，但尚未入 prototypes/assets-delivered 正式发布库",
+      "status": "spec_ready",
+      "teaching_goal": "完整落实元宁公开经典范例，建立 5 字母长词的视觉外形与拼写对应，防止漏写 u 或结尾 e。",
+      "visual_spec": "明亮 2D 卡通（1200x1200，米白净底）：m 为双开门，o 圆头、u 鼓鼓身子、s 弯长尾连成探身小老鼠，前方 e 是一块字母形状奶酪（cheese）；主体清晰、零多余文字。",
+      "reverse_recall_logic": "想到「老鼠」→ 双开门 m → 老鼠头身尾 o-u-s → 奶酪 e → 完整拼出 mouse。",
+      "priority_wave": "wave_1_pilot",
+      "lesson_id": "F017"
+    },
+    {
+      "asset_id": "F017-G56-house-CUE",
+      "level": "F017",
+      "grade": "g56",
+      "word": "house",
+      "slot_type": "动作联结图",
+      "reused_from": "wordpacks-candidate/pack-demo-core-v1/words/house.json（沿用 -ouse 词族迁移思路）",
+      "status": "spec_ready",
+      "teaching_goal": "示范「真实词族迁移优于逐字母重编」：保留 -ouse 组块，仅把首字母 m 替换为 h。",
+      "visual_spec": "明亮 2D 卡通（1200x1200，米白净底）：左侧字母 h 高竖笔化作冒轻烟的小烟囱、右拱化作温暖小屋，与右侧清晰排列的 ouse（屋里探出同款小老鼠）产生居住动作联结。",
+      "reverse_recall_logic": "想到「房子」→ 烟囱小屋 h ＋ 住着老鼠的 -ouse 词族 → 还原 house。",
+      "priority_wave": "wave_1_pilot",
+      "lesson_id": "F017"
+    },
+    {
+      "asset_id": "F017-G56-cloud-CUE",
+      "level": "F017",
+      "grade": "g56",
+      "word": "cloud",
+      "slot_type": "夸张助记图",
+      "reused_from": "wordpacks-candidate/pack-pep7b-u06-v1/words/cloud.json（按需参考，不强迫使用）",
+      "status": "spec_ready",
+      "teaching_goal": "五六年级自主选法词的按需参考图，重点防漏中间 ou 组块中的 u。",
+      "visual_spec": "明亮 2D 卡通（1200x1200，米白净底）：c 卷起云边，中间 ou 化作蓬松鼓起的白云团并略微高亮，cl 与 d 保持清晰字母形态。",
+      "reverse_recall_logic": "想到「云」→ 拼读 cl + ou（蓬松云团）+ d → 还原 cloud。",
+      "priority_wave": "wave_2",
+      "lesson_id": "F017"
+    },
+    {
+      "asset_id": "F017-G56-sound-BLANK",
+      "level": "F017",
+      "grade": "g56",
+      "word": "sound",
+      "slot_type": "自主留白",
+      "reused_from": "wordpacks-candidate/pack-pep7a-u03-v1/words/sound.json（教研参考，页面留白）",
+      "status": "spec_ready",
+      "teaching_goal": "检验五六年级能否把 ou /aʊ/ 组块或自创抓手独立迁移到陌生新词 sound。",
+      "visual_spec": "无需生图；纯净留白卡。",
+      "reverse_recall_logic": "自主切块 s + ou + nd 或自建抓手 → 撤提示独立拼出 sound。",
+      "priority_wave": "wave_none_blank",
+      "lesson_id": "F017"
+    },
+    {
+      "asset_id": "F017-JR-island-CUE",
+      "level": "F017",
+      "grade": "junior",
+      "word": "island",
+      "slot_type": "动作联结图",
+      "reused_from": "wordpacks-candidate/pack-junior-core-100-v1/words/island.json；pack-pep8b-u08-v1/words/island.json",
+      "status": "spec_ready",
+      "teaching_goal": "示范初中级策略：先用真实熟词 land，再用精准视觉锚点专攻静默不发音字母 s（页面已标注非词源）。",
+      "visual_spec": "明亮 2D 卡通（1200x1200，米白净底）：四面环水的绿色小岛陆地（land）旁立着灯塔 i，一条亮蓝色 s 形小溪/海浪悄悄缠绕在 i 与 land 之间并带轻声波纹感，零中文说明文字。",
+      "reverse_recall_logic": "想到「岛」→ 陆地 land ＋ 灯塔 i ＋ 悄悄不发声的 s 形海浪 → 拼出 island 不漏 s。",
+      "priority_wave": "wave_1_pilot",
+      "lesson_id": "F017"
+    },
+    {
+      "asset_id": "F017-JR-separate-CUE",
+      "level": "F017",
+      "grade": "junior",
+      "word": "separate",
+      "slot_type": "夸张助记图",
+      "reused_from": "wordpacks-candidate/pack-pep9-u14-v1/words/separate.json（本轮升级为专攻 a/e 混淆锚点）",
+      "status": "spec_ready",
+      "teaching_goal": "专攻初中最高频错拼 seperate，集中把注意力锚定在中间弱读字母 a 上。",
+      "visual_spec": "明亮 2D 卡通（1200x1200，米白净底）：清晰切分为 sep 与 rate 两块木板，正中一个醒目暖橙色小写字母 a 化作张开的大剪刀/分界楔把左右隔开，零多余文字。",
+      "reverse_recall_logic": "想到「分开」→ 音节 sep - a - rate，中间大剪刀是 a 不是 e → 拼出 separate。",
+      "priority_wave": "wave_2",
+      "lesson_id": "F017"
+    },
+    {
+      "asset_id": "F017-JR-believe-CUE",
+      "level": "F017",
+      "grade": "junior",
+      "word": "believe",
+      "slot_type": "动作联结图",
+      "reused_from": "wordpacks-candidate/pack-pep7b-u08-v1/words/believe.json（沿用词中藏 lie 锚点）",
+      "status": "spec_ready",
+      "teaching_goal": "按需参考图：帮助初中生用词中熟词 lie 锁死 ie 顺序，防写成 beleive。",
+      "visual_spec": "明亮 2D 卡通（1200x1200，米白净底）：字母串 be - lie - ve 中间用一把卡通放大镜高亮照出 lie 三个字母（i 戴小圆点在左、e 在右），前后 be 与 ve 清晰可读。",
+      "reverse_recall_logic": "想到「相信」→ 相信前先看清中间藏着的 lie（i 在 e 前）→ 还原 be+lie+ve。",
+      "priority_wave": "wave_2",
+      "lesson_id": "F017"
+    },
+    {
+      "asset_id": "F017-JR-friend-BLANK",
+      "level": "F017",
+      "grade": "junior",
+      "word": "friend",
+      "slot_type": "自主留白",
+      "reused_from": "wordpacks-candidate/pack-bridge-g56-junior-v1/words/friend.json（教研参考，页面留白）",
+      "status": "spec_ready",
+      "teaching_goal": "检验初中生面对陌生 ie 易错词时，能否自主设定顺序锚点并独立拼写。",
+      "visual_spec": "无需生图；纯净留白卡。",
+      "reverse_recall_logic": "自主设 fri + end 与 ie 锚点 → 撤提示独立拼出 friend。",
+      "priority_wave": "wave_none_blank",
+      "lesson_id": "F017"
+    },
+    {
+      "asset_id": "F026-G34-CAILUN-REAL",
+      "level": "F026",
+      "grade_scope": [
+        "g34",
+        "g56",
+        "junior"
+      ],
+      "slot_type": "真实知识理解图",
+      "status": "spec_ready",
+      "priority_wave": "wave_1_pilot",
+      "teaching_goal": "建立东汉蔡伦改进造纸术的真实前置认知，对比竹简与轻便纸张，明确「改进」而非从零发明。",
+      "visual_spec": "清爽写实 2D 教学对比简图（1200x1200，米白净底）：左侧一捆沉重竹简，右侧树皮麻头纸浆捞出的轻薄纸卷，零文字水印、零虚构卡通夸张。",
+      "reverse_recall_logic": "先看懂造纸原料与轻便纸张的真实意义，再进入虚构助记联结，防史实混淆。",
+      "lesson_id": "F026"
+    },
+    {
+      "asset_id": "F026-G34-CAILUN-CUE",
+      "level": "F026",
+      "grade_scope": [
+        "g34",
+        "g56"
+      ],
+      "slot_type": "夸张虚构助记图",
+      "status": "spec_ready",
+      "priority_wave": "wave_1_pilot",
+      "teaching_goal": "示范把抽象朝代「东汉」与人物「蔡伦」、事件「改进造纸术」连成可倒推的动作画面。",
+      "visual_spec": "明亮 2D 卡通（1200x1200，明确虚构）：冰天雪地背景中满头大汗（东汉=冬汗）的角色踩着大木车轮（蔡伦），哗啦滚出一长卷崭新轻便白纸帮自己擦汗（改进造纸术）；零文字。",
+      "reverse_recall_logic": "撤图后由「冬天流大汗→东汉、踩车轮→蔡伦、滚新白纸擦汗→改进造纸术」双向还原。",
+      "lesson_id": "F026"
+    },
+    {
+      "asset_id": "F026-JR-QIN-CUE",
+      "level": "F026",
+      "grade_scope": [
+        "junior"
+      ],
+      "slot_type": "夸张虚构助记图",
+      "status": "spec_ready",
+      "priority_wave": "wave_1_pilot",
+      "teaching_goal": "示范初中历史精确年份（含公元前锚点＋v13两位码与单数字）按左→右顺序融入史实画面。",
+      "visual_spec": "明亮 2D 卡通（1200x1200，明确虚构）：左起蓝白大冰川（公元前）之上，一对穿同款衣的双胞胎（v13:22）协力将六根零散木棍合拧成 1 支大铅笔（v13:1），在统一地图上画出秦国印记；左→右严格对应 22→1，零内置文字。",
+      "reverse_recall_logic": "撤图后按左→右读回「蓝白冰川(公元前)→双胞胎(22)→铅笔(1)＝公元前221年，六棍合一＝秦灭六国统一中国」。",
+      "lesson_id": "F026"
+    },
+    {
+      "asset_id": "F026-G34-BISHENG-CUE",
+      "level": "F026",
+      "grade_scope": [
+        "g34",
+        "g56"
+      ],
+      "slot_type": "夸张虚构助记图",
+      "status": "spec_ready",
+      "priority_wave": "wave_2_followup",
+      "teaching_goal": "引导阶段示范北宋毕昇发明活字印刷术的动作联结。",
+      "visual_spec": "明亮 2D 卡通（1200x1200，明确虚构）：背着一棵翠绿大松树（北宋），手里大毛笔嗖地升上天空（毕昇），甩出长着小脚会跑的方块活字自动排成整齐队列印书；零文字。",
+      "reverse_recall_logic": "背大松树→北宋、毛笔升天→毕昇、会跑小字块排队→发明活字印刷术。",
+      "lesson_id": "F026"
+    },
+    {
+      "asset_id": "F026-G34-ZHANGHENG-REAL",
+      "level": "F026",
+      "grade_scope": [
+        "g34"
+      ],
+      "slot_type": "真实知识理解图",
+      "status": "spec_ready",
+      "priority_wave": "wave_2_followup",
+      "teaching_goal": "为三四年级独立迁移任务提供东汉候风地动仪的真实物象认知，不泄露助记方案。",
+      "visual_spec": "清爽写实 2D 教学简图（1200x1200，米白净底）：青铜候风地动仪外观，外圈八龙衔珠与下方蟾蜍承接铜球；零夸张卡通与文字。",
+      "reverse_recall_logic": "提供真实物象基础，后续助记留白由孩子自主构想。",
+      "lesson_id": "F026"
+    },
+    {
+      "asset_id": "F026-G56-XUANZANG-CUE",
+      "level": "F026",
+      "grade_scope": [
+        "g56"
+      ],
+      "slot_type": "夸张虚构助记图",
+      "status": "spec_ready",
+      "priority_wave": "wave_2_followup",
+      "teaching_goal": "五六年级引导阶段联结唐朝玄奘西行取经。",
+      "visual_spec": "明亮 2D 卡通（1200x1200，明确虚构）：咬着大颗彩色甜糖果（唐朝），骑着旋转木马（玄奘）背负经卷向西方沙漠奔去；零文字。",
+      "reverse_recall_logic": "甜糖果→唐朝、旋转木马→玄奘、背经向西→西行取经。",
+      "lesson_id": "F026"
+    },
+    {
+      "asset_id": "F026-JR-CAILUN-105-CUE",
+      "level": "F026",
+      "grade_scope": [
+        "junior"
+      ],
+      "slot_type": "夸张虚构助记图",
+      "status": "spec_ready",
+      "priority_wave": "wave_2_followup",
+      "teaching_goal": "初中引导阶段将公元105年（v13: 1铅笔+05礼物）无缝融入东汉蔡伦改进造纸术画面，且不出现冰川以区分公元后。",
+      "visual_spec": "明亮 2D 卡通（1200x1200，明确虚构）：温暖冬日场景中满头大汗踩车轮（东汉蔡伦），左手高举大铅笔（1），把新白纸扎成蝴蝶结大礼物（05）；严禁出现冰川，零文字。",
+      "reverse_recall_logic": "无冰川→公元后，左→右铅笔(1)+礼物(05)=105年，冬汗踩车轮→东汉蔡伦。",
+      "lesson_id": "F026"
+    },
+    {
+      "asset_id": "F026-SELF-BLANK-CANVAS",
+      "level": "F026",
+      "grade_scope": [
+        "g34",
+        "g56",
+        "junior"
+      ],
+      "slot_type": "自主留白场景",
+      "status": "spec_ready",
+      "priority_wave": "wave_2_followup",
+      "teaching_goal": "用于自主尝试与陌生新史实迁移阶段，提供温和的脑海想象框，避免提前展示参考图剥夺孩子自主创造联想的机会。",
+      "visual_spec": "极简温暖米白 2D 想象云朵留白卡片（1200x800，淡绿虚线框与小灯泡微图标），无具体史实角色与文字。",
+      "reverse_recall_logic": "鼓励孩子先自行提取关键词并在脑海构建动作联结，仅在主动求助时展开参考图。",
+      "lesson_id": "F026"
+    },
+    {
+      "asset_id": "F046-BODY-G34-V1",
+      "category": "real_body_peg_map",
+      "grade_scope": [
+        "g34"
+      ],
+      "status": "spec_ready",
+      "priority_wave": "wave_1_pilot",
+      "purpose": "三四年级 5 身体空桩定位图（1头发→2眼睛→3鼻子→4嘴巴→5肚子），供孩子边看边摸自己对应部位建立稳定空桩；定位热身与测试阶段须可隐藏编号层。",
+      "raw_subject": "正面站立的 8-10 岁卡通儿童全身图（姿势自然微笑，双臂微张不遮挡躯干）",
+      "must_keep": [
+        "干净米白或透明背景",
+        "头顶头发、双眼、鼻子、嘴巴、肚子 5 处轮廓清晰易于圆点热区定位",
+        "完全无内置文字与数字（编号由前端按阶段显隐控制）"
+      ],
+      "must_avoid": [
+        "任何文字/数字水印",
+        "复杂背景装饰",
+        "侧身或遮挡身体部位的动作"
+      ],
+      "reverse_recall_check": "遮住文字后，儿童可凭自身身体上下顺序准确点出 1-5 号部位。",
+      "dimensions": "900x1350 PNG (RGBA)",
+      "lesson_id": "F046"
+    },
+    {
+      "asset_id": "F046-BODY-G56-JR-V1",
+      "category": "real_body_peg_map",
+      "grade_scope": [
+        "g56",
+        "junior"
+      ],
+      "status": "spec_ready",
+      "priority_wave": "wave_1_pilot",
+      "purpose": "五六年级（7 桩）与初中（10 桩）共用青少年全身正面定位图，清晰区分头发、额头、眼睛、鼻子、嘴巴、脖子、肩膀、胸口、肚子、膝盖、脚丫 11 处常见桩位热区。",
+      "raw_subject": "正面站立的 11-14 岁卡通青少年全身图（简约休闲服装，肩膀、胸口、肚子、膝盖、双脚比例清晰）",
+      "must_keep": [
+        "透明或米白底",
+        "无内置文字编号",
+        "颈部、肩部、膝盖与双脚间距充足便于手机 390px 触控点选"
+      ],
+      "must_avoid": [
+        "文字编号",
+        "夸张服饰遮挡膝盖或脖子",
+        "写实 3D 渲染"
+      ],
+      "reverse_recall_check": "隐藏标签后可准确区分相邻桩位（如额头/眼睛、肩膀/胸口/肚子）。",
+      "dimensions": "900x1350 PNG (RGBA)",
+      "lesson_id": "F046"
+    },
+    {
+      "asset_id": "F046-G34-DEMO-01",
+      "category": "exaggerated_action_cue",
+      "grade_scope": [
+        "g34"
+      ],
+      "status": "spec_ready",
+      "priority_wave": "wave_1_pilot",
+      "purpose": "三四年级完整示范图 1：1号头发 ↔ 香蕉，示范「接触＋夸张动作＋多感官特征」的身体定桩联结。",
+      "raw_subject": "2D 卡通儿童头部特写，蓬松头发像小窝一样托住一根弯弯的亮黄大香蕉，香蕉随晃动飘出微微甜香曲线",
+      "must_keep": [
+        "香蕉与头发真实接触缠绕",
+        "明亮暖黄色主体突出",
+        "零文字水印"
+      ],
+      "must_avoid": [
+        "香蕉悬浮未接触头发",
+        "多余水果干扰",
+        "写实风格"
+      ],
+      "reverse_recall_check": "只看头发位置回忆画面能直接想到香蕉；提到香蕉能反推出 1 号头发。",
+      "dimensions": "1200x1200 PNG",
+      "lesson_id": "F046"
+    },
+    {
+      "asset_id": "F046-G34-DEMO-02",
+      "category": "exaggerated_action_cue",
+      "grade_scope": [
+        "g34"
+      ],
+      "status": "spec_ready",
+      "priority_wave": "wave_2",
+      "purpose": "三四年级完整示范图 2：2号眼睛 ↔ 牙刷，示范利用器官形状与眨眼动作建立联结。",
+      "raw_subject": "2D 卡通儿童眼部特写，双眼架着一副由两把彩色牙刷组成的趣味眼镜，刷毛随眨眼上下轻跳",
+      "must_keep": [
+        "牙刷明显架在眼眶处",
+        "安全友好卡通表现（不刺眼、不惊悚）",
+        "零文字"
+      ],
+      "must_avoid": [
+        "危险尖锐感或疼痛表情",
+        "多余洗漱用品"
+      ],
+      "reverse_recall_check": "摸眼睛能想到牙刷眼镜；提到牙刷能想到 2 号眼睛。",
+      "dimensions": "1200x1200 PNG",
+      "lesson_id": "F046"
+    },
+    {
+      "asset_id": "F046-G56-DEMO-01",
+      "category": "exaggerated_action_cue",
+      "grade_scope": [
+        "g56"
+      ],
+      "status": "spec_ready",
+      "priority_wave": "wave_2",
+      "purpose": "五六年级完整示范图 1：1号头发 ↔ 帐篷（露营清单），示范生活清单有序挂桩。",
+      "raw_subject": "2D 卡通少年头顶蓬松头发撑起一顶亮橙色尖顶小帐篷，帐篷布随微风轻轻鼓起",
+      "must_keep": [
+        "头发与帐篷支架紧密接触",
+        "清新 2D 风格",
+        "零文字"
+      ],
+      "must_avoid": [
+        "背景塞入过多露营物品干扰后续桩位"
+      ],
+      "reverse_recall_check": "摸头发联想到尖顶帐篷，反向无歧义。",
+      "dimensions": "1200x1200 PNG",
+      "lesson_id": "F046"
+    },
+    {
+      "asset_id": "F046-JR-DEMO-01",
+      "category": "exaggerated_action_cue",
+      "grade_scope": [
+        "junior"
+      ],
+      "status": "spec_ready",
+      "priority_wave": "wave_2",
+      "purpose": "初中完整示范图 1：1号头发 ↔ 提出问题（科学探究 10 步），示范抽象学科词转具体形象再挂身体桩。",
+      "raw_subject": "2D 卡通初中生头顶一簇头发向上翘起，自然弯成一个发光的金色问号造型",
+      "must_keep": [
+        "抽象词「提出问题」转化为直观发光问号并与头发一体",
+        "主体干净清晰",
+        "零汉字"
+      ],
+      "must_avoid": [
+        "直接把中文「提出问题」写在图上"
+      ],
+      "reverse_recall_check": "由头顶问号头发稳定反向还原为第 1 步「提出问题」。",
+      "dimensions": "1200x1200 PNG",
+      "lesson_id": "F046"
+    },
+    {
+      "asset_id": "F046-SELF-BLANK",
+      "category": "self_imagination_blank",
+      "grade_scope": [
+        "g34",
+        "g56",
+        "junior"
+      ],
+      "status": "spec_ready",
+      "priority_wave": "wave_2",
+      "purpose": "自主挂钩与陌生新材料迁移环节的留白想象场景卡（淡雅米白云朵思考气泡框），提醒孩子在自己脑海生成画面，绝不替孩子画答案。",
+      "raw_subject": "极简温暖的 2D 卡通思考云朵留白边框，无具体物品图案",
+      "must_keep": [
+        "中央大面积留白",
+        "无任何具体物品或答案线索",
+        "可跨学段复用"
+      ],
+      "must_avoid": [
+        "画入具体动物或物品导致干扰孩子自主想象"
+      ],
+      "reverse_recall_check": "仅承担自主想象留白引导，不泄露任何特定词条。",
+      "dimensions": "1200x900 PNG",
+      "lesson_id": "F046"
+    }
+  ]
+}
