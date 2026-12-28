@@ -1,0 +1,161 @@
+{
+  "batchId": "p0-002",
+  "schemaVersion": "1.0",
+  "title": "Guangdong B2 place-name action image, one proof specification",
+  "scope": "Only one asset is specified in this batch: F025-GD-ELEPHANT-B2. This file is a teaching specification for review and a later proof. It is not a drawing authorization for the other map objects, and it does not change any experience page.",
+  "statusFlow": {
+    "spec_ready": "Teaching specification prepared",
+    "design_approved": "Creative direction reviewed and approved",
+    "delivered": "Asset delivered and waiting for teaching acceptance",
+    "edu_accepted": "Teaching acceptance passed",
+    "published": "Authorized experience version published",
+    "rework": "Rework required"
+  },
+  "allowedStatuses": [
+    "spec_ready",
+    "design_approved",
+    "delivered",
+    "edu_accepted",
+    "published",
+    "rework"
+  ],
+  "publishGateRule": "An asset that has not reached edu_accepted must not be published automatically to any public experience page. Delivery alone is not acceptance.",
+  "deliveryTargetDir": "prototypes/assets-delivered/p0-002/",
+  "governanceNote": "This public repository is used only for the public-safe requirement of this one proof. Formal asset storage remains on the existing Google Drive responsibility. This batch does not change global material governance.",
+  "filenameConvention": "{assetId}_v{specVersion}.{ext}",
+  "visualStyleDirection": "Unified bright, clear, vivid 2D cartoon illustration style for all teaching assets. Avoid realistic 3D rendering.",
+  "updatedAt": "2026-12-28",
+  "assets": [
+    {
+      "assetId": "F025-GD-ELEPHANT-B2",
+      "slotId": "F025-GD-ELEPHANT-B2",
+      "slotNote": "Second Guangdong image. B1 converts the outline into the elephant head. B2 links that same elephant to the place name through an action. B2 does not replace B1 and does not redraw the province boundary. Existing prototype pages are not modified by this specification.",
+      "course": "F025 map-outline observation and image association",
+      "gradeBand": "Grades 3-4 primary; reusable for grades 5-6 Guangdong learning",
+      "teachingStep": "After B1 has turned the Guangdong outline into the elephant head, and before the pictures are withdrawn for name recall. This is the familiar-image to place-name action link. It is a reserve teaching image: show it in a full demonstration or in later remedy, not as a picture that completes the learner's own association in advance.",
+      "teachingGoal": "Help the learner move from the same elephant head to the name Guangdong by one clear action: the elephant strikes a familiar big drum on the east side of a plaza. The plaza supports 广. The drumbeat supports 东. A soft sunrise on the east is only an auxiliary direction cue.",
+      "expectedStudentBehavior": [
+        "Recognize the same sky-blue elephant head from B1, facing left, with the large orange-yellow ear on the right.",
+        "See the open plaza with large square stone tiles, and see that the drum and the striking happen on the east side of that plaza.",
+        "See the trunk hit the drumhead, the drumhead bounce, and the simple sound arcs around the hit.",
+        "After both pictures are removed, recover Guangdong from the pure outline by recalling the elephant, the plaza, and the drumbeat, then confirm the second character is 东, not a look-alike sound character. The character check happens after the answer, and no character is printed in the picture."
+      ],
+      "originalKnowledgeObject": "The place name Guangdong. The outline-to-elephant conversion is already carried by the accepted B1 image. This image carries the elephant-to-name action.",
+      "coreFeaturesAndMapping": {
+        "roleContinuity": "Same character as the accepted B1 image: sky-blue elephant head, bright orange-yellow fan ear on the right side of the head, trunk pointing left and down, visible eye, friendly 2D cartoon face. Do not mirror. Do not turn this into a realistic full-body elephant with four legs. A short neck is allowed only if the trunk cannot otherwise reach the drum, and it must stay the same sky-blue cartoon head.",
+        "actionLocation": "The striking happens on the east side of the plaza. The elephant still faces left. The drum sits in front of the trunk, and both the elephant and the drum stay on the eastern half of the plaza. The sunrise is farther right, in the background.",
+        "mapping": [
+          {
+            "feature": "Open plaza with large, clear square stone tiles",
+            "namePart": "广",
+            "method": "Add a character to make a familiar place: 广 becomes 广场. The character itself stays 广."
+          },
+          {
+            "feature": "Trunk striking a child-familiar big drum, drumhead bouncing, simple dong sound arcs",
+            "namePart": "东",
+            "method": "The beat sounds like 东. The sound is drawn, not written. 咚 and 东 are the same sound and different characters, so the written character is checked after the answer."
+          },
+          {
+            "feature": "Soft sunrise on the right, eastern background",
+            "namePart": "东, auxiliary only",
+            "method": "Direction cue. It must not replace the drum, and it must not become the only cue for 东."
+          },
+          {
+            "feature": "Same elephant head",
+            "namePart": "Connects back to the Guangdong outline through B1",
+            "method": "Role continuity. The elephant alone is not the place name."
+          }
+        ],
+        "spokenLineDuringLearningOnly": "大象在广场的东面，用长鼻子咚咚咚地敲大鼓。",
+        "sceneSound": "A short drumbeat may be considered later as a learning-scene sound, only while this picture is being studied. Formal recall turns that sound off. This specification does not produce audio.",
+        "backupNote": "The earlier winter-melon idea stays an internal backup. It is not the main picture of this proof, and it is not permanently banned."
+      },
+      "visualConcept": "One bright 2D cartoon scene. The same elephant head stands on the east side of an open stone plaza and strikes a familiar big drum with its trunk. The drum has a red body and a beige drumhead. The drumhead visibly bounces. Simple motion arcs show the beat. A soft sunrise sits in the right background. No province outline is overlaid.",
+      "composition": "Square 1200 x 1200. Plaza tiles cover the lower part and are large enough to read as a plaza on a phone. Elephant and drum are the center of the east side. Sunrise is small and secondary on the right. Keep empty space clean. Do not crowd the scene with extra props.",
+      "subject": "The same left-facing sky-blue elephant head, striking one familiar big drum on the east side of a plaza.",
+      "focalPoint": "Primary focus: the trunk hitting the bouncing drumhead. Secondary focus: the open plaza tiles. The sunrise stays auxiliary.",
+      "colorAndStyleGuidance": {
+        "background": "Warm off-white #F7F6F0, or transparent if the page background is the same off-white.",
+        "head": "Sky blue, matching the accepted B1 elephant head.",
+        "ear": "Bright orange-yellow fan ear on the right, matching B1.",
+        "plaza": "Light warm stone tiles, large squares, clear grout lines, bright and open.",
+        "drum": "Red drum body, beige drumhead, child-familiar big drum, not a stone drum and not a step.",
+        "sunrise": "Soft warm sunrise on the right. No face on the sun, no compass, no letters.",
+        "style": "Bright, clear, vivid 2D cartoon. Avoid realistic 3D rendering. Readable at phone width."
+      },
+      "mustKeepElements": [
+        "Same sky-blue elephant head, right-side orange-yellow fan ear, left-facing trunk, and 2D cartoon style as B1.",
+        "Open plaza with large square stone tiles.",
+        "One child-familiar big drum with a red body and a beige drumhead, placed on the east side of the plaza.",
+        "Visible trunk strike and a visibly bouncing drumhead.",
+        "Simple sound arcs around the hit, with no written sound and no letters.",
+        "Soft eastern sunrise as an auxiliary cue only."
+      ],
+      "forbiddenElements": [
+        "Any Chinese character, pinyin, English, number, label, or watermark inside the image.",
+        "Writing the beat or the place name on the drum, tiles, sun, or sky.",
+        "Mirroring the elephant so that it faces right.",
+        "A realistic 3D elephant, or a realistic full-body elephant with four legs.",
+        "Redrawing the Guangdong province boundary as an overlay on this action scene.",
+        "A stone drum or plaza steps as the struck object. This proof uses a familiar big drum.",
+        "Extra scenery that competes with the plaza, the elephant, and the drum.",
+        "Using the winter-melon backup as the main action of this proof. The backup is retained, not permanently banned."
+      ],
+      "reverseRecoveryAndAcceptance": {
+        "teachingSequence": [
+          "1. Pure outline: observe the Guangdong outline.",
+          "2. B1: see the outline become the left-facing elephant head.",
+          "3. B2, only when the scene calls for a full demonstration or a later remedy: see the same elephant strike the big drum on the east side of the plaza.",
+          "4. Withdrawal: remove B1, B2, spoken line, and any drumbeat. The learner sees the pure outline and recovers Guangdong.",
+          "5. After the answer, check that the second character is written 东."
+        ],
+        "reverseCheck": "With captions covered, a viewer should be able to say that the same elephant is striking a big drum on the east side of a plaza, then recover Guangdong. If the viewer remembers only the drum and cannot mention the plaza, the 广 cue is too weak.",
+        "formalRecallWithdrawal": "During formal recall, remove the answer, text hints, mnemonic pictures, and scene sounds together. Check the title, top bar, prompt, buttons, step labels, feedback, alt text, and aria labels, not only whether the image file is hidden.",
+        "checks": [
+          "The elephant is recognizably the same character as B1.",
+          "The struck object reads as a familiar big drum, with a bouncing drumhead and simple beat arcs.",
+          "The plaza tiles are large and open.",
+          "The sunrise is present but secondary.",
+          "No text, letter, or watermark is in the picture.",
+          "Phone-width view still separates trunk, drum, tiles, and sunrise."
+        ]
+      },
+      "acceptance_criteria": [
+        "看轮廓能否想起对应形象：看到纯净广东轮廓，能想起同一头朝左的大象头。",
+        "看形象能否想起地名联结动作：看到这头大象，能想起它在广场东面用长鼻敲大鼓，鼓面震动，并有咚咚声的画面。",
+        "能否准确还原地名及正确用字：能还原「广东」，第二个字写「东」。咚与东同音不同字，用字确认放在作答之后。",
+        "多个相似对象混合后能否区分：与山东等同样带「东」的对象混在一起时，能靠广场和大鼓把广东分开，不把骆驼和双峰大山认成广东。",
+        "换新材料后能否自主运用方法：换成没有示范图的新轮廓时，能自己观察、转化形象，并做出形象与地名的动作联结。系统不提前替孩子完成这一步。"
+      ],
+      "dimensionsAndFormat": {
+        "ratio": "1:1, matching the accepted B1 canvas so the same slot can switch between B1 and B2 without cropping or empty bands.",
+        "pixels": "1200 x 1200 PNG",
+        "format": "PNG"
+      },
+      "transparentBackground": "Transparent PNG or warm off-white #F7F6F0. The plaza tiles must remain clearly visible.",
+      "reuseScope": "F025 grades 3-4 and 5-6 Guangdong, only in full demonstration or forgetting remedy. Not shown during independent generation, and not shown during formal recall. This batch specifies one proof only.",
+      "referenceMaterialsAndSource": {
+        "file": "prototypes/assets-delivered/p0-001/F025-GD-ELEPHANT-B1_v1.png",
+        "relativeFromThisFolder": "../../assets-delivered/p0-001/F025-GD-ELEPHANT-B1_v1.png",
+        "onlineUrl": "https://neotsangwin-dotcom.github.io/yuanning-edu-exp-p01-f001-20261217/prototypes/assets-delivered/p0-001/F025-GD-ELEPHANT-B1_v1.png",
+        "sourceNote": "Accepted B1 character reference. 1200 x 1200. Sky-blue elephant head facing left, large orange-yellow fan ear on the right, trunk toward the lower left, no text."
+      },
+      "existingAssetRetrieval": {
+        "searchResult": "The accepted Guangdong image is B1 only. No Guangdong B2 image has been delivered. The earlier plaza idea used a stone drum or steps; this proof changes the struck object to a child-familiar big drum.",
+        "referenceSource": "Accepted character image prototypes/assets-delivered/p0-001/F025-GD-ELEPHANT-B1_v1.png. Teaching direction: plaza for 广, drumbeat for 东, eastern sunrise as an auxiliary cue.",
+        "reusedContent": "Keep B1. Keep the same elephant character, colors, left-facing direction, and bright 2D cartoon style. Keep the plaza as the cue for 广. Keep the action on the east side of the plaza.",
+        "newIdea": "Replace the stone drum or steps with a familiar big drum: red body, beige drumhead, trunk strike, bouncing drumhead, and simple beat arcs. Sunrise stays auxiliary. The winter-melon idea remains an internal backup and is not permanently banned."
+      },
+      "specVersion": "1",
+      "deliveryFilename": "F025-GD-ELEPHANT-B2_v1.png",
+      "status": "spec_ready",
+      "statusNote": "GPT 原则认可广场敲鼓方向，本版细化为儿童熟悉大鼓，待确认后打样。",
+      "usageScenes": {
+        "fullDemonstration": "May be shown together with B1 for the first Guangdong example.",
+        "partialGuidance": "Do not show this finished action if the learner is being asked to invent the link.",
+        "independentGeneration": "Do not show B2. Give the pure outline and let the learner observe, transform, and link.",
+        "forgettingRemedy": "Show B2 only after recall fails and the missing step is the elephant-to-name link."
+      }
+    }
+  ]
+}
