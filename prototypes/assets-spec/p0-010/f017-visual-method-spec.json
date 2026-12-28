@@ -1,0 +1,547 @@
+{
+  "schemaVersion": "f017-visual-method-spec-v3-p0-010",
+  "generatedAtCST": "2026-12-29 02:35 CST",
+  "generatedAtEST": "2026-12-28 13:35 EST",
+  "levelId": "F017",
+  "levelTitle": "英语单词记忆方法训练（三学段独立校准版 p0-010）",
+  "coursePositioning": "110关主线记忆方法与自主学习能力训练课（英语单词为方法训练载体，非单纯英语知识讲解课）",
+  "productionStatus": {
+    "officialImages": "paused_pending_avatar_and_approval",
+    "officialEnglishAudio": "pending_neon_coordination",
+    "reusedAcceptedAssets": [
+      {
+        "word": "bed",
+        "realImage": "./assets-delivered/p0-001/F017-G34-bed-REAL_v1.png",
+        "cueImage": "./assets-delivered/p0-001/F017-G34-bed-CUE_v1.png",
+        "status": "edu_accepted_reused"
+      }
+    ]
+  },
+  "sourceVerificationLog": {
+    "booksActuallyRead": [
+      {
+        "title": "记忆魔法师（袁文魁，用户提供文字版）",
+        "sourceChannel": "Google Drive（已授权文件读取）",
+        "sectionsRead": [
+          "抽象转形象的训练（谐音、增减倒字、拆合、相关、综合五大转化技巧）",
+          "配对联想法（形象信息配对四种方式与中介法）",
+          "CHAPTER 11 英语单词的记忆（第一节组块故事法、第二节比较记忆法、第三节形近串记法、第四节综合举例）",
+          "寻回记忆的策略（转移注意、联想位置、顺序搜索、多线索回忆）"
+        ]
+      }
+    ],
+    "originalMnemonicImagesActuallyInspected": [
+      {
+        "word": "bed",
+        "status": "inspected_and_reused",
+        "note": "已验收2D正式双图：b床头+e卷起绿被子+d床尾，整画即词义，零文字可从左到右还原。"
+      },
+      {
+        "word": "eye",
+        "status": "inspected_and_refined",
+        "note": "旧原图把y画成大象鼻子易引入无关干扰，本轮精简为对称象形e左眼+y鼻梁+e右眼。"
+      },
+      {
+        "word": "book",
+        "status": "inspected_and_redesigned",
+        "note": "旧原图混用bag/眼镜/课与近似谐音补课，本轮重构为b书脊+oo眼镜看书+k书立并衔接look迁移。"
+      },
+      {
+        "word": "house",
+        "status": "inspected_and_refined",
+        "note": "沿用旧原图巨型老鼠撑大房子的高张力迁移创意，移除生硬谐音标注，突出h房子+ouse巨鼠。"
+      },
+      {
+        "word": "mouse",
+        "status": "inspected_and_aligned",
+        "note": "沿用元宁经典m双开门+ous小老鼠(o头u身s尾)+e形芝士空间排布，移除旧猫嘶标签。"
+      },
+      {
+        "word": "friend",
+        "status": "inspected_and_redesigned",
+        "note": "旧原图逐字母硬贴6物件(手指/人/挥手/猫眼/门/把手)负荷过高，本轮重构为Fri星期五+end终点线组块动作并明确ie读音边界。"
+      }
+    ],
+    "missingOriginalImagesHonestReport": [
+      "look",
+      "cloud",
+      "sound",
+      "island",
+      "separate",
+      "believe"
+    ],
+    "missingNote": "上述6词在当前已授权本地图库与Google Drive中未检出独立助记原图（其中cloud/sound/island/separate/believe在2188词库快照中有文字文案，look未入快照），已如实登记，未将索引或文字冒充已看过原图。"
+  },
+  "audioTeachingBoundary": {
+    "status": "not_yet_connected",
+    "note": "本轮仅交付教学逻辑样板，未接入正式标准英文录音，严禁宣称听读能力已验收。",
+    "requiredEvidenceSplit": [
+      "listen_to_meaning（听音辨义，待正式音频）",
+      "read_to_meaning（看词认义，样板语境测已覆盖）",
+      "listen_to_spell（听音拼写，待正式音频）",
+      "meaning_to_spell（看义独立拼写，样板正式测已覆盖）"
+    ],
+    "muteTiming": "正式回忆拼写与语境测撤除所有助记音画；若未来开启听音拼写，仅播标准单词原音，绝不播中文谐音或拆解口诀。"
+  },
+  "visualDisplayPolicy": {
+    "states": {
+      "demo": "完整示范阶段直接展示，引导从左到右读出拼写与词义",
+      "guided": "引导阶段先想后看，完成组块发现后按需展开",
+      "autonomous": "自主设计阶段默认折叠，孩子完成自主产出后可选择对照，展开将如实记为system_partial_clue",
+      "remedy": "遗忘补救阶段重新调用，对照诊断断链点并调整画面",
+      "recall": "正式拼写测、语境测与补救复拼阶段彻底撤除（DOM 0 残留）"
+    },
+    "artStyle": "明亮、清晰、色彩鲜明、主体突出、儿童友好的2D卡通风格（与已验收bed双图一致）"
+  },
+  "words": [
+    {
+      "word": "bed",
+      "grade": "g34",
+      "stepRole": "demo",
+      "auditDecision": "keep",
+      "auditReason": "元宁经典整体象形方案且2D正式双图已验收，左右空间顺序天然锁定b/d朝向。",
+      "slots": [
+        "F017-G34-bed-REAL",
+        "F017-G34-bed-CUE"
+      ],
+      "realImagePurpose": "建立真实床具词义直觉，不经中文绕弯。",
+      "cueImagePurpose": "把b-e-d三字母直接融合成一张完整小床，专攻b/d镜像混淆。",
+      "elementMapping": [
+        {
+          "visual": "左床头立柱+向右弧拱",
+          "clue": "b（肚皮朝右包住床垫）"
+        },
+        {
+          "visual": "中间卷起的绿色碎花被子",
+          "clue": "e（中间元音）"
+        },
+        {
+          "visual": "右床尾向左弧拱+立柱",
+          "clue": "d（肚皮朝左包住床垫）"
+        }
+      ],
+      "compositionAndAction": "正面微侧视2D小床，从左到右依次为b床头→e绿卷被→d床尾，视觉重心落在中央绿被子与左右相对弧拱。",
+      "mustKeep": [
+        "b/d弧拱必须相对包住床垫",
+        "绿色被子卷成清晰小写e"
+      ],
+      "mustAvoid": [
+        "不要把e改成枕头",
+        "不要在图上叠加英文单词答案"
+      ],
+      "reverseRecallPath": "遮词后从左到右看床：左床头b → 绿卷被e → 右床尾d → bed（床）。",
+      "existingAssetRef": "直接复用已验收 ./assets-delivered/p0-001/F017-G34-bed-REAL_v1.png 与 CUE_v1.png"
+    },
+    {
+      "word": "eye",
+      "grade": "g34",
+      "stepRole": "guided",
+      "auditDecision": "adjust",
+      "auditReason": "实看旧原图后发现大象鼻子画法干扰y的直觉还原，改为纯对称五官象形更轻更稳。",
+      "slots": [
+        "F017-G34-eye-REAL",
+        "F017-G34-eye-CUE"
+      ],
+      "realImagePurpose": "展示明亮闪烁的一双眼睛，直连词义。",
+      "cueImagePurpose": "用左右对称结构一次锁住e-y-e三字母顺序，防漏写末尾e。",
+      "elementMapping": [
+        {
+          "visual": "左边圆溜溜眨动的眼睛",
+          "clue": "e（左眼）"
+        },
+        {
+          "visual": "中间挺立的小鼻梁/眼镜中梁",
+          "clue": "y（中轴分叉鼻梁）"
+        },
+        {
+          "visual": "右边同样圆溜溜的眼睛",
+          "clue": "e（右眼）"
+        }
+      ],
+      "compositionAndAction": "正面童趣小脸特写，两只大眼睛一左一右亮晶晶眨动，中间y形鼻梁把两只眼稳稳撑开。",
+      "mustKeep": [
+        "左右两只e必须严格对称",
+        "中间y轮廓清晰像鼻梁"
+      ],
+      "mustAvoid": [
+        "去掉旧原图大象鼻子道具",
+        "避免画面出现文字标签"
+      ],
+      "reverseRecallPath": "遮词后摸一摸自己双眼与鼻梁：左眼e → 鼻梁y → 右眼e → eye（眼睛）。",
+      "existingAssetRef": "参考 starter-g34/eye/static.png 但重构y元素（原图不直接复用）"
+    },
+    {
+      "word": "book",
+      "grade": "g34",
+      "stepRole": "autonomous",
+      "auditDecision": "redo",
+      "auditReason": "旧原图混用bag/眼镜/课与近似谐音补课，对三四年级负荷过高且易带偏发音；改为纯粹书本象形+oo核心锚点，顺滑衔接look迁移。",
+      "slots": [
+        "F017-G34-book-REAL",
+        "F017-G34-book-CUE"
+      ],
+      "realImagePurpose": "展示摊开在桌上的彩色绘本，建立词义。",
+      "cueImagePurpose": "建立oo=圆圆眼镜/双眼的可复用组块，并自然托住b与k。",
+      "elementMapping": [
+        {
+          "visual": "左侧厚实立起的书脊与封面弧度",
+          "clue": "b（书脊开头，配/b/音）"
+        },
+        {
+          "visual": "书页中央架着一副闪亮圆眼镜",
+          "clue": "oo（双o核心锚点）"
+        },
+        {
+          "visual": "右侧撑住书本不倒的k形小书立",
+          "clue": "k（收尾支架，配/k/音）"
+        }
+      ],
+      "compositionAndAction": "厚书直立在桌面上，从左到右：b形厚书脊→oo圆眼镜在书页上闪闪发光看书→k形书立稳稳顶住右侧。",
+      "mustKeep": [
+        "oo双圆眼镜必须最醒目",
+        "b/k轮廓简洁不喧宾夺主"
+      ],
+      "mustAvoid": [
+        "严禁出现补课谐音标签",
+        "避免堆砌书包黑板教室等无关背景"
+      ],
+      "reverseRecallPath": "遮词后从左到右看书：厚书脊b → 看书圆眼镜oo → 书立k → book（书）。",
+      "existingAssetRef": "已审阅 starter-g34/book/static.png，决定重做新图槽（不沿用旧图）"
+    },
+    {
+      "word": "look",
+      "grade": "g34",
+      "stepRole": "transfer",
+      "auditDecision": "adjust",
+      "auditReason": "强化与book的比较记忆法迁移：只换开头字母，把l转化为直立望远镜杆，突出“看”的动作。",
+      "slots": [
+        "F017-G34-look-REAL",
+        "F017-G34-look-CUE"
+      ],
+      "realImagePurpose": "小朋友举着望远镜向远方张望，直连“看”的动词义。",
+      "cueImagePurpose": "复用book里的ook组块，仅把左端替换为高高直立的l。",
+      "elementMapping": [
+        {
+          "visual": "最左侧高高直立的l形望远镜杆/灯杆",
+          "clue": "l（替换b的新开头）"
+        },
+        {
+          "visual": "中间两只圆溜溜睁大的眼睛",
+          "clue": "oo（复用book组块）"
+        },
+        {
+          "visual": "右侧小支架托住视线向前伸展",
+          "clue": "k（复用ook收尾）"
+        }
+      ],
+      "compositionAndAction": "高高直立的l杆立在左侧，两只大圆眼oo瞪大顺着视线光芒朝远处用力看，动作指向明确。",
+      "mustKeep": [
+        "与book的oo视觉风格保持连续",
+        "l必须笔直高耸区别于b"
+      ],
+      "mustAvoid": [
+        "不要把l画弯像c或i",
+        "不要带英文答案文字"
+      ],
+      "reverseRecallPath": "遮词后从book换头：把书脊b换成直立望远镜杆l + 圆眼oo + 支架k → look（看）。",
+      "existingAssetRef": "无原图（未入2188快照），全新原创设计"
+    },
+    {
+      "word": "mouse",
+      "grade": "g56",
+      "stepRole": "demo",
+      "auditDecision": "keep",
+      "auditReason": "元宁标志性公开范例，原图从左到右空间顺序与角落拆解极佳；仅移除旧猫嘶发音标签。",
+      "slots": [
+        "F017-G56-mouse-REAL",
+        "F017-G56-mouse-CUE"
+      ],
+      "realImagePurpose": "可爱小灰鼠在洞口张望，直连词义。",
+      "cueImagePurpose": "示范长词三组块空间排布（m+ous+e），为house奠定复用角色。",
+      "elementMapping": [
+        {
+          "visual": "最左拱形双开门老鼠窝",
+          "clue": "m（双开门）"
+        },
+        {
+          "visual": "中间小老鼠（o圆头+u鼓身+s卷尾）",
+          "clue": "ous（小老鼠整体组块）"
+        },
+        {
+          "visual": "最右金黄多孔e形芝士",
+          "clue": "e（cheese奶酪，锁住静音e）"
+        }
+      ],
+      "compositionAndAction": "从左到右单向展开：m双开门老鼠窝前，ous小老鼠探身抱住e形芝士咔嚓大口啃。",
+      "mustKeep": [
+        "从左到右严格按m→ous→e排列",
+        "保留右上角o头/u身/s尾极简对照角标（无答案全文）"
+      ],
+      "mustAvoid": [
+        "严禁出现猫嘶或任何谐音文字标签",
+        "不要把e形芝士放到老鼠左边"
+      ],
+      "reverseRecallPath": "遮词后从左往右扫画面：双开门m → 小老鼠ous(o头u身s尾) → e形芝士 → mouse（老鼠）。",
+      "existingAssetRef": "直接参考 edu-demo-core/mouse/static.webp（需去旧文字标签后重绘纯净正式图）"
+    },
+    {
+      "word": "house",
+      "grade": "g56",
+      "stepRole": "guided",
+      "auditDecision": "adjust",
+      "auditReason": "沿用元宁原图“巨鼠撑裂房子”的高感官张力迁移创意，移除旧图“豪私”生硬谐音，并把开头h强化为小写h高烟囱小屋以便拼写还原。",
+      "slots": [
+        "F017-G56-house-REAL",
+        "F017-G56-house-CUE"
+      ],
+      "realImagePurpose": "温馨带烟囱的小房子，直连词义。",
+      "cueImagePurpose": "示范比较记忆法：复用mouse的巨鼠ous与e芝士，只把开头换成h房子。",
+      "elementMapping": [
+        {
+          "visual": "左侧高耸烟囱+拱形屋身构成的h形小屋",
+          "clue": "h（替换m的新开头）"
+        },
+        {
+          "visual": "撑爆门框的巨型灰色老鼠（o头u身s尾）",
+          "clue": "ous（复用mouse角色）"
+        },
+        {
+          "visual": "巨鼠怀里紧抱的e形大芝士",
+          "clue": "e（锁住末尾不发音e）"
+        }
+      ],
+      "compositionAndAction": "高烟囱h形小屋被一只抱着e形芝士的巨型老鼠撑得鼓鼓囊囊、木门吱呀向外弹开，尺寸反差强烈。",
+      "mustKeep": [
+        "老鼠与e形芝士角色配色与mouse保持一致",
+        "h的高烟囱立柱+屋身轮廓一眼可认"
+      ],
+      "mustAvoid": [
+        "严禁出现豪私谐音标签",
+        "不要弱化撑大房子的动作张力"
+      ],
+      "reverseRecallPath": "遮词后对比mouse：把双开门m换成高烟囱小屋h + 巨鼠ous + e形芝士 → house（房子）。",
+      "existingAssetRef": "参考 edu-demo-core/house/static.png（去谐音标签并统一小写h烟囱造型）"
+    },
+    {
+      "word": "cloud",
+      "grade": "g56",
+      "stepRole": "autonomous",
+      "auditDecision": "redo",
+      "auditReason": "p0-009停留在cl-ou-d自然拼读讲解，缺乏记忆方法转化；重构为c形胖乌云+熟词loud（轰隆打雷大声响），音形义与记忆法完美合一。",
+      "slots": [
+        "F017-G56-cloud-REAL",
+        "F017-G56-cloud-CUE"
+      ],
+      "realImagePurpose": "蓝天中蓬松浮动的白云与雷雨云，建立词义。",
+      "cueImagePurpose": "示范“单词里找熟词”：把cloud拆成弯弯c形云+熟词loud（大声打雷），既直观又零发音冲突。",
+      "elementMapping": [
+        {
+          "visual": "最左卷成大弯钩c形的胖乌云鼓着腮帮子",
+          "clue": "c（开头字母）"
+        },
+        {
+          "visual": "云朵张口爆发出轰隆隆超大声雷鸣声浪（配loud大声感官）",
+          "clue": "loud（五六年级熟词：大声的，且天然押韵/laʊd/）"
+        }
+      ],
+      "compositionAndAction": "一朵弯成c形的胖乌云漂在空中，鼓足力气大喊一声轰隆隆雷响（loud），把周围雨点震得四散跳动。",
+      "mustKeep": [
+        "左侧c形云朵卷边必须醒目",
+        "大声打雷的震撼感官画面（声浪+闪电火花）一眼想到loud"
+      ],
+      "mustAvoid": [
+        "不要退化成普通静态白云无动作",
+        "不要在图上直接印出英文答案cloud"
+      ],
+      "reverseRecallPath": "遮词后看画面：左边弯弯c形云 + 轰隆隆大声响loud → c + loud = cloud（云）。",
+      "existingAssetRef": "无原图（2188快照仅有文字），本轮独立重做"
+    },
+    {
+      "word": "sound",
+      "grade": "g56",
+      "stepRole": "transfer",
+      "auditDecision": "redo",
+      "auditReason": "p0-009偏音形切分，抽象词义“声音”缺乏具象动作画面；重构为s形弯声波钻进ou大喇叭/耳朵震动右侧鼓面，兼顾ou组块迁移与自主换法空间。",
+      "slots": [
+        "F017-G56-sound-REAL",
+        "F017-G56-sound-CUE"
+      ],
+      "realImagePurpose": "清脆声波从乐器传进耳朵，具象呈现“声音/听起来”。",
+      "cueImagePurpose": "把抽象词义“声音”转化为看得见的s形波纹+共享组块ou，支持新词自主迁移。",
+      "elementMapping": [
+        {
+          "visual": "最左抖动飘来的s形彩色声波",
+          "clue": "s（开头声波）"
+        },
+        {
+          "visual": "中间圆圆o形喇叭口+u形大耳朵兜住声音",
+          "clue": "ou（复用mouse/house/cloud的/aʊ/组块）"
+        },
+        {
+          "visual": "右侧震动发响的拱门鼓面",
+          "clue": "nd（自然拼读/nd/收尾托底）"
+        }
+      ],
+      "compositionAndAction": "一条发光的s形声波从左向右扭动飞来，一头钻进o形喇叭与u形大耳朵里，震得右边鼓面嗡嗡共鸣。",
+      "mustKeep": [
+        "从左到右清晰呈现s波纹→ou接音器→共鸣收尾",
+        "动作方向明确向右"
+      ],
+      "mustAvoid": [
+        "不要画成杂乱抽象几何线条",
+        "不要叠加英文答案"
+      ],
+      "reverseRecallPath": "遮词后追声波：s形声波 + 共享组块ou + 拼读收尾nd → sound（声音；听起来）。",
+      "existingAssetRef": "无原图（2188快照仅有文字），本轮独立重做"
+    },
+    {
+      "word": "island",
+      "grade": "junior",
+      "stepRole": "demo",
+      "auditDecision": "adjust",
+      "auditReason": "在熟词is+land基础上强化静音s的感官动作（海蛇/海浪竖指做“嘘——静音”动作），防止读错或漏写静音s。",
+      "slots": [
+        "F017-JR-island-REAL",
+        "F017-JR-island-CUE"
+      ],
+      "realImagePurpose": "碧海环绕的一座绿色小岛，直连词义。",
+      "cueImagePurpose": "示范“熟词拆合+给静音字母配专属动作角色”，攻克island漏写s或误读s痛点。",
+      "elementMapping": [
+        {
+          "visual": "小岛最左立起一根顶部发光的i形灯塔",
+          "clue": "i（读/aɪ/）"
+        },
+        {
+          "visual": "紧挨灯塔缠绕的s形海浪/小海蛇正竖手指做“嘘—静音”动作",
+          "clue": "s（必须写但绝不发音！）"
+        },
+        {
+          "visual": "四面环海的厚实绿色陆地",
+          "clue": "land（熟词：陆地）"
+        }
+      ],
+      "compositionAndAction": "四面蓝海托起一块绿油油的陆地（land），最左立着发光灯塔i，一条s形海浪小蛇紧贴灯塔做“嘘——别出声”动作。",
+      "mustKeep": [
+        "s形海蛇/海浪的“嘘—静音”手势必须醒目",
+        "陆地四面环水直接呈现“岛”义"
+      ],
+      "mustAvoid": [
+        "不要让海蛇显得恐怖",
+        "不要遮挡i灯塔在s左侧的空间顺序"
+      ],
+      "reverseRecallPath": "遮词后看海岛：最左灯塔i + 静音海浪s（合起来正是熟词is）+ 脚下陆地land → island（岛）。",
+      "existingAssetRef": "无原图（2188快照仅有文字），本轮深化动作画面"
+    },
+    {
+      "word": "separate",
+      "grade": "junior",
+      "stepRole": "guided",
+      "auditDecision": "redo",
+      "auditReason": "本轮核心纠偏案例！p0-009只做中间a rat、前后靠音节讲解，无法通过画面还原sep与结尾e；重做为左Sep九月日历板+中a rat尖牙大老鼠用力向两边推开+右e形芝士，从左到右100%反向还原全部8字母及“分开/隔开”词义，且严格区分创意拆解与真实读音/音节/词源。",
+      "slots": [
+        "F017-JR-separate-REAL",
+        "F017-JR-separate-CUE"
+      ],
+      "realImagePurpose": "两块木板或两堆物品被清晰隔开，建立动词“分开、隔开”本义。",
+      "cueImagePurpose": "用3个熟悉具象组块+强烈推开动作，一次解决sep、中间a(非e)、结尾e与顺序还原全部难点。",
+      "elementMapping": [
+        {
+          "visual": "最左被推歪的“Sep.”九月大日历板",
+          "clue": "sep（初中熟知九月缩写，锁死前3字母）"
+        },
+        {
+          "visual": "正中张开双爪、呲牙用力把左右推开的灰大老鼠",
+          "clue": "a rat（一只老鼠，死锁中间是a不是e！）"
+        },
+        {
+          "visual": "最右被隔到另一边的金黄e形大芝士",
+          "clue": "e（跨词复用mouse的e形芝士，锁死结尾e）"
+        }
+      ],
+      "compositionAndAction": "画面从左到右展开：大老鼠（a rat）双爪左右发力，把左边的“Sep.”九月日历板和右边的e形大芝士狠狠推向两侧、隔出一道明显裂隙（直接演活词义“分开、隔开”！）。",
+      "mustKeep": [
+        "严格从左到右：Sep.日历 → 用力推开的老鼠 → e形芝士",
+        "推开隔断的强烈动作与中间裂隙",
+        "日历只写Sep.不写全词separate"
+      ],
+      "mustAvoid": [
+        "严禁把老鼠画成静态站立无“分开”动作",
+        "严禁在图上出现中文谐音或完整答案separate"
+      ],
+      "reverseRecallPath": "遮词后从左到右扫画面：九月日历Sep → 中间推开东西的一只老鼠a rat → 被隔开的e形芝士 → s-e-p-a-r-a-t-e（分开、隔开）。",
+      "existingAssetRef": "无原图（2188快照仅有文字），本轮头号独立重做示范"
+    },
+    {
+      "word": "believe",
+      "grade": "junior",
+      "stepRole": "autonomous",
+      "auditDecision": "redo",
+      "auditReason": "p0-009“放大镜照字母lie”属于看文字而非具象画面；重做为左小人保持清醒(be)+中长鼻子匹诺曹撒谎(lie，锁死i在e前)+右举V形手势识破谎言才相信(ve)，同时作为自主设计主载体，不强制唯一方案。",
+      "slots": [
+        "F017-JR-believe-REAL",
+        "F017-JR-believe-CUE"
+      ],
+      "realImagePurpose": "两人真诚击掌点头，传达“相信”本义。",
+      "cueImagePurpose": "把抽象动词“相信”与高频错点ie顺序转化为“识破中间长鼻子谎言(lie)才相信”的生动动作。",
+      "elementMapping": [
+        {
+          "visual": "左侧睁大眼睛保持清醒的小侦探（胸前简洁be徽章）",
+          "clue": "be（熟词：保持/成为）"
+        },
+        {
+          "visual": "正中长鼻子突然伸长撒谎的匹诺曹（i像竖起鼻尖点在e前）",
+          "clue": "lie（熟词：谎言，死锁i在e前）"
+        },
+        {
+          "visual": "右侧举起发光V字胜利手势+e形盾牌点头认可",
+          "clue": "ve（拼读/v/与常见-ve收尾）"
+        }
+      ],
+      "compositionAndAction": "左边清醒小侦探盯住中间长鼻子撒谎的木偶（lie），右手比出大V手势揭穿谎言后才放心点头“相信”。（注：严禁使用bee蜜蜂，防诱发多写e成beelieve。）",
+      "mustKeep": [
+        "中间长鼻子撒谎动作必须鲜明直指lie",
+        "清晰呈现从左到右的空间节奏"
+      ],
+      "mustAvoid": [
+        "严禁画蜜蜂bee（防多写e）",
+        "不要只画放大镜看英文字母"
+      ],
+      "reverseRecallPath": "遮词后过电影：保持清醒be → 识破中间谎言lie(i在e前) → V手势+e收尾ve → believe（相信）。",
+      "existingAssetRef": "无原图（2188快照仅有文字），本轮独立重做"
+    },
+    {
+      "word": "friend",
+      "grade": "junior",
+      "stepRole": "transfer",
+      "auditDecision": "redo",
+      "auditReason": "实看旧原图(bridge-g56-junior/friend/static.png)发现逐字母硬贴6物件负荷过高且易丢序；重做为Fri星期五放学+i小人跑在e前冲过end终点线，与believe形成ie拼写策略迁移且死守/iː/ vs /e/发音隔离。",
+      "slots": [
+        "F017-JR-friend-REAL",
+        "F017-JR-friend-CUE"
+      ],
+      "realImagePurpose": "两位好朋友肩并肩开心挥手，直连“朋友”词义。",
+      "cueImagePurpose": "示范用两个熟词组块（Fri+end）替代逐字母硬贴，并迁移“锁住i在e前”的拼写策略。",
+      "elementMapping": [
+        {
+          "visual": "左侧写着“Fri.”的星期五放学铃铛与冲刺起跑线（头顶圆点发光的i小人跑在最前）",
+          "clue": "fri（星期五缩写，锁死i在e前）"
+        },
+        {
+          "visual": "右侧飘扬的“END”终点彩带，两位好朋友手拉手一起冲线",
+          "clue": "end（熟词：终点、最后）"
+        }
+      ],
+      "compositionAndAction": "星期五放学（Fri.）铃声一响，头顶亮点的i小人拉着好朋友一起冲破右侧“END”终点彩带——真朋友一起陪你走到最后！",
+      "mustKeep": [
+        "左侧Fri.与右侧END终点线清晰左右排布",
+        "强调i在e前，绝不混入发音误导"
+      ],
+      "mustAvoid": [
+        "摒弃旧原图手指/猫眼/门把手等6物件硬贴",
+        "严禁暗示friend按believe读成/friːnd/"
+      ],
+      "reverseRecallPath": "遮词后看冲线画面：星期五Fri（i在前）+ 一起走到终点end（e在后）→ f-r-i-e-n-d（朋友），读标准音/frend/。",
+      "existingAssetRef": "已审阅 bridge-g56-junior/friend/static.png，独立判断不沿用逐字母旧图，重做组块新图槽"
+    }
+  ]
+}
