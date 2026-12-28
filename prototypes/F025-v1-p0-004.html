@@ -1,0 +1,1839 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>地图轮廓记忆体验</title>
+<style>
+  :root {
+    --bg: #F7F6F0;
+    --card: #FFFFFF;
+    --brand: #2F6B4F;
+    --brand-dark: #204A38;
+    --brand-soft: #E8F1EA;
+    --gold: #E6A23C;
+    --gold-soft: #FDF5E6;
+    --text: #26312B;
+    --muted: #5C6B62;
+    --line: #DDE5DF;
+    --warn: #B85D19;
+    --warn-bg: #FFF4EC;
+    --err: #B8423B;
+    --err-bg: #FDEEEC;
+    --ok: #266A4A;
+    --ok-bg: #EAF6EF;
+    --radius: 18px;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    margin: 0; padding: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+    line-height: 1.55;
+    overflow-x: hidden;
+  }
+  .app {
+    max-width: 440px;
+    margin: 0 auto;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    padding: 12px 14px 28px;
+  }
+  .topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 4px 2px 10px;
+  }
+  .topbar-title {
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--brand-dark);
+  }
+  .step-pill {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--brand);
+    background: var(--brand-soft);
+    padding: 4px 10px;
+    border-radius: 999px;
+    white-space: nowrap;
+  }
+  .progress-track {
+    width: 100%;
+    height: 7px;
+    background: #E4EBE6;
+    border-radius: 999px;
+    overflow: hidden;
+    margin-bottom: 12px;
+  }
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--brand), #47916C);
+    border-radius: 999px;
+    transition: width 0.25s ease;
+  }
+  .card {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 18px 16px;
+    box-shadow: 0 4px 16px rgba(32, 74, 56, 0.05);
+  }
+  .badge {
+    display: inline-block;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--brand-dark);
+    background: var(--brand-soft);
+    padding: 3px 10px;
+    border-radius: 999px;
+    margin-bottom: 8px;
+  }
+  .badge.gold {
+    background: var(--gold-soft);
+    color: #9A6412;
+  }
+  .badge.warn {
+    background: var(--warn-bg);
+    color: var(--warn);
+  }
+  h1 {
+    font-size: 20px;
+    line-height: 1.35;
+    margin: 0 0 8px;
+    color: var(--text);
+  }
+  .lead {
+    font-size: 15px;
+    color: var(--muted);
+    margin: 0 0 14px;
+  }
+  .visual-box {
+    background: #FAFBF8;
+    border: 1.5px solid var(--line);
+    border-radius: 16px;
+    padding: 12px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    margin: 10px 0 14px;
+    position: relative;
+    overflow: hidden;
+  }
+  .visual-box svg.map-svg {
+    width: 100%;
+    max-width: 240px;
+    height: auto;
+    display: block;
+  }
+  .visual-box img {
+    width: 100%;
+    max-width: 290px;
+    height: auto;
+    border-radius: 12px;
+    display: block;
+    background: #FFFFFF;
+  }
+  .img-fallback {
+    display: none;
+    padding: 14px 12px;
+    text-align: center;
+    color: var(--brand-dark);
+    background: var(--brand-soft);
+    border-radius: 12px;
+    font-size: 14px;
+    width: 100%;
+  }
+  .visual-box.broken img { display: none; }
+  .visual-box.broken .img-fallback { display: block; }
+  .dual-pic {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin: 10px 0 14px;
+  }
+  .dual-pic .visual-box {
+    margin: 0;
+    padding: 8px;
+  }
+  .dual-pic .visual-box img {
+    max-width: 100%;
+  }
+  .compare-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin: 10px 0 14px;
+  }
+  .compare-card {
+    background: #FAFBF8;
+    border: 1.5px solid var(--line);
+    border-radius: 14px;
+    padding: 10px 8px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+  }
+  .compare-card.target {
+    border-color: var(--brand);
+    background: #F4FAF6;
+  }
+  .compare-card.wrong {
+    border-color: #E3B6A6;
+    background: #FFF9F6;
+  }
+  .compare-tag {
+    font-size: 12px;
+    font-weight: 800;
+    padding: 2px 8px;
+    border-radius: 999px;
+    margin-bottom: 6px;
+  }
+  .compare-card.target .compare-tag { background: var(--brand-soft); color: var(--brand-dark); }
+  .compare-card.wrong .compare-tag { background: var(--warn-bg); color: var(--warn); }
+  .compare-card svg {
+    width: 100%;
+    max-width: 118px;
+    height: auto;
+    margin: 4px 0;
+  }
+  .compare-note {
+    font-size: 12px;
+    color: var(--muted);
+    line-height: 1.45;
+    margin-top: 4px;
+  }
+  .toggle-row {
+    display: flex;
+    gap: 8px;
+    justify-content: center;
+    margin-bottom: 10px;
+  }
+  .toggle-btn {
+    border: 1.5px solid var(--line);
+    background: #fff;
+    color: var(--muted);
+    font-size: 13px;
+    font-weight: 600;
+    padding: 7px 12px;
+    border-radius: 999px;
+    cursor: pointer;
+  }
+  .toggle-btn.active {
+    background: var(--brand-soft);
+    border-color: var(--brand);
+    color: var(--brand-dark);
+  }
+  .chip-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 8px 0 12px;
+  }
+  .chip {
+    border: 1.5px solid var(--line);
+    background: #fff;
+    color: var(--text);
+    font-size: 14px;
+    font-weight: 600;
+    padding: 9px 13px;
+    border-radius: 12px;
+    cursor: pointer;
+    flex: 1 1 auto;
+    text-align: center;
+  }
+  .chip.done {
+    background: var(--ok-bg);
+    border-color: var(--ok);
+    color: var(--ok);
+  }
+  .chip.selected {
+    background: var(--brand-soft);
+    border-color: var(--brand);
+    color: var(--brand-dark);
+  }
+  .chip.warn {
+    background: var(--warn-bg);
+    border-color: var(--warn);
+    color: var(--warn);
+  }
+  .chant {
+    background: var(--brand-soft);
+    border-left: 4px solid var(--brand);
+    border-radius: 12px;
+    padding: 12px 13px;
+    font-size: 15px;
+    color: var(--brand-dark);
+    margin: 10px 0 14px;
+  }
+  .chant strong { color: #163729; }
+  .cue-box {
+    background: #FFFDF7;
+    border: 1.5px solid #EBD49E;
+    border-radius: 14px;
+    padding: 13px 14px;
+    font-size: 15px;
+    color: #5D4310;
+    margin: 10px 0 14px;
+    line-height: 1.65;
+  }
+  .sound-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    border: 1.5px solid var(--gold);
+    background: var(--gold-soft);
+    color: #8A580F;
+    font-size: 14px;
+    font-weight: 700;
+    padding: 10px 14px;
+    border-radius: 12px;
+    cursor: pointer;
+    margin-bottom: 12px;
+    width: 100%;
+    justify-content: center;
+  }
+  .btn-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-top: 12px;
+  }
+  .btn {
+    width: 100%;
+    border: none;
+    border-radius: 14px;
+    padding: 14px 16px;
+    font-size: 16px;
+    font-weight: 700;
+    cursor: pointer;
+    text-align: center;
+    transition: opacity 0.15s ease, transform 0.08s ease;
+  }
+  .btn:active { transform: scale(0.99); }
+  .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+  .btn-primary {
+    background: var(--brand);
+    color: #FFFFFF;
+  }
+  .btn-secondary {
+    background: var(--brand-soft);
+    color: var(--brand-dark);
+  }
+  .btn-outline {
+    background: #FFFFFF;
+    color: var(--brand-dark);
+    border: 1.5px solid var(--line);
+  }
+  .btn-link {
+    background: transparent;
+    color: var(--muted);
+    font-size: 14px;
+    font-weight: 600;
+    padding: 8px;
+    text-decoration: underline;
+  }
+  .input-box {
+    width: 100%;
+    font-size: 17px;
+    padding: 13px 14px;
+    border-radius: 12px;
+    border: 1.5px solid #C6D3CB;
+    background: #FFFFFF;
+    color: var(--text);
+    outline: none;
+  }
+  .input-box:focus { border-color: var(--brand); }
+  .input-box:disabled {
+    background: #F2F5F3;
+    color: #5C6B62;
+  }
+  .self-check-box {
+    background: #F8FBF9;
+    border: 1.5px solid #C8DDD0;
+    border-radius: 14px;
+    padding: 13px 14px;
+    margin-top: 12px;
+  }
+  .check-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    background: #FFFFFF;
+    border: 1.5px solid var(--line);
+    border-radius: 12px;
+    padding: 10px 12px;
+    margin-top: 8px;
+    cursor: pointer;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--text);
+    text-align: left;
+    width: 100%;
+  }
+  .check-item.checked {
+    border-color: var(--brand);
+    background: var(--ok-bg);
+    color: var(--brand-dark);
+  }
+  .check-box-icon {
+    width: 20px;
+    height: 20px;
+    border-radius: 6px;
+    border: 1.5px solid #9CB3A6;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: 0 0 20px;
+    font-size: 13px;
+    margin-top: 1px;
+    background: #fff;
+  }
+  .check-item.checked .check-box-icon {
+    background: var(--brand);
+    border-color: var(--brand);
+    color: #fff;
+  }
+  .choice-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-top: 10px;
+  }
+  .choice-btn {
+    border: 1.5px solid var(--line);
+    background: #FFFFFF;
+    color: var(--text);
+    border-radius: 12px;
+    padding: 14px 10px;
+    font-size: 16px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .choice-btn:disabled { cursor: not-allowed; }
+  .choice-btn.picked-neutral {
+    border-color: var(--brand);
+    background: var(--brand-soft);
+    color: var(--brand-dark);
+  }
+  .choice-btn.picked-ok {
+    border-color: var(--ok);
+    background: var(--ok-bg);
+    color: var(--ok);
+  }
+  .choice-btn.picked-err {
+    border-color: var(--err);
+    background: var(--err-bg);
+    color: var(--err);
+  }
+  .outline-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin: 12px 0;
+  }
+  .outline-card {
+    border: 1.5px solid var(--line);
+    background: #FAFBF8;
+    border-radius: 14px;
+    padding: 8px;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+  }
+  .outline-card:disabled { cursor: not-allowed; }
+  .outline-card svg {
+    width: 100%;
+    max-width: 124px;
+    height: auto;
+  }
+  .outline-label {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--muted);
+  }
+  .outline-card.picked-neutral {
+    border-color: var(--brand);
+    background: var(--brand-soft);
+  }
+  .outline-card.picked-ok {
+    border-color: var(--ok);
+    background: var(--ok-bg);
+  }
+  .outline-card.picked-err {
+    border-color: var(--err);
+    background: var(--err-bg);
+  }
+  .fb {
+    border-radius: 12px;
+    padding: 11px 13px;
+    font-size: 14px;
+    margin-top: 12px;
+    line-height: 1.55;
+  }
+  .fb.neutral { background: var(--brand-soft); color: var(--brand-dark); }
+  .fb.ok { background: var(--ok-bg); color: var(--ok); }
+  .fb.warn { background: var(--warn-bg); color: var(--warn); }
+  .fb.err { background: var(--err-bg); color: var(--err); }
+  .mind-box {
+    background: #F4F8F5;
+    border: 1.5px dashed #9EBBA9;
+    border-radius: 16px;
+    padding: 26px 16px;
+    text-align: center;
+    margin: 14px 0 16px;
+  }
+  .mind-icon {
+    font-size: 38px;
+    margin-bottom: 8px;
+  }
+  .shape-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin: 12px 0;
+  }
+  .shape-btn {
+    border: 1.5px solid var(--line);
+    background: #FAFBF8;
+    border-radius: 14px;
+    padding: 16px 10px;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--text);
+  }
+  .summary-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin: 12px 0;
+  }
+  .stat-card {
+    background: #FAFBF8;
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 12px;
+    text-align: center;
+  }
+  .stat-num {
+    font-size: 24px;
+    font-weight: 800;
+    color: var(--brand-dark);
+  }
+  .stat-label {
+    font-size: 12px;
+    color: var(--muted);
+    margin-top: 2px;
+  }
+  .char-card {
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 10px 12px;
+    margin-top: 8px;
+    background: #FFFFFF;
+    font-size: 14px;
+  }
+  .char-card.hi {
+    border-color: var(--warn);
+    background: var(--warn-bg);
+  }
+  .hint-text {
+    font-size: 13px;
+    color: var(--muted);
+    margin-top: 8px;
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="topbar">
+    <div class="topbar-title">F025 地图轮廓联想体验</div>
+    <div class="step-pill" id="stepPill">准备中</div>
+  </div>
+  <div class="progress-track"><div class="progress-fill" id="progressFill" style="width:6%"></div></div>
+  <div id="stage"></div>
+</div>
+
+<script>
+(function () {
+  "use strict";
+
+  const OUTLINES = {
+    gd: { viewBox: "0 0 200 200", stroke: 1.8, d: "M92.7,117.4L96.6,123.4L103.1,118.7L106.0,103.0L110.2,110.0L121.2,106.2L123.6,110.1L126.2,108.5L123.7,104.8L128.0,101.8L131.8,107.7L138.6,101.0L146.8,105.0L148.0,100.1L152.1,103.1L167.0,98.4L168.4,93.6L173.8,91.9L175.6,84.5L182.0,83.5L177.0,76.5L173.5,57.2L167.6,58.9L164.6,52.5L161.5,54.4L153.8,51.1L150.8,55.5L152.7,59.9L143.3,54.5L121.9,61.7L116.2,56.9L128.5,46.7L124.3,39.7L113.4,43.7L112.5,39.1L103.5,42.3L94.1,37.9L87.6,41.7L91.5,44.8L88.0,52.0L83.4,46.4L73.1,45.2L72.7,52.8L67.4,58.3L70.4,64.5L66.4,67.8L67.7,73.5L56.0,85.7L55.1,99.4L42.0,106.7L40.3,116.3L33.1,115.8L33.9,123.0L25.2,123.3L23.3,128.7L20.4,128.2L23.4,133.9L18.0,146.7L23.6,162.4L33.1,161.5L37.5,156.7L34.1,148.3L29.5,146.6L30.1,142.7L42.8,135.2L66.2,130.8L72.0,125.3L74.7,127.6L86.4,122.2L89.6,124.1L92.7,117.4Z" },
+    yn: { viewBox: "0 0 1200 1200", stroke: 10, d: "M122.4,753.6L135.0,763.8L186.6,733.2L271.2,726.0L247.8,768.6L271.2,790.8L272.4,844.8L341.4,857.4L346.8,875.4L319.2,898.2L326.4,927.0L303.0,970.2L391.8,981.6L393.0,1023.0L411.0,1026.0L421.8,1053.6L458.4,1054.8L518.4,1015.8L529.8,1081.2L589.2,1092.0L596.4,1035.0L565.2,960.0L579.6,930.0L645.0,937.2L670.2,893.4L733.8,933.6L761.4,889.8L784.8,915.6L796.8,891.0L832.2,927.0L849.0,889.8L864.6,885.6L877.2,904.2L917.4,887.4L933.6,845.4L982.2,819.0L1006.2,843.6L1017.6,817.8L1072.2,796.8L1077.6,759.0L1056.6,729.0L975.0,736.8L958.2,694.2L920.4,688.2L914.4,705.0L900.0,693.0L888.6,666.0L927.0,593.4L870.6,543.6L909.6,447.6L882.6,414.0L841.8,438.6L816.0,436.2L811.2,384.6L792.0,371.4L828.6,324.6L855.0,346.8L874.8,321.6L903.6,341.4L966.6,334.2L976.2,257.4L952.8,244.8L933.6,267.6L897.6,274.8L868.8,251.4L886.8,226.8L868.2,218.4L863.4,192.6L882.6,180.6L819.6,175.8L821.4,220.2L775.8,241.8L787.8,259.8L779.4,281.4L712.8,343.2L724.2,458.4L690.0,475.8L676.2,456.6L627.0,492.6L597.0,495.0L550.2,432.6L561.6,406.8L547.8,412.2L520.2,376.2L523.8,354.6L510.0,351.6L469.8,266.4L427.8,289.2L397.2,238.8L414.0,217.8L363.6,153.6L328.8,190.2L328.8,238.2L318.6,229.2L303.0,205.2L297.0,108.0L282.0,109.8L281.4,155.4L243.6,138.0L252.6,228.6L218.4,244.2L205.2,208.8L189.6,239.4L209.4,315.6L223.2,297.6L252.0,310.2L260.4,427.2L253.8,484.8L237.6,486.0L252.0,518.4L232.8,520.2L208.8,556.2L193.2,546.6L189.6,576.0L143.4,612.6L151.8,641.4L124.2,654.6L122.4,690.6L138.0,689.4L147.0,724.2Z" },
+    sd: { viewBox: "0 0 1200 1200", stroke: 10, d: "M108.0,799.8L121.2,812.4L157.8,813.6L160.8,831.0L183.6,837.6L199.8,874.2L255.6,866.4L286.2,876.6L301.8,864.0L310.8,823.8L352.2,820.2L353.4,811.2L376.8,828.0L400.2,895.2L423.6,871.8L440.4,889.8L479.4,882.0L478.8,861.6L499.8,857.4L527.4,877.8L525.6,903.0L552.0,898.2L562.8,858.0L601.8,850.8L593.4,844.2L612.0,802.8L658.8,788.4L676.2,796.8L711.6,716.4L744.0,709.2L744.0,690.0L754.8,697.2L763.2,670.2L791.4,657.0L768.0,637.2L776.4,621.0L798.0,621.6L790.8,645.6L842.4,633.0L840.0,592.2L856.8,580.8L862.2,595.8L874.2,579.0L876.0,568.2L859.2,557.4L882.0,564.0L948.6,524.4L938.4,533.4L959.4,540.6L956.4,529.2L1000.8,504.6L1008.0,517.8L1020.0,507.0L1024.8,522.6L1067.4,515.4L1075.8,491.4L1060.2,492.0L1063.2,478.2L1080.6,468.6L1077.0,444.0L1092.0,436.8L1041.6,433.8L1032.0,425.4L1025.4,431.4L1018.2,410.4L993.6,424.8L957.0,421.8L948.6,430.2L926.4,400.8L904.8,408.0L896.4,387.0L847.8,368.4L780.6,391.8L784.2,412.2L734.4,439.8L740.4,457.2L721.2,477.6L670.2,480.0L666.0,466.2L652.8,467.4L654.6,454.8L636.0,458.4L621.6,416.4L631.8,399.0L661.8,396.0L665.4,363.6L646.2,370.2L613.8,320.4L582.6,322.2L573.0,334.8L564.6,324.6L506.4,312.0L491.4,297.0L470.4,328.8L448.8,334.8L434.4,366.0L354.0,367.2L309.0,424.8L295.2,408.6L289.8,426.0L283.2,423.6L290.4,436.2L284.4,442.2L252.0,445.8L225.6,512.4L216.0,526.8L190.2,535.2L164.4,576.0L190.2,614.4L172.2,684.0L191.4,667.2L267.6,635.4L261.0,657.6L244.2,658.8L239.4,675.0L190.8,697.8L174.6,732.0L142.2,743.4L111.6,780.6L115.8,792.0Z" },
+    hb: { viewBox: "0 0 1200 1200", stroke: 10, d: "M444.2,303.3L415.1,302.1L386.7,298.9L353.4,304.6L307.8,298.2L262.9,287.7L253.8,309.6L282.6,333.6L315.5,349.0L336.1,384.5L297.7,389.1L260.4,399.7L252.7,440.7L263.5,481.9L261.3,519.6L281.7,543.9L312.5,559.0L333.4,594.0L332.4,629.3L309.8,642.1L271.7,658.3L241.8,682.7L222.6,682.0L195.6,683.5L166.1,695.7L137.9,694.8L110.0,710.6L128.2,742.0L122.0,784.9L110.2,802.7L128.3,800.5L146.9,819.1L161.5,822.9L167.1,853.3L189.0,864.1L205.3,896.1L228.4,879.5L238.5,847.5L261.3,828.3L284.9,809.0L331.2,810.3L368.1,821.4L382.1,796.7L379.2,765.1L413.4,756.8L456.0,767.3L489.3,787.0L531.8,786.1L566.6,806.8L590.4,829.7L606.3,843.8L642.9,831.4L669.8,811.6L689.9,814.6L684.9,842.8L710.2,854.6L741.9,817.5L764.7,812.3L785.6,837.4L783.9,864.0L778.5,896.4L799.4,912.3L828.8,892.3L860.4,868.5L900.4,866.0L939.4,859.1L938.6,848.0L967.7,846.7L972.1,824.9L1008.1,810.7L1045.7,805.0L1090.0,802.1L1086.6,756.5L1063.0,721.7L1056.8,685.4L1058.5,655.6L1083.2,624.8L1049.0,607.4L1016.9,595.0L996.2,565.6L976.3,543.0L948.9,552.0L915.8,547.6L893.6,526.9L873.9,515.6L837.0,502.9L809.1,496.3L792.9,469.9L788.3,434.4L772.9,423.1L743.7,434.7L712.3,421.1L675.7,418.2L634.3,419.9L597.9,422.5L573.9,406.6L536.1,393.1L501.8,375.5L485.3,353.3L466.6,322.2Z" }
+  };
+
+  const PROVINCES = {
+    gd: {
+      id: "gd",
+      name: "广东",
+      b1: "assets-delivered/p0-001/F025-GD-ELEPHANT-B1_v1.png",
+      b2: "assets-delivered/p0-002/F025-GD-ELEPHANT-B2_v2.png",
+      charNote: "「广」＝广场的广，「东」＝东方的东",
+      charSlips: ["广冬", "光东", "广冻", "广洞", "广懂", "光冬", "广动"],
+      outlineFeature: "左下角伸出长长的象鼻，右边圆圆的像大扇耳",
+      remedyCue: "再看看<strong>左下角伸出来的部分</strong>，像不像大象的长鼻子？想一想，小象站在大广场上敲响了什么？太阳从哪边升起？",
+      remedyChant: "小象站在大<strong>广场</strong>上，甩起长鼻子，咚咚咚敲响大鼓！太阳从<strong>东方</strong>升起来啦！广场的「广」，东方的「东」，就是<strong>广东</strong>。"
+    },
+    yn: {
+      id: "yn",
+      name: "云南",
+      b1: "assets-delivered/p0-003/F025-YN-PEACOCK-B1_v1.png",
+      b2: "assets-delivered/p0-003/F025-YN-PEACOCK-B2_v1.png",
+      charNote: "「云」＝彩云的云，「南」＝南瓜的南",
+      charSlips: ["云难", "运南", "云男", "芸南", "云蓝", "运难"],
+      outlineFeature: "右上角有翘起的小尖头，左边像大扇子一样展开",
+      remedyCue: "再看看<strong>右上角尖尖的小头</strong>，和<strong>左边展开的大尾羽</strong>，像不像开屏的孔雀？想一想，孔雀站在什么上面，低头叼起了什么大瓜？",
+      remedyChant: "开屏孔雀站在蓬松的<strong>彩云</strong>上，低头叼起一个大<strong>南瓜</strong>！彩云的「云」，南瓜的「南」，就是<strong>云南</strong>。"
+    },
+    sd: {
+      id: "sd",
+      name: "山东",
+      b1: "assets-delivered/p0-003/F025-SD-CAMEL-B1_v1.png",
+      b2: "assets-delivered/p0-003/F025-SD-CAMEL-B2_v1.png",
+      charNote: "「山」＝大山的山，「东」＝东方的东",
+      charSlips: ["山冬", "善东", "山冻", "杉东", "闪东", "山洞", "山动"],
+      outlineFeature: "右边伸出细长脖子，背上有两座小峰，底边平平的",
+      remedyCueRef: "再看看<strong>右边伸出来的长脖子</strong>，背上还有两座小峰，像不像大骆驼？想一想，它背着什么，迎着哪边升起的太阳走？",
+      remedyCueSelf: "你刚才用了自己想的画面！再看看这个轮廓，能不能顺着你自己的画面，重新想起是哪两个字？如果想换个思路，也可以点下面看看参考联想画面。",
+      remedyChant: "大骆驼背着双峰大<strong>山</strong>，迎着<strong>东方</strong>升起的太阳大步走！大山的「山」，东方的「东」，就是<strong>山东</strong>。"
+    }
+  };
+
+  const OUTLINE_CONTRAST = {
+    gd: "左下角有长长的象鼻，右边圆圆的像大扇耳",
+    yn: "右上角有翘起的小头，左边像大扇子展开",
+    sd: "右边伸出长脖子，背上有两座小峰，底边平平的",
+    hb: "中间宽宽的，没有长象鼻、扇形大尾羽或细长脖子（未学干扰轮廓）"
+  };
+
+  const DISTRACTOR_POOL = ["广东", "山东", "云南", "广西", "湖南", "河南", "湖北", "山西"];
+  const TASK_A_ALLOWED_ORDERS = [
+    ["yn", "sd", "gd"],
+    ["yn", "gd", "sd"],
+    ["gd", "sd", "yn"]
+  ];
+
+  // Audio for Guangdong learning B2 only
+  let audioCtx = null;
+  let drumTimers = [];
+  function stopDrum() {
+    drumTimers.forEach(t => clearTimeout(t));
+    drumTimers = [];
+  }
+  function playDrumThree() {
+    stopDrum();
+    try {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return;
+      if (!audioCtx) audioCtx = new AC();
+      if (audioCtx.state === "suspended") audioCtx.resume();
+      [0, 340, 680].forEach(delay => {
+        const tid = setTimeout(() => {
+          if (!audioCtx) return;
+          const now = audioCtx.currentTime;
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = "sine";
+          osc.frequency.setValueAtTime(145, now);
+          osc.frequency.exponentialRampToValueAtTime(62, now + 0.18);
+          gain.gain.setValueAtTime(0.001, now);
+          gain.gain.exponentialRampToValueAtTime(0.32, now + 0.015);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.22);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start(now);
+          osc.stop(now + 0.23);
+        }, delay);
+        drumTimers.push(tid);
+      });
+    } catch (_) {}
+  }
+
+  function shuffle(arr) {
+    const a = arr.slice();
+    for (let i = a.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [a[i], a[j]] = [a[j], a[i]];
+    }
+    return a;
+  }
+
+  function pickTaskAOrder() {
+    return TASK_A_ALLOWED_ORDERS[Math.floor(Math.random() * TASK_A_ALLOWED_ORDERS.length)].slice();
+  }
+
+  function buildChoicesFor(targetId) {
+    const targetName = PROVINCES[targetId].name;
+    const mustInclude = [];
+    if (targetId === "gd") mustInclude.push("山东");
+    if (targetId === "sd") mustInclude.push("广东");
+    const rest = shuffle(DISTRACTOR_POOL.filter(n => n !== targetName && !mustInclude.includes(n)));
+    const opts = [targetName, ...mustInclude, ...rest].slice(0, 4);
+    return shuffle(opts);
+  }
+
+  function normalizeProvinceInput(raw) {
+    return String(raw || "").trim().replace(/s+/g, "").replace(/省$/, "");
+  }
+
+  function isCharIssue(targetId, norm) {
+    if (!norm) return false;
+    const p = PROVINCES[targetId];
+    if (norm === p.name) return false;
+    if (p.charSlips.includes(norm)) return true;
+    if (norm.length === 2 && (norm[0] === p.name[0] || norm[1] === p.name[1])) {
+      if (norm !== "广东" && norm !== "山东" && norm !== "云南" && !DISTRACTOR_POOL.includes(norm)) {
+        return true;
+      }
+    }
+    return false;
+  }
+
+  function renderOutlineSvg(code, ariaLabel) {
+    const o = OUTLINES[code];
+    return '<svg class="map-svg" viewBox="' + o.viewBox + '" role="img" aria-label="' + ariaLabel + '">' +
+      '<path d="' + o.d + '" fill="#DDEFE3" stroke="#204A38" stroke-width="' + o.stroke + '" stroke-linejoin="round" stroke-linecap="round" />' +
+      '</svg>';
+  }
+
+  function renderPicture(src, fallbackText, id) {
+    return '<div class="visual-box" id="' + id + '">' +
+      '<img src="' + src + '" alt="" loading="eager" />' +
+      '<div class="img-fallback">' + fallbackText + '</div>' +
+      '</div>';
+  }
+
+  function bindFallback(id) {
+    const box = document.getElementById(id);
+    if (!box) return;
+    const img = box.querySelector("img");
+    if (!img) return;
+    img.addEventListener("error", () => box.classList.add("broken"));
+    if (img.complete && img.naturalWidth === 0) box.classList.add("broken");
+  }
+
+  function escapeHtml(s) {
+    return String(s).replace(/[&<>"']/g, c => ({
+      "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+    }[c]));
+  }
+
+  function initState() {
+    const aOrd = pickTaskAOrder();
+    let bOrd = shuffle(["gd", "yn", "sd"]);
+    if (bOrd.join(",") === aOrd.join(",")) {
+      bOrd = [bOrd[1], bOrd[2], bOrd[0]];
+    }
+    return {
+      step: "gd-1",
+      // GD learning
+      gdFeat: { nose: false, ear: false },
+      gdShowOutline: false,
+      // YN learning (with real-feature re-guidance on wrong picks)
+      ynPick: null,
+      ynFirstPick: null,
+      ynGuideTriggered: false,
+      ynShowOutline: false,
+      ynCluePicked: false,
+      // SD learning (true autonomous fork)
+      sdBranch: null, // null | "self_check" | "hint"
+      sdSelfIdea: "",
+      sdCheck1: false,
+      sdCheck2: false,
+      sdMode: null, // "self_generated_no_ref" | "hint_only" | "viewed_ref"
+      sdRefViewed: false,
+      sdShowOutline: false,
+      // Buffer
+      bufferShapes: shuffle([
+        { id: "circle", label: "圆形" },
+        { id: "triangle", label: "三角形" },
+        { id: "star", label: "星星" },
+        { id: "square", label: "正方形" }
+      ]),
+      bufferDone: false,
+      // Task A (3 silent questions)
+      taskAOrder: aOrd,
+      taskAIdx: 0,
+      taskARecords: {},
+      taskAEmptyWarn: false,
+      // Task B (3 silent questions)
+      taskBOrder: bOrd,
+      taskBIdx: 0,
+      taskBRecords: {},
+      // Post-batch centralized remedy
+      remedyQueue: [], // [{ type: "taskA"|"taskB", pid, wrongPickCode? }]
+      remedyIdx: 0,
+      remedySub: "cue", // taskA: "cue"|"visual"|"retry"|"done"; taskB: "compare"|"retry"|"done"
+      remedyShowB1: false,
+      remedyRetryUseChoice: false,
+      remedyRetryChoices: [],
+      remedyRetryOutlines: [],
+      remedyRetryEmptyWarn: false,
+      remedyResults: [],
+      // Summary
+      returnNotice: false
+    };
+  }
+
+  let S = initState();
+
+  function computeMetrics() {
+    const aList = S.taskAOrder.map(id => S.taskARecords[id]).filter(Boolean);
+    const bList = S.taskBOrder.map(id => S.taskBRecords[id]).filter(Boolean);
+    const freeCorrectCount = aList.filter(r => r.status === "first_free_correct").length;
+    const charIssueCount = aList.filter(r => r.status === "first_free_char_issue").length;
+    const helpChoiceCount = aList.filter(r => r.status === "help_then_choice_correct").length;
+    const freeWrongCount = aList.filter(r => r.status === "first_free_wrong").length;
+    const choiceMissedCount = aList.filter(r => r.status === "help_then_choice_missed").length;
+    const taskBFirstCorrectCount = bList.filter(r => r.firstPickCorrect).length;
+    const gdSdConfused = aList.some(r => r.gdSdConfused) || bList.some(r => r.gdSdConfused);
+
+    const sdA = S.taskARecords.sd;
+    const sdB = S.taskBRecords.sd;
+    const sdMigrated = Boolean(
+      (sdA && sdA.status === "first_free_correct") ||
+      (sdB && sdB.firstPickCorrect)
+    );
+
+    const trialPass =
+      freeCorrectCount >= 2 &&
+      taskBFirstCorrectCount >= 2 &&
+      sdMigrated &&
+      !gdSdConfused;
+
+    const remedyRecoveredCount = S.remedyResults.filter(r => r.remedyRecovered).length;
+
+    return {
+      freeCorrectCount,
+      charIssueCount,
+      helpChoiceCount,
+      freeWrongCount,
+      choiceMissedCount,
+      taskBFirstCorrectCount,
+      gdSdConfused,
+      sdMigrated,
+      trialPass,
+      remedyRecoveredCount
+    };
+  }
+
+  function syncAudit() {
+    const m = computeMetrics();
+    window.__F025_P004_AUDIT__ = {
+      version: "F025-v1-p0-004",
+      step: S.step,
+      ynFirstPick: S.ynFirstPick,
+      ynGuideTriggered: S.ynGuideTriggered,
+      sdMode: S.sdMode,
+      sdRefViewed: S.sdRefViewed,
+      taskAOrder: S.taskAOrder.slice(),
+      taskBOrder: S.taskBOrder.slice(),
+      taskARecords: JSON.parse(JSON.stringify(S.taskARecords)),
+      taskBRecords: JSON.parse(JSON.stringify(S.taskBRecords)),
+      freeCorrectCount: m.freeCorrectCount,
+      charIssueCount: m.charIssueCount,
+      helpChoiceCount: m.helpChoiceCount,
+      freeWrongCount: m.freeWrongCount,
+      choiceMissedCount: m.choiceMissedCount,
+      taskBFirstCorrectCount: m.taskBFirstCorrectCount,
+      gdSdConfused: m.gdSdConfused,
+      sdMigrated: m.sdMigrated,
+      trialPass: m.trialPass,
+      remedyQueue: JSON.parse(JSON.stringify(S.remedyQueue)),
+      remedyResults: JSON.parse(JSON.stringify(S.remedyResults)),
+      remedyRecoveredCount: m.remedyRecoveredCount
+    };
+  }
+
+  const STEP_META = {
+    "gd-1": { pill: "第 1 省｜观察轮廓", pct: 7 },
+    "gd-2": { pill: "第 1 省｜轮廓变身", pct: 14 },
+    "gd-3": { pill: "第 1 省｜动作联想", pct: 21 },
+    "gd-4": { pill: "第 1 省｜脑中重现", pct: 27 },
+    "yn-1": { pill: "第 2 省｜轮廓线索", pct: 33 },
+    "yn-2": { pill: "第 2 省｜轮廓变身", pct: 39 },
+    "yn-3": { pill: "第 2 省｜动作联想", pct: 45 },
+    "yn-4": { pill: "第 2 省｜脑中重现", pct: 50 },
+    "sd-1": { pill: "第 3 省｜自主想象", pct: 56 },
+    "sd-2": { pill: "第 3 省｜参考画面", pct: 60 },
+    "sd-3": { pill: "第 3 省｜脑中重现", pct: 64 },
+    "buffer": { pill: "轻松切换", pct: 70 },
+    "taskA": { pill: "混合考验｜认省名", pct: 78 },
+    "taskB": { pill: "混合考验｜找轮廓", pct: 86 },
+    "remedy-intro": { pill: "精准修复", pct: 91 },
+    "remedy-item": { pill: "联想修复", pct: 94 },
+    "summary": { pill: "训练小结", pct: 100 }
+  };
+
+  function go(nextStep) {
+    stopDrum();
+    S.step = nextStep;
+    S.taskAEmptyWarn = false;
+    S.remedyRetryEmptyWarn = false;
+    syncAudit();
+    render();
+    window.scrollTo(0, 0);
+  }
+
+  function ensureTaskARecord(pid) {
+    if (!S.taskARecords[pid]) {
+      S.taskARecords[pid] = {
+        provinceId: pid,
+        mode: "free", // "free" | "choice"
+        firstRaw: null,
+        firstNorm: null,
+        firstChoice: null,
+        status: null, // first_free_correct | first_free_char_issue | first_free_wrong | help_then_choice_correct | help_then_choice_missed
+        gdSdConfused: false,
+        choices: buildChoicesFor(pid)
+      };
+    }
+    return S.taskARecords[pid];
+  }
+
+  function ensureTaskBRecord(pid) {
+    if (!S.taskBRecords[pid]) {
+      S.taskBRecords[pid] = {
+        provinceId: pid,
+        cards: shuffle(["gd", "yn", "sd", "hb"]),
+        firstPickCode: null,
+        firstPickCorrect: false,
+        gdSdConfused: false
+      };
+    }
+    return S.taskBRecords[pid];
+  }
+
+  function preparePostBatchFlow() {
+    const queue = [];
+    S.taskAOrder.forEach(pid => {
+      const r = S.taskARecords[pid];
+      if (r && (r.status === "first_free_wrong" || r.status === "help_then_choice_missed")) {
+        queue.push({ type: "taskA", pid });
+      }
+    });
+    S.taskBOrder.forEach(pid => {
+      const r = S.taskBRecords[pid];
+      if (r && !r.firstPickCorrect) {
+        queue.push({ type: "taskB", pid, wrongPickCode: r.firstPickCode });
+      }
+    });
+    S.remedyQueue = queue;
+    S.remedyIdx = 0;
+    S.remedyResults = [];
+    if (queue.length > 0) {
+      go("remedy-intro");
+    } else {
+      go("summary");
+    }
+  }
+
+  function openRemedyItem(idx) {
+    S.remedyIdx = idx;
+    const item = S.remedyQueue[idx];
+    if (!item) {
+      go("summary");
+      return;
+    }
+    S.remedyShowB1 = false;
+    S.remedyRetryUseChoice = false;
+    S.remedyRetryChoices = buildChoicesFor(item.pid);
+    S.remedyRetryOutlines = shuffle(["gd", "yn", "sd", "hb"]);
+    S.remedyRetryEmptyWarn = false;
+    S.remedySub = item.type === "taskA" ? "cue" : "compare";
+    go("remedy-item");
+  }
+
+  function render() {
+    syncAudit();
+    const meta = STEP_META[S.step] || { pill: "体验中", pct: 50 };
+    document.getElementById("stepPill").textContent = meta.pill;
+    document.getElementById("progressFill").style.width = meta.pct + "%";
+    const el = document.getElementById("stage");
+
+    // ========== 1. 广东（完整示范）==========
+    if (S.step === "gd-1") {
+      const both = S.gdFeat.nose && S.gdFeat.ear;
+      el.innerHTML =
+        '<div class="card">' +
+          '<span class="badge">完整示范 1／3｜先看形状</span>' +
+          '<h1>先来认识「广东」的地图形状</h1>' +
+          '<p class="lead">别急着背名字，先点一点下面两个特点，找找它像什么动物：</p>' +
+          '<div class="visual-box">' + renderOutlineSvg("gd", "第 1 个省的地图轮廓") + '</div>' +
+          '<div class="chip-row">' +
+            '<button class="chip ' + (S.gdFeat.nose ? "done" : "") + '" id="fNose">' + (S.gdFeat.nose ? "✓ " : "") + '左下角伸出长鼻子</button>' +
+            '<button class="chip ' + (S.gdFeat.ear ? "done" : "") + '" id="fEar">' + (S.gdFeat.ear ? "✓ " : "") + '右边圆圆的大扇耳</button>' +
+          '</div>' +
+          '<div class="btn-stack">' +
+            '<button class="btn btn-primary" id="btnNext" ' + (both ? "" : "disabled") + '>找出特征啦，看看它变成什么</button>' +
+          '</div>' +
+        '</div>';
+      document.getElementById("fNose").onclick = () => { S.gdFeat.nose = true; render(); };
+      document.getElementById("fEar").onclick = () => { S.gdFeat.ear = true; render(); };
+      document.getElementById("btnNext").onclick = () => go("gd-2");
+      return;
+    }
+
+    if (S.step === "gd-2") {
+      el.innerHTML =
+        '<div class="card">' +
+          '<span class="badge">完整示范 1／3｜形状变身</span>' +
+          '<h1>广东的轮廓像一只蓝色小象！</h1>' +
+          '<p class="lead">点下面按钮来回对照，记住小象是怎么贴在地图里的。</p>' +
+          '<div class="toggle-row">' +
+            '<button class="toggle-btn ' + (!S.gdShowOutline ? "active" : "") + '" id="tImg">看小象变身图</button>' +
+            '<button class="toggle-btn ' + (S.gdShowOutline ? "active" : "") + '" id="tOut">看纯净轮廓</button>' +
+          '</div>' +
+          (S.gdShowOutline
+            ? '<div class="visual-box">' + renderOutlineSvg("gd", "地图轮廓") + '</div>'
+            : renderPicture(PROVINCES.gd.b1, "小象轮廓图加载失败，但可按左下角长鼻、右边大耳来想象蓝色小象。", "picGdB1")) +
+          '<div class="btn-stack">' +
+            '<button class="btn btn-primary" id="btnNext">记住小象啦，看看它在干什么</button>' +
+          '</div>' +
+        '</div>';
+      if (!S.gdShowOutline) bindFallback("picGdB1");
+      document.getElementById("tImg").onclick = () => { S.gdShowOutline = false; render(); };
+      document.getElementById("tOut").onclick = () => { S.gdShowOutline = true; render(); };
+      document.getElementById("btnNext").onclick = () => go("gd-3");
+      return;
+    }
+
+    if (S.step === "gd-3") {
+      el.innerHTML =
+        '<div class="card">' +
+          '<span class="badge">完整示范 1／3｜顺着画面记省名</span>' +
+          '<h1>小象在广场上敲大鼓</h1>' +
+          renderPicture(PROVINCES.gd.b2, "广场敲鼓图加载失败，请按下方口令在脑中想象画面。", "picGdB2") +
+          '<button class="sound-btn" id="btnDrum">🥁 听听大鼓「咚咚咚」</button>' +
+          '<div class="chant">' +
+            '小象站在大<strong>广场</strong>上，甩起长鼻子，咚咚咚敲响大鼓！太阳从<strong>东方</strong>升起来啦！<br />' +
+            '广场的「<strong>广</strong>」，东方的「<strong>东</strong>」，就是<strong>广东</strong>。' +
+          '</div>' +
+          '<div class="btn-stack">' +
+            '<button class="btn btn-primary" id="btnNext">画面清楚了，闭眼想一遍</button>' +
+          '</div>' +
+        '</div>';
+      bindFallback("picGdB2");
+      document.getElementById("btnDrum").onclick = () => playDrumThree();
+      document.getElementById("btnNext").onclick = () => go("gd-4");
+      return;
+    }
+
+    if (S.step === "gd-4") {
+      el.innerHTML =
+        '<div class="card">' +
+          '<span class="badge">完整示范 1／3｜脑中重现</span>' +
+          '<h1>画面收起来啦</h1>' +
+          '<div class="mind-box">' +
+            '<div class="mind-icon" aria-hidden="true">😌</div>' +
+            '<div style="font-size:17px;font-weight:700;color:var(--brand-dark);">闭上眼睛，在脑子里把刚才的画面放一遍电影。</div>' +
+          '</div>' +
+          '<div class="btn-stack">' +
+            '<button class="btn btn-primary" id="btnNext">想清楚了，认识第 2 个省</button>' +
+          '</div>' +
+        '</div>';
+      document.getElementById("btnNext").onclick = () => go("yn-1");
+      return;
+    }
+
+    // ========== 2. 云南（部分引导：真实轮廓特征二次引导）==========
+    if (S.step === "yn-1") {
+      const pickedPeacock = S.ynPick === "peacock";
+      let guideFb = "";
+      if (S.ynPick === "fish") {
+        guideFb = '<div class="fb warn" id="ynGuideFb">圆圆的身子确实有点像小鱼！再仔细看看<strong>右上角翘起的小尖头</strong>，还有<strong>左边像大扇子一样展开的部分</strong>，合起来更像哪种长着漂亮大尾巴的鸟？再选一次试试！</div>';
+      } else if (S.ynPick === "apple") {
+        guideFb = '<div class="fb warn" id="ynGuideFb">中间圆圆的确实有点像苹果！再仔细看看<strong>右上角尖尖的小嘴</strong>，和<strong>左边展开的大扇形尾巴</strong>，合起来更像哪种鸟？再选一次试试！</div>';
+      } else if (pickedPeacock) {
+        guideFb = '<div class="fb ok" id="ynGuideFb">观察得很准！右上角是翘起的小头和短嘴，左边是展开的大尾羽，就像一只开屏的孔雀！</div>';
+      }
+      el.innerHTML =
+        '<div class="card">' +
+          '<span class="badge">部分引导 2／3｜自己找形象</span>' +
+          '<h1>第 2 个省「云南」，轮廓更像谁？</h1>' +
+          '<p class="lead">仔细看看右上角和左边的形状，它最像下面哪一种？</p>' +
+          '<div class="visual-box">' + renderOutlineSvg("yn", "第 2 个省的地图轮廓") + '</div>' +
+          '<div class="chip-row">' +
+            '<button class="chip ' + (S.ynPick === "peacock" ? "done" : "") + '" id="pickPeacock">开屏的孔雀</button>' +
+            '<button class="chip ' + (S.ynPick === "fish" ? "warn" : "") + '" id="pickFish">游动的小鱼</button>' +
+            '<button class="chip ' + (S.ynPick === "apple" ? "warn" : "") + '" id="pickApple">圆圆的苹果</button>' +
+          '</div>' +
+          guideFb +
+          (pickedPeacock
+            ? '<div class="btn-stack"><button class="btn btn-primary" id="btnNext">看看轮廓怎么变成孔雀</button></div>'
+            : '') +
+        '</div>';
+      const chooseYn = (val) => {
+        if (!S.ynFirstPick) S.ynFirstPick = val;
+        if (val !== "peacock") S.ynGuideTriggered = true;
+        S.ynPick = val;
+        render();
+      };
+      document.getElementById("pickPeacock").onclick = () => chooseYn("peacock");
+      document.getElementById("pickFish").onclick = () => chooseYn("fish");
+      document.getElementById("pickApple").onclick = () => chooseYn("apple");
+      const nb = document.getElementById("btnNext");
+      if (nb) nb.onclick = () => go("yn-2");
+      return;
+    }
+
+    if (S.step === "yn-2") {
+      el.innerHTML =
+        '<div class="card">' +
+          '<span class="badge">部分引导 2／3｜轮廓变身</span>' +
+          '<h1>云南的轮廓像一只开屏孔雀！</h1>' +
+          '<p class="lead">右上角是孔雀的小头和冠羽，左边和下方是展开的大尾羽。</p>' +
+          '<div class="toggle-row">' +
+            '<button class="toggle-btn ' + (!S.ynShowOutline ? "active" : "") + '" id="tImg">看孔雀变身图</button>' +
+            '<button class="toggle-btn ' + (S.ynShowOutline ? "active" : "") + '" id="tOut">看纯净轮廓</button>' +
+          '</div>' +
+          (S.ynShowOutline
+            ? '<div class="visual-box">' + renderOutlineSvg("yn", "地图轮廓") + '</div>'
+            : renderPicture(PROVINCES.yn.b1, "孔雀轮廓图加载失败，可记住右上角为孔雀头、左侧为展开大尾羽。", "picYnB1")) +
+          '<div class="btn-stack">' +
+            '<button class="btn btn-primary" id="btnNext">下一步，把「云」和「南」放进画面</button>' +
+          '</div>' +
+        '</div>';
+      if (!S.ynShowOutline) bindFallback("picYnB1");
+      document.getElementById("tImg").onclick = () => { S.ynShowOutline = false; render(); };
+      document.getElementById("tOut").onclick = () => { S.ynShowOutline = true; render(); };
+      document.getElementById("btnNext").onclick = () => go("yn-3");
+      return;
+    }
+
+    if (S.step === "yn-3") {
+      el.innerHTML =
+        '<div class="card">' +
+          '<span class="badge">部分引导 2／3｜联结省名</span>' +
+          '<h1>怎么用画面记住「云南」？</h1>' +
+          (!S.ynCluePicked
+            ? '<p class="lead">先选一选：哪两样东西最适合代表「云」和「南」？</p>' +
+              '<div class="chip-row">' +
+                '<button class="chip" id="ynClueOk">蓬松彩云 ＋ 大南瓜</button>' +
+                '<button class="chip" id="ynClueNo">大鼓 ＋ 东方日出</button>' +
+              '</div>' +
+              '<div id="ynClueFb"></div>'
+            : renderPicture(PROVINCES.yn.b2, "孔雀站在彩云上叼起大南瓜图加载失败，请按下方口令想象画面。", "picYnB2") +
+              '<div class="chant">' +
+                '开屏孔雀站在蓬松的<strong>彩云</strong>上，低头叼起一个大<strong>南瓜</strong>！<br />' +
+                '彩云的「<strong>云</strong>」，南瓜的「<strong>南</strong>」，就是<strong>云南</strong>。' +
+              '</div>' +
+              '<div class="btn-stack">' +
+                '<button class="btn btn-primary" id="btnNext">画面清楚了，闭眼想一遍</button>' +
+              '</div>') +
+        '</div>';
+      if (!S.ynCluePicked) {
+        document.getElementById("ynClueOk").onclick = () => { S.ynCluePicked = true; render(); };
+        document.getElementById("ynClueNo").onclick = () => {
+          document.getElementById("ynClueFb").innerHTML = '<div class="fb warn">大鼓和日出刚才已经给第 1 个省用过啦！试试彩云和南瓜，才不会和前面弄混。</div>';
+        };
+      } else {
+        bindFallback("picYnB2");
+        document.getElementById("btnNext").onclick = () => go("yn-4");
+      }
+      return;
+    }
+
+    if (S.step === "yn-4") {
+      el.innerHTML =
+        '<div class="card">' +
+          '<span class="badge">部分引导 2／3｜脑中重现</span>' +
+          '<h1>画面收起来啦</h1>' +
+          '<div class="mind-box">' +
+            '<div class="mind-icon" aria-hidden="true">😌</div>' +
+            '<div style="font-size:17px;font-weight:700;color:var(--brand-dark);">闭上眼睛，把第 2 个省的画面在脑子里放一遍电影。</div>' +
+          '</div>' +
+          '<div class="btn-stack">' +
+            '<button class="btn btn-primary" id="btnNext">想清楚了，自己挑战第 3 个省</button>' +
+          '</div>' +
+        '</div>';
+      document.getElementById("btnNext").onclick = () => go("sd-1");
+      return;
+    }
+
+    // ========== 3. 山东（真正自主分叉：不覆盖孩子的自主想象）==========
+    if (S.step === "sd-1") {
+      const bothChecked = S.sdCheck1 && S.sdCheck2;
+      let branchHtml = "";
+      if (S.sdBranch === "self_check") {
+        branchHtml =
+          '<div class="self-check-box" id="sdSelfCheckBox">' +
+            '<div style="font-size:14px;font-weight:700;color:var(--brand-dark);margin-bottom:6px;">棒极了！轻轻确认两件事，就能直接用你自己的画面：</div>' +
+            '<button class="check-item ' + (S.sdCheck1 ? "checked" : "") + '" id="chkSd1">' +
+              '<span class="check-box-icon">' + (S.sdCheck1 ? "✓" : "") + '</span>' +
+              '<span>我能看着地图形状，想起自己编的画面</span>' +
+            '</button>' +
+            '<button class="check-item ' + (S.sdCheck2 ? "checked" : "") + '" id="chkSd2">' +
+              '<span class="check-box-icon">' + (S.sdCheck2 ? "✓" : "") + '</span>' +
+              '<span>我能顺着自己的画面，想起「山东」两个字</span>' +
+            '</button>' +
+            '<input class="input-box" id="sdIdeaInput" style="margin-top:10px;font-size:14px;padding:10px 12px;" placeholder="可不填：随手记一句你的画面关键词" value="' + escapeHtml(S.sdSelfIdea) + '" />' +
+            '<div class="btn-stack">' +
+              '<button class="btn btn-primary" id="btnUseOwn" ' + (bothChecked ? "" : "disabled") + '>就用我自己的画面，直接进考验 →</button>' +
+            '</div>' +
+          '</div>';
+      } else if (S.sdBranch === "hint") {
+        branchHtml =
+          '<div class="cue-box" id="sdHintBox">' +
+            '<strong>一点观察线索（先不剧透图片）：</strong><br />' +
+            '看看<strong>右边往外伸出来的部分</strong>，像不像一只动物的长脖子？再看<strong>背上隆起的两座小峰</strong>，像什么动物？如果它背着大「山」走向「东」方的太阳呢？' +
+            '<div class="btn-stack" style="margin-top:10px;">' +
+              '<button class="btn btn-secondary" id="btnHintToSelf">我想到了！用我自己的画面</button>' +
+              '<button class="btn btn-outline" id="btnHintToRef">还是想看看参考联想图</button>' +
+            '</div>' +
+          '</div>';
+      }
+
+      el.innerHTML =
+        '<div class="card">' +
+          '<span class="badge gold">自主尝试 3／3｜自己当导演</span>' +
+          '<h1>第 3 个省叫「山东」，轮到你自己编画面啦！</h1>' +
+          '<p class="lead">先不看参考图：观察它的轮廓像什么，再让它和「山」「东」动起来。</p>' +
+          '<div class="visual-box">' + renderOutlineSvg("sd", "第 3 个省的地图轮廓") + '</div>' +
+          '<div class="btn-stack">' +
+            '<button class="btn btn-primary" id="btnSdSelf">我想好了自己的画面！</button>' +
+            '<button class="btn btn-outline" id="btnSdHint">还想不出来，给我一点提示</button>' +
+          '</div>' +
+          branchHtml +
+        '</div>';
+
+      document.getElementById("btnSdSelf").onclick = () => {
+        S.sdBranch = "self_check";
+        render();
+      };
+      document.getElementById("btnSdHint").onclick = () => {
+        S.sdBranch = "hint";
+        render();
+      };
+      if (S.sdBranch === "self_check") {
+        const inp = document.getElementById("sdIdeaInput");
+        inp.oninput = () => { S.sdSelfIdea = inp.value; };
+        document.getElementById("chkSd1").onclick = () => { S.sdCheck1 = !S.sdCheck1; render(); };
+        document.getElementById("chkSd2").onclick = () => { S.sdCheck2 = !S.sdCheck2; render(); };
+        document.getElementById("btnUseOwn").onclick = () => {
+          S.sdMode = S.sdMode === "hint_only" ? "hint_only" : "self_generated_no_ref";
+          S.sdRefViewed = false;
+          go("sd-3");
+        };
+      }
+      if (S.sdBranch === "hint") {
+        document.getElementById("btnHintToSelf").onclick = () => {
+          S.sdMode = "hint_only";
+          S.sdBranch = "self_check";
+          render();
+        };
+        document.getElementById("btnHintToRef").onclick = () => {
+          S.sdMode = "viewed_ref";
+          S.sdRefViewed = true;
+          go("sd-2");
+        };
+      }
+      return;
+    }
+
+    if (S.step === "sd-2") {
+      el.innerHTML =
+        '<div class="card">' +
+          '<span class="badge gold">自主尝试 3／3｜参考联想画面</span>' +
+          '<h1>也可以这样记「山东」</h1>' +
+          '<p class="lead">轮廓像跪卧朝东的骆驼；站起来背着双峰大山，迎着东方日出大步走！</p>' +
+          '<div class="toggle-row">' +
+            '<button class="toggle-btn ' + (!S.sdShowOutline ? "active" : "") + '" id="tSdImg">看骆驼参考图</button>' +
+            '<button class="toggle-btn ' + (S.sdShowOutline ? "active" : "") + '" id="tSdOut">看纯净轮廓</button>' +
+          '</div>' +
+          (S.sdShowOutline
+            ? '<div class="visual-box">' + renderOutlineSvg("sd", "地图轮廓") + '</div>'
+            : '<div class="dual-pic">' +
+                renderPicture(PROVINCES.sd.b1, "骆驼轮廓图加载失败，轮廓像跪卧朝东的双峰骆驼。", "picSdB1") +
+                renderPicture(PROVINCES.sd.b2, "骆驼驮大山迎日出图加载失败，文字口令仍可帮你联想。", "picSdB2") +
+              '</div>') +
+          '<div class="chant">' +
+            '大骆驼背着双峰大<strong>山</strong>，迎着<strong>东方</strong>升起的太阳大步走！<br />' +
+            '大山的「<strong>山</strong>」，东方的「<strong>东</strong>」，就是<strong>山东</strong>。' +
+          '</div>' +
+          '<div class="btn-stack">' +
+            '<button class="btn btn-primary" id="btnNext">记住了，脑中过一遍</button>' +
+          '</div>' +
+        '</div>';
+      if (!S.sdShowOutline) {
+        bindFallback("picSdB1");
+        bindFallback("picSdB2");
+      }
+      document.getElementById("tSdImg").onclick = () => { S.sdShowOutline = false; render(); };
+      document.getElementById("tSdOut").onclick = () => { S.sdShowOutline = true; render(); };
+      document.getElementById("btnNext").onclick = () => go("sd-3");
+      return;
+    }
+
+    if (S.step === "sd-3") {
+      el.innerHTML =
+        '<div class="card">' +
+          '<span class="badge gold">自主尝试 3／3｜脑中重现</span>' +
+          '<h1>画面收起来啦</h1>' +
+          '<div class="mind-box">' +
+            '<div class="mind-icon" aria-hidden="true">😌</div>' +
+            '<div style="font-size:17px;font-weight:700;color:var(--brand-dark);">闭上眼睛，把第 3 个省的画面在脑子里过一遍。</div>' +
+          '</div>' +
+          '<div class="btn-stack">' +
+            '<button class="btn btn-primary" id="btnNext">三省都看完了，准备考验</button>' +
+          '</div>' +
+        '</div>';
+      document.getElementById("btnNext").onclick = () => go("buffer");
+      return;
+    }
+
+    // ========== 4. 轻量切换缓冲 ==========
+    if (S.step === "buffer") {
+      function shapeSvg(id) {
+        if (id === "circle") return '<svg width="46" height="46" viewBox="0 0 60 60"><circle cx="30" cy="30" r="21" fill="#E8F1EA" stroke="#2F6B4F" stroke-width="3.5"/></svg>';
+        if (id === "triangle") return '<svg width="46" height="46" viewBox="0 0 60 60"><polygon points="30,8 52,50 8,50" fill="#E8F1EA" stroke="#2F6B4F" stroke-width="3.5" stroke-linejoin="round"/></svg>';
+        if (id === "square") return '<svg width="46" height="46" viewBox="0 0 60 60"><rect x="11" y="11" width="38" height="38" rx="6" fill="#E8F1EA" stroke="#2F6B4F" stroke-width="3.5"/></svg>';
+        return '<svg width="46" height="46" viewBox="0 0 60 60"><polygon points="30,6 37,22 54,23 41,34 45,51 30,42 15,51 19,34 6,23 23,22" fill="#FDF5E6" stroke="#E6A23C" stroke-width="3.5" stroke-linejoin="round"/></svg>';
+      }
+      el.innerHTML =
+        '<div class="card">' +
+          '<span class="badge">轻松切换｜小热身</span>' +
+          '<h1>先给大脑换个频道：请点出「星星」</h1>' +
+          '<p class="lead">接下来 6 道考验题会全部做完再统一揭晓，顺序也打乱啦！</p>' +
+          '<div class="shape-grid">' +
+            S.bufferShapes.map(sh =>
+              '<button class="shape-btn" data-shape="' + sh.id + '">' + shapeSvg(sh.id) + '<span>' + sh.label + '</span></button>'
+            ).join("") +
+          '</div>' +
+          '<div id="bufFb"></div>' +
+        '</div>';
+      el.querySelectorAll("[data-shape]").forEach(btn => {
+        btn.onclick = () => {
+          if (btn.getAttribute("data-shape") === "star") {
+            S.bufferDone = true;
+            go("taskA");
+          } else {
+            document.getElementById("bufFb").innerHTML = '<div class="fb warn">再找找五角星那一个哦。</div>';
+          }
+        };
+      });
+      return;
+    }
+
+    // ========== 5. 任务 A：整批静默（看轮廓 → 提取省名，零题间正误泄露）==========
+    if (S.step === "taskA") {
+      const pid = S.taskAOrder[S.taskAIdx];
+      const rec = ensureTaskARecord(pid);
+      const qNum = S.taskAIdx + 1;
+      const doneThis = rec.status !== null;
+
+      let statusHtml = "";
+      if (S.taskAEmptyWarn && !doneThis) {
+        statusHtml = '<div class="fb warn" id="emptyWarn">还没写字哦，可以先写下想到的省名，或点下面看看选项。</div>';
+      } else if (doneThis) {
+        const msg = S.taskAIdx < 2
+          ? '第 ' + qNum + '／3 题已记下，继续看下一张轮廓！'
+          : '看轮廓认省名 3 题都记下啦！接着做第 2 组：看省名找轮廓。';
+        statusHtml = '<div class="fb neutral" id="silentAck">' + msg + '</div>';
+      }
+
+      el.innerHTML =
+        '<div class="card">' +
+          '<span class="badge">正式考验 A｜第 ' + qNum + '／3 题</span>' +
+          '<h1>这张地图轮廓是哪个省？</h1>' +
+          '<p class="lead">能自己写出来就直接写；暂时想不起来，可以点下面看看选项。全部 6 题做完统一揭晓。</p>' +
+          '<div class="visual-box">' + renderOutlineSvg(pid, "待识别地图轮廓") + '</div>' +
+          (rec.mode === "free"
+            ? '<input class="input-box" id="freeInput" placeholder="输入省名（例如两个字）" value="' + escapeHtml(rec.firstRaw || "") + '" ' + (doneThis ? "disabled" : "") + ' autocomplete="off" />' +
+              '<div class="btn-stack">' +
+                '<button class="btn btn-primary" id="btnSubmitFree" ' + (doneThis ? "disabled" : "") + '>提交我的答案</button>' +
+                (!doneThis ? '<button class="btn btn-outline" id="btnNeedHelp">暂时想不起来，看看选项</button>' : '') +
+              '</div>'
+            : '<div class="hint-text" style="margin-top:0;margin-bottom:4px;">请从下面 4 个省里选出你认为正确的一个：</div>' +
+              '<div class="choice-grid">' +
+                rec.choices.map((opt, idx) => {
+                  const picked = rec.firstChoice === opt;
+                  return '<button class="choice-btn ' + (picked ? "picked-neutral" : "") + '" data-choice-idx="' + idx + '" ' + (doneThis ? "disabled" : "") + '>' + opt + '</button>';
+                }).join("") +
+              '</div>') +
+          statusHtml +
+          (doneThis
+            ? '<div class="btn-stack"><button class="btn btn-primary" id="btnNextQ">' + (S.taskAIdx < 2 ? "下一张轮廓 →" : "进入第 2 组：看省名找轮廓 →") + '</button></div>'
+            : '') +
+        '</div>';
+
+      if (rec.mode === "free" && !doneThis) {
+        const inp = document.getElementById("freeInput");
+        document.getElementById("btnSubmitFree").onclick = () => {
+          const raw = inp.value.trim();
+          if (!raw) {
+            S.taskAEmptyWarn = true;
+            render();
+            return;
+          }
+          S.taskAEmptyWarn = false;
+          const norm = normalizeProvinceInput(raw);
+          rec.firstRaw = raw;
+          rec.firstNorm = norm;
+          const targetName = PROVINCES[pid].name;
+          if ((pid === "gd" && norm === "山东") || (pid === "sd" && norm === "广东")) {
+            rec.gdSdConfused = true;
+          }
+          if (norm === targetName) {
+            rec.status = "first_free_correct";
+          } else if (isCharIssue(pid, norm)) {
+            rec.status = "first_free_char_issue";
+          } else {
+            rec.status = "first_free_wrong";
+          }
+          render();
+        };
+        document.getElementById("btnNeedHelp").onclick = () => {
+          S.taskAEmptyWarn = false;
+          rec.mode = "choice";
+          render();
+        };
+      }
+
+      if (rec.mode === "choice" && !doneThis) {
+        el.querySelectorAll("[data-choice-idx]").forEach(btn => {
+          btn.onclick = () => {
+            const opt = rec.choices[Number(btn.getAttribute("data-choice-idx"))];
+            rec.firstChoice = opt;
+            const targetName = PROVINCES[pid].name;
+            if ((pid === "gd" && opt === "山东") || (pid === "sd" && opt === "广东")) {
+              rec.gdSdConfused = true;
+            }
+            rec.status = opt === targetName ? "help_then_choice_correct" : "help_then_choice_missed";
+            render();
+          };
+        });
+      }
+
+      const nextBtn = document.getElementById("btnNextQ");
+      if (nextBtn) {
+        nextBtn.onclick = () => {
+          if (S.taskAIdx < 2) {
+            S.taskAIdx += 1;
+            S.taskAEmptyWarn = false;
+            render();
+            window.scrollTo(0, 0);
+          } else {
+            go("taskB");
+          }
+        };
+      }
+      return;
+    }
+
+    // ========== 6. 任务 B：整批静默（看省名 → 4 轮廓选出，含未学湖北，零题间正误泄露）==========
+    if (S.step === "taskB") {
+      const pid = S.taskBOrder[S.taskBIdx];
+      const rec = ensureTaskBRecord(pid);
+      const qNum = S.taskBIdx + 1;
+      const letters = ["A", "B", "C", "D"];
+      const picked = rec.firstPickCode !== null;
+
+      el.innerHTML =
+        '<div class="card">' +
+          '<span class="badge">正式考验 B｜第 ' + qNum + '／3 题</span>' +
+          '<h1>下面哪一张是「' + PROVINCES[pid].name + '」的轮廓？</h1>' +
+          '<p class="lead">4 张轮廓里藏着 1 张没学过的干扰轮廓，凭你记住的形状选出来吧。</p>' +
+          '<div class="outline-grid">' +
+            rec.cards.map((code, idx) => {
+              const cls = rec.firstPickCode === code ? "outline-card picked-neutral" : "outline-card";
+              return '<button class="' + cls + '" data-card-code="' + code + '" ' + (picked ? "disabled" : "") + '>' +
+                renderOutlineSvg(code, "候选轮廓 " + letters[idx]) +
+                '<div class="outline-label">选项 ' + letters[idx] + '</div>' +
+              '</button>';
+            }).join("") +
+          '</div>' +
+          (picked
+            ? '<div class="fb neutral" id="silentAckB">' +
+                (S.taskBIdx < 2 ? '第 ' + qNum + '／3 题已记下，继续看下一个省！' : '全部 6 道考验题都完成啦！点击查看结果。') +
+              '</div>' +
+              '<div class="btn-stack"><button class="btn btn-primary" id="btnNextB">' + (S.taskBIdx < 2 ? "下一题 →" : "交卷并查看结果 →") + '</button></div>'
+            : '') +
+        '</div>';
+
+      if (!picked) {
+        el.querySelectorAll("[data-card-code]").forEach(btn => {
+          btn.onclick = () => {
+            const code = btn.getAttribute("data-card-code");
+            rec.firstPickCode = code;
+            rec.firstPickCorrect = code === pid;
+            if ((pid === "gd" && code === "sd") || (pid === "sd" && code === "gd")) {
+              rec.gdSdConfused = true;
+            }
+            render();
+          };
+        });
+      }
+      const nb = document.getElementById("btnNextB");
+      if (nb) {
+        nb.onclick = () => {
+          if (S.taskBIdx < 2) {
+            S.taskBIdx += 1;
+            render();
+            window.scrollTo(0, 0);
+          } else {
+            preparePostBatchFlow();
+          }
+        };
+      }
+      return;
+    }
+
+    // ========== 7. 批后精准补救过渡 ==========
+    if (S.step === "remedy-intro") {
+      const m = computeMetrics();
+      const totalNeed = S.remedyQueue.length;
+      el.innerHTML =
+        '<div class="card">' +
+          '<span class="badge gold">6 题已交卷｜一起修一修</span>' +
+          '<h1>先给你鼓鼓掌，6 题都认真做完啦！</h1>' +
+          '<p class="lead">你的首次独立表现已经诚实记好（看轮廓写对 ' + m.freeCorrectCount + '／3，看省名找对 ' + m.taskBFirstCorrectCount + '／3）。</p>' +
+          '<div class="cue-box">' +
+            '刚才有 <strong>' + totalNeed + '</strong> 道题稍微卡了壳。答错其实是超好的练功机会——我们用画面线索把它们修一修，每题最多再试 1 次，不会循环哦！' +
+          '</div>' +
+          '<div class="btn-stack">' +
+            '<button class="btn btn-primary" id="btnStartRemedy">开始修复卡壳的题 →</button>' +
+          '</div>' +
+        '</div>';
+      document.getElementById("btnStartRemedy").onclick = () => openRemedyItem(0);
+      return;
+    }
+
+    // ========== 8. 精准补救单项（递进唤醒 / 轮廓对比 → 撤图二次独立提取 → 不循环自然结束）==========
+    if (S.step === "remedy-item") {
+      const item = S.remedyQueue[S.remedyIdx];
+      const p = PROVINCES[item.pid];
+      const posText = (S.remedyIdx + 1) + "／" + S.remedyQueue.length;
+
+      // ---- 情况 A：轮廓→省名递进补救 ----
+      if (item.type === "taskA") {
+        if (S.remedySub === "cue") {
+          const cueText = item.pid === "sd"
+            ? (S.sdRefViewed ? p.remedyCueRef : p.remedyCueSelf)
+            : p.remedyCue;
+          el.innerHTML =
+            '<div class="card">' +
+              '<span class="badge warn">联想修复 ' + posText + '｜第 1 步：找特征线索</span>' +
+              '<h1>顺着轮廓，重新把画面叫出来</h1>' +
+              '<div class="visual-box">' + renderOutlineSvg(item.pid, "待修复的地图轮廓") + '</div>' +
+              '<div class="cue-box" id="remedyCueBox">' + cueText + '</div>' +
+              '<div class="btn-stack">' +
+                '<button class="btn btn-primary" id="btnRemedyTryNow">我想起来了，撤掉提示再试一次！</button>' +
+                '<button class="btn btn-outline" id="btnRemedySeePic">' + (item.pid === "sd" && !S.sdRefViewed ? "看看参考联想画面" : "再看一眼联想画面") + '</button>' +
+              '</div>' +
+            '</div>';
+          document.getElementById("btnRemedyTryNow").onclick = () => {
+            S.remedySub = "retry";
+            render();
+            window.scrollTo(0, 0);
+          };
+          document.getElementById("btnRemedySeePic").onclick = () => {
+            S.remedySub = "visual";
+            render();
+            window.scrollTo(0, 0);
+          };
+          return;
+        }
+
+        if (S.remedySub === "visual") {
+          el.innerHTML =
+            '<div class="card">' +
+              '<span class="badge warn">联想修复 ' + posText + '｜重现画面</span>' +
+              '<h1>再看一眼「' + p.name + '」的联想画面</h1>' +
+              '<div class="dual-pic">' +
+                renderPicture(p.b1, "轮廓变身图加载失败，可按特征线索想象。", "remPicB1") +
+                renderPicture(p.b2, "动作联想图加载失败，可按下方口令想象。", "remPicB2") +
+              '</div>' +
+              '<div class="chant">' + p.remedyChant + '</div>' +
+              '<div class="btn-stack">' +
+                '<button class="btn btn-primary" id="btnVisualToRetry">我记住啦，撤掉图片再试一次 →</button>' +
+              '</div>' +
+            '</div>';
+          bindFallback("remPicB1");
+          bindFallback("remPicB2");
+          document.getElementById("btnVisualToRetry").onclick = () => {
+            S.remedySub = "retry";
+            render();
+            window.scrollTo(0, 0);
+          };
+          return;
+        }
+
+        if (S.remedySub === "retry") {
+          el.innerHTML =
+            '<div class="card">' +
+              '<span class="badge">联想修复 ' + posText + '｜撤图再试一次</span>' +
+              '<h1>现在图片和提示都收起来啦，这是哪个省？</h1>' +
+              '<div class="visual-box">' + renderOutlineSvg(item.pid, "纯净地图轮廓") + '</div>' +
+              (!S.remedyRetryUseChoice
+                ? '<input class="input-box" id="remInput" placeholder="写下省名（两个字）" autocomplete="off" />' +
+                  (S.remedyRetryEmptyWarn ? '<div class="fb warn">还没写字哦，写下省名或点下面看看选项吧。</div>' : '') +
+                  '<div class="btn-stack">' +
+                    '<button class="btn btn-primary" id="btnRemSubmit">提交这一次的答案</button>' +
+                    '<button class="btn btn-outline" id="btnRemChoice">还是想看看选项</button>' +
+                  '</div>'
+                : '<div class="choice-grid">' +
+                    S.remedyRetryChoices.map((opt, idx) =>
+                      '<button class="choice-btn" data-rem-opt="' + idx + '">' + opt + '</button>'
+                    ).join("") +
+                  '</div>') +
+            '</div>';
+
+          const finishTaskARetry = (pickedVal, viaChoice) => {
+            const norm = normalizeProvinceInput(pickedVal);
+            const ok = norm === p.name;
+            S.remedyResults.push({
+              type: "taskA",
+              pid: item.pid,
+              viaChoice,
+              answer: pickedVal,
+              remedyRecovered: ok,
+              remedyFinished: true
+            });
+            S.remedySub = "done";
+            render();
+            window.scrollTo(0, 0);
+          };
+
+          if (!S.remedyRetryUseChoice) {
+            document.getElementById("btnRemSubmit").onclick = () => {
+              const raw = document.getElementById("remInput").value.trim();
+              if (!raw) { S.remedyRetryEmptyWarn = true; render(); return; }
+              finishTaskARetry(raw, false);
+            };
+            document.getElementById("btnRemChoice").onclick = () => {
+              S.remedyRetryUseChoice = true;
+              render();
+            };
+          } else {
+            el.querySelectorAll("[data-rem-opt]").forEach(btn => {
+              btn.onclick = () => {
+                const opt = S.remedyRetryChoices[Number(btn.getAttribute("data-rem-opt"))];
+                finishTaskARetry(opt, true);
+              };
+            });
+          }
+          return;
+        }
+
+        if (S.remedySub === "done") {
+          const last = S.remedyResults[S.remedyResults.length - 1];
+          const isLast = S.remedyIdx + 1 >= S.remedyQueue.length;
+          el.innerHTML =
+            '<div class="card">' +
+              '<span class="badge ' + (last.remedyRecovered ? "" : "gold") + '">修复结果 ' + posText + '</span>' +
+              '<h1>' + (last.remedyRecovered ? "太棒了，自己找回来啦！" : "没关系，记住这一句就好") + '</h1>' +
+              (last.remedyRecovered
+                ? '<div class="fb ok">这次顺着轮廓特征把「' + p.name + '」找回来啦！以后忘记时，也可以这样先看轮廓找特征。（首次真实成绩仍保持原样记录）</div>'
+                : '<div class="fb neutral">已经认真练过一遍啦，不需要反复重做。记住这句画面就好：</div>' +
+                  '<div class="chant">' + p.remedyChant + '</div>') +
+              '<div class="btn-stack">' +
+                '<button class="btn btn-primary" id="btnRemNext">' + (isLast ? "修复完成，看最终小结 →" : "修复下一题 →") + '</button>' +
+              '</div>' +
+            '</div>';
+          document.getElementById("btnRemNext").onclick = () => {
+            if (isLast) go("summary");
+            else openRemedyItem(S.remedyIdx + 1);
+          };
+          return;
+        }
+      }
+
+      // ---- 情况 B：看省名选错轮廓 → 真实轮廓并排对照修复 ----
+      if (item.type === "taskB") {
+        if (S.remedySub === "compare") {
+          const wrongCode = item.wrongPickCode || "hb";
+          const wrongLabel = wrongCode === "hb" ? "刚才点到的干扰轮廓（湖北）" : ("刚才点到的轮廓（" + PROVINCES[wrongCode].name + "）");
+          el.innerHTML =
+            '<div class="card">' +
+              '<span class="badge warn">轮廓对照修复 ' + posText + '｜比一比差别</span>' +
+              '<h1>把「' + p.name + '」和刚才点到的轮廓放在一起比一比</h1>' +
+              '<div class="compare-grid">' +
+                '<div class="compare-card target">' +
+                  '<div class="compare-tag">' + p.name + '的真实轮廓</div>' +
+                  renderOutlineSvg(item.pid, p.name + "真实轮廓") +
+                  '<div class="compare-note">' + p.outlineFeature + '</div>' +
+                '</div>' +
+                '<div class="compare-card wrong">' +
+                  '<div class="compare-tag">' + wrongLabel + '</div>' +
+                  renderOutlineSvg(wrongCode, "刚才误选的轮廓") +
+                  '<div class="compare-note">' + OUTLINE_CONTRAST[wrongCode] + '</div>' +
+                '</div>' +
+              '</div>' +
+              (S.remedyShowB1
+                ? renderPicture(p.b1, p.name + "轮廓变身图加载失败，请记住上方轮廓特征。", "remCompareB1")
+                : '') +
+              '<div class="btn-stack">' +
+                (!S.remedyShowB1
+                  ? '<button class="btn btn-outline" id="btnShowCompareB1">' + (item.pid === "sd" && !S.sdRefViewed ? "想看参考变身图点这里" : "再看一眼「" + p.name + "」的变身图") + '</button>'
+                  : '') +
+                '<button class="btn btn-primary" id="btnCompareToRetry">看清差别了，撤掉提示再找一次 →</button>' +
+              '</div>' +
+            '</div>';
+          if (S.remedyShowB1) bindFallback("remCompareB1");
+          const b1Btn = document.getElementById("btnShowCompareB1");
+          if (b1Btn) b1Btn.onclick = () => { S.remedyShowB1 = true; render(); };
+          document.getElementById("btnCompareToRetry").onclick = () => {
+            S.remedySub = "retry";
+            render();
+            window.scrollTo(0, 0);
+          };
+          return;
+        }
+
+        if (S.remedySub === "retry") {
+          const letters = ["A", "B", "C", "D"];
+          el.innerHTML =
+            '<div class="card">' +
+              '<span class="badge">轮廓修复 ' + posText + '｜撤除提示再找一次</span>' +
+              '<h1>现在哪一张是「' + p.name + '」的轮廓？</h1>' +
+              '<p class="lead">提示已经收起，轮廓也重新打乱啦，凭特征找出来吧。</p>' +
+              '<div class="outline-grid">' +
+                S.remedyRetryOutlines.map((code, idx) =>
+                  '<button class="outline-card" data-rem-card="' + code + '">' +
+                    renderOutlineSvg(code, "候选轮廓 " + letters[idx]) +
+                    '<div class="outline-label">选项 ' + letters[idx] + '</div>' +
+                  '</button>'
+                ).join("") +
+              '</div>' +
+            '</div>';
+          el.querySelectorAll("[data-rem-card]").forEach(btn => {
+            btn.onclick = () => {
+              const code = btn.getAttribute("data-rem-card");
+              const ok = code === item.pid;
+              S.remedyResults.push({
+                type: "taskB",
+                pid: item.pid,
+                pickedCode: code,
+                remedyRecovered: ok,
+                remedyFinished: true
+              });
+              S.remedySub = "done";
+              render();
+              window.scrollTo(0, 0);
+            };
+          });
+          return;
+        }
+
+        if (S.remedySub === "done") {
+          const last = S.remedyResults[S.remedyResults.length - 1];
+          const isLast = S.remedyIdx + 1 >= S.remedyQueue.length;
+          el.innerHTML =
+            '<div class="card">' +
+              '<span class="badge ' + (last.remedyRecovered ? "" : "gold") + '">修复结果 ' + posText + '</span>' +
+              '<h1>' + (last.remedyRecovered ? "一眼就认出它的特征啦！" : "没关系，记住关键特征就好") + '</h1>' +
+              (last.remedyRecovered
+                ? '<div class="fb ok">对比过差别后，你立刻找到了「' + p.name + '」的轮廓！（首次真实成绩仍保持原样记录）</div>'
+                : '<div class="visual-box">' + renderOutlineSvg(item.pid, p.name + "正确轮廓") + '</div>' +
+                  '<div class="fb neutral">记住「' + p.name + '」最明显的特征：<strong>' + p.outlineFeature + '</strong>。已经认真练过一遍啦，我们继续！</div>') +
+              '<div class="btn-stack">' +
+                '<button class="btn btn-primary" id="btnRemNextB">' + (isLast ? "修复完成，看最终小结 →" : "修复下一题 →") + '</button>' +
+              '</div>' +
+            '</div>';
+          document.getElementById("btnRemNextB").onclick = () => {
+            if (isLast) go("summary");
+            else openRemedyItem(S.remedyIdx + 1);
+          };
+          return;
+        }
+      }
+    }
+
+    // ========== 9. 最终小结页（首次真实表现独立统计，不被补救覆写）==========
+    if (S.step === "summary") {
+      const m = computeMetrics();
+      const statusLabel = {
+        first_free_correct: "首次无选项自主找回",
+        first_free_char_issue: "首次写出了相近字（需核对用字）",
+        first_free_wrong: "首次自主填写未找回",
+        help_then_choice_correct: "主动求助后通过选项认出",
+        help_then_choice_missed: "借助选项仍未找回"
+      };
+
+      let verdictHtml = "";
+      if (m.trialPass) {
+        verdictHtml = '<div class="fb ok"><strong>本轮三省混合试行标准：达到！</strong>你不仅记住了示范的省份，还成功把方法用到了自主尝试的山东上，广东和山东也没串台。</div>';
+      } else {
+        const reasons = [];
+        if (m.gdSdConfused) reasons.push("广东和山东发生了互串");
+        if (!m.sdMigrated) reasons.push("自主尝试的「山东」在双向考验里还没能首次独立找回");
+        if (m.freeCorrectCount < 2 || m.taskBFirstCorrectCount < 2) reasons.push("首次独立找回题数还差一点点");
+        verdictHtml = '<div class="fb warn"><strong>本次训练已完成，暂未达到本轮试行通关标准：</strong>' + reasons.join("；") + '。下次可以从主路线再来挑战一次！</div>';
+      }
+
+      const sdModeText = S.sdMode === "self_generated_no_ref"
+        ? "全程使用自己编的画面（未看参考图）"
+        : (S.sdMode === "hint_only" ? "看了一点文字线索后自己编的画面（未看参考图）" : "参考了系统骆驼画面");
+
+      el.innerHTML =
+        '<div class="card">' +
+          '<span class="badge">' + (m.trialPass ? "完成训练｜达到试行标准" : "完成训练｜继续加油") + '</span>' +
+          '<h1>三省混合训练小结</h1>' +
+          '<p class="lead">以下数字只记录<strong>首次真实作答</strong>，不会被后面的补救改写。</p>' +
+          '<div class="summary-grid">' +
+            '<div class="stat-card"><div class="stat-num">' + m.freeCorrectCount + '／3</div><div class="stat-label">看轮廓首次自主写对</div></div>' +
+            '<div class="stat-card"><div class="stat-num">' + m.taskBFirstCorrectCount + '／3</div><div class="stat-label">看省名首次找对轮廓</div></div>' +
+          '</div>' +
+          (m.helpChoiceCount > 0
+            ? '<div class="fb neutral">另有 <strong>' + m.helpChoiceCount + '</strong> 题借助选项成功认出，也很有进步！</div>'
+            : '') +
+          (m.remedyRecoveredCount > 0
+            ? '<div class="fb ok">在刚才的联想修复里，你靠轮廓线索又找回了 <strong>' + m.remedyRecoveredCount + '</strong> 题，已经学会自己修记忆啦！</div>'
+            : '') +
+          verdictHtml +
+          '<div style="font-size:13px;color:var(--muted);margin-top:10px;">山东学习方式：' + sdModeText + '</div>' +
+          '<div style="font-size:14px;font-weight:700;margin-top:14px;color:var(--brand-dark);">三省用字与首次作答核对</div>' +
+          ["gd", "yn", "sd"].map(id => {
+            const p = PROVINCES[id];
+            const ra = S.taskARecords[id] || {};
+            const rb = S.taskBRecords[id] || {};
+            const needHi = ra.status === "first_free_char_issue" || ra.status === "first_free_wrong" || ra.status === "help_then_choice_missed" || !rb.firstPickCorrect;
+            const rawLine = ra.firstRaw ? ('（首次写的是「' + escapeHtml(ra.firstRaw) + '」）') : '';
+            return '<div class="char-card ' + (needHi ? "hi" : "") + '">' +
+              '<strong>' + p.name + '</strong>：' + p.charNote + '<br />' +
+              '<span style="font-size:12px;color:var(--muted);">轮廓→省名：' + (statusLabel[ra.status] || "—") + rawLine + '｜省名→轮廓：' + (rb.firstPickCorrect ? "首次选对" : "首次未选对") + '</span>' +
+            '</div>';
+          }).join("") +
+          '<div class="btn-stack" style="margin-top:16px;">' +
+            '<button class="btn btn-primary" id="btnReturnMain">完成并返回课程主路线</button>' +
+            (S.returnNotice
+              ? '<div class="fb neutral">本次独立体验已结束（正式产品将由此返回课程主路线）。<a href="p0-004-index.html" style="color:var(--brand-dark);font-weight:700;">回到体验入口页</a></div>'
+              : '') +
+            '<button class="btn btn-link" id="btnRestart">重新体验一次（供复测）</button>' +
+          '</div>' +
+        '</div>';
+
+      document.getElementById("btnReturnMain").onclick = () => {
+        S.returnNotice = true;
+        render();
+      };
+      document.getElementById("btnRestart").onclick = () => {
+        S = initState();
+        go("gd-1");
+      };
+      return;
+    }
+  }
+
+  render();
+})();
+</script>
+</body>
+</html>
