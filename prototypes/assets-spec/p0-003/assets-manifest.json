@@ -1,0 +1,535 @@
+{
+  "batchId": "p0-003",
+  "batch": "p0-003",
+  "schemaVersion": "1.0",
+  "title": "Yunnan and Shandong B1 and B2, four proof specifications",
+  "scope": "Only four new assets are in this batch: F025-YN-PEACOCK-B1, F025-YN-PEACOCK-B2, F025-SD-CAMEL-B1, F025-SD-CAMEL-B2. Guangdong keeps the accepted B1 and the accepted B2 v2 and is not redrawn. This batch does not authorize other map objects, and it does not change earlier experience pages.",
+  "count": 4,
+  "status": "spec_ready",
+  "statusFlow": {
+    "spec_ready": "Teaching specification prepared",
+    "design_approved": "Creative direction reviewed and approved",
+    "delivered": "Asset delivered and waiting for teaching acceptance",
+    "edu_accepted": "Teaching acceptance passed",
+    "published": "Authorized experience version published",
+    "rework": "Rework required"
+  },
+  "allowedStatuses": [
+    "spec_ready",
+    "design_approved",
+    "delivered",
+    "edu_accepted",
+    "published",
+    "rework"
+  ],
+  "publishGateRule": "An asset that has not reached edu_accepted must not be published automatically to any public experience page. Delivery alone is not acceptance.",
+  "deliveryTargetDir": "prototypes/assets-delivered/p0-003/",
+  "governanceNote": "This public repository is used only for the public-safe requirement of these four pictures and the two outline references. Formal asset storage remains on the existing Google Drive responsibility.",
+  "filenameConvention": "{assetId}_v{specVersion}.{ext}",
+  "visualStyleDirection": "Bright, clear, vivid, child-friendly 2D cartoon, matching the accepted Guangdong elephant B1/B2 and the accepted F017 bed 2D pictures. Avoid realistic 3D rendering. Readable at phone width.",
+  "updatedAt": "2026-12-28",
+  "assets": [
+    {
+      "assetId": "F025-YN-PEACOCK-B1",
+      "slotId": "F025-YN-PEACOCK-B1",
+      "slotNote": "First Yunnan image. B1 turns the real Yunnan outline into one peacock. B2 later links that same peacock to the name. B1 does not write the place name and does not add the clouds or the pumpkin.",
+      "course": "F025 map-outline observation and image association",
+      "gradeBand": "Grades 3-4 primary, first validation band",
+      "teachingStep": "Partial guidance for Yunnan: after the learner has looked at the pure outline and tried to name the standout feature, B1 can be shown to check the peacock conversion. Then B2 links the peacock to the name. Both pictures are withdrawn before recall.",
+      "teachingGoal": "Let the learner see the real Yunnan outline become one peacock whose body parts sit on the real outline features, so that later the pure outline can call back the same peacock.",
+      "expectedStudentBehavior": [
+        "Look at the pure Yunnan outline and notice the narrow jagged northwest top, the block on the northeast that points east, and the wide lower body.",
+        "See the same outline become one peacock: crest on the northwest spikes, head and short beak on the northeast block facing east, neck below that head, full breast and belly in the wide middle and south, tail feathers spreading along the south and southeast edge.",
+        "Keep the province boundary visible as the outer edge of the peacock, as in the accepted Guangdong B1.",
+        "After the picture is removed, look at the pure outline and recall the peacock."
+      ],
+      "originalKnowledgeObject": "The Yunnan province outline and the place name Yunnan. This image carries only the outline-to-peacock conversion.",
+      "coreFeaturesAndMapping": {
+        "outlineReference": "refs/yunnan-outline.svg. North is up. 120 vertices. Keep this boundary as the outer contour. Do not rotate, mirror, stretch, or redraw it to suit the bird.",
+        "fitJudgement": "Medium-high fit, not as tight as the Guangdong elephant head. The northeast block reads as a head facing east, the northwest spikes read as an upright crest, and the wide south reads as body and tail. The earlier course note placed the head at the northwest corner and spread the tail south. The real outline does not support that placement: the northwest spikes point upward and have no forward beak, while the northeast block has a head-and-beak profile pointing east. Use the northeast head. Do not bend the map back to the older northwest-head note.",
+        "anchors": [
+          {
+            "part": "Crest",
+            "outlineFeature": "Northwest jagged high spikes, northern tip of Yunnan",
+            "approxCanvas": "x 220-420, y 108-250 on the 1200 canvas",
+            "draw": "A few upright peacock crest feathers rising from these spikes. Do not turn this cluster into the beak."
+          },
+          {
+            "part": "Head and short beak",
+            "outlineFeature": "Northeast block, the Zhaotong-side protrusion, eastern tip pointing east",
+            "approxCanvas": "top near x 820-880, y 175-190; east tip near x 976, y 257",
+            "draw": "Peacock head facing east or slightly northeast. A short beak follows the east tip. One clear eye."
+          },
+          {
+            "part": "Neck",
+            "outlineFeature": "Narrow connection under the northeast head, down toward the body",
+            "approxCanvas": "around x 720-900, y 280-460",
+            "draw": "A slim neck joining the east-facing head to the body."
+          },
+          {
+            "part": "Breast and belly",
+            "outlineFeature": "Wide central and southern body",
+            "approxCanvas": "center around x 500-800, y 550-900",
+            "draw": "A full rounded breast and belly filling the wide body."
+          },
+          {
+            "part": "Tail feathers",
+            "outlineFeature": "South and southeast jagged lower edge, including the southeast bulge and the southern tip",
+            "approxCanvas": "southeast bulge near x 1070, y 760-840; southern tip near x 590, y 1090",
+            "draw": "Tail feathers spreading south and southeast along this lower edge. The feathers stay inside or on the boundary; do not add a long train outside the outline."
+          },
+          {
+            "part": "Feet",
+            "outlineFeature": "Lower southern edge near the bottom tip",
+            "approxCanvas": "near x 530-620, y 1000-1090",
+            "draw": "Two small feet tucked at the lower edge. Do not extend legs below the real boundary."
+          },
+          {
+            "part": "Rear or wing tip",
+            "outlineFeature": "Westward point on the middle-left edge",
+            "approxCanvas": "near x 122, y 630-750",
+            "draw": "Treat as the rear of the body or a small wing tip. It is not a second head."
+          }
+        ],
+        "roleContinuity": "This peacock is the character that B2 must reuse: same emerald and peacock blue-green body, same gold eye spots, same east-facing head, same crest."
+      },
+      "visualConcept": "One bright 2D cartoon peacock whose outer edge is the real Yunnan outline. The bird faces east. The boundary stays readable, like the accepted Guangdong B1, where the province edge remains the character edge.",
+      "composition": "Square 1200 x 1200. The outline keeps the reference position, north up, with the same even margin. No clouds, no pumpkin, no scenery. The peacock fills the outline.",
+      "subject": "One peacock fitted to the Yunnan outline, head on the northeast block facing east.",
+      "focalPoint": "The east-facing head on the northeast block, then the crest on the northwest spikes, then the tail along the south and southeast edge.",
+      "colorAndStyleGuidance": {
+        "background": "Warm off-white #F7F6F0, or transparent. Do not use a black canvas, so the pale outline edge stays visible.",
+        "body": "Emerald and peacock blue-green. Clearly different from the sky-blue Guangdong elephant and from the sand-yellow Shandong camel.",
+        "accent": "Bright gold eye spots on the tail feathers. Small gold or warm crest tips are allowed.",
+        "outlineEdge": "Keep a clear darker edge on the province boundary so the real outline can still be traced.",
+        "style": "Bright, clear, vivid, child-friendly 2D cartoon, matching the accepted Guangdong elephant B1/B2 and the accepted F017 bed 2D pictures. Avoid realistic 3D rendering. Readable at phone width."
+      },
+      "mustKeepElements": [
+        "The real Yunnan boundary from refs/yunnan-outline.svg, north up, not mirrored or stretched.",
+        "Head and short beak on the northeast block, facing east.",
+        "Upright crest on the northwest spikes.",
+        "Slim neck under the northeast head.",
+        "Full breast and belly in the wide middle and south.",
+        "Tail feathers along the south and southeast edge.",
+        "Emerald or peacock blue-green body with gold eye spots.",
+        "Bright 2D cartoon style."
+      ],
+      "forbiddenElements": [
+        "Any Chinese character, pinyin, English, number, label, compass, or watermark.",
+        "Moving the head to the northwest spikes, or drawing a beak on those upward spikes.",
+        "Changing the province boundary to make a prettier bird.",
+        "Sky-blue elephant colors, or a camel.",
+        "Clouds, pumpkin, lake, river, watermelon, drum, or sunrise. Those belong to other scenes or to B2.",
+        "Realistic 3D rendering.",
+        "A second bird, or a tail train drawn far outside the outline."
+      ],
+      "reverseRecoveryAndAcceptance": {
+        "reversePath": "Pure outline -> northeast block as the east-facing peacock head, northwest spikes as the crest, south and southeast edge as the tail -> the same peacock -> later, in B2, clouds then pumpkin -> Yunnan, with 南 written as 南.",
+        "reverseCheck": "With captions covered, a viewer should name a peacock and point to the head on the northeast block. If the viewer puts the head on the northwest spikes, the head placement is unclear.",
+        "overlayCheck": "Overlay the delivered B1 on refs/yunnan-outline.svg at the same size. The outer edge should follow the reference. Report the overlap rather than accepting a redrawn border.",
+        "formalRecallWithdrawal": "During formal recall, remove B1, B2, the spoken line, answer text, and scene sound together, including title, top bar, buttons, alt text, and aria labels."
+      },
+      "acceptance_criteria": [
+        "1. 看轮廓能否想起对应形象",
+        "2. 看形象能否想起地名联结动作",
+        "3. 能否准确还原地名及正确用字",
+        "4. 多个相似对象混合后能否区分",
+        "5. 换新材料后能否自主运用方法",
+        "The province boundary is still recognizable as Yunnan after the peacock is drawn.",
+        "No text, letter, or watermark is inside the picture."
+      ],
+      "dimensionsAndFormat": {
+        "ratio": "1:1",
+        "pixels": "1200 x 1200 PNG",
+        "format": "PNG"
+      },
+      "transparentBackground": "Transparent PNG or warm off-white #F7F6F0.",
+      "reuseScope": "F025 grades 3-4 Yunnan, in partial-guidance checking or forgetting remedy. Not shown before the learner tries, and not shown during formal recall.",
+      "referenceMaterialsAndSource": {
+        "outline": "prototypes/assets-spec/p0-003/refs/yunnan-outline.svg",
+        "outlineUrl": "https://neotsangwin-dotcom.github.io/yuanning-edu-exp-p01-f001-20261217/prototypes/assets-spec/p0-003/refs/yunnan-outline.svg",
+        "styleReferenceB1": "https://neotsangwin-dotcom.github.io/yuanning-edu-exp-p01-f001-20261217/prototypes/assets-delivered/p0-001/F025-GD-ELEPHANT-B1_v1.png",
+        "styleReferenceB2": "https://neotsangwin-dotcom.github.io/yuanning-edu-exp-p01-f001-20261217/prototypes/assets-delivered/p0-002/F025-GD-ELEPHANT-B2_v2.png",
+        "sourceNote": "Outline rebuilt from public administrative boundary vectors, main land polygon, center-latitude cosine correction, 120 vertices. Teaching reference only, not an official basemap."
+      },
+      "existingAssetRetrieval": {
+        "searchResult": "No delivered Yunnan picture exists. The public F025 prototype describes Yunnan as a peacock, with the head and neck at the northwest corner and the tail spreading south. Earlier internal notes keep peacock, colored clouds, and a big pumpkin, with the tail holding the pumpkin under the clouds.",
+        "referenceSource": "Public prototype F025 outline data; earlier map-link notes; Memory Magician pairing idea: turn the outline into an image, then pair that image with the name.",
+        "reusedContent": "Keep the peacock as the Yunnan image. Keep colored clouds for 云 and the orange pumpkin for 南. Keep bright 2D cartoon and a boundary that stays visible.",
+        "newIdea": "Place the head on the northeast block facing east, the crest on the northwest spikes, and the tail along the south and southeast edge, because that is what the real outline supports. B1 contains only the peacock and the outline."
+      },
+      "usageScenes": {
+        "role": "Yunnan is the partial-guidance province. Guangdong is the full demonstration. Shandong is the independent attempt.",
+        "fullDemonstration": "Not the first demonstration. Guangdong already showed the full outline-to-image-to-name path.",
+        "partialGuidance": "Main use. The learner first looks at the pure Yunnan outline and chooses or points out the standout feature and the name clues. B1 is shown afterwards to check the peacock conversion. B2 is shown afterwards to check the cloud-then-pumpkin link. Do not show B1 or B2 before the learner has tried.",
+        "independentGeneration": "Do not show B1 or B2. Give the pure outline only.",
+        "forgettingRemedy": "If recall fails, show only the missing step: B1 if the outline did not become a peacock, B2 if the peacock did not lead to the clouds and the pumpkin.",
+        "notShownBeforeLearning": "These pictures are reserve teaching material. They are not all shown before learning, and none of them appears during formal recall."
+      },
+      "specVersion": "1",
+      "deliveryFilename": "F025-YN-PEACOCK-B1_v1.png",
+      "status": "spec_ready",
+      "statusNote": "Specification only. Not approved, not delivered, not accepted, not published."
+    },
+    {
+      "assetId": "F025-YN-PEACOCK-B2",
+      "slotId": "F025-YN-PEACOCK-B2",
+      "slotNote": "Second Yunnan image. B2 links the same peacock to the name Yunnan. It does not replace B1 and does not redraw the province boundary.",
+      "course": "F025 map-outline observation and image association",
+      "gradeBand": "Grades 3-4 primary, first validation band",
+      "teachingStep": "Partial guidance for Yunnan: after the learner has tried to link the peacock to the name, B2 can be shown to check the link. It is also a forgetting remedy. It is withdrawn before recall.",
+      "teachingGoal": "Help the learner move from the same peacock to Yunnan in the order 云 then 南: the peacock spreads its tail on soft colored clouds, then bends down and pecks or holds one big orange pumpkin.",
+      "expectedStudentBehavior": [
+        "Recognize the same emerald peacock from B1, head facing east, with the crest and gold eye spots.",
+        "See the peacock standing on soft colored clouds, tail spread. The clouds come first in the story.",
+        "See the peacock bend down and peck or hold one big orange pumpkin. The pumpkin comes second.",
+        "After the pictures are removed, recover Yunnan from the pure outline: peacock, clouds, pumpkin, in that order. Check the second character after the answer."
+      ],
+      "originalKnowledgeObject": "The place name Yunnan. B1 carries the outline-to-peacock conversion. This image carries the peacock-to-name action.",
+      "coreFeaturesAndMapping": {
+        "roleContinuity": "Same peacock as Yunnan B1: emerald and peacock blue-green body, gold eye spots, crest, head facing east. Do not mirror the head to face west. Do not change it into a blue bird that looks like the Guangdong elephant.",
+        "readingOrder": "Left to right, and top to bottom: clouds first, pumpkin next, matching 云 then 南.",
+        "mapping": [
+          {
+            "feature": "Soft colored clouds under the peacock, tail spread on them",
+            "namePart": "云",
+            "method": "Same character kept by adding a familiar image: 云 becomes 彩云."
+          },
+          {
+            "feature": "One big orange pumpkin that the peacock pecks or holds after bending down",
+            "namePart": "南",
+            "method": "Same character kept by adding a familiar image: 南 becomes 南瓜."
+          },
+          {
+            "feature": "Same peacock",
+            "namePart": "Connects back to the Yunnan outline through B1",
+            "method": "Role continuity. The peacock alone is not the place name."
+          }
+        ],
+        "spokenLineDuringLearningOnly": "孔雀站在朵朵彩云上，展开漂亮的尾羽，又低下头，啄住一个大南瓜。彩云的云，南瓜的南，就是云南。",
+        "sceneSound": "No scene sound is required. This specification does not produce audio. Formal recall has no sound cue."
+      },
+      "visualConcept": "One bright 2D cartoon scene with only three core things: the same peacock, soft colored clouds, and one big orange pumpkin. The peacock stands on the clouds with its tail spread, then bends its head down to peck or hold the pumpkin. No province outline is overlaid.",
+      "composition": "Square 1200 x 1200. Clouds sit in the upper or middle area and are clearly clouds, soft and puffy, lightly colored. The pumpkin is lower and to the side the head reaches, large and orange. Keep the scene clean. Do not add props.",
+      "subject": "The same east-facing emerald peacock on colored clouds, bending to peck or hold one big orange pumpkin.",
+      "focalPoint": "Primary: the peacock on the clouds. Secondary: the big orange pumpkin at the beak or in the hold.",
+      "colorAndStyleGuidance": {
+        "background": "Warm off-white #F7F6F0 or a very light sky. Not black.",
+        "peacock": "Emerald and peacock blue-green, gold eye spots, matching Yunnan B1.",
+        "clouds": "Soft puffy clouds, white with light pink, light gold, or light blue tints so they read as colored clouds. They must not look like a lake.",
+        "pumpkin": "One big orange pumpkin, round, with a short stem. Not a winter melon and not a watermelon.",
+        "style": "Bright, clear, vivid, child-friendly 2D cartoon, matching the accepted Guangdong elephant B1/B2 and the accepted F017 bed 2D pictures. Avoid realistic 3D rendering. Readable at phone width."
+      },
+      "mustKeepElements": [
+        "The same peacock as Yunnan B1, facing east.",
+        "Soft colored clouds that the peacock stands on, with the tail spread.",
+        "One big orange pumpkin, pecked or held after the peacock bends down.",
+        "Only these three core elements.",
+        "Bright 2D cartoon style."
+      ],
+      "forbiddenElements": [
+        "Any Chinese character, pinyin, English, number, label, or watermark.",
+        "Lake, river, watermelon, drum, drumsticks, sound arcs, plaza, or sunrise.",
+        "Elephant, camel, or sky-blue main subject.",
+        "Winter melon, or a green pumpkin.",
+        "Redrawing the Yunnan boundary on this action scene.",
+        "Extra scenery that competes with the peacock, the clouds, and the pumpkin.",
+        "Realistic 3D rendering."
+      ],
+      "reverseRecoveryAndAcceptance": {
+        "reversePath": "Pure outline -> peacock -> colored clouds -> pumpkin -> 云 then 南 -> Yunnan.",
+        "reverseCheck": "With captions covered, a viewer should say the peacock is on clouds and is pecking or holding a pumpkin. If the viewer remembers only the peacock, the name link is too weak. If the pumpkin is noticed before the clouds, the 云 then 南 order is unclear.",
+        "formalRecallWithdrawal": "During formal recall, remove B1, B2, the spoken line, answer text, and scene sound together."
+      },
+      "acceptance_criteria": [
+        "1. 看轮廓能否想起对应形象",
+        "2. 看形象能否想起地名联结动作",
+        "3. 能否准确还原地名及正确用字",
+        "4. 多个相似对象混合后能否区分",
+        "5. 换新材料后能否自主运用方法",
+        "The three core elements are separable at phone width.",
+        "No text, letter, or watermark is inside the picture."
+      ],
+      "dimensionsAndFormat": {
+        "ratio": "1:1",
+        "pixels": "1200 x 1200 PNG",
+        "format": "PNG"
+      },
+      "transparentBackground": "Transparent PNG or warm off-white #F7F6F0.",
+      "reuseScope": "F025 grades 3-4 Yunnan, in partial-guidance checking or forgetting remedy. Not shown during independent generation, and not shown during formal recall.",
+      "referenceMaterialsAndSource": {
+        "characterReference": "Yunnan B1 of this same batch, F025-YN-PEACOCK-B1_v1.png, once delivered.",
+        "styleReferenceB2": "https://neotsangwin-dotcom.github.io/yuanning-edu-exp-p01-f001-20261217/prototypes/assets-delivered/p0-002/F025-GD-ELEPHANT-B2_v2.png",
+        "outlineUrl": "https://neotsangwin-dotcom.github.io/yuanning-edu-exp-p01-f001-20261217/prototypes/assets-spec/p0-003/refs/yunnan-outline.svg"
+      },
+      "existingAssetRetrieval": {
+        "searchResult": "No Yunnan B2 picture exists. Earlier notes say: an open-tail peacock under colored clouds holds a big pumpkin with its tail. The clouds give 云 and the pumpkin gives 南, in that order.",
+        "referenceSource": "Earlier map-link notes; accepted Guangdong B2 as the style and action-scene reference.",
+        "reusedContent": "Keep peacock, colored clouds, and orange pumpkin. Keep the order 云 then 南. Keep the same character as B1.",
+        "newIdea": "The peacock stands on the clouds and spreads its tail, then bends down to peck or hold the pumpkin, so the action itself follows 云 then 南. The tail does not have to carry the pumpkin."
+      },
+      "usageScenes": {
+        "role": "Yunnan is the partial-guidance province. Guangdong is the full demonstration. Shandong is the independent attempt.",
+        "fullDemonstration": "Not the first demonstration. Guangdong already showed the full outline-to-image-to-name path.",
+        "partialGuidance": "Main use. The learner first looks at the pure Yunnan outline and chooses or points out the standout feature and the name clues. B1 is shown afterwards to check the peacock conversion. B2 is shown afterwards to check the cloud-then-pumpkin link. Do not show B1 or B2 before the learner has tried.",
+        "independentGeneration": "Do not show B1 or B2. Give the pure outline only.",
+        "forgettingRemedy": "If recall fails, show only the missing step: B1 if the outline did not become a peacock, B2 if the peacock did not lead to the clouds and the pumpkin.",
+        "notShownBeforeLearning": "These pictures are reserve teaching material. They are not all shown before learning, and none of them appears during formal recall."
+      },
+      "specVersion": "1",
+      "deliveryFilename": "F025-YN-PEACOCK-B2_v1.png",
+      "status": "spec_ready",
+      "statusNote": "Specification only. Not approved, not delivered, not accepted, not published."
+    },
+    {
+      "assetId": "F025-SD-CAMEL-B1",
+      "slotId": "F025-SD-CAMEL-B1",
+      "slotNote": "First Shandong image. B1 turns the real Shandong outline into one camel. B2 later links that same camel to the name. B1 does not write the place name and does not add the mountain or the sunrise.",
+      "course": "F025 map-outline observation and image association",
+      "gradeBand": "Grades 3-4 primary, first validation band",
+      "teachingStep": "Shandong is the independent attempt. The learner first sees the pure outline and tries to find an image. B1 is shown only afterwards, to check, or later as forgetting remedy. Then B2 can check the name link. Both pictures are withdrawn before recall.",
+      "teachingGoal": "Let the learner see the real Shandong outline become one kneeling camel with its head raised toward the east, so that later the pure outline can call back the same camel.",
+      "expectedStudentBehavior": [
+        "Look at the pure Shandong outline and notice the long peninsula pointing east and slightly north, the two rises on the north side, and the low southern edge.",
+        "See the outline become one kneeling camel: head at the east end of the peninsula, long neck along the peninsula, two humps on the two northern rises, hindquarter on the west, folded legs along the low southern edge.",
+        "Keep the province boundary visible as the outer edge of the camel.",
+        "After the picture is removed, look at the pure outline and recall the camel."
+      ],
+      "originalKnowledgeObject": "The Shandong province outline and the place name Shandong. This image carries only the outline-to-camel conversion.",
+      "coreFeaturesAndMapping": {
+        "outlineReference": "refs/shandong-outline.svg. North is up. 120 vertices. Main land only. Keep this boundary. Do not rotate, mirror, stretch, or redraw it.",
+        "fitJudgement": "A kneeling camel with its head raised fits the real outline better than a walking camel. The southern edge stays low and only slightly bumpy. It does not form long legs stepping downward. A walking pose would need legs outside the boundary, which would mean bending the map. The east peninsula is the raised neck and head. The two northern rises can be the two humps. B2 may let the same camel stand and walk toward the sunrise, because B2 does not overlay the outline.",
+        "anchors": [
+          {
+            "part": "Head",
+            "outlineFeature": "East end of the Jiaodong peninsula, the eastern tip",
+            "approxCanvas": "near x 1090, y 440-470 on the 1200 canvas",
+            "draw": "Camel head facing east, slightly raised. A small eye and muzzle. Do not add a long horn."
+          },
+          {
+            "part": "Long neck",
+            "outlineFeature": "Jiaodong peninsula running from the body toward the east and slightly north",
+            "approxCanvas": "from about x 780, y 480 to the east tip",
+            "draw": "The neck follows the peninsula. It is thick, as the peninsula is thick. Do not thin it by cutting the boundary."
+          },
+          {
+            "part": "Front hump",
+            "outlineFeature": "Northern rise on the peninsula side, east of the bay dip",
+            "approxCanvas": "near x 850, y 370",
+            "draw": "One hump on this rise. It joins the neck root, so keep it as a hump, not a separate mountain in B1."
+          },
+          {
+            "part": "Rear hump",
+            "outlineFeature": "Higher northern rise on the west side, north coast",
+            "approxCanvas": "near x 490, y 300",
+            "draw": "The taller rear hump."
+          },
+          {
+            "part": "Saddle between humps",
+            "outlineFeature": "Bay dip between the two northern rises",
+            "approxCanvas": "near x 670-720, y 470",
+            "draw": "The dip stays as the saddle between the two humps."
+          },
+          {
+            "part": "Hindquarter",
+            "outlineFeature": "Western rounded body",
+            "approxCanvas": "near x 110-300, y 450-800",
+            "draw": "Rounded hindquarter on the west."
+          },
+          {
+            "part": "Folded legs",
+            "outlineFeature": "Low southern edge",
+            "approxCanvas": "along y 820-900, x 200-600",
+            "draw": "Legs folded under the body, kneeling. Do not draw long walking legs below the boundary."
+          }
+        ],
+        "roleContinuity": "This camel is the character that B2 must reuse: same warm sand-yellow or caramel body, same two humps, same east-facing head. B2 may change the pose from kneeling to walking."
+      },
+      "visualConcept": "One bright 2D cartoon camel kneeling with its head raised toward the east. The outer edge is the real Shandong outline, and the boundary stays readable.",
+      "composition": "Square 1200 x 1200. The outline keeps the reference position, north up, with the same even margin. No mountain overlay, no sunrise, no scenery.",
+      "subject": "One kneeling sand-yellow camel fitted to the Shandong outline, head at the east end of the peninsula.",
+      "focalPoint": "The raised head at the east tip, then the two humps on the north.",
+      "colorAndStyleGuidance": {
+        "background": "Warm off-white #F7F6F0, or transparent. Not black.",
+        "body": "Warm sand yellow or caramel. Clearly different from the sky-blue Guangdong elephant and the emerald Yunnan peacock.",
+        "outlineEdge": "Keep a clear darker edge on the province boundary.",
+        "style": "Bright, clear, vivid, child-friendly 2D cartoon, matching the accepted Guangdong elephant B1/B2 and the accepted F017 bed 2D pictures. Avoid realistic 3D rendering. Readable at phone width."
+      },
+      "mustKeepElements": [
+        "The real Shandong boundary from refs/shandong-outline.svg, north up, not mirrored or stretched.",
+        "Kneeling pose with the head raised toward the east.",
+        "Head at the east end of the peninsula, neck along the peninsula.",
+        "Two humps on the two northern rises.",
+        "Hindquarter on the west, folded legs along the low southern edge.",
+        "Warm sand-yellow or caramel body.",
+        "Bright 2D cartoon style."
+      ],
+      "forbiddenElements": [
+        "Any Chinese character, pinyin, English, number, label, compass, or watermark.",
+        "A walking camel with long legs drawn outside the southern boundary.",
+        "Changing the province boundary to fit a walking pose.",
+        "Sky-blue elephant colors, or peacock green as the body color.",
+        "Mountain, sunrise, plaza, drum, pumpkin, watermelon, or winter melon in B1.",
+        "Realistic 3D rendering."
+      ],
+      "reverseRecoveryAndAcceptance": {
+        "reversePath": "Pure outline -> east peninsula as the raised head and neck, two northern rises as two humps -> the same camel -> later, in B2, the double-peak mountain then the eastern sunrise -> Shandong.",
+        "reverseCheck": "With captions covered, a viewer should name a camel and point to the head at the east tip. If the legs are drawn walking outside the outline, the picture no longer matches the map.",
+        "overlayCheck": "Overlay the delivered B1 on refs/shandong-outline.svg at the same size. The outer edge should follow the reference.",
+        "formalRecallWithdrawal": "During formal recall, remove B1, B2, the spoken line, answer text, and scene sound together."
+      },
+      "acceptance_criteria": [
+        "1. 看轮廓能否想起对应形象",
+        "2. 看形象能否想起地名联结动作",
+        "3. 能否准确还原地名及正确用字",
+        "4. 多个相似对象混合后能否区分",
+        "5. 换新材料后能否自主运用方法",
+        "The province boundary is still recognizable as Shandong after the camel is drawn.",
+        "No text, letter, or watermark is inside the picture."
+      ],
+      "dimensionsAndFormat": {
+        "ratio": "1:1",
+        "pixels": "1200 x 1200 PNG",
+        "format": "PNG"
+      },
+      "transparentBackground": "Transparent PNG or warm off-white #F7F6F0.",
+      "reuseScope": "F025 grades 3-4 Shandong, only after an independent attempt or as forgetting remedy. Not shown before the learner tries, and not shown during formal recall.",
+      "referenceMaterialsAndSource": {
+        "outline": "prototypes/assets-spec/p0-003/refs/shandong-outline.svg",
+        "outlineUrl": "https://neotsangwin-dotcom.github.io/yuanning-edu-exp-p01-f001-20261217/prototypes/assets-spec/p0-003/refs/shandong-outline.svg",
+        "styleReferenceB1": "https://neotsangwin-dotcom.github.io/yuanning-edu-exp-p01-f001-20261217/prototypes/assets-delivered/p0-001/F025-GD-ELEPHANT-B1_v1.png",
+        "styleReferenceB2": "https://neotsangwin-dotcom.github.io/yuanning-edu-exp-p01-f001-20261217/prototypes/assets-delivered/p0-002/F025-GD-ELEPHANT-B2_v2.png",
+        "sourceNote": "Outline rebuilt from public administrative boundary vectors, main land polygon only, center-latitude cosine correction, 120 vertices. Teaching reference only, not an official basemap."
+      },
+      "existingAssetRetrieval": {
+        "searchResult": "No delivered Shandong picture exists. The public F025 prototype describes a lying camel whose long neck reaches toward the eastern sea and whose hump is like a mountain. A later internal note lets that lying camel stand up and walk, still the same camel, with two humps drawn as two joined mountains, facing the eastern sunrise.",
+        "referenceSource": "Public prototype F025 outline data; earlier map-link notes.",
+        "reusedContent": "Keep the camel. Keep the head toward the east. Keep two humps. Keep the later separation from Guangdong: no drum, no plaza, no drumbeat.",
+        "newIdea": "B1 stays a kneeling camel with the head raised, because the southern edge has no walking legs. The two northern rises are the two humps. Walking is allowed only in B2."
+      },
+      "usageScenes": {
+        "role": "Shandong is the independent-attempt and transfer-check province, and later a forgetting remedy. Guangdong is the full demonstration. Yunnan is partial guidance.",
+        "fullDemonstration": "Do not open with the finished pictures. The learner should first observe the pure Shandong outline and try to turn it into a familiar image and a name link.",
+        "partialGuidance": "Only if the independent attempt stalls, give a small prompt such as the direction the peninsula points, without showing the finished camel.",
+        "independentGeneration": "Main use. Pure outline only. B1 and B2 stay hidden while the learner observes, transforms, and links.",
+        "forgettingRemedy": "Show B1 or B2 only after the learner asks to see the reference association, or after recall fails. Then withdraw the picture again before another recall.",
+        "notShownBeforeLearning": "These pictures are reserve teaching material for checking and remedy. They are not shown before the learner tries, and none of them appears during formal recall."
+      },
+      "specVersion": "1",
+      "deliveryFilename": "F025-SD-CAMEL-B1_v1.png",
+      "status": "spec_ready",
+      "statusNote": "Specification only. Not approved, not delivered, not accepted, not published."
+    },
+    {
+      "assetId": "F025-SD-CAMEL-B2",
+      "slotId": "F025-SD-CAMEL-B2",
+      "slotNote": "Second Shandong image. B2 links the same camel to the name Shandong. It does not replace B1 and does not redraw the province boundary.",
+      "course": "F025 map-outline observation and image association",
+      "gradeBand": "Grades 3-4 primary, first validation band",
+      "teachingStep": "Shandong is the independent attempt. B2 is a reference association shown only after the learner tries, or as forgetting remedy. It is withdrawn before recall.",
+      "teachingGoal": "Help the learner move from the same camel to Shandong in the order 山 then 东: the camel carries a green double-peak mountain on its back, and walks toward a bright sunrise on the right horizon.",
+      "expectedStudentBehavior": [
+        "Recognize the same warm sand-yellow camel from B1, now standing and walking, head facing right.",
+        "See one green double-peak mountain sitting steadily on the two humps. The mountain comes first in the story.",
+        "See the camel walk toward the sunrise on the right. The sunrise comes second.",
+        "After the pictures are removed, recover Shandong from the pure outline: camel, mountain, eastern sunrise. Do not answer Guangdong just because both names end with 东."
+      ],
+      "originalKnowledgeObject": "The place name Shandong. B1 carries the outline-to-camel conversion. This image carries the camel-to-name action.",
+      "coreFeaturesAndMapping": {
+        "roleContinuity": "Same camel as Shandong B1: warm sand yellow or caramel, two humps, head facing east. B1 is kneeling because of the outline. B2 may stand and walk, because this scene is not an outline overlay.",
+        "readingOrder": "The mountain on the back is read first, the sunrise on the right is read second, matching 山 then 东.",
+        "mapping": [
+          {
+            "feature": "One green double-peak mountain carried on the two humps",
+            "namePart": "山",
+            "method": "The humps become mountains. 山 stays the same character."
+          },
+          {
+            "feature": "Bright sunrise on the right horizon, the camel walking toward it",
+            "namePart": "东",
+            "method": "Direction cue: the sun rises in the east. No drumbeat is used, so this 东 does not share Guangdong's sound cue."
+          },
+          {
+            "feature": "Same camel",
+            "namePart": "Connects back to the Shandong outline through B1",
+            "method": "Role continuity. The camel alone is not the place name."
+          }
+        ],
+        "spokenLineDuringLearningOnly": "骆驼背上稳稳驮着一座双峰大山，昂着头，朝着右边升起的太阳大步走。大山的山，东方的东，就是山东。",
+        "sceneSound": "No drumbeat and no scene sound. This specification does not produce audio.",
+        "separationFromGuangdong": "Guangdong uses the elephant, the plaza, and the big drum. Its sunrise is only auxiliary. Shandong uses the camel, the double-peak mountain, and the eastern sunrise. Shandong must not borrow the drum, the plaza, or the drumbeat."
+      },
+      "visualConcept": "One bright 2D cartoon scene. The same sand-yellow camel walks to the right with one green double-peak mountain on its back, facing a bright sunrise on the right horizon. No province outline is overlaid.",
+      "composition": "Square 1200 x 1200. Camel in the center-left, walking right. Mountain clearly on the back, two peaks readable. Sunrise on the right, bright but not covering the camel. Clean ground line is allowed. No plaza tiles.",
+      "subject": "The same sand-yellow camel carrying a green double-peak mountain and walking toward the eastern sunrise.",
+      "focalPoint": "Primary: the double-peak mountain on the camel's back. Secondary: the sunrise on the right and the walking direction.",
+      "colorAndStyleGuidance": {
+        "background": "Warm off-white #F7F6F0 or a light warm sky. Not black.",
+        "camel": "Warm sand yellow or caramel, matching Shandong B1.",
+        "mountain": "Green double-peak mountain, clearly a mountain, sitting on the humps.",
+        "sunrise": "Bright sunrise on the right horizon. No face, no compass, no letters.",
+        "style": "Bright, clear, vivid, child-friendly 2D cartoon, matching the accepted Guangdong elephant B1/B2 and the accepted F017 bed 2D pictures. Avoid realistic 3D rendering. Readable at phone width."
+      },
+      "mustKeepElements": [
+        "The same sand-yellow or caramel camel as Shandong B1, facing right.",
+        "One green double-peak mountain carried on the back, tied visually to the two humps.",
+        "A bright sunrise on the right horizon.",
+        "Walking toward the sunrise.",
+        "Bright 2D cartoon style."
+      ],
+      "forbiddenElements": [
+        "Any Chinese character, pinyin, English, number, label, or watermark.",
+        "Plaza stone tiles, drum, drumsticks, or sound arcs.",
+        "Elephant, or a sky-blue main subject.",
+        "Winter melon, pumpkin, or watermelon.",
+        "Peacock or colored clouds.",
+        "Redrawing the Shandong boundary on this action scene.",
+        "Realistic 3D rendering."
+      ],
+      "reverseRecoveryAndAcceptance": {
+        "reversePath": "Pure outline -> camel -> double-peak mountain -> eastern sunrise -> 山 then 东 -> Shandong.",
+        "reverseCheck": "With captions covered, a viewer should say the camel carries a mountain and walks toward the sunrise. If the viewer only says there is a sun in the east, the 山 cue is too weak, and Guangdong may be mixed in.",
+        "formalRecallWithdrawal": "During formal recall, remove B1, B2, the spoken line, answer text, and scene sound together."
+      },
+      "acceptance_criteria": [
+        "1. 看轮廓能否想起对应形象",
+        "2. 看形象能否想起地名联结动作",
+        "3. 能否准确还原地名及正确用字",
+        "4. 多个相似对象混合后能否区分",
+        "5. 换新材料后能否自主运用方法",
+        "Mixed with Guangdong, the camel and the mountain separate Shandong from the elephant, the plaza, and the drum.",
+        "No text, letter, or watermark is inside the picture."
+      ],
+      "dimensionsAndFormat": {
+        "ratio": "1:1",
+        "pixels": "1200 x 1200 PNG",
+        "format": "PNG"
+      },
+      "transparentBackground": "Transparent PNG or warm off-white #F7F6F0.",
+      "reuseScope": "F025 grades 3-4 Shandong, only after an independent attempt or as forgetting remedy. Not shown during formal recall.",
+      "referenceMaterialsAndSource": {
+        "characterReference": "Shandong B1 of this same batch, F025-SD-CAMEL-B1_v1.png, once delivered.",
+        "styleReferenceB2": "https://neotsangwin-dotcom.github.io/yuanning-edu-exp-p01-f001-20261217/prototypes/assets-delivered/p0-002/F025-GD-ELEPHANT-B2_v2.png",
+        "outlineUrl": "https://neotsangwin-dotcom.github.io/yuanning-edu-exp-p01-f001-20261217/prototypes/assets-spec/p0-003/refs/shandong-outline.svg"
+      },
+      "existingAssetRetrieval": {
+        "searchResult": "No Shandong B2 picture exists. Earlier notes: the hump becomes a small mountain and the head faces the eastern sunrise; later, two humps become two joined mountains and the camel walks toward the eastern sun. Shandong must not use the drumbeat.",
+        "referenceSource": "Earlier map-link notes; accepted Guangdong B2 v2 as style reference only.",
+        "reusedContent": "Keep camel, double-peak mountain, and eastern sunrise. Keep the ban on drum, plaza, and drumbeat.",
+        "newIdea": "State the pose difference: B1 kneeling to fit the outline, B2 walking toward the sunrise. The mountain sits on the humps so the hump-to-mountain change is visible. Order is 山 then 东."
+      },
+      "usageScenes": {
+        "role": "Shandong is the independent-attempt and transfer-check province, and later a forgetting remedy. Guangdong is the full demonstration. Yunnan is partial guidance.",
+        "fullDemonstration": "Do not open with the finished pictures. The learner should first observe the pure Shandong outline and try to turn it into a familiar image and a name link.",
+        "partialGuidance": "Only if the independent attempt stalls, give a small prompt such as the direction the peninsula points, without showing the finished camel.",
+        "independentGeneration": "Main use. Pure outline only. B1 and B2 stay hidden while the learner observes, transforms, and links.",
+        "forgettingRemedy": "Show B1 or B2 only after the learner asks to see the reference association, or after recall fails. Then withdraw the picture again before another recall.",
+        "notShownBeforeLearning": "These pictures are reserve teaching material for checking and remedy. They are not shown before the learner tries, and none of them appears during formal recall."
+      },
+      "specVersion": "1",
+      "deliveryFilename": "F025-SD-CAMEL-B2_v1.png",
+      "status": "spec_ready",
+      "statusNote": "Specification only. Not approved, not delivered, not accepted, not published."
+    }
+  ]
+}
