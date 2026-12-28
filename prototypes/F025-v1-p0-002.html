@@ -1,0 +1,549 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<link rel="icon" href="data:," />
+<title>地图轮廓记忆体验</title>
+<style>
+  :root {
+    --bg: #F7F6F0;
+    --card: #FFFFFF;
+    --primary: #2F6B4F;
+    --primary-dark: #204A38;
+    --primary-soft: #E8F1EA;
+    --gold: #E6A23C;
+    --gold-dark: #9B6413;
+    --gold-soft: #FFF7E8;
+    --text: #252525;
+    --muted: #5F6662;
+    --border: #DCE3DD;
+    --danger: #C84B31;
+    --danger-soft: #FDEEEA;
+    --radius: 16px;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    margin: 0; padding: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+    line-height: 1.55;
+    overflow-x: hidden;
+  }
+  .app { max-width: 460px; margin: 0 auto; min-height: 100vh; padding: 14px 14px 36px; }
+  .topbar { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 12px; }
+  .back-link {
+    text-decoration: none; color: var(--primary); font-size: 13px; font-weight: 600;
+    padding: 6px 10px; border-radius: 999px; background: var(--primary-soft); white-space: nowrap;
+  }
+  .badge {
+    font-size: 12px; font-weight: 600; color: var(--gold-dark);
+    background: var(--gold-soft); border: 1px solid #F0D59B;
+    padding: 4px 10px; border-radius: 999px; white-space: nowrap;
+  }
+  .stepper { display: grid; grid-template-columns: repeat(6, 1fr); gap: 4px; margin-bottom: 14px; }
+  .step-pill {
+    text-align: center; font-size: 11px; line-height: 1.3; padding: 5px 1px; border-radius: 10px;
+    background: #EBECE7; color: var(--muted); font-weight: 600;
+  }
+  .step-pill .sn, .step-pill .sl { display: block; white-space: nowrap; }
+  .step-pill.active { background: var(--primary); color: #FFFFFF; }
+  .step-pill.done { background: var(--primary-soft); color: var(--primary-dark); }
+  .card {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 16px; margin-bottom: 12px;
+  }
+  h1 { margin: 0 0 6px; font-size: 19px; line-height: 1.35; }
+  .sub { margin: 0 0 12px; font-size: 15px; color: var(--muted); }
+  .map-stage, .pic-stage {
+    position: relative; width: 100%; aspect-ratio: 1 / 1;
+    margin: 0 auto; border-radius: 14px; overflow: hidden;
+    background: #F7F6F0; border: 1px solid #E2E5DE;
+  }
+  .map-stage svg, .pic-stage img, .map-stage img.overlay-img {
+    position: absolute; inset: 0; width: 100%; height: 100%; display: block;
+  }
+  .pic-stage img, .map-stage img.overlay-img { object-fit: contain; }
+  .hotspot { cursor: pointer; }
+  .fallback {
+    display: none; position: absolute; left: 12px; right: 12px; top: 50%; transform: translateY(-50%);
+    padding: 12px; border-radius: 12px; background: #FFF7E8; border: 1px solid #EED59D;
+    font-size: 14px; color: #5D3D08; text-align: center;
+  }
+  .is-fallback img { display: none; }
+  .is-fallback .fallback { display: block; }
+  .feat-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 12px; }
+  .feat-btn {
+    border: 1px solid var(--border); background: #FFFFFF; border-radius: 12px;
+    padding: 10px 8px; font-size: 14px; font-weight: 700; color: var(--text); cursor: pointer;
+    min-height: 64px;
+  }
+  .feat-btn small { display: block; font-weight: 500; color: var(--muted); font-size: 12px; margin-top: 2px; }
+  .feat-btn.checked { border-color: var(--gold); background: var(--gold-soft); color: #5D3D08; }
+  .toggle-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 12px; }
+  .toggle-btn {
+    border: 1px solid var(--border); background: #FFFFFF; border-radius: 10px;
+    padding: 9px 6px; font-size: 14px; font-weight: 700; color: var(--text); cursor: pointer;
+  }
+  .toggle-btn.active { background: var(--primary); border-color: var(--primary); color: #FFFFFF; }
+  .note-box {
+    margin-top: 12px; padding: 12px; border-radius: 12px;
+    background: var(--gold-soft); border: 1px solid #EED59D;
+    font-size: 16px; color: #3D2B0B;
+  }
+  .lead { margin: 12px 0 0; font-size: 17px; font-weight: 700; color: var(--primary-dark); }
+  .clue-list { list-style: none; margin: 10px 0 0; padding: 0; }
+  .clue-list li {
+    padding: 9px 12px; border-radius: 10px; background: var(--primary-soft);
+    color: var(--primary-dark); margin-bottom: 6px; font-size: 15px;
+  }
+  .clue-list li strong { font-size: 17px; }
+  .btn-primary {
+    width: 100%; border: none; border-radius: 12px; padding: 13px 16px;
+    background: var(--primary); color: #FFFFFF; font-size: 16px; font-weight: 700;
+    cursor: pointer; margin-top: 12px;
+  }
+  .btn-primary:disabled { opacity: 0.45; cursor: not-allowed; }
+  .btn-secondary {
+    width: 100%; border: 1px solid var(--border); border-radius: 12px; padding: 11px 14px;
+    background: #FFFFFF; color: var(--text); font-size: 15px; font-weight: 600;
+    cursor: pointer; margin-top: 8px;
+  }
+  .btn-sound {
+    width: 100%; border: 1px solid #F0D59B; border-radius: 12px; padding: 10px 14px;
+    background: var(--gold-soft); color: var(--gold-dark); font-size: 14px; font-weight: 700;
+    cursor: pointer; margin-top: 10px;
+  }
+  .quiet {
+    margin-top: 12px; padding: 18px 14px; border-radius: 14px; text-align: center;
+    background: #F4F6F4; border: 1px dashed #C9D3CC;
+  }
+  .breath {
+    width: 72px; height: 72px; margin: 4px auto 10px; border-radius: 50%;
+    background: var(--primary-soft); border: 3px solid var(--primary);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 24px; font-weight: 700; color: var(--primary-dark);
+    animation: breathe 3s ease-in-out 1;
+  }
+  @keyframes breathe { 0% { transform: scale(0.85); } 50% { transform: scale(1.08); } 100% { transform: scale(1); } }
+  .think-list { text-align: left; margin: 8px 0 0; padding-left: 22px; font-size: 16px; }
+  .think-list li { margin-bottom: 6px; }
+  .answer-input {
+    width: 100%; margin-top: 12px; padding: 12px 14px; font-size: 18px;
+    border: 1.5px solid var(--border); border-radius: 12px; background: #FFFFFF; color: var(--text);
+  }
+  .answer-input:focus { outline: none; border-color: var(--primary); }
+  .opt-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 12px; }
+  .opt-btn {
+    border: 1px solid var(--border); background: #FFFFFF; border-radius: 12px;
+    padding: 14px 10px; font-size: 18px; font-weight: 700; color: var(--text); cursor: pointer;
+  }
+  .feedback { margin-top: 10px; padding: 10px 12px; border-radius: 10px; font-size: 14px; font-weight: 600; }
+  .feedback.ok { background: var(--primary-soft); color: var(--primary-dark); }
+  .feedback.err { background: var(--danger-soft); color: var(--danger); }
+  .feedback.mid { background: var(--gold-soft); color: #5D3D08; }
+  .notice-clean {
+    display: inline-block; font-size: 12px; font-weight: 700;
+    color: var(--primary-dark); background: var(--primary-soft);
+    padding: 4px 10px; border-radius: 999px; margin-bottom: 10px;
+  }
+  .chars { display: flex; justify-content: center; gap: 14px; margin: 8px 0 4px; }
+  .chars span {
+    width: 84px; height: 84px; border-radius: 14px; border: 2px solid var(--primary);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 48px; font-weight: 700; color: var(--primary-dark); background: var(--primary-soft);
+  }
+  .char-notes { list-style: none; margin: 10px 0 0; padding: 0; }
+  .char-notes li { padding: 8px 12px; border-radius: 10px; background: #F6F7F4; margin-bottom: 6px; font-size: 15px; }
+  .result-box { margin-top: 12px; padding: 12px; border-radius: 12px; font-size: 15px; font-weight: 600; }
+  .result-box.free { background: var(--primary-soft); color: var(--primary-dark); }
+  .result-box.other { background: var(--gold-soft); color: #5D3D08; }
+  .record { margin-top: 8px; font-size: 13px; color: var(--muted); }
+  .footnote { font-size: 11px; color: var(--muted); margin-top: 8px; }
+  a.btn-secondary { display: block; text-align: center; text-decoration: none; }
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="topbar">
+    <a class="back-link" id="entry-link" href="./p0-002-index.html">← 体验入口</a>
+    <span class="badge" id="top-badge">F025 地图轮廓联想体验</span>
+  </div>
+  <div class="stepper" id="stepper" aria-label="学习阶段">
+    <div class="step-pill active" data-step="1"><span class="sn">1.</span><span class="sl">看轮廓</span></div>
+    <div class="step-pill" data-step="2"><span class="sn">2.</span><span class="sl">变身</span></div>
+    <div class="step-pill" data-step="3"><span class="sn">3.</span><span class="sl">记地名</span></div>
+    <div class="step-pill" data-step="4"><span class="sn">4.</span><span class="sl">脑中想</span></div>
+    <div class="step-pill" data-step="5"><span class="sn">5.</span><span class="sl">独立回忆</span></div>
+    <div class="step-pill" data-step="6"><span class="sn">6.</span><span class="sl">核对用字</span></div>
+  </div>
+  <div id="stage"></div>
+</div>
+
+<script>
+(function () {
+  const B1_IMG = "./assets-delivered/p0-001/F025-GD-ELEPHANT-B1_v1.png";
+  const B2_IMG = "./assets-delivered/p0-002/F025-GD-ELEPHANT-B2_v2.png";
+  const GD_D = "M92.7,117.4L96.6,123.4L103.1,118.7L106.0,103.0L110.2,110.0L121.2,106.2L123.6,110.1L126.2,108.5L123.7,104.8L128.0,101.8L131.8,107.7L138.6,101.0L146.8,105.0L148.0,100.1L152.1,103.1L167.0,98.4L168.4,93.6L173.8,91.9L175.6,84.5L182.0,83.5L177.0,76.5L173.5,57.2L167.6,58.9L164.6,52.5L161.5,54.4L153.8,51.1L150.8,55.5L152.7,59.9L143.3,54.5L121.9,61.7L116.2,56.9L128.5,46.7L124.3,39.7L113.4,43.7L112.5,39.1L103.5,42.3L94.1,37.9L87.6,41.7L91.5,44.8L88.0,52.0L83.4,46.4L73.1,45.2L72.7,52.8L67.4,58.3L70.4,64.5L66.4,67.8L67.7,73.5L56.0,85.7L55.1,99.4L42.0,106.7L40.3,116.3L33.1,115.8L33.9,123.0L25.2,123.3L23.3,128.7L20.4,128.2L23.4,133.9L18.0,146.7L23.6,162.4L33.1,161.5L37.5,156.7L34.1,148.3L29.5,146.6L30.1,142.7L42.8,135.2L66.2,130.8L72.0,125.3L74.7,127.6L86.4,122.2L89.6,124.1L92.7,117.4Z";
+  const NAME = "\u5e7f\u4e1c";
+  const NAME_FULL = NAME + "\u7701";
+  const FEATS = {
+    nose: { cx: 28, cy: 146, r: 20 },
+    ear: { cx: 150, cy: 74, r: 27 }
+  };
+
+  const fresh = () => ({
+    step: 1,
+    found: { nose: false, ear: false },
+    featMsg: "",
+    view: "b1",
+    recall: "free",
+    freeMsg: "",
+    choiceMsg: "",
+    outcome: null,      // free_ok | char_slip | choice_ok | missed
+    typed: "",
+    remedyShown: false,
+    breathLeft: 3
+  });
+  let state = fresh();
+
+  // ---- learning-stage drum sound (Web Audio, synthesized). Always stopped outside step 3. ----
+  let audioCtx = null;
+  let soundNodes = [];
+  let soundTimers = [];
+  function stopSound() {
+    soundTimers.forEach(t => clearTimeout(t));
+    soundTimers = [];
+    soundNodes.forEach(n => { try { n.stop(); } catch (e) {} try { n.disconnect(); } catch (e) {} });
+    soundNodes = [];
+    if (audioCtx) { try { audioCtx.close(); } catch (e) {} audioCtx = null; }
+  }
+  function playDrum() {
+    if (state.step !== 3) return;
+    stopSound();
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return;
+    audioCtx = new AC();
+    const ctx = audioCtx;
+    [0, 0.42, 0.84].forEach(offset => {
+      const t = ctx.currentTime + 0.03 + offset;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = "sine";
+      osc.frequency.setValueAtTime(150, t);
+      osc.frequency.exponentialRampToValueAtTime(62, t + 0.22);
+      gain.gain.setValueAtTime(0.0001, t);
+      gain.gain.exponentialRampToValueAtTime(0.55, t + 0.012);
+      gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.32);
+      osc.connect(gain).connect(ctx.destination);
+      osc.start(t);
+      osc.stop(t + 0.36);
+      soundNodes.push(osc);
+    });
+    soundTimers.push(setTimeout(stopSound, 1500));
+  }
+
+  let breathTimer = null;
+  function clearBreath() { if (breathTimer) { clearInterval(breathTimer); breathTimer = null; } }
+
+  function outlineSvg(opts) {
+    opts = opts || {};
+    const marks = [];
+    if (opts.hotspots) {
+      ["nose", "ear"].forEach(k => {
+        const f = FEATS[k];
+        const on = state.found[k];
+        marks.push('<circle class="hotspot" data-feat="' + k + '" cx="' + f.cx + '" cy="' + f.cy + '" r="' + f.r + '" fill="' + (on ? "rgba(230,162,60,0.32)" : "rgba(47,107,79,0.06)") + '" stroke="' + (on ? "#E6A23C" : "#9FB3A6") + '" stroke-width="1.6" stroke-dasharray="3,2"/>');
+        if (on) marks.push('<circle cx="' + f.cx + '" cy="' + f.cy + '" r="3.4" fill="#7C2946"/>');
+      });
+    }
+    return '<svg viewBox="0 0 200 200" role="img" aria-label="地图轮廓">' +
+      '<rect width="200" height="200" fill="#F7F6F0"/>' +
+      '<path d="' + GD_D + '" fill="#E7F0EA" stroke="#204A38" stroke-width="1.6" stroke-linejoin="round"/>' +
+      marks.join("") + '</svg>';
+  }
+
+  function picture(src, fallbackText, id) {
+    return '<div class="pic-stage" id="' + id + '">' +
+      '<img src="' + src + '" alt="" />' +
+      '<div class="fallback">' + fallbackText + '</div></div>';
+  }
+  function bindPictureFallback(id) {
+    const box = document.getElementById(id);
+    if (!box) return;
+    const img = box.querySelector("img");
+    const fail = () => box.classList.add("is-fallback");
+    img.addEventListener("error", fail);
+    if (img.complete && img.naturalWidth === 0) fail();
+  }
+
+  function updateStepper() {
+    document.querySelectorAll(".step-pill").forEach(el => {
+      const s = Number(el.getAttribute("data-step"));
+      el.classList.remove("active", "done");
+      if (s === state.step) el.classList.add("active");
+      else if (s < state.step) el.classList.add("done");
+    });
+    document.title = "地图轮廓记忆体验";
+  }
+
+  function go(step) {
+    stopSound();
+    clearBreath();
+    state.step = step;
+    render();
+    window.scrollTo(0, 0);
+  }
+
+  function render() {
+    updateStepper();
+    const stage = document.getElementById("stage");
+
+    if (state.step === 1) {
+      const both = state.found.nose && state.found.ear;
+      stage.innerHTML =
+        '<div class="card">' +
+          '<h1>先看看这块地图轮廓</h1>' +
+          '<p class="sub">点一点图上的圆圈，或者点下面的按钮，找出两个关键地方。</p>' +
+          '<div class="map-stage" id="outline-stage">' + outlineSvg({ hotspots: true }) + '</div>' +
+          '<div class="feat-row">' +
+            '<button class="feat-btn' + (state.found.nose ? " checked" : "") + '" data-feat="nose">' + (state.found.nose ? "✓ " : "") + '朝左伸出的长鼻子<small>雷州半岛一带</small></button>' +
+            '<button class="feat-btn' + (state.found.ear ? " checked" : "") + '" data-feat="ear">' + (state.found.ear ? "✓ " : "") + '右边圆圆的大耳朵<small>粤东一带</small></button>' +
+          '</div>' +
+          (state.featMsg ? '<div class="feedback mid">' + state.featMsg + '</div>' : "") +
+          (both ? '<div class="note-box">两个地方都找到了！咦，合起来像什么动物？</div>' : "") +
+          '<button class="btn-primary" id="btn-next"' + (both ? "" : " disabled") + '>' + (both ? "想一想，看看它变成什么 →" : "先找出两个关键地方") + '</button>' +
+          '<p class="footnote">轮廓为教学简化示意图，非测绘标准底图。</p>' +
+        '</div>';
+      const mark = (k) => { state.found[k] = true; state.featMsg = ""; render(); };
+      stage.querySelectorAll("[data-feat]").forEach(el => {
+        el.addEventListener("click", () => mark(el.getAttribute("data-feat")));
+      });
+      const nx = document.getElementById("btn-next");
+      nx.onclick = () => { if (state.found.nose && state.found.ear) go(2); };
+      return;
+    }
+
+    if (state.step === 2) {
+      const showB1 = state.view === "b1";
+      stage.innerHTML =
+        '<div class="card">' +
+          '<h1>轮廓变身</h1>' +
+          '<p class="sub">长鼻子和右边的大耳朵，合起来看一看。</p>' +
+          (showB1
+            ? picture(B1_IMG, "变身图暂时没有加载出来。想象一下：长鼻子朝左伸出，右边有一只大扇耳，合起来像一头蓝色小象。", "b1-stage")
+            : '<div class="map-stage">' + outlineSvg() + '</div>') +
+          '<div class="toggle-row">' +
+            '<button class="toggle-btn' + (!showB1 ? " active" : "") + '" data-view="outline">看轮廓</button>' +
+            '<button class="toggle-btn' + (showB1 ? " active" : "") + '" data-view="b1">看变身</button>' +
+          '</div>' +
+          '<p class="lead">原来像一头蓝色小象！</p>' +
+          '<button class="btn-primary" id="btn-next">这头小象能帮我记住什么？ →</button>' +
+        '</div>';
+      if (showB1) bindPictureFallback("b1-stage");
+      stage.querySelectorAll("[data-view]").forEach(b => {
+        b.onclick = () => { state.view = b.getAttribute("data-view"); render(); };
+      });
+      document.getElementById("btn-next").onclick = () => go(3);
+      return;
+    }
+
+    if (state.step === 3) {
+      stage.innerHTML =
+        '<div class="card">' +
+          '<h1>记住地名</h1>' +
+          '<p class="sub">还是这头蓝色小象，看看它在哪儿、在做什么。</p>' +
+          picture(B2_IMG, "画面暂时没有加载出来。想象一下：太阳从东方升起，蓝色小象在广场上甩起长鼻子，咚咚咚敲响大鼓。", "b2-stage") +
+          '<p class="lead">太阳从东方升起，蓝色小象在广场上甩起长鼻子，咚咚咚敲响大鼓！</p>' +
+          '<ul class="clue-list">' +
+            '<li>广场 → <strong>广</strong></li>' +
+            '<li>东方日出 ＋ 咚咚鼓声 → <strong>东</strong></li>' +
+            '<li>合起来就是：<strong>' + NAME + '</strong></li>' +
+          '</ul>' +
+          '<button class="btn-sound" id="btn-drum">🥁 听鼓声（学习阶段）</button>' +
+          '<button class="btn-primary" id="btn-next">记住了，在脑子里想一遍 →</button>' +
+        '</div>';
+      bindPictureFallback("b2-stage");
+      document.getElementById("btn-drum").onclick = playDrum;
+      document.getElementById("btn-next").onclick = () => go(4);
+      return;
+    }
+
+    if (state.step === 4) {
+      stage.innerHTML =
+        '<div class="card">' +
+          '<h1>闭上眼睛，在脑子里想一遍</h1>' +
+          '<p class="sub">图和提示都收起来了。安静地在脑子里把刚才的画面串一遍：</p>' +
+          '<div class="quiet">' +
+            '<div class="breath" id="breath">' + state.breathLeft + '</div>' +
+            '<ol class="think-list">' +
+              '<li>看轮廓 → 想到什么动物？</li>' +
+              '<li>它在哪儿，在干什么？</li>' +
+              '<li>亮亮的光从哪边升起来？</li>' +
+              '<li>合起来是哪两个字？</li>' +
+            '</ol>' +
+          '</div>' +
+          '<button class="btn-primary" id="btn-next">我想好了，开始考验</button>' +
+        '</div>';
+      clearBreath();
+      breathTimer = setInterval(() => {
+        state.breathLeft -= 1;
+        const b = document.getElementById("breath");
+        if (state.breathLeft <= 0) {
+          clearBreath();
+          if (b) b.textContent = "✓";
+        } else if (b) {
+          b.textContent = String(state.breathLeft);
+        }
+      }, 1000);
+      document.getElementById("btn-next").onclick = () => { state.recall = "free"; go(5); };
+      return;
+    }
+
+    if (state.step === 5 && state.recall === "free") {
+      stage.innerHTML =
+        '<div class="card">' +
+          '<h1>这块轮廓是哪里？</h1>' +
+          '<p class="sub">不看选项，想想刚才脑子里的画面，写下你想到的省名。</p>' +
+          '<div class="map-stage" id="recall-outline">' + outlineSvg() + '</div>' +
+          '<input class="answer-input" id="answer" type="text" maxlength="8" autocomplete="off" placeholder="输入你想到的省名" value="' + escapeAttr(state.typed) + '" />' +
+          (state.freeMsg ? '<div class="feedback ' + state.freeMsgKind + '" id="free-feedback">' + state.freeMsg + '</div>' : "") +
+          (state.outcome === "char_slip"
+            ? '<button class="btn-primary" id="btn-check">去核对写法 →</button>'
+            : '<button class="btn-primary" id="btn-submit">提交我的答案</button>' +
+              '<button class="btn-secondary" id="btn-options">暂时想不起来，看看选项</button>') +
+        '</div>';
+      const input = document.getElementById("answer");
+      input.addEventListener("input", () => { state.typed = input.value; });
+      const check = document.getElementById("btn-check");
+      if (check) { check.onclick = () => go(6); return; }
+      document.getElementById("btn-submit").onclick = () => {
+        const v = (input.value || "").replace(/\s+/g, "");
+        state.typed = v;
+        if (!v) {
+          state.freeMsg = "先写下你想到的名字，或者点下面的按钮看看选项。";
+          state.freeMsgKind = "mid";
+          render();
+          return;
+        }
+        if (v === NAME || v === NAME_FULL) {
+          state.outcome = "free_ok";
+          go(6);
+          return;
+        }
+        const slip = charSlip(v);
+        if (slip) {
+          state.outcome = "char_slip";
+          state.freeMsg = slip;
+          state.freeMsgKind = "mid";
+          render();
+          return;
+        }
+        state.recall = "choice";
+        state.choiceMsg = "这个答案还不对。可以在下面的选项里再找一找。";
+        render();
+        window.scrollTo(0, 0);
+      };
+      document.getElementById("btn-options").onclick = () => {
+        state.recall = "choice";
+        state.choiceMsg = "";
+        render();
+        window.scrollTo(0, 0);
+      };
+      return;
+    }
+
+    if (state.step === 5 && state.recall === "choice") {
+      if (!state.remedyShown) {
+        const opts = ["\u5c71\u4e1c", "\u5e7f\u897f", NAME, "\u6e56\u5357"];
+        stage.innerHTML =
+          '<div class="card">' +
+            '<h1>在选项里找一找</h1>' +
+            '<p class="sub">看看这块轮廓，选出你认为的省名。</p>' +
+            '<div class="map-stage" id="recall-outline">' + outlineSvg() + '</div>' +
+            (state.choiceMsg ? '<div class="feedback mid">' + state.choiceMsg + '</div>' : "") +
+            '<div class="opt-grid" id="options">' +
+              opts.map(o => '<button class="opt-btn" data-opt="1">' + o + '</button>').join("") +
+            '</div>' +
+          '</div>';
+        stage.querySelectorAll(".opt-btn").forEach(b => {
+          b.onclick = () => {
+            if (b.textContent === NAME) {
+              state.outcome = "choice_ok";
+              go(6);
+            } else {
+              state.remedyShown = true;
+              render();
+              window.scrollTo(0, 0);
+            }
+          };
+        });
+        return;
+      }
+      stage.innerHTML =
+        '<div class="card">' +
+          '<h1>这次还没找回来</h1>' +
+          '<p class="sub">没关系，再看一遍刚才记住地名的那张画面，然后结束本次体验。</p>' +
+          picture(B2_IMG, "画面暂时没有加载出来。回想一下学习时记住地名的那张画面。", "remedy-stage") +
+          '<button class="btn-primary" id="btn-next">看完了，去核对写法 →</button>' +
+        '</div>';
+      bindPictureFallback("remedy-stage");
+      document.getElementById("btn-next").onclick = () => { state.outcome = "missed"; go(6); };
+      return;
+    }
+
+    if (state.step === 6) {
+      const results = {
+        free_ok: { cls: "free", text: "本次体验已完成：你在没有选项的情况下独立找回了「" + NAME + "」！", rec: "记录：无选项自主回忆 · 独立答对" },
+        char_slip: { cls: "other", text: "本次体验已完成：你已经记住了读音，把「广」「东」两个字核对清楚就更稳了。", rec: "记录：无选项自主回忆 · 读音接近，用字需核对（不计为独立答对）" },
+        choice_ok: { cls: "other", text: "本次体验已完成：你在选项里认出了「" + NAME + "」；下次试着不看选项直接想出来。", rec: "记录：有选项辨认 · 借助选项认出（非无选项自主回忆）" },
+        missed: { cls: "other", text: "本次体验已完成：这次还没想起来没关系，刚才已经重新看了一遍线索。", rec: "记录：本轮尚未独立找回" }
+      };
+      const r = results[state.outcome] || results.missed;
+      stage.innerHTML =
+        '<div class="card">' +
+          '<span class="notice-clean">本次体验已完成</span>' +
+          '<h1>核对地名和写法</h1>' +
+          '<div class="chars"><span>广</span><span>东</span></div>' +
+          '<ul class="char-notes">' +
+            '<li><strong>广</strong>场的<strong>广</strong>（不是光）</li>' +
+            '<li><strong>东</strong>方的<strong>东</strong>（不是冬）</li>' +
+          '</ul>' +
+          (state.outcome === "char_slip" && state.typed ? '<p class="record">你刚才写的是：「' + escapeHtml(state.typed) + '」</p>' : "") +
+          '<div class="result-box ' + r.cls + '" id="result">' + r.text + '</div>' +
+          '<p class="record" id="record">' + r.rec + '</p>' +
+          '<button class="btn-primary" id="btn-replay">重新完整体验一遍</button>' +
+          '<a class="btn-secondary" href="./p0-002-index.html">返回体验入口</a>' +
+        '</div>';
+      document.getElementById("btn-replay").onclick = () => { stopSound(); clearBreath(); state = fresh(); go(1); };
+      return;
+    }
+  }
+
+  function charSlip(v) {
+    const s = v.replace(/省$/, "");
+    if (s.length !== 2) return null;
+    const first = ["\u5e7f", "\u5149", "\u5e7f"];
+    const second = ["\u4e1c", "\u51ac", "\u549a"];
+    const fOk = first.indexOf(s[0]) >= 0;
+    const sOk = second.indexOf(s[1]) >= 0;
+    if (!fOk || !sOk) return null;
+    const fBad = s[0] !== "\u5e7f";
+    const sBad = s[1] !== "\u4e1c";
+    if (fBad && sBad) return "两个字都要再核对一下：读音接近，但写法不一样。";
+    if (fBad) return "第一个字写得不一样：读音接近，但写法不对。";
+    if (sBad) return "第二个字写得不一样：读音接近，但写法不对。";
+    return null;
+  }
+  function escapeHtml(s) { return String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c])); }
+  function escapeAttr(s) { return escapeHtml(s); }
+
+  window.__eduAudioState = () => ({ playing: soundNodes.length > 0, ctxOpen: !!audioCtx });
+  window.addEventListener("pagehide", stopSound);
+
+  render();
+})();
+</script>
+</body>
+</html>

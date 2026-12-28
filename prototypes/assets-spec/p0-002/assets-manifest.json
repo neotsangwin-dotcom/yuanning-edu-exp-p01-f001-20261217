@@ -2,7 +2,7 @@
   "batchId": "p0-002",
   "schemaVersion": "1.0",
   "title": "Guangdong B2 place-name action image, one proof specification",
-  "scope": "Only one asset is specified in this batch: F025-GD-ELEPHANT-B2. This file is a teaching specification for review and a later proof. It is not a drawing authorization for the other map objects, and it does not change any experience page.",
+  "scope": "Only one asset is in this batch: F025-GD-ELEPHANT-B2. The delivered sunrise-strengthened v2 file passed teaching visual acceptance and is embedded in the independent Guangdong candidate prototypes/F025-v1-p0-002.html. This batch does not authorize drawing the other map objects, and it does not change earlier experience pages.",
   "statusFlow": {
     "spec_ready": "Teaching specification prepared",
     "design_approved": "Creative direction reviewed and approved",
@@ -146,16 +146,43 @@
         "reusedContent": "Keep B1. Keep the same elephant character, colors, left-facing direction, and bright 2D cartoon style. Keep the plaza as the cue for 广. Keep the action on the east side of the plaza.",
         "newIdea": "Replace the stone drum or steps with a familiar big drum: red body, beige drumhead, trunk strike, bouncing drumhead, and simple beat arcs. Sunrise stays auxiliary. The winter-melon idea remains an internal backup and is not permanently banned."
       },
-      "specVersion": "1",
-      "deliveryFilename": "F025-GD-ELEPHANT-B2_v1.png",
-      "status": "spec_ready",
-      "statusNote": "GPT 原则认可广场敲鼓方向，本版细化为儿童熟悉大鼓，待确认后打样。",
+      "specVersion": "2",
+      "deliveryFilename": "F025-GD-ELEPHANT-B2_v2.png",
+      "status": "published",
+      "statusNote": "v2 delivered, edu_accepted on 2026-12-28, and published in the authorized independent Guangdong candidate.",
       "usageScenes": {
         "fullDemonstration": "May be shown together with B1 for the first Guangdong example.",
         "partialGuidance": "Do not show this finished action if the learner is being asked to invent the link.",
         "independentGeneration": "Do not show B2. Give the pure outline and let the learner observe, transform, and link.",
         "forgettingRemedy": "Show B2 only after recall fails and the missing step is the elephant-to-name link."
-      }
+      },
+      "deliveredPath": "prototypes/assets-delivered/p0-002/F025-GD-ELEPHANT-B2_v2.png",
+      "deliveredVersion": "v2",
+      "deliveredPixels": "1200 x 1200",
+      "acceptanceDate": "2026-12-28",
+      "eduAcceptedAt": "2026-12-28",
+      "eduAcceptanceSummary": "v2 is a bright 2D cartoon. Same sky-blue elephant head, orange-yellow fan ear on the right, trunk facing left and down onto a child-familiar red drum with a beige drumhead. Drumhead shows a strike ripple, yellow impact marks and sound arcs. Stone plaza with a circular pattern is clear. Sunrise on the right is strengthened and readable. No text, letters, watermark or winter melon. Non-blocking notes: a fountain and trees sit on the left background; the drum stands near the lower middle rather than clearly on the east side, so the east cue is carried mainly by the right-side sunrise.",
+      "publishedIn": "prototypes/F025-v1-p0-002.html",
+      "statusHistory": [
+        {
+          "status": "spec_ready",
+          "date": "2026-12-28"
+        },
+        {
+          "status": "delivered",
+          "date": "2026-12-28",
+          "file": "F025-GD-ELEPHANT-B2_v2.png"
+        },
+        {
+          "status": "edu_accepted",
+          "date": "2026-12-28"
+        },
+        {
+          "status": "published",
+          "date": "2026-12-28",
+          "page": "prototypes/F025-v1-p0-002.html"
+        }
+      ]
     }
   ]
 }

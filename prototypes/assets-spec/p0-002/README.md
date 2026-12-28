@@ -2,7 +2,7 @@
 
 本批只包含 1 张待打样图：`F025-GD-ELEPHANT-B2`。
 
-状态：`spec_ready`。GPT 原则认可广场敲鼓方向，本版细化为儿童熟悉大鼓，待确认后打样。
+状态：`published`。交付版本以日出加强版 `v2` 为准：`F025-GD-ELEPHANT-B2_v2.png`。
 
 这是公开安全的教学需求，不是体验页改动，也不授权绘制其余地图对象。
 
@@ -45,7 +45,10 @@ B1 负责把广东轮廓变成大象头。B2 负责让同一头大象通过一�
 
 - 结构化需求：`prototypes/assets-spec/p0-002/assets-manifest.json`
 - 建议交付目录：`prototypes/assets-delivered/p0-002/`
-- 交付文件名：`F025-GD-ELEPHANT-B2_v1.png`
+- 交付文件名：`F025-GD-ELEPHANT-B2_v2.png`
+- 交付相对路径：`prototypes/assets-delivered/p0-002/F025-GD-ELEPHANT-B2_v2.png`
+- 交付版本：`v2`
+- 验收日期：`2026-12-28`
 - 画幅：`1200×1200` PNG，与 B1 同一正方形图槽
 - 交付后状态记为 `delivered`，不等于验收通过。
 
@@ -57,7 +60,13 @@ B1 负责把广东轮廓变成大象头。B2 负责让同一头大象通过一�
 
 未达到 `edu_accepted` 的素材，不得自动发布到公开体验页。
 
-当前这 1 张是 `spec_ready`。
+当前这 1 张是 `published`。
+
+状态记录：
+
+- `delivered`：收到 `F025-GD-ELEPHANT-B2_v2.png`，1200×1200。
+- `edu_accepted`：2026-12-28 教学视觉验收通过。明亮 2D 卡通；同一头天蓝象头、右侧橙黄大扇耳、朝左长鼻；石板广场、红色大鼓、鼓面波纹和声波清楚；右侧日出加强且清楚；零文字、零字母、零水印、无冬瓜。非阻断观察：左侧背景有喷泉和树；大鼓位于画面下中部，东侧线索主要由右侧日出承担。
+- `published`：已嵌入授权的独立候选 `prototypes/F025-v1-p0-002.html`。
 
 ## 使用位置
 
