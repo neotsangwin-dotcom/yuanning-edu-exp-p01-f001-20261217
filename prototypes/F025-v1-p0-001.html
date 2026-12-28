@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<link rel="icon" href="data:," />
+<title>F025 三四年级广东正式配图候选 · 元宁学习力</title>
+<style>
+  :root {
+    --bg: #F7F6F0;
+    --card: #FFFFFF;
+    --primary: #2F6B4F;
+    --primary-dark: #204A38;
+    --primary-soft: #E8F1EA;
+    --gold: #E6A23C;
+    --gold-dark: #9B6413;
+    --gold-soft: #FFF7E8;
+    --accent: #7C2946;
+    --text: #252525;
+    --muted: #5F6662;
+    --border: #DCE3DD;
+    --danger: #C84B31;
+    --danger-soft: #FDEEEA;
+    --radius: 16px;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    margin: 0; padding: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+    line-height: 1.55;
+    overflow-x: hidden;
+  }
+  .app { max-width: 460px; margin: 0 auto; min-height: 100vh; padding: 14px 14px 36px; }
+  .topbar {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    margin-bottom: 12px;
+  }
+  .back-link {
+    text-decoration: none; color: var(--primary); font-size: 13px; font-weight: 600;
+    padding: 6px 10px; border-radius: 999px; background: var(--primary-soft);
+  }
+  .badge {
+    font-size: 12px; font-weight: 600; color: var(--gold-dark);
+    background: var(--gold-soft); border: 1px solid #F0D59B;
+    padding: 4px 10px; border-radius: 999px;
+  }
+  .stepper {
+    display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-bottom: 14px;
+  }
+  .step-pill {
+    text-align: center; font-size: 12px; padding: 6px 4px; border-radius: 10px;
+    background: #EBECE7; color: var(--muted); font-weight: 600;
+  }
+  .step-pill.active { background: var(--primary); color: #FFFFFF; }
+  .step-pill.done { background: var(--primary-soft); color: var(--primary-dark); }
+  .card {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 16px; margin-bottom: 12px;
+  }
+  h1 { margin: 0 0 6px; font-size: 19px; line-height: 1.35; }
+  .sub { margin: 0 0 12px; font-size: 14px; color: var(--muted); }
+  .map-stage {
+    position: relative; width: 100%; aspect-ratio: 1 / 1; max-height: 330px;
+    margin: 0 auto; border-radius: 14px; overflow: hidden;
+    background: #F7F6F0; border: 1px solid #E2E5DE;
+  }
+  .map-stage svg, .map-stage img.overlay-img {
+    position: absolute; inset: 0; width: 100%; height: 100%; display: block;
+  }
+  .map-stage img.overlay-img { object-fit: contain; pointer-events: none; transition: opacity 0.15s ease; }
+  .map-fallback {
+    display: none; position: absolute; left: 10px; right: 10px; bottom: 10px;
+    padding: 8px 10px; border-radius: 10px; background: rgba(255,247,232,0.95);
+    border: 1px solid #EED59D; font-size: 12px; color: #5D3D08;
+  }
+  .map-stage.is-fallback img.overlay-img { display: none; }
+  .map-stage.is-fallback .map-fallback { display: block; }
+  .anchor-row {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 12px;
+  }
+  .anchor-btn {
+    border: 1px solid var(--border); background: #FFFFFF; border-radius: 12px;
+    padding: 10px 6px; font-size: 13px; font-weight: 700; color: var(--text); cursor: pointer;
+  }
+  .anchor-btn.active { border-color: var(--primary); background: var(--primary-soft); color: var(--primary-dark); }
+  .anchor-btn.checked { border-color: var(--gold); background: var(--gold-soft); }
+  .note-box {
+    margin-top: 10px; padding: 12px; border-radius: 12px;
+    background: var(--gold-soft); border: 1px solid #EED59D;
+    font-size: 14px; color: #3D2B0B;
+  }
+  .slider-panel {
+    margin-top: 12px; padding: 12px; border-radius: 12px;
+    background: #F4F6F4; border: 1px solid var(--border);
+  }
+  .slider-head {
+    display: flex; justify-content: space-between; font-size: 13px; font-weight: 700;
+    color: var(--primary-dark); margin-bottom: 6px;
+  }
+  input[type="range"] { width: 100%; accent-color: var(--primary); }
+  .preset-row {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: 8px;
+  }
+  .preset-btn {
+    border: 1px solid var(--border); background: #FFFFFF; border-radius: 8px;
+    padding: 6px 4px; font-size: 12px; font-weight: 600; color: var(--text); cursor: pointer;
+  }
+  .preset-btn.active { background: var(--primary); color: #FFFFFF; border-color: var(--primary); }
+  .bridge-box {
+    margin-top: 10px; padding: 12px; border-radius: 12px;
+    background: var(--primary-soft); border: 1px solid #C6DACB;
+    font-size: 14px; color: var(--primary-dark);
+  }
+  .notice-clean {
+    display: inline-block; font-size: 12px; font-weight: 700;
+    color: var(--primary-dark); background: var(--primary-soft);
+    padding: 4px 10px; border-radius: 999px; margin-bottom: 10px;
+  }
+  .opt-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 12px; }
+  .opt-btn {
+    border: 1px solid var(--border); background: #FFFFFF; border-radius: 12px;
+    padding: 13px 10px; font-size: 16px; font-weight: 700; color: var(--text); cursor: pointer;
+  }
+  .btn-primary {
+    width: 100%; border: none; border-radius: 12px; padding: 13px 16px;
+    background: var(--primary); color: #FFFFFF; font-size: 16px; font-weight: 700;
+    cursor: pointer; margin-top: 12px;
+  }
+  .btn-primary:disabled { opacity: 0.45; cursor: not-allowed; }
+  .btn-secondary {
+    width: 100%; border: 1px solid var(--border); border-radius: 12px; padding: 11px 14px;
+    background: #FFFFFF; color: var(--text); font-size: 14px; font-weight: 600;
+    cursor: pointer; margin-top: 8px;
+  }
+  .feedback {
+    margin-top: 10px; padding: 10px 12px; border-radius: 10px; font-size: 14px; font-weight: 600;
+  }
+  .feedback.ok { background: var(--primary-soft); color: var(--primary-dark); }
+  .feedback.err { background: var(--danger-soft); color: var(--danger); }
+  .summary-list { margin: 10px 0 0; padding: 0; list-style: none; }
+  .summary-list li {
+    padding: 8px 10px; border-radius: 10px; background: #F6F7F4;
+    margin-bottom: 6px; font-size: 14px; display: flex; justify-content: space-between;
+  }
+  .footnote { font-size: 11px; color: var(--muted); margin-top: 8px; }
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="topbar">
+    <a class="back-link" href="./p0-001-index.html">← p0-001 入口</a>
+    <span class="badge">F025 独立候选 · 三四年级广东</span>
+  </div>
+
+  <div class="stepper">
+    <div class="step-pill active" data-step="1">1 纯净轮廓</div>
+    <div class="step-pill" data-step="2">2 特征观察</div>
+    <div class="step-pill" data-step="3">3 大象叠合</div>
+    <div class="step-pill" data-step="4">4 撤图还原</div>
+  </div>
+
+  <div id="stage"></div>
+</div>
+
+<script>
+(function () {
+  const ELEPHANT_IMG = "./assets-delivered/p0-001/F025-GD-ELEPHANT-B1_v1.png";
+  const GD_D = "M92.7,117.4L96.6,123.4L103.1,118.7L106.0,103.0L110.2,110.0L121.2,106.2L123.6,110.1L126.2,108.5L123.7,104.8L128.0,101.8L131.8,107.7L138.6,101.0L146.8,105.0L148.0,100.1L152.1,103.1L167.0,98.4L168.4,93.6L173.8,91.9L175.6,84.5L182.0,83.5L177.0,76.5L173.5,57.2L167.6,58.9L164.6,52.5L161.5,54.4L153.8,51.1L150.8,55.5L152.7,59.9L143.3,54.5L121.9,61.7L116.2,56.9L128.5,46.7L124.3,39.7L113.4,43.7L112.5,39.1L103.5,42.3L94.1,37.9L87.6,41.7L91.5,44.8L88.0,52.0L83.4,46.4L73.1,45.2L72.7,52.8L67.4,58.3L70.4,64.5L66.4,67.8L67.7,73.5L56.0,85.7L55.1,99.4L42.0,106.7L40.3,116.3L33.1,115.8L33.9,123.0L25.2,123.3L23.3,128.7L20.4,128.2L23.4,133.9L18.0,146.7L23.6,162.4L33.1,161.5L37.5,156.7L34.1,148.3L29.5,146.6L30.1,142.7L42.8,135.2L66.2,130.8L72.0,125.3L74.7,127.6L86.4,122.2L89.6,124.1L92.7,117.4Z";
+
+  const anchors = {
+    trunk: {
+      cx: 28, cy: 146, r: 18,
+      title: "① 左下角长条突出（雷州半岛）",
+      desc: "往西南方向长长垂下来，末端微微弯钩——像不像一根长长的象鼻？"
+    },
+    ear: {
+      cx: 148, cy: 76, r: 26,
+      title: "② 东边宽大舒展（粤东）",
+      desc: "朝东边大大地张开一整片——像不像大象宽大的扇子耳朵？"
+    },
+    notch: {
+      cx: 106, cy: 105, r: 13,
+      title: "③ 中南部深凹口（珠江口）",
+      desc: "在底部中间往里凹进去一道缺口——正好把前面的象脸和后面的大耳朵分开。"
+    }
+  };
+
+  const state = {
+    step: 1,
+    activeAnchor: "trunk",
+    checkedAnchors: { trunk: true, ear: false, notch: false },
+    overlayOpacity: 85,
+    testSub: "name", // "name" | "feature" | "done"
+    nameFirstTry: null,
+    nameDone: false,
+    nameMsg: "",
+    nameOk: false,
+    featFirstTry: null,
+    featDone: false,
+    featMsg: "",
+    featOk: false,
+  };
+
+  function updateStepper() {
+    document.querySelectorAll(".step-pill").forEach((el) => {
+      const s = Number(el.getAttribute("data-step"));
+      el.classList.remove("active", "done");
+      if (s === state.step) el.classList.add("active");
+      else if (s < state.step) el.classList.add("done");
+    });
+  }
+
+  function svgOutline(highlightKey) {
+    const hl = highlightKey ? anchors[highlightKey] : null;
+    return `
+      <svg viewBox="0 0 200 200" role="img" aria-label="广东简化教学轮廓">
+        <rect width="200" height="200" fill="#F7F6F0"/>
+        <path d="${GD_D}" fill="#E7F0EA" stroke="#204A38" stroke-width="1.6" stroke-linejoin="round"/>
+        ${hl ? `
+          <circle cx="${hl.cx}" cy="${hl.cy}" r="${hl.r}" fill="rgba(230,162,60,0.28)" stroke="#7C2946" stroke-width="1.8" stroke-dasharray="3,2"/>
+          <circle cx="${hl.cx}" cy="${hl.cy}" r="3.2" fill="#7C2946"/>
+        ` : ""}
+      </svg>
+    `;
+  }
+
+  function render() {
+    updateStepper();
+    const stage = document.getElementById("stage");
+
+    if (state.step === 1) {
+      stage.innerHTML = `
+        <div class="card">
+          <h1>第 1 步：观察纯净轮廓</h1>
+          <p class="sub">先不看任何动物和提示，仔细看看这块省级轮廓整体像什么？注意它左边和右边的区别。</p>
+          <div class="map-stage">${svgOutline(null)}</div>
+          <p class="footnote">注：此为教学简化轮廓示意图，非测绘标准底图。</p>
+          <button class="btn-primary" id="btn-to-2">看清楚了，去找 3 个关键特征 →</button>
+        </div>
+      `;
+      document.getElementById("btn-to-2").onclick = () => { state.step = 2; render(); };
+      return;
+    }
+
+    if (state.step === 2) {
+      const cur = anchors[state.activeAnchor];
+      const allChecked = state.checkedAnchors.trunk && state.checkedAnchors.ear && state.checkedAnchors.notch;
+      stage.innerHTML = `
+        <div class="card">
+          <h1>第 2 步：找到 3 个关键特征点</h1>
+          <p class="sub">依次点看下面 3 个部位，先用眼睛锁定真实边界特征。</p>
+          <div class="map-stage">${svgOutline(state.activeAnchor)}</div>
+          <div class="anchor-row">
+            <button class="anchor-btn ${state.activeAnchor === "trunk" ? "active" : ""} ${state.checkedAnchors.trunk ? "checked" : ""}" data-a="trunk">雷州半岛</button>
+            <button class="anchor-btn ${state.activeAnchor === "ear" ? "active" : ""} ${state.checkedAnchors.ear ? "checked" : ""}" data-a="ear">粤东宽翼</button>
+            <button class="anchor-btn ${state.activeAnchor === "notch" ? "active" : ""} ${state.checkedAnchors.notch ? "checked" : ""}" data-a="notch">珠江口凹口</button>
+          </div>
+          <div class="note-box">
+            <strong>${cur.title}</strong><br/>${cur.desc}
+          </div>
+          <button class="btn-primary" id="btn-to-3" ${allChecked ? "" : "disabled"}>
+            ${allChecked ? "把大象叠上去看看吻合度 →" : "请先点看全部 3 个关键特征"}
+          </button>
+        </div>
+      `;
+      document.querySelectorAll(".anchor-btn").forEach((b) => {
+        b.onclick = () => {
+          const k = b.getAttribute("data-a");
+          state.activeAnchor = k;
+          state.checkedAnchors[k] = true;
+          render();
+        };
+      });
+      document.getElementById("btn-to-3").onclick = () => { state.step = 3; render(); };
+      return;
+    }
+
+    if (state.step === 3) {
+      stage.innerHTML = `
+        <div class="card">
+          <h1>第 3 步：大象轮廓叠合转化</h1>
+          <p class="sub">拖动滑杆或点按钮，看看真实边界一毫米都没改，怎样自然变成一头朝左的大象头。</p>
+          <div class="map-stage" id="overlay-stage">
+            ${svgOutline(null)}
+            <img id="img-elephant" class="overlay-img" src="${ELEPHANT_IMG}" alt="广东地图轮廓转化为大象头的2D卡通叠合图" style="opacity:${state.overlayOpacity / 100};" />
+            <div class="map-fallback">
+              <strong>[叠合图回退]</strong> 大象朝左：左下雷州半岛＝象鼻，东边粤东＝大扇耳，中南部珠江口＝耳颊凹口。
+            </div>
+          </div>
+          <div class="slider-panel">
+            <div class="slider-head">
+              <span>轮廓 ↔ 大象叠合度</span>
+              <span id="op-val">${state.overlayOpacity}%</span>
+            </div>
+            <input id="op-slider" type="range" min="0" max="100" value="${state.overlayOpacity}" />
+            <div class="preset-row">
+              <button class="preset-btn ${state.overlayOpacity === 0 ? "active" : ""}" data-op="0">纯净轮廓 0%</button>
+              <button class="preset-btn ${state.overlayOpacity === 50 ? "active" : ""}" data-op="50">半透明 50%</button>
+              <button class="preset-btn ${state.overlayOpacity === 100 ? "active" : ""}" data-op="100">完整大象 100%</button>
+            </div>
+          </div>
+          <div class="bridge-box">
+            <strong>反向还原锚点（由大象想到「广东」）：</strong><br/>
+            大象的<strong>宽广大扇耳朝东张开</strong> → 宽<strong>广</strong>朝<strong>东</strong> ＝ <strong>广东</strong>！<br/>
+            再记三处对应：象鼻＝雷州半岛，大耳＝粤东，耳颊凹口＝珠江口。
+          </div>
+          <button class="btn-primary" id="btn-to-4">撤掉大象图，独立还原「广东」→</button>
+        </div>
+      `;
+      const imgEl = document.getElementById("img-elephant");
+      imgEl.addEventListener("error", () => {
+        document.getElementById("overlay-stage").classList.add("is-fallback");
+      });
+      const slider = document.getElementById("op-slider");
+      slider.oninput = () => {
+        state.overlayOpacity = Number(slider.value);
+        imgEl.style.opacity = String(state.overlayOpacity / 100);
+        document.getElementById("op-val").textContent = state.overlayOpacity + "%";
+      };
+      document.querySelectorAll(".preset-btn").forEach((b) => {
+        b.onclick = () => {
+          state.overlayOpacity = Number(b.getAttribute("data-op"));
+          render();
+        };
+      });
+      document.getElementById("btn-to-4").onclick = () => { state.step = 4; render(); };
+      return;
+    }
+
+    // Step 4: Withdrawal Recall Test — STRICT zero elephant image in DOM!
+    if (state.testSub === "name") {
+      stage.innerHTML = `
+        <div class="card" data-test-phase="withdraw-name" data-cue-removed="true">
+          <span class="notice-clean">大象图已彻底撤除 · 还原测试（1/2）</span>
+          <h1>看纯净轮廓，这是我国哪个省？</h1>
+          <p class="sub">只在脑海里把长象鼻和朝东的大扇耳「套」上去，选出对应省名。</p>
+          <div class="map-stage">${svgOutline(null)}</div>
+          <div class="opt-grid">
+            ${["福建", "广东", "广西", "湖南"].map(p => `<button class="opt-btn" data-p="${p}">${p}</button>`).join("")}
+          </div>
+          ${state.nameMsg ? `<div class="feedback ${state.nameOk ? "ok" : "err"}">${state.nameMsg}</div>` : ""}
+          ${state.nameDone ? `<button class="btn-primary" id="btn-to-feat">继续特征对应检验（2/2）→</button>` : ""}
+        </div>
+      `;
+      document.querySelectorAll(".opt-btn").forEach((btn) => {
+        btn.onclick = () => {
+          if (state.nameDone) return;
+          const p = btn.getAttribute("data-p");
+          if (p === "广东") {
+            if (state.nameFirstTry === null) state.nameFirstTry = true;
+            state.nameDone = true;
+            state.nameOk = true;
+            state.nameMsg = state.nameFirstTry
+              ? "答对了！撤掉大象图后，你直接从轮廓还原出了「广东」。"
+              : "选对了！宽广大扇耳朝东张开的就是广东。";
+            render();
+          } else {
+            if (state.nameFirstTry === null) state.nameFirstTry = false;
+            state.nameOk = false;
+            state.nameMsg = "再想一想：宽广大扇耳朝东张开的是哪个省？再试一次。";
+            render();
+          }
+        };
+      });
+      const nxt = document.getElementById("btn-to-feat");
+      if (nxt) nxt.onclick = () => { state.testSub = "feature"; render(); };
+      return;
+    }
+
+    if (state.testSub === "feature") {
+      stage.innerHTML = `
+        <div class="card" data-test-phase="withdraw-feature" data-cue-removed="true">
+          <span class="notice-clean">大象图已彻底撤除 · 还原测试（2/2）</span>
+          <h1>大象的「长象鼻」对应广东的哪一处？</h1>
+          <p class="sub">看着纯净轮廓，回想左下角往下垂的那一长条。</p>
+          <div class="map-stage">${svgOutline(null)}</div>
+          <div class="opt-grid">
+            ${["雷州半岛（西南）", "粤东（东边）", "珠江口（中南凹口）", "粤北（北边）"].map(o => `<button class="opt-btn" data-o="${o}">${o}</button>`).join("")}
+          </div>
+          ${state.featMsg ? `<div class="feedback ${state.featOk ? "ok" : "err"}">${state.featMsg}</div>` : ""}
+          ${state.featDone ? `<button class="btn-primary" id="btn-to-done">查看本次训练小结 →</button>` : ""}
+        </div>
+      `;
+      document.querySelectorAll(".opt-btn").forEach((btn) => {
+        btn.onclick = () => {
+          if (state.featDone) return;
+          const o = btn.getAttribute("data-o");
+          if (o === "雷州半岛（西南）") {
+            if (state.featFirstTry === null) state.featFirstTry = true;
+            state.featDone = true;
+            state.featOk = true;
+            state.featMsg = "答对了！左下角垂下来的长条就是雷州半岛（象鼻），中南凹口是珠江口，东边宽大处是粤东（象耳）。";
+            render();
+          } else {
+            if (state.featFirstTry === null) state.featFirstTry = false;
+            state.featOk = false;
+            state.featMsg = "看看轮廓左下角垂下来的长条，那是大象的鼻子，再选一次。";
+            render();
+          }
+        };
+      });
+      const doneBtn = document.getElementById("btn-to-done");
+      if (doneBtn) doneBtn.onclick = () => { state.testSub = "done"; render(); };
+      return;
+    }
+
+    const independentPass = state.nameFirstTry === true && state.featFirstTry === true;
+    stage.innerHTML = `
+      <div class="card">
+        <span class="notice-clean">本次训练已完成</span>
+        <h1>${independentPass ? "撤图还原通过！" : "已完成本轮练习"}</h1>
+        <p class="sub">
+          ${independentPass
+            ? "你在大象图彻底撤除后，首次独立还原了广东与关键地理特征。"
+            : "你已完成「纯净轮廓→特征观察→大象叠合→撤图还原」全流程，可随时再试一次首次独立还原。"}
+        </p>
+        <ul class="summary-list">
+          <li><span>纯净轮廓还原「广东」</span><strong>${state.nameFirstTry ? "首次独立答对" : "尝试后答对"}</strong></li>
+          <li><span>象鼻＝雷州半岛对应</span><strong>${state.featFirstTry ? "首次独立答对" : "尝试后答对"}</strong></li>
+        </ul>
+        <button class="btn-primary" id="btn-replay">重新体验一次</button>
+        <a class="btn-secondary" style="display:block;text-align:center;text-decoration:none;" href="./p0-001-index.html">返回 p0-001 集中体验入口</a>
+      </div>
+    `;
+    document.getElementById("btn-replay").onclick = () => {
+      Object.assign(state, {
+        step: 1, activeAnchor: "trunk", checkedAnchors: { trunk: true, ear: false, notch: false },
+        overlayOpacity: 85, testSub: "name",
+        nameFirstTry: null, nameDone: false, nameMsg: "", nameOk: false,
+        featFirstTry: null, featDone: false, featMsg: "", featOk: false
+      });
+      render();
+    };
+  }
+
+  render();
+})();
+</script>
+</body>
+</html>

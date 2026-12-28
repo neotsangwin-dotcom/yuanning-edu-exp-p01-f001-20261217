@@ -1,0 +1,513 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<link rel="icon" href="data:," />
+<title>F017 三四年级 bed 正式配图候选 · 元宁学习力</title>
+<style>
+  :root {
+    --bg: #F7F6F0;
+    --card: #FFFFFF;
+    --primary: #2F6B4F;
+    --primary-dark: #204A38;
+    --primary-soft: #E8F1EA;
+    --gold: #E6A23C;
+    --gold-dark: #9B6413;
+    --gold-soft: #FFF7E8;
+    --text: #252525;
+    --muted: #5F6662;
+    --border: #DCE3DD;
+    --danger: #C84B31;
+    --danger-soft: #FDEEEA;
+    --radius: 16px;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    margin: 0; padding: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+    line-height: 1.55;
+    overflow-x: hidden;
+  }
+  .app { max-width: 460px; margin: 0 auto; min-height: 100vh; padding: 14px 14px 36px; }
+  .topbar {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    margin-bottom: 12px;
+  }
+  .back-link {
+    text-decoration: none; color: var(--primary); font-size: 13px; font-weight: 600;
+    padding: 6px 10px; border-radius: 999px; background: var(--primary-soft);
+  }
+  .badge {
+    font-size: 12px; font-weight: 600; color: var(--gold-dark);
+    background: var(--gold-soft); border: 1px solid #F0D59B;
+    padding: 4px 10px; border-radius: 999px;
+  }
+  .stepper {
+    display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-bottom: 14px;
+  }
+  .step-pill {
+    text-align: center; font-size: 12px; padding: 6px 4px; border-radius: 10px;
+    background: #EBECE7; color: var(--muted); font-weight: 600;
+  }
+  .step-pill.active { background: var(--primary); color: #FFFFFF; }
+  .step-pill.done { background: var(--primary-soft); color: var(--primary-dark); }
+  .card {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 16px; margin-bottom: 12px;
+  }
+  h1 { margin: 0 0 6px; font-size: 19px; line-height: 1.35; }
+  .sub { margin: 0 0 12px; font-size: 14px; color: var(--muted); }
+  .art-box {
+    position: relative; width: 100%; aspect-ratio: 4 / 3;
+    border-radius: 12px; overflow: hidden;
+    background: #FDF5E7; border: 1px solid #ECE3D0;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .art-box img { width: 100%; height: 100%; object-fit: contain; display: block; }
+  .art-fallback {
+    display: none; padding: 16px; text-align: center; font-size: 14px; color: var(--primary-dark);
+  }
+  .art-box.is-fallback img { display: none; }
+  .art-box.is-fallback .art-fallback { display: block; }
+  .word-row {
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 10px; margin-top: 12px; padding: 12px 14px;
+    background: var(--primary-soft); border-radius: 12px;
+  }
+  .word-main { font-size: 28px; font-weight: 800; color: var(--primary-dark); letter-spacing: 1px; }
+  .word-meta { font-size: 14px; color: var(--muted); }
+  .btn-audio {
+    border: 1px solid var(--primary); background: #FFFFFF; color: var(--primary);
+    border-radius: 10px; padding: 8px 12px; font-size: 14px; font-weight: 600; cursor: pointer;
+  }
+  .btn-primary {
+    width: 100%; border: none; border-radius: 12px; padding: 13px 16px;
+    background: var(--primary); color: #FFFFFF; font-size: 16px; font-weight: 700;
+    cursor: pointer; margin-top: 12px;
+  }
+  .btn-primary:disabled { opacity: 0.45; cursor: not-allowed; }
+  .btn-secondary {
+    width: 100%; border: 1px solid var(--border); border-radius: 12px; padding: 11px 14px;
+    background: #FFFFFF; color: var(--text); font-size: 14px; font-weight: 600;
+    cursor: pointer; margin-top: 8px;
+  }
+  .seg-row {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 10px;
+  }
+  .seg-btn {
+    border: 1px solid var(--border); background: #F4F6F4; color: var(--muted);
+    border-radius: 10px; padding: 8px 10px; font-size: 13px; font-weight: 600; cursor: pointer;
+  }
+  .seg-btn.active { background: var(--primary); color: #FFFFFF; border-color: var(--primary); }
+  .compare-grid {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 8px;
+  }
+  .compare-label {
+    text-align: center; font-size: 12px; font-weight: 700; color: var(--muted); margin-top: 4px;
+  }
+  .cue-tabs {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 12px;
+  }
+  .cue-btn {
+    border: 1px solid var(--border); background: #FFFFFF; border-radius: 12px;
+    padding: 10px 6px; cursor: pointer; text-align: center;
+  }
+  .cue-btn .ltr { display: block; font-size: 24px; font-weight: 800; color: var(--primary-dark); }
+  .cue-btn .lbl { display: block; font-size: 12px; color: var(--muted); margin-top: 2px; }
+  .cue-btn.active { border-color: var(--primary); background: var(--primary-soft); }
+  .cue-btn.checked { border-color: var(--gold); background: var(--gold-soft); }
+  .cue-detail {
+    margin-top: 10px; padding: 12px; border-radius: 12px;
+    background: var(--gold-soft); border: 1px solid #EED59D;
+    font-size: 14px; color: #3D2B0B;
+  }
+  .notice-clean {
+    display: inline-block; font-size: 12px; font-weight: 700;
+    color: var(--primary-dark); background: var(--primary-soft);
+    padding: 4px 10px; border-radius: 999px; margin-bottom: 10px;
+  }
+  .prompt-card {
+    text-align: center; padding: 20px 14px; border-radius: 14px;
+    background: #F4F6F4; border: 1px dashed var(--border); margin-bottom: 12px;
+  }
+  .prompt-meaning { font-size: 28px; font-weight: 800; color: var(--text); margin-bottom: 6px; }
+  .opt-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .opt-btn {
+    border: 1px solid var(--border); background: #FFFFFF; border-radius: 12px;
+    padding: 14px; font-size: 22px; font-weight: 700; color: var(--text); cursor: pointer;
+  }
+  .opt-btn.ok { background: var(--primary-soft); border-color: var(--primary); color: var(--primary-dark); }
+  .opt-btn.bad { background: var(--danger-soft); border-color: var(--danger); color: var(--danger); }
+  .spell-slots {
+    display: flex; justify-content: center; gap: 10px; margin: 14px 0;
+  }
+  .slot-box {
+    width: 62px; height: 64px; border-radius: 12px;
+    border: 2px dashed var(--primary); background: #FFFFFF;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 30px; font-weight: 800; color: var(--primary-dark);
+  }
+  .slot-box.filled { border-style: solid; background: var(--primary-soft); }
+  .tile-row {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 10px;
+  }
+  .tile-btn {
+    border: 1px solid var(--border); background: #FFFFFF; border-radius: 12px;
+    padding: 12px; font-size: 24px; font-weight: 800; color: var(--text); cursor: pointer;
+  }
+  .tile-btn:disabled { opacity: 0.35; }
+  .feedback {
+    margin-top: 10px; padding: 10px 12px; border-radius: 10px; font-size: 14px; font-weight: 600;
+  }
+  .feedback.ok { background: var(--primary-soft); color: var(--primary-dark); }
+  .feedback.err { background: var(--danger-soft); color: var(--danger); }
+  .summary-list { margin: 10px 0 0; padding: 0; list-style: none; }
+  .summary-list li {
+    padding: 8px 10px; border-radius: 10px; background: #F6F7F4;
+    margin-bottom: 6px; font-size: 14px; display: flex; justify-content: space-between;
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="topbar">
+    <a class="back-link" href="./p0-001-index.html">← p0-001 入口</a>
+    <span class="badge">F017 独立候选 · 三四年级 bed</span>
+  </div>
+
+  <div class="stepper" id="stepper">
+    <div class="step-pill active" data-step="1">1 真实词义</div>
+    <div class="step-pill" data-step="2">2 象形转化</div>
+    <div class="step-pill" data-step="3">3 撤图测试</div>
+    <div class="step-pill" data-step="4">4 小结</div>
+  </div>
+
+  <div id="stage"></div>
+</div>
+
+<script>
+(function () {
+  const REAL_IMG = "./assets-delivered/p0-001/F017-G34-bed-REAL_v1.png";
+  const CUE_IMG = "./assets-delivered/p0-001/F017-G34-bed-CUE_v1.png";
+
+  const state = {
+    step: 1,
+    viewMode: "cue", // "cue" | "compare"
+    activePart: "b",
+    checkedParts: { b: true, e: false, d: false },
+    testSub: "choice", // "choice" | "spell"
+    choiceFirstTry: null,
+    choiceDone: false,
+    choiceMsg: "",
+    choiceOk: false,
+    spellLetters: [],
+    spellUsedIdx: [],
+    spellFirstTry: null,
+    spellDone: false,
+    spellMsg: "",
+    spellOk: false,
+    spellHintUsed: false,
+  };
+
+  const parts = {
+    b: {
+      title: "b ＝ 左侧高床头",
+      text: "看床的最左边：高高的床头立柱就是 b 的左竖杆，旁边拱形框就是朝右鼓出来的圆肚子。竖杆在左，绝不会和 d 搞反。"
+    },
+    e: {
+      title: "e ＝ 卷起来的绿色被子",
+      text: "看床中间：原来平铺的绿色小白花被子卷起来了，中间有一道横折、右下角留着小开口，正好是小写字母 e。"
+    },
+    d: {
+      title: "d ＝ 右侧高床尾",
+      text: "看床的最右边：拱形框朝左鼓出，高高的床尾立柱在最右边，正好组成小写字母 d。从床头到被子再到床尾，顺序就是 b → e → d。"
+    }
+  };
+
+  const spellTiles = ["d", "e", "b", "a", "p", "o"];
+
+  function speakBed() {
+    try {
+      if ("speechSynthesis" in window) {
+        window.speechSynthesis.cancel();
+        const u = new SpeechSynthesisUtterance("bed");
+        u.lang = "en-US";
+        u.rate = 0.85;
+        window.speechSynthesis.speak(u);
+      }
+    } catch (_) {}
+  }
+
+  function updateStepper() {
+    document.querySelectorAll(".step-pill").forEach((el) => {
+      const s = Number(el.getAttribute("data-step"));
+      el.classList.remove("active", "done");
+      if (s === state.step) el.classList.add("active");
+      else if (s < state.step) el.classList.add("done");
+    });
+  }
+
+  function bindFallback(imgEl) {
+    if (!imgEl) return;
+    imgEl.addEventListener("error", () => {
+      const box = imgEl.closest(".art-box");
+      if (box) box.classList.add("is-fallback");
+    });
+  }
+
+  function render() {
+    updateStepper();
+    const stage = document.getElementById("stage");
+
+    if (state.step === 1) {
+      stage.innerHTML = `
+        <div class="card">
+          <h1>第 1 步：先看真实词义图</h1>
+          <p class="sub">先记住这件真实物品的样子和意思，不急着死背字母。</p>
+          <div class="art-box" id="box-real">
+            <img id="img-real" src="${REAL_IMG}" alt="2D 卡通单人床真实词义图" />
+            <div class="art-fallback">
+              <strong>[真实词义图回退]</strong><br/>一张橙木床架、黄白格床单、绿底小白花被子的单人床（bed ＝ 床）。
+            </div>
+          </div>
+          <div class="word-row">
+            <div>
+              <div class="word-main">bed</div>
+              <div class="word-meta">/bed/ · 名词：床</div>
+            </div>
+            <button class="btn-audio" id="btn-say">🔊 听读音</button>
+          </div>
+          <button class="btn-primary" id="btn-to-2">看这张床怎么变成 b-e-d →</button>
+        </div>
+      `;
+      bindFallback(document.getElementById("img-real"));
+      document.getElementById("btn-say").onclick = speakBed;
+      document.getElementById("btn-to-2").onclick = () => { state.step = 2; render(); };
+      return;
+    }
+
+    if (state.step === 2) {
+      const allChecked = state.checkedParts.b && state.checkedParts.e && state.checkedParts.d;
+      const cur = parts[state.activePart];
+      const artHtml = state.viewMode === "cue"
+        ? `
+          <div class="art-box" id="box-cue">
+            <img id="img-cue" src="${CUE_IMG}" alt="bed 字母象形助记图：b床头、e卷起来的绿色被子、d床尾" />
+            <div class="art-fallback">
+              <strong>[象形助记图回退]</strong><br/>左 b（高床头）＋ 中 e（卷起来的绿色被子）＋ 右 d（高床尾）。
+            </div>
+          </div>
+        `
+        : `
+          <div class="compare-grid">
+            <div>
+              <div class="art-box">
+                <img id="img-cmp-real" src="${REAL_IMG}" alt="真实单人床" />
+                <div class="art-fallback">真实床图（bed）</div>
+              </div>
+              <div class="compare-label">真实词义图</div>
+            </div>
+            <div>
+              <div class="art-box">
+                <img id="img-cmp-cue" src="${CUE_IMG}" alt="b-e-d 象形床图" />
+                <div class="art-fallback">b-e-d 象形图</div>
+              </div>
+              <div class="compare-label">象形助记图</div>
+            </div>
+          </div>
+        `;
+
+      stage.innerHTML = `
+        <div class="card">
+          <h1>第 2 步：同一张床变成 b - e - d</h1>
+          <p class="sub">依次点看下面 3 个部位，记住从左到右的顺序。</p>
+          <div class="seg-row">
+            <button class="seg-btn ${state.viewMode === "cue" ? "active" : ""}" id="mode-cue">放大看象形图</button>
+            <button class="seg-btn ${state.viewMode === "compare" ? "active" : ""}" id="mode-cmp">左右对照真实床</button>
+          </div>
+          ${artHtml}
+          <div class="cue-tabs">
+            <button class="cue-btn ${state.activePart === "b" ? "active" : ""} ${state.checkedParts.b ? "checked" : ""}" data-part="b">
+              <span class="ltr">b</span><span class="lbl">床头</span>
+            </button>
+            <button class="cue-btn ${state.activePart === "e" ? "active" : ""} ${state.checkedParts.e ? "checked" : ""}" data-part="e">
+              <span class="ltr">e</span><span class="lbl">绿色卷被</span>
+            </button>
+            <button class="cue-btn ${state.activePart === "d" ? "active" : ""} ${state.checkedParts.d ? "checked" : ""}" data-part="d">
+              <span class="ltr">d</span><span class="lbl">床尾</span>
+            </button>
+          </div>
+          <div class="cue-detail">
+            <strong>${cur.title}</strong><br/>${cur.text}
+          </div>
+          <button class="btn-primary" id="btn-to-3" ${allChecked ? "" : "disabled"}>
+            ${allChecked ? "撤掉助记图，进入正式测试 →" : "请先点看 b、e、d 三个部位"}
+          </button>
+        </div>
+      `;
+      bindFallback(document.getElementById("img-cue"));
+      bindFallback(document.getElementById("img-cmp-real"));
+      bindFallback(document.getElementById("img-cmp-cue"));
+      document.getElementById("mode-cue").onclick = () => { state.viewMode = "cue"; render(); };
+      document.getElementById("mode-cmp").onclick = () => { state.viewMode = "compare"; render(); };
+      document.querySelectorAll(".cue-btn").forEach((b) => {
+        b.onclick = () => {
+          const p = b.getAttribute("data-part");
+          state.activePart = p;
+          state.checkedParts[p] = true;
+          render();
+        };
+      });
+      document.getElementById("btn-to-3").onclick = () => { state.step = 3; render(); };
+      return;
+    }
+
+    if (state.step === 3) {
+      // STRICT: zero cue image in DOM during formal test!
+      if (state.testSub === "choice") {
+        stage.innerHTML = `
+          <div class="card" data-test-phase="choice" data-cue-removed="true">
+            <span class="notice-clean">助记图已撤除 · 正式回忆测试（1/2）</span>
+            <h1>哪一个是「床」的正确拼写？</h1>
+            <p class="sub">在脑海里想一想床头、卷起的绿色被子和床尾的位置。</p>
+            <div class="prompt-card">
+              <div class="prompt-meaning">床</div>
+              <button class="btn-audio" id="btn-say-test">🔊 听读音 /bed/</button>
+            </div>
+            <div class="opt-grid">
+              ${["deb", "bed", "bad", "bid"].map(w => `<button class="opt-btn" data-opt="${w}">${w}</button>`).join("")}
+            </div>
+            ${state.choiceMsg ? `<div class="feedback ${state.choiceOk ? "ok" : "err"}">${state.choiceMsg}</div>` : ""}
+            ${state.choiceDone ? `<button class="btn-primary" id="btn-next-spell">进入独立拼写（2/2）→</button>` : ""}
+          </div>
+        `;
+        document.getElementById("btn-say-test").onclick = speakBed;
+        document.querySelectorAll(".opt-btn").forEach((btn) => {
+          btn.onclick = () => {
+            if (state.choiceDone) return;
+            const v = btn.getAttribute("data-opt");
+            if (v === "bed") {
+              if (state.choiceFirstTry === null) state.choiceFirstTry = true;
+              state.choiceDone = true;
+              state.choiceOk = true;
+              state.choiceMsg = state.choiceFirstTry
+                ? "答对了！你没有看提示图，直接分清了 b 在左、d 在右。"
+                : "这次选对了！床头 b 在左、卷被 e 在中、床尾 d 在右。";
+              render();
+            } else {
+              if (state.choiceFirstTry === null) state.choiceFirstTry = false;
+              state.choiceOk = false;
+              state.choiceMsg = v === "deb"
+                ? "小心 b 和 d 放反啦！床头立柱在左边的是 b，再试一次。"
+                : "再想一想中间卷起来的绿色被子是哪个字母？再试一次。";
+              render();
+            }
+          };
+        });
+        const nextBtn = document.getElementById("btn-next-spell");
+        if (nextBtn) nextBtn.onclick = () => { state.testSub = "spell"; render(); };
+        return;
+      }
+
+      // Sub-step 2: Independent spelling without cue image
+      const slotsHtml = [0, 1, 2].map((i) => {
+        const ch = state.spellLetters[i] || "";
+        return `<div class="slot-box ${ch ? "filled" : ""}">${ch}</div>`;
+      }).join("");
+
+      stage.innerHTML = `
+        <div class="card" data-test-phase="spell" data-cue-removed="true">
+          <span class="notice-clean">助记图已撤除 · 正式回忆测试（2/2）</span>
+          <h1>按顺序拼出「床」的英文</h1>
+          <p class="sub">从左到右依次点击字母，把空位填满。</p>
+          <div class="prompt-card">
+            <div class="prompt-meaning">床</div>
+            <button class="btn-audio" id="btn-say-spell">🔊 听读音 /bed/</button>
+          </div>
+          <div class="spell-slots">${slotsHtml}</div>
+          <div class="tile-row">
+            ${spellTiles.map((ch, idx) => `
+              <button class="tile-btn" data-idx="${idx}" ${state.spellUsedIdx.includes(idx) || state.spellDone ? "disabled" : ""}>${ch}</button>
+            `).join("")}
+          </div>
+          ${!state.spellDone ? `
+            <button class="btn-secondary" id="btn-clear">清空重拼</button>
+            <button class="btn-secondary" id="btn-hint">需要口头提示（不展示图）</button>
+          ` : ""}
+          ${state.spellHintUsed && !state.spellDone ? `<div class="feedback ok">提示：先放左边高床头，再放中间卷起来的绿色被子，最后放右边高床尾。</div>` : ""}
+          ${state.spellMsg ? `<div class="feedback ${state.spellOk ? "ok" : "err"}">${state.spellMsg}</div>` : ""}
+          ${state.spellDone ? `<button class="btn-primary" id="btn-finish">查看本次训练小结 →</button>` : ""}
+        </div>
+      `;
+      document.getElementById("btn-say-spell").onclick = speakBed;
+      document.querySelectorAll(".tile-btn").forEach((btn) => {
+        btn.onclick = () => {
+          if (state.spellDone || state.spellLetters.length >= 3) return;
+          const idx = Number(btn.getAttribute("data-idx"));
+          state.spellUsedIdx.push(idx);
+          state.spellLetters.push(spellTiles[idx]);
+          if (state.spellLetters.length === 3) {
+            const word = state.spellLetters.join("");
+            if (word === "bed") {
+              if (state.spellFirstTry === null) state.spellFirstTry = !state.spellHintUsed;
+              state.spellDone = true;
+              state.spellOk = true;
+              state.spellMsg = state.spellFirstTry
+                ? "太棒了！无图无提示，一次独立拼出了 bed！"
+                : "拼对啦！你成功把床的画面还原成了 b-e-d。";
+            } else {
+              if (state.spellFirstTry === null) state.spellFirstTry = false;
+              state.spellOk = false;
+              state.spellMsg = `你拼的是 ${word}，顺序有点偏差，点「清空重拼」再试一次。`;
+            }
+          }
+          render();
+        };
+      });
+      const clr = document.getElementById("btn-clear");
+      if (clr) clr.onclick = () => { state.spellLetters = []; state.spellUsedIdx = []; state.spellMsg = ""; render(); };
+      const hint = document.getElementById("btn-hint");
+      if (hint) hint.onclick = () => { state.spellHintUsed = true; render(); };
+      const fin = document.getElementById("btn-finish");
+      if (fin) fin.onclick = () => { state.step = 4; render(); };
+      return;
+    }
+
+    // Step 4: Honest Summary
+    const independentPass = state.choiceFirstTry === true && state.spellFirstTry === true;
+    stage.innerHTML = `
+      <div class="card">
+        <span class="notice-clean">本次训练已完成</span>
+        <h1>${independentPass ? "独立回忆通过！" : "已完成本轮练习"}</h1>
+        <p class="sub">
+          ${independentPass
+            ? "你在撤除助记图后，首次无提示完成了辨形与拼写。"
+            : "你已经走完从真实床图到 b-e-d 象形再撤图回忆的完整流程，可随时重新挑战首次无提示拼写。"}
+        </p>
+        <ul class="summary-list">
+          <li><span>辨形防混（bed vs deb）</span><strong>${state.choiceFirstTry ? "首次独立答对" : "尝试后答对"}</strong></li>
+          <li><span>撤图独立拼写</span><strong>${state.spellFirstTry ? "首次无提示拼对" : (state.spellHintUsed ? "借助口头提示拼对" : "重试后拼对")}</strong></li>
+        </ul>
+        <button class="btn-primary" id="btn-replay">重新体验一次</button>
+        <a class="btn-secondary" style="display:block;text-align:center;text-decoration:none;" href="./p0-001-index.html">返回 p0-001 集中体验入口</a>
+      </div>
+    `;
+    document.getElementById("btn-replay").onclick = () => {
+      Object.assign(state, {
+        step: 1, viewMode: "cue", activePart: "b",
+        checkedParts: { b: true, e: false, d: false },
+        testSub: "choice", choiceFirstTry: null, choiceDone: false, choiceMsg: "", choiceOk: false,
+        spellLetters: [], spellUsedIdx: [], spellFirstTry: null, spellDone: false, spellMsg: "", spellOk: false, spellHintUsed: false
+      });
+      render();
+    };
+  }
+
+  render();
+})();
+</script>
+</body>
+</html>

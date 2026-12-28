@@ -159,7 +159,10 @@
       },
       "specVersion": "1",
       "deliveryFilename": "F025-GD-ELEPHANT-B1_v1.png",
-      "status": "rework"
+      "status": "published",
+      "acceptanceStatus": "edu_accepted",
+      "deliveredFile": "prototypes/assets-delivered/p0-001/F025-GD-ELEPHANT-B1_v1.png",
+      "acceptanceSummary": "Passed EDU visual & overlay check (1200x1200 RGBA transparent PNG; 99.69% pixel IoU against 71-vertex Guangdong reference outline; Leizhou Peninsula trunk, east fan ear, and Pearl River mouth notch align accurately). Non-blocking notes: pair with explicit reverse-recovery anchor to province name; optional V2 polish for smoother ear-to-head color transition."
     },
     {
       "assetId": "F017-G34-bed-REAL",
@@ -227,12 +230,15 @@
       },
       "specVersion": "1",
       "deliveryFilename": "F017-G34-bed-REAL_v1.png",
-      "status": "rework"
+      "status": "published",
+      "acceptanceStatus": "edu_accepted",
+      "deliveredFile": "prototypes/assets-delivered/p0-001/F017-G34-bed-REAL_v1.png",
+      "acceptanceSummary": "Passed EDU visual check (1200x900 RGB PNG; bright 2D cartoon single bed, zero text/letter spoilers, strong visual continuity with bed-CUE via orange wood frame, yellow-plaid sheet, and green floral blanket)."
     },
     {
       "assetId": "F017-G34-bed-CUE",
       "slotId": "F017-G34-bed-CUE",
-      "slotNote": "Existing slot in F017-v1. Current slot text says a green bold b becomes the tall headboard, e becomes a round pillow or blanket corner, and d becomes the footboard. This specification keeps that head-pillow-foot idea, and tightens letter accuracy.",
+      "slotNote": "Corrected to follow Yuanning's confirmed original mnemonic mapping: b = headboard (床头), e = rolled green blanket (卷起来的绿色被子), d = footboard (床尾). Previous draft that changed e into a rolled pillow has been corrected.",
       "course": "F017 English word meaning and letter-shape association",
       "gradeBand": "Grades 3-4",
       "teachingStep": "Learning step, letter-shape cue after the real meaning picture. Pronunciation stays with audio and the phonics step.",
@@ -248,17 +254,17 @@
         {
           "letter": "b",
           "position": "left",
-          "structure": "A tall rounded headboard post is the left stem of b. A full curved pillow or left mattress end, attached on the right of that post, is the bowl of b. The bowl must not sit on the left of the stem."
+          "structure": "Tall wooden headboard post on the left as the stem of b, with the arched headboard frame attached on its right forming the bowl of b."
         },
         {
           "letter": "e",
           "position": "middle",
-          "structure": "A rolled pillow or rolled blanket in the middle of the bed forms a lowercase e: a clear horizontal bar, an upper curve, and an opening at the lower right. It must not become a plain oval, o, or c."
+          "structure": "A rolled-up green floral blanket (卷起来的绿色被子) in the middle of the bed forming lowercase e with a clear horizontal middle fold and lower-right opening."
         },
         {
           "letter": "d",
           "position": "right",
-          "structure": "A full curved cushion or blanket end is the bowl of d, and the tall footboard post on its right is the stem of d. The bowl must not sit on the right of the stem."
+          "structure": "Arched footboard frame on the left forming the bowl of d, with the tall wooden footboard post on the right as the stem of d."
         }
       ],
       "visualConcept": "One side-view bed built from the three lowercase letters. The letters are the bed parts, not labels placed next to a bed.",
@@ -300,12 +306,19 @@
       "transparentBackground": "Optional. Opaque warm off-white background is acceptable.",
       "reuseScope": "F017 grades 3-4 bed cue slot. Not authorized for other words in this batch.",
       "referenceMaterialsAndSource": {
-        "slotDescription": "Existing cue: left b as tall headboard, middle e as round pillow, right d as footboard. Follow the order from head to pillow to foot so b and d are not reversed.",
-        "source": "Public prototype prototypes/F017-v1.html, word bed, cueSlot id F017-G34-bed-CUE."
+        "existingLibraryCheck": "Aligned with Yuanning's confirmed original English mnemonic mapping for bed.",
+        "reusedCoreLogic": "b = headboard (床头), e = rolled green blanket (卷起来的绿色被子), d = footboard (床尾).",
+        "addedVisualDirection": "Bright, clear 2D cartoon style matching F017-G34-bed-REAL.",
+        "source": "Yuanning original mnemonic library + public candidate F017-v1-p0-001.html"
       },
       "specVersion": "1",
       "deliveryFilename": "F017-G34-bed-CUE_v1.png",
-      "status": "rework"
+      "status": "published",
+      "acceptanceStatus": "edu_accepted",
+      "deliveredFile": "prototypes/assets-delivered/p0-001/F017-G34-bed-CUE_v1.png",
+      "acceptanceSummary": "Passed EDU visual check (1200x900 RGB PNG; accurately preserves b=headboard, e=rolled green floral blanket, d=footboard in strict left-to-right b-e-d order with no mirrored letters or text spoilers). Non-blocking V2 polish notes: remove background window/curtains/frame to keep focus pure like bed-REAL, and reduce visual overlap between pillow/front leg and b/d lower strokes."
     }
-  ]
+  ],
+  "visualStyleDirection": "Unified bright, clear, vivid 2D cartoon illustration style for all teaching assets. Avoid realistic 3D rendering.",
+  "updatedAt": "2026-12-28"
 }
