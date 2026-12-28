@@ -1,0 +1,1430 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<link rel="icon" href="data:," />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>F046 身体十二桩记十二星座｜深化候选（p0-008）</title>
+<style>
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; max-width: 100%; overflow-x: hidden; background: #F7F6F0; color: #26312B; }
+  body { font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif; padding: 12px 12px 32px; line-height: 1.5; }
+  .app { max-width: 420px; margin: 0 auto; }
+  .topbar { display: flex; flex-direction: column; gap: 8px; margin-bottom: 12px; }
+  .head-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .badge { display: inline-block; font-size: 12px; font-weight: 700; color: #204A38; background: #E8F1EA; padding: 4px 10px; border-radius: 999px; }
+  .step-tag { font-size: 12px; font-weight: 700; color: #5C6B62; }
+  .grade-bar { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6px; background: #E8F1EA; padding: 4px; border-radius: 12px; }
+  .grade-btn { border: 0; background: transparent; color: #204A38; font-size: 12px; font-weight: 700; padding: 8px 4px; border-radius: 9px; cursor: pointer; }
+  .grade-btn.active { background: #2F6B4F; color: #fff; }
+  .mode-note { font-size: 12px; color: #5C6B62; background: #fff; border: 1px solid #DDE5DF; border-radius: 10px; padding: 7px 10px; }
+  .card { background: #fff; border: 1px solid #DDE5DF; border-radius: 18px; padding: 14px; margin-bottom: 12px; box-shadow: 0 4px 14px rgba(32,74,56,0.05); }
+  h1 { font-size: 20px; margin: 0 0 6px; color: #204A38; line-height: 1.35; }
+  h2 { font-size: 17px; margin: 0 0 8px; color: #204A38; line-height: 1.35; }
+  p { margin: 0 0 8px; font-size: 14px; }
+  .muted { color: #5C6B62; font-size: 13px; }
+  .btn { display: block; width: 100%; border: 0; border-radius: 12px; padding: 12px 14px; font-size: 15px; font-weight: 700; cursor: pointer; text-align: center; }
+  .btn-primary { background: #2F6B4F; color: #fff; }
+  .btn-primary:disabled { background: #a8bfb2; cursor: not-allowed; }
+  .btn-secondary { background: #E8F1EA; color: #204A38; }
+  .btn-outline { background: #fff; color: #204A38; border: 1px solid #b8cbbd; }
+  .btn-warn { background: #FFF7E6; color: #8a5a12; border: 1px solid #f0d7a8; }
+  .btn + .btn { margin-top: 8px; }
+  .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .progress-wrap { height: 7px; background: #E8F1EA; border-radius: 999px; overflow: hidden; margin-bottom: 10px; }
+  .progress-bar { height: 100%; background: #2F6B4F; transition: width 0.2s; }
+  .body-svg-box { background: #F7F6F0; border: 1px solid #DDE5DF; border-radius: 14px; padding: 8px 4px; text-align: center; margin-bottom: 10px; }
+  .body-svg-box svg { width: 100%; max-width: 350px; height: auto; display: block; margin: 0 auto; }
+  .peg-hit { cursor: pointer; }
+  .state-caption { font-size: 11px; color: #5C6B62; margin-top: 4px; }
+  .touch-tip { background: #FFF7E6; border: 1px solid #f0d7a8; border-left: 4px solid #E6A23C; border-radius: 12px; padding: 10px 12px; font-size: 13px; color: #6f480e; margin-bottom: 10px; }
+  .cue-box { background: #E8F1EA; border: 1px solid #cfe0d4; border-radius: 14px; padding: 12px; margin-bottom: 10px; }
+  .sensory-pill { display: inline-block; font-size: 11px; font-weight: 700; color: #7C2946; background: #FBEFF3; border: 1px solid #E8C5D0; padding: 2px 8px; border-radius: 999px; margin-bottom: 6px; }
+  .restore-box { background: #fff; border: 1px solid #cfe0d4; border-left: 4px solid #2F6B4F; border-radius: 10px; padding: 8px 10px; font-size: 13px; color: #204A38; margin-top: 8px; }
+  .warn-note { background: #FFF7E6; border: 1px solid #f0d7a8; border-radius: 10px; padding: 7px 10px; font-size: 12px; color: #8a5a12; margin-top: 6px; font-weight: 600; }
+  .slot-box { background: #F7F6F0; border: 1px dashed #9cb3a4; border-radius: 12px; padding: 10px; font-size: 12px; color: #4A5A51; margin-bottom: 10px; }
+  .slot-tag { display: inline-block; background: #fff; border: 1px solid #cfe0d4; border-radius: 6px; padding: 2px 6px; font-weight: 700; color: #204A38; margin-bottom: 4px; }
+  .feedback { border-radius: 12px; padding: 10px 12px; font-size: 13px; margin: 8px 0; font-weight: 600; }
+  .fb-ok { background: #E8F1EA; color: #204A38; border: 1px solid #b8cbbd; }
+  .fb-hint { background: #FFF7E6; color: #8a5a12; border: 1px solid #f0d7a8; }
+  .choice-list { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 8px 0; }
+  .choice-list.single-col { grid-template-columns: 1fr; }
+  .choice-btn { border: 1px solid #cfe0d4; background: #fff; color: #26312B; border-radius: 12px; padding: 11px 10px; font-size: 14px; font-weight: 700; cursor: pointer; text-align: left; }
+  .choice-btn.selected { background: #2F6B4F; color: #fff; border-color: #2F6B4F; }
+  .text-input { width: 100%; border: 1.5px solid #b8cbbd; border-radius: 12px; padding: 12px; font-size: 15px; background: #fff; color: #26312B; margin-bottom: 8px; }
+  .text-input:focus { outline: none; border-color: #2F6B4F; }
+  .check-row { display: flex; align-items: flex-start; gap: 8px; background: #F7F6F0; border: 1px solid #DDE5DF; border-radius: 12px; padding: 10px; margin: 8px 0; font-size: 13px; cursor: pointer; }
+  .check-row input { margin-top: 3px; width: 18px; height: 18px; accent-color: #2F6B4F; }
+  .stat-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 10px 0; }
+  .stat-item { background: #F7F6F0; border: 1px solid #DDE5DF; border-radius: 12px; padding: 10px; }
+  .stat-k { font-size: 12px; color: #5C6B62; }
+  .stat-v { font-size: 17px; font-weight: 800; color: #204A38; margin-top: 2px; }
+  .dim-list { display: flex; flex-direction: column; gap: 6px; margin: 8px 0; }
+  .dim-row { display: flex; align-items: center; justify-content: space-between; background: #F7F6F0; border: 1px solid #DDE5DF; border-radius: 10px; padding: 8px 10px; font-size: 13px; }
+  .dim-pass { color: #204A38; font-weight: 700; }
+  .dim-miss { color: #8a5a12; font-weight: 700; }
+  .pill-state { display: inline-block; font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 999px; margin-bottom: 6px; }
+  .pill-pass { background: #E8F1EA; color: #204A38; }
+  .pill-retry { background: #FFF7E6; color: #8a5a12; }
+  .dim-tag { display: inline-block; font-size: 11px; font-weight: 700; color: #204A38; background: #E8F1EA; padding: 3px 8px; border-radius: 999px; margin-bottom: 8px; }
+  .self-check-box { background: #F7F6F0; border: 1px solid #DDE5DF; border-radius: 12px; padding: 10px; margin-bottom: 10px; }
+  .self-check-opts { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 6px; }
+  .sc-btn { border: 1px solid #b8cbbd; background: #fff; color: #204A38; border-radius: 10px; padding: 9px 6px; font-size: 13px; font-weight: 700; cursor: pointer; }
+  .sc-btn.active { background: #2F6B4F; color: #fff; border-color: #2F6B4F; }
+  .pulse-ring { animation: pulse 1.4s infinite ease-in-out; transform-origin: center; }
+  @keyframes pulse { 0%, 100% { opacity: 0.95; } 50% { opacity: 0.35; } }
+
+    .action-slot { margin:10px 0 6px; padding:11px 12px; border:1.5px dashed #8BB09C; border-radius:12px; background:#F4F9F5; }
+    .action-slot-head { display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:6px; }
+    .action-slot-badge { font-size:11px; font-weight:700; color:#2F6B4F; background:#E1EFE6; padding:2px 8px; border-radius:999px; }
+    .action-slot-img { width:100%; border-radius:10px; display:block; margin-bottom:6px; }
+    .action-slot-stage { background:#FFFFFF; border:1px solid #DDE6E0; border-radius:10px; padding:10px 11px; font-size:12.5px; line-height:1.55; color:#26312B; }
+    .action-slot-focus { font-size:12px; color:#5B6B63; margin-top:5px; }
+  </style>
+</head>
+<body>
+<div class="app">
+  <div class="topbar">
+    <div class="head-row">
+      <span class="badge">F046｜身体十二桩记十二星座</span>
+      <span class="step-tag" id="stepTag">准备开始</span>
+    </div>
+    <div class="grade-bar" role="tablist" aria-label="年龄适配切换">
+      <button class="grade-btn" data-grade="g34" id="btnG34">三四年级适配</button>
+      <button class="grade-btn" data-grade="g56" id="btnG56">五六年级适配</button>
+      <button class="grade-btn" data-grade="junior" id="btnJunior">初中适配</button>
+    </div>
+    <div class="mode-note" id="gradeNote"></div>
+  </div>
+  <div class="progress-wrap"><div class="progress-bar" id="progressBar" style="width:4%"></div></div>
+  <main id="stage"></main>
+</div>
+
+<script>
+(function () {
+  // Fisher-Yates 实时洗牌：保证每次渲染选项无固定位置规律
+  function shuffleArray(arr) {
+    const a = arr.slice();
+    for (let i = a.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      const tmp = a[i];
+      a[i] = a[j];
+      a[j] = tmp;
+    }
+    return a;
+  }
+
+  // 12 身体桩坐标（viewBox 0 0 360 390，人物居中 cx=180，编号全部在左右两侧，零压脸、零压身、引导线零交叉）
+  const PEGS = [
+    {
+      id: 1, part: "头发", side: "L", badgeY: 26, tx: 164, ty: 38,
+      trait: "卷卷一团长在头顶最高处",
+      zodiac: "白羊座", shortZ: "白羊", pinyin: "bái yáng", img: "白绵羊",
+      accept: ["白羊座", "白羊"],
+      typoAccept: ["白杨座", "白杨", "白阳座", "白阳"],
+      partAccept: ["头发", "1", "第1", "1号", "第1号", "头顶"],
+      sensoryTag: "痛感＋拉扯",
+      action: "一只白绵羊把你头顶的卷发当牧草使劲啃，扯得头皮又紧又有点疼。",
+      reverseCue: "白绵羊 → 直接还原「白羊座」。",
+      spellingNote: "",
+      guideCorrect: "白绵羊使劲啃头顶卷发，扯得头皮又紧又疼",
+      guideWrong: "白绵羊安静坐在远处的草地上发呆",
+      scaffold: "demo"
+    },
+    {
+      id: 2, part: "额头", side: "R", badgeY: 42, tx: 188, ty: 54,
+      trait: "宽宽平平、硬实显眼",
+      zodiac: "金牛座", shortZ: "金牛", pinyin: "jīn niú", img: "金色大公牛",
+      accept: ["金牛座", "金牛"],
+      typoAccept: ["斤牛座", "斤牛"],
+      partAccept: ["额头", "2", "第2", "2号", "第2号", "脑门"],
+      sensoryTag: "撞击＋硬包",
+      action: "金光闪闪的大公牛冲过来拿牛角顶了一下额头，咣当鼓起一个夸张大包，敲上去硬邦邦。",
+      reverseCue: "金色公牛 → 直接还原「金牛座」。",
+      spellingNote: "",
+      guideCorrect: "金光公牛拿牛角顶额头，鼓起硬邦邦的大包",
+      guideWrong: "金色公牛趴在树荫下慢慢吃草",
+      scaffold: "demo"
+    },
+    {
+      id: 3, part: "眼睛", side: "L", badgeY: 68, tx: 166, ty: 70,
+      trait: "一左一右，刚好是一对两只",
+      zodiac: "双子座", shortZ: "双子", pinyin: "shuāng zǐ", img: "一对双胞胎小孩",
+      accept: ["双子座", "双子"],
+      typoAccept: ["双纸座", "双纸"],
+      partAccept: ["眼睛", "3", "第3", "3号", "第3号", "双眼"],
+      sensoryTag: "惊讶＋反差",
+      action: "一对调皮双胞胎分别凑在左右眼前做鬼脸，你眨左眼他瞪右眼，逗得人又惊又好笑。",
+      reverseCue: "一双孩子（双胞胎的两「子」）→ 还原「双子座」。",
+      spellingNote: "",
+      guideCorrect: "一对调皮双胞胎凑在左右眼前做鬼脸，你眨左眼他瞪右眼",
+      guideWrong: "两个小朋友在操场上并排跑步",
+      scaffold: "demo"
+    },
+    {
+      id: 4, part: "鼻子", side: "R", badgeY: 82, tx: 182, ty: 82,
+      trait: "凸在脸正中，一碰就酸疼打喷嚏",
+      zodiac: "巨蟹座", shortZ: "巨蟹", pinyin: "jù xiè", img: "超大红螃蟹",
+      accept: ["巨蟹座", "巨蟹"],
+      typoAccept: ["巨谢座", "巨谢", "巨懈座", "巨懈", "具蟹座", "具蟹"],
+      partAccept: ["鼻子", "4", "第4", "4号", "第4号", "鼻尖"],
+      sensoryTag: "痛感＋喷嚏",
+      action: "一只超大红螃蟹伸出大钳子咔嚓夹住鼻尖，疼得眼泪汪汪，忍不住“阿嚏”打了个大喷嚏。",
+      reverseCue: "「巨」大的红螃「蟹」→ 还原「巨蟹座」。",
+      spellingNote: "",
+      guideCorrect: "超大红螃蟹用钳子夹住鼻尖，疼得流泪打喷嚏",
+      guideWrong: "小红螃蟹在沙滩上慢慢横着爬",
+      scaffold: "demo"
+    },
+    {
+      id: 5, part: "嘴巴", side: "L", badgeY: 106, tx: 171, ty: 97,
+      trait: "能张大、会发声、能感受热气",
+      zodiac: "狮子座", shortZ: "狮子", pinyin: "shī zi", img: "威风大狮子",
+      accept: ["狮子座", "狮子"],
+      typoAccept: ["师子座", "师子", "施子座", "施子"],
+      partAccept: ["嘴巴", "5", "第5", "5号", "第5号", "嘴"],
+      sensoryTag: "声音＋热风",
+      action: "大狮子钻进嘴巴里张口“嗷呜”吼了一声，震得牙床嗡嗡发麻，嘴角吹起一阵热风。",
+      reverseCue: "大狮子 → 直接还原「狮子座」。",
+      spellingNote: "",
+      guideCorrect: "大狮子在嘴里“嗷呜”一吼，震得牙床发麻吹热风",
+      guideWrong: "大狮子在笼子里安静打盹",
+      scaffold: "guide"
+    },
+    {
+      id: 6, part: "脖子", side: "R", badgeY: 120, tx: 188, ty: 118,
+      trait: "细细长长，风一吹围巾扫到最怕痒",
+      zodiac: "处女座", shortZ: "处女", pinyin: "chǔ nǚ", img: "刚出门被风吹起围巾的小女孩",
+      accept: ["处女座", "处女"],
+      typoAccept: ["出女座", "出女", "楚女座", "楚女"],
+      partAccept: ["脖子", "6", "第6", "6号", "第6号", "颈部"],
+      sensoryTag: "吹风＋挠痒",
+      action: "刚「出（近音→处）」门的小「女」孩，脖子上的长围巾被一阵风突然吹起，啪嗒啪嗒扫着脖子挠痒痒，痒得直缩脖子。",
+      reverseCue: "近音＋形象拆解：「出门」的「出（chū）」作近音抓手联想到「处（chǔ）」，「女孩」对应「女」→ 还原「处女座」。",
+      spellingNote: "读音与用字提醒：「出门」的「出（chū）」与「处（chǔ）」属近音联想抓手，正确读音与写法为「处女座（chǔ nǚ）」。",
+      guideCorrect: "刚出门的小女孩长围巾被风吹起，啪嗒扫着脖子挠痒痒",
+      guideWrong: "小女孩把围巾叠好放进衣柜里",
+      scaffold: "guide"
+    },
+    {
+      id: 7, part: "肩膀", side: "L", badgeY: 146, tx: 150, ty: 146,
+      trait: "左右对称平展，像天平横梁",
+      zodiac: "天秤座", shortZ: "天秤", pinyin: "tiān chèng", img: "沉甸甸的大天平秤",
+      accept: ["天秤座", "天秤"],
+      typoAccept: ["天称座", "天称", "天平座", "天平"],
+      partAccept: ["肩膀", "7", "第7", "7号", "第7号", "双肩"],
+      sensoryTag: "重量＋酸沉",
+      action: "左右双肩扛起一架沉甸甸的大天平秤，左边一沉右边一翘，压得肩膀一高一低酸溜溜。",
+      reverseCue: "大天平秤 → 直接还原「天秤座」。",
+      spellingNote: "正字提醒：写作「天秤座（tiān chèng）」，右边是「平」，不要写成「天称座」！",
+      guideCorrect: "双肩扛起沉甸甸的大天平秤，左沉右翘压得肩膀酸溜溜",
+      guideWrong: "一架小天平安静摆在桌角",
+      scaffold: "guide"
+    },
+    {
+      id: 8, part: "手臂", side: "R", badgeY: 170, tx: 222, ty: 174,
+      trait: "长长伸展在外，容易被小虫爬上",
+      zodiac: "天蝎座", shortZ: "天蝎", pinyin: "tiān xiē", img: "紫黑大蝎子",
+      accept: ["天蝎座", "天蝎"],
+      typoAccept: ["天歇座", "天歇", "天邪座", "天邪", "天羯座", "天羯"],
+      partAccept: ["手臂", "8", "第8", "8号", "第8号", "胳膊"],
+      sensoryTag: "麻痛＋甩手",
+      action: "一只紫黑大蝎子爬上手臂，翘起弯尾巴“啪”轻轻一蜇，整条胳膊瞬间又麻又疼直甩手。",
+      reverseCue: "大蝎子 → 直接还原「天蝎座」。",
+      spellingNote: "",
+      guideCorrect: "紫黑大蝎子爬上手臂用尾巴一蜇，胳膊又麻又疼直甩手",
+      guideWrong: "大蝎子躲在远处的石头缝里不动",
+      scaffold: "guide"
+    },
+    {
+      id: 9, part: "胸口", side: "L", badgeY: 194, tx: 174, ty: 172,
+      trait: "宽宽敞敞，正对前方像靶场",
+      zodiac: "射手座", shortZ: "射手", pinyin: "shè shǒu", img: "拉满大弓的小弓箭手",
+      accept: ["射手座", "射手"],
+      typoAccept: ["设手座", "设手", "射首座", "射首"],
+      partAccept: ["胸口", "9", "第9", "9号", "第9号", "胸部"],
+      sensoryTag: "震动＋后仰",
+      action: "小小弓箭手站在胸口正中拉满大弓“嗖”射出一箭，胸口被弓弦弹得咚咚响、震得人直往后仰。",
+      reverseCue: "拉弓射手 → 直接还原「射手座」。",
+      spellingNote: "",
+      guideCorrect: "小弓箭手站在胸口拉弓放箭，弓弦弹得胸口咚咚震",
+      guideWrong: "小弓箭手把弓箭放进背包里休息",
+      scaffold: "self"
+    },
+    {
+      id: 10, part: "肚子", side: "R", badgeY: 218, tx: 184, ty: 212,
+      trait: "圆鼓鼓、软乎乎，一按会咕噜响",
+      zodiac: "摩羯座", shortZ: "摩羯", pinyin: "mó jié", img: "在肚皮上按摩出大绳结的山羊角小羊",
+      accept: ["摩羯座", "摩羯"],
+      typoAccept: ["摩结座", "摩结", "魔戒座", "魔戒", "摩蝎座", "摩蝎", "魔羯座", "魔羯", "磨羯座", "磨羯", "魔结座", "魔结"],
+      partAccept: ["肚子", "10", "第10", "10号", "第10号", "肚皮", "腹部"],
+      sensoryTag: "按压＋发痒",
+      action: "一只山羊角小羊踩在肚子上用力按「摩」，竟然在肚皮上揉出一个巨大的绳「结（近音→羯）」，顶得肚皮又硬又痒、咕噜直响。",
+      reverseCue: "近音拆解：按「摩」→「摩」，绳「结（jié）」→近音「羯（jié）」→ 还原「摩羯座」。",
+      spellingNote: "正字提醒：按「摩」＋绳「结（jié）」仅作近音抓手，正确写法是「摩羯座（mó jié）」，不是「魔戒座」，也不是「摩结座」或「摩蝎座」！",
+      guideCorrect: "山羊角小羊在肚子上用力按摩，揉出一个巨大绳结顶得肚皮又硬又痒",
+      guideWrong: "小山羊在草地上安静喝水",
+      scaffold: "self"
+    },
+    {
+      id: 11, part: "膝盖", side: "L", badgeY: 286, tx: 166, ty: 286,
+      trait: "向前突出，淋到冷水最容易发抖",
+      zodiac: "水瓶座", shortZ: "水瓶", pinyin: "shuǐ píng", img: "倾斜倒水的大宝瓶",
+      accept: ["水瓶座", "水瓶"],
+      typoAccept: ["水平座", "水平", "水苹座", "水苹"],
+      partAccept: ["膝盖", "11", "第11", "11号", "第11号"],
+      sensoryTag: "冰冷＋打颤",
+      action: "一个倾斜的大宝瓶“哗啦”把一大桶冰凉凉的冷水突然浇在膝盖上，冰得双腿直打颤。",
+      reverseCue: "倒水的大瓶子 → 直接还原「水瓶座」。",
+      spellingNote: "",
+      guideCorrect: "倾斜大宝瓶哗啦倒下冰水浇在膝盖上，冰得双腿直打颤",
+      guideWrong: "装满水的大瓶子稳稳立在书架上",
+      scaffold: "self"
+    },
+    {
+      id: 12, part: "脚丫", side: "R", badgeY: 352, tx: 196, ty: 352,
+      trait: "左右刚好两只，脚趾缝最怕痒",
+      zodiac: "双鱼座", shortZ: "双鱼", pinyin: "shuāng yú", img: "两条滑溜溜的小金鱼",
+      accept: ["双鱼座", "双鱼"],
+      typoAccept: ["双余座", "双余", "双于座", "双于"],
+      partAccept: ["脚丫", "12", "第12", "12号", "第12号", "脚", "双脚"],
+      sensoryTag: "滑溜＋挠痒",
+      action: "两只脚丫刚踩进小水洼，两条滑溜溜的小金鱼钻进脚趾缝里甩尾巴挠痒痒，痒得脚丫直躲。",
+      reverseCue: "两条鱼 → 直接还原「双鱼座」。",
+      spellingNote: "",
+      guideCorrect: "两条滑溜溜的小金鱼钻进脚趾缝甩尾巴挠痒，痒得脚丫直躲",
+      guideWrong: "两条小金鱼在玻璃鱼缸里慢慢游",
+      scaffold: "self"
+    }
+  ];
+
+
+  // 十二组夸张动作联想图槽元数据（工程编号仅写入 data-action-slot，绝不展示给学生端）
+  // 正式 PNG 到位后仅需填入 imgSrc 即可直接无缝渲染
+  const ACTION_SLOTS_META = {
+  "1": {
+    "slotId": "F046-ACTION-01",
+    "shot": "头顶特写",
+    "focus": "放大头顶卷发与白绵羊嘴部接触点：绵羊使劲啃咬一绺头发，头皮拉扯出微红与夸张痛感线条",
+    "imgSrc": ""
+  },
+  "2": {
+    "slotId": "F046-ACTION-02",
+    "shot": "额头特写",
+    "focus": "放大额头与金色公牛牛角撞击点：牛角顶中瞬间咣当鼓起夸张大硬包，配震动弧线",
+    "imgSrc": ""
+  },
+  "3": {
+    "slotId": "F046-ACTION-03",
+    "shot": "眼部近景",
+    "focus": "放大左右双眼与双胞胎鬼脸反差：两个调皮小孩分别凑在左右眼前挤眉弄眼（无手拉眼皮），惊讶又好笑",
+    "imgSrc": ""
+  },
+  "4": {
+    "slotId": "F046-ACTION-04",
+    "shot": "鼻尖特写",
+    "focus": "放大鼻尖与超大红螃蟹大钳子夹住的接触点：鼻尖通红、眼角飙泪并喷出“阿嚏”气流线",
+    "imgSrc": ""
+  },
+  "5": {
+    "slotId": "F046-ACTION-05",
+    "shot": "嘴部特写",
+    "focus": "放大张开的嘴巴与探头怒吼的大狮子：狮口张大吹出热风波浪线，牙床周围画出嗡嗡震动纹",
+    "imgSrc": ""
+  },
+  "6": {
+    "slotId": "F046-ACTION-06",
+    "shot": "颈部近景",
+    "focus": "放大脖子与被风吹起的长围巾：刚出门的小女孩长围巾随风扬起，流苏啪嗒扫过脖子，画出挠痒波纹与缩脖子动作",
+    "imgSrc": ""
+  },
+  "7": {
+    "slotId": "F046-ACTION-07",
+    "shot": "双肩中景",
+    "focus": "放大左右双肩扛起超大沉重天平秤：横梁压在肩头、左沉右翘倾斜明显，肩部画出酸沉重压箭头",
+    "imgSrc": ""
+  },
+  "8": {
+    "slotId": "F046-ACTION-08",
+    "shot": "手臂特写",
+    "focus": "放大伸展手臂与紫黑大蝎子弯尾轻蜇接触点：被蜇处泛起麻痛闪电小火花，整条胳膊甩手弹开",
+    "imgSrc": ""
+  },
+  "9": {
+    "slotId": "F046-ACTION-09",
+    "shot": "胸口中景",
+    "focus": "放大宽敞胸口当作靶场：小弓箭手脚踩胸口拉满大弓放箭，弓弦回弹画出咚咚震动同心圆",
+    "imgSrc": ""
+  },
+  "10": {
+    "slotId": "F046-ACTION-10",
+    "shot": "肚皮特写",
+    "focus": "放大圆鼓鼓肚皮与山羊角小羊双蹄按摩接触点：肚皮正中揉出一个夸张大绳结，配咕噜声纹与发痒波浪",
+    "imgSrc": ""
+  },
+  "11": {
+    "slotId": "F046-ACTION-11",
+    "shot": "膝盖特写",
+    "focus": "放大膝盖与倾斜大宝瓶倒下冰水接触点：哗啦水花四溅、膝盖冒寒气冰晶，双腿画出打颤抖动线",
+    "imgSrc": ""
+  },
+  "12": {
+    "slotId": "F046-ACTION-12",
+    "shot": "脚丫特写",
+    "focus": "放大踩进水洼的双脚与两条滑溜小金鱼：金鱼钻进脚趾缝甩尾挠痒，水花飞溅、脚趾翘起躲闪",
+    "imgSrc": ""
+  }
+};
+
+  function renderActionSlot(p, stageContext) {
+    const meta = ACTION_SLOTS_META[p.id];
+    if (!meta) return "";
+    const stageLabel = stageContext === "remedy"
+      ? "重新唤醒画面｜" + meta.shot
+      : "动作联想画面｜" + meta.shot;
+    return `
+      <figure class="action-slot" data-action-slot="${meta.slotId}" data-peg-id="${p.id}" data-asset-src="${meta.imgSrc}" style="margin:10px 0 6px;">
+        <div class="action-slot-head">
+          <span class="action-slot-badge">${stageLabel}</span>
+          <span style="font-size:11px;color:#5B6B63;">${p.part} × ${p.img}</span>
+        </div>
+        ${meta.imgSrc
+          ? `<img class="action-slot-img" src="${meta.imgSrc}" alt="${p.part}与${p.img}夸张动作联想图" />`
+          : `<div class="action-slot-stage">
+              <div><strong>夸张动作画面：</strong>${p.action}</div>
+              <div class="action-slot-focus"><strong>特写与感官构图：</strong>${meta.focus}</div>
+            </div>`
+        }
+      </figure>
+    `;
+  }
+
+  const MIGRATION_ITEMS = [
+    { pegId: 1, part: "头发", item: "草帽" },
+    { pegId: 2, part: "额头", item: "创可贴" },
+    { pegId: 3, part: "眼睛", item: "望远镜" },
+    { pegId: 4, part: "鼻子", item: "口哨" }
+  ];
+
+  const GRADE_CONFIG = {
+    g34: {
+      label: "三四年级适配",
+      note: "三至初中统一学习从头到脚 12 身体桩记十二星座。当前为三四年级表达，提示更口语，遇困可点选帮助。"
+    },
+    g56: {
+      label: "五六年级适配",
+      note: "三至初中统一学习 12 身体桩记十二星座。当前为五六年级表达，鼓励优先独立写出名称与部位。"
+    },
+    junior: {
+      label: "初中适配",
+      note: "三至初中统一学习 12 身体桩记十二星座。当前为初中精简表达，强调脱提示顺/倒/随机与迁移检验。"
+    }
+  };
+
+  function pegById(id) {
+    return PEGS.find(p => p.id === id);
+  }
+
+  function pickDistractors(excludeId, field) {
+    const others = shuffleArray(PEGS.filter(p => p.id !== excludeId));
+    return others.slice(0, 3).map(p => p[field]);
+  }
+
+  // 动态无重复 8 题抽题生成器：
+  // - 顺向接龙(2): 随机起点 s in [1..9], 考 s+1, s+2 (隐藏目标部位名)
+  // - 倒向接龙(2): 从不与 {s, s+1, s+2} 相交的合法 d in [4..12] 中随机抽起点, 考 d-1, d-2 (隐藏目标部位名)
+  // - 随机正向(2): 从剩余 6 个未占用桩位中随机抽 2 个
+  // - 反向找桩(2): 从剩余 4 个未占用桩位中随机抽 2 个
+  // 单轮 8 题覆盖 8 个互不重复桩位，且起点 s/d 均不在答案中，前后题零交叉泄密
+  function generateDynamicRecallBank() {
+    const s = Math.floor(Math.random() * 9) + 1; // 1..9
+    const fwdOccupied = new Set([s, s + 1, s + 2]);
+    const validD = [];
+    for (let d = 4; d <= 12; d++) {
+      if (!fwdOccupied.has(d) && !fwdOccupied.has(d - 1) && !fwdOccupied.has(d - 2)) {
+        validD.push(d);
+      }
+    }
+    const d = validD[Math.floor(Math.random() * validD.length)];
+    const occupied = new Set([s, s + 1, s + 2, d, d - 1, d - 2]);
+    const remaining = shuffleArray(PEGS.filter(p => !occupied.has(p.id)).map(p => p.id));
+    const randFwdIds = remaining.slice(0, 2);
+    const revPegIds = remaining.slice(2, 4);
+
+    const anchorF = pegById(s);
+    const pF1 = pegById(s + 1);
+    const pF2 = pegById(s + 2);
+    const pRF1 = pegById(randFwdIds[0]);
+    const pRF2 = pegById(randFwdIds[1]);
+    const pRV1 = pegById(revPegIds[0]);
+    const pRV2 = pegById(revPegIds[1]);
+    const anchorB = pegById(d);
+    const pB1 = pegById(d - 1);
+    const pB2 = pegById(d - 2);
+
+    const bank = [
+      {
+        id: "R1", dim: "seq_fwd", dimLabel: "维度A｜无部位提示连续顺向接龙",
+        type: "zodiac", pegId: pF1.id,
+        prompt: "从第 " + anchorF.id + " 号（" + anchorF.part + "）顺着往下摸，第 " + pF1.id + " 个挂的是什么星座？",
+        answer: pF1.zodiac, accept: pF1.accept, typoAccept: pF1.typoAccept,
+        distractors: pickDistractors(pF1.id, "zodiac"),
+        leakForbidden: [pF1.zodiac, pF1.shortZ, pF1.part]
+      },
+      {
+        id: "R2", dim: "seq_fwd", dimLabel: "维度A｜无部位提示连续顺向接龙",
+        type: "zodiac", pegId: pF2.id,
+        prompt: "继续顺着往下摸，第 " + pF2.id + " 个挂的是什么星座？",
+        answer: pF2.zodiac, accept: pF2.accept, typoAccept: pF2.typoAccept,
+        distractors: pickDistractors(pF2.id, "zodiac"),
+        leakForbidden: [pF2.zodiac, pF2.shortZ, pF2.part]
+      },
+      {
+        id: "R3", dim: "rand_fwd", dimLabel: "维度B｜随机位置正向提取",
+        type: "zodiac", pegId: pRF1.id,
+        prompt: "随机抽查：第 " + pRF1.id + " 号身体桩（" + pRF1.part + "）挂的是什么星座？",
+        answer: pRF1.zodiac, accept: pRF1.accept, typoAccept: pRF1.typoAccept,
+        distractors: pickDistractors(pRF1.id, "zodiac"),
+        leakForbidden: [pRF1.zodiac, pRF1.shortZ]
+      },
+      {
+        id: "R4", dim: "rand_fwd", dimLabel: "维度B｜随机位置正向提取",
+        type: "zodiac", pegId: pRF2.id,
+        prompt: "随机抽查：第 " + pRF2.id + " 号身体桩（" + pRF2.part + "）挂的是什么星座？",
+        answer: pRF2.zodiac, accept: pRF2.accept, typoAccept: pRF2.typoAccept,
+        distractors: pickDistractors(pRF2.id, "zodiac"),
+        leakForbidden: [pRF2.zodiac, pRF2.shortZ]
+      },
+      {
+        id: "R5", dim: "rev_peg", dimLabel: "维度C｜星座反向找身体桩",
+        type: "part", pegId: pRV1.id,
+        prompt: "反向找桩：「" + pRV1.zodiac + "」挂在身体的哪个部位（或第几号桩）？",
+        answer: pRV1.part, accept: pRV1.partAccept, typoAccept: [],
+        distractors: pickDistractors(pRV1.id, "part"),
+        leakForbidden: [pRV1.part]
+      },
+      {
+        id: "R6", dim: "rev_peg", dimLabel: "维度C｜星座反向找身体桩",
+        type: "part", pegId: pRV2.id,
+        prompt: "反向找桩：「" + pRV2.zodiac + "」挂在身体的哪个部位（或第几号桩）？",
+        answer: pRV2.part, accept: pRV2.partAccept, typoAccept: [],
+        distractors: pickDistractors(pRV2.id, "part"),
+        leakForbidden: [pRV2.part]
+      },
+      {
+        id: "R7", dim: "seq_bwd", dimLabel: "维度D｜无部位提示连续倒向接龙",
+        type: "zodiac", pegId: pB1.id,
+        prompt: "从第 " + anchorB.id + " 号（" + anchorB.part + "）倒着往上摸，第 " + pB1.id + " 个挂的是什么星座？",
+        answer: pB1.zodiac, accept: pB1.accept, typoAccept: pB1.typoAccept,
+        distractors: pickDistractors(pB1.id, "zodiac"),
+        leakForbidden: [pB1.zodiac, pB1.shortZ, pB1.part]
+      },
+      {
+        id: "R8", dim: "seq_bwd", dimLabel: "维度D｜无部位提示连续倒向接龙",
+        type: "zodiac", pegId: pB2.id,
+        prompt: "继续倒着往上摸，第 " + pB2.id + " 个挂的是什么星座？",
+        answer: pB2.zodiac, accept: pB2.accept, typoAccept: pB2.typoAccept,
+        distractors: pickDistractors(pB2.id, "zodiac"),
+        leakForbidden: [pB2.zodiac, pB2.shortZ, pB2.part]
+      }
+    ];
+
+    return { bank, forwardAnchor: s, backwardAnchor: d };
+  }
+
+  function generateDynamicMigBank() {
+    const picked = shuffleArray(MIGRATION_ITEMS).slice(0, 3);
+    return picked.map((m, idx) => ({
+      id: "M" + (idx + 1),
+      pegId: m.pegId,
+      prompt: "春游迁移抽查：第 " + m.pegId + " 号（" + m.part + "）挂着哪件物品？",
+      answer: m.item,
+      distractors: shuffleArray(MIGRATION_ITEMS.filter(x => x.pegId !== m.pegId).map(x => x.item)),
+      leakForbidden: [m.item]
+    }));
+  }
+
+  const urlParams = new URLSearchParams(window.location.search);
+  const initGrade = ["g34", "g56", "junior"].includes(urlParams.get("grade")) ? urlParams.get("grade") : "g34";
+  const initRecall = generateDynamicRecallBank();
+  const initMig = generateDynamicMigBank();
+
+  const state = {
+    grade: initGrade,
+    phase: "intro",
+    warmupTargets: shuffleArray([1, 4, 7, 10, 12]),
+    warmupIdx: 0,
+    warmupFeedback: "",
+    learnIdx: 0,
+    guideShuffled: {},
+    guideSelected: null,
+    guideDone: {},
+    selfTried: {},
+    selfViewedRef: {},
+    studentSelfCheck: { forward: null, backward: null },
+    recallBank: initRecall.bank,
+    forwardAnchor: initRecall.forwardAnchor,
+    backwardAnchor: initRecall.backwardAnchor,
+    recallIdx: 0,
+    recallShuffled: {},
+    recallRecords: {},
+    helpOpenedMap: {}, // 不可逆提示开启记录：正式回忆 q.id / 补救 "REM_"+q.id / 迁移 mq.id
+    typoRecords: [],
+    remedyQueue: [],
+    remedyIdx: 0,
+    remedySub: "wake",
+    remedyShuffled: {},
+    remedyRecords: {},
+    migBuildIdx: 0,
+    migBank: initMig,
+    migTestIdx: 0,
+    migShuffled: {},
+    migRecords: {},
+    finishedReturned: false,
+    shuffleLog: []
+  };
+
+  function norm(s) {
+    return String(s || "").trim().replace(/\s+/g, "").replace(/[。，、！？!?,."']/g, "");
+  }
+
+  function matchAnswer(raw, acceptList) {
+    const n = norm(raw);
+    if (!n) return false;
+    return (acceptList || []).some(a => norm(a) === n);
+  }
+
+  function getShuffledOptions(cacheObj, key, stageName, correctText, distractors) {
+    if (!cacheObj[key]) {
+      const opts = shuffleArray([correctText, ...distractors]);
+      cacheObj[key] = opts;
+      state.shuffleLog.push({
+        stage: stageName,
+        key,
+        correctText,
+        correctIndex: opts.indexOf(correctText),
+        optionsCount: opts.length,
+        options: opts.slice()
+      });
+    }
+    return cacheObj[key];
+  }
+
+  function renderBodySvg(mode, activePegId, clickable) {
+    const showAllCallouts = mode === "A";
+    const showSingleCallout = mode === "B" && activePegId != null;
+    const isClean = mode === "C";
+
+    const callouts = PEGS.map(p => {
+      const active = activePegId === p.id;
+      const shouldDraw = showAllCallouts || (showSingleCallout && active);
+      if (!shouldDraw) return "";
+      const isLeft = p.side === "L";
+      const badgeX = isLeft ? 8 : 254;
+      const lineStartX = isLeft ? 104 : 254;
+      const elbowX = isLeft ? 124 : 236;
+      const stroke = active ? "#E6A23C" : "#2F6B4F";
+      const fill = active ? "#E6A23C" : "#2F6B4F";
+      const strokeW = active ? 2.4 : 1.5;
+      const rectFill = active ? "#FFF4DF" : "#FFFFFF";
+      return `
+        <g>
+          <polyline points="${lineStartX},${p.badgeY} ${elbowX},${p.badgeY} ${p.tx},${p.ty}"
+            fill="none" stroke="${stroke}" stroke-width="${strokeW}" stroke-linecap="round" stroke-linejoin="round" />
+          <circle cx="${p.tx}" cy="${p.ty}" r="${active ? 5 : 3.5}" fill="${fill}" stroke="#FFFFFF" stroke-width="1.4" />
+          <rect x="${badgeX}" y="${p.badgeY - 11}" width="96" height="22" rx="11"
+            fill="${rectFill}" stroke="${stroke}" stroke-width="${active ? 1.8 : 1.2}" />
+          <circle cx="${badgeX + 12}" cy="${p.badgeY}" r="8.5" fill="${fill}" />
+          <text x="${badgeX + 12}" y="${p.badgeY + 3.5}" text-anchor="middle" font-size="9.5" font-weight="800" fill="#FFFFFF">${p.id}</text>
+          <text x="${badgeX + 26}" y="${p.badgeY + 3.8}" font-size="11.5" font-weight="700" fill="#26312B">${p.part}</text>
+        </g>
+      `;
+    }).join("");
+
+    const hitZones = clickable ? PEGS.map(p => `
+      <circle cx="${p.tx}" cy="${p.ty}" r="15" fill="rgba(47,107,79,0.08)" stroke="rgba(47,107,79,0.28)"
+        stroke-dasharray="3 2" style="cursor:pointer;" data-hit-peg="${p.id}" />
+    `).join("") : "";
+
+    const modeCaption = mode === "A"
+      ? "状态 A｜左右两侧编号＋清晰引导线（零数字压脸、零压身，待替换为元宁老师专属 2D 全身底图）"
+      : mode === "B"
+        ? "状态 B｜单部位高亮聚焦（仅标示当前身体桩）"
+        : "状态 C｜无编号纯净人物底图（隐藏全部编号与部位名，请点击对应部位）";
+
+    return `
+      <div class="svg-wrap">
+        <svg viewBox="0 0 360 390" width="100%" style="max-width:348px;height:auto;display:block;margin:0 auto;"
+          role="img" aria-label="${isClean ? "纯净身体定位人物图" : "十二身体桩定位示意图"}">
+          <ellipse cx="180" cy="36" rx="28" ry="15" fill="#2F3B35" />
+          <path d="M153,42 Q156,22 180,22 Q204,22 207,42" fill="#2F3B35" />
+          <circle cx="180" cy="72" r="30" fill="#FDE4CF" stroke="#26312B" stroke-width="2" />
+          <circle cx="169" cy="70" r="3.2" fill="#26312B" />
+          <circle cx="191" cy="70" r="3.2" fill="#26312B" />
+          <path d="M178,77 Q180,83 183,82" fill="none" stroke="#C58B68" stroke-width="2" stroke-linecap="round" />
+          <path d="M170,92 Q180,99 190,92" fill="none" stroke="#B85D43" stroke-width="2.2" stroke-linecap="round" />
+          <rect x="171" y="102" width="18" height="22" rx="7" fill="#FDE4CF" stroke="#26312B" stroke-width="1.8" />
+          <path d="M148,128 Q180,120 212,128 L215,232 Q180,240 145,232 Z" fill="#2F6B4F" stroke="#26312B" stroke-width="2" />
+          <path d="M148,136 L118,196" stroke="#2F6B4F" stroke-width="18" stroke-linecap="round" />
+          <path d="M212,136 L242,196" stroke="#2F6B4F" stroke-width="18" stroke-linecap="round" />
+          <circle cx="116" cy="202" r="9" fill="#FDE4CF" stroke="#26312B" stroke-width="1.8" />
+          <circle cx="244" cy="202" r="9" fill="#FDE4CF" stroke="#26312B" stroke-width="1.8" />
+          <rect x="152" y="232" width="22" height="114" rx="10" fill="#3B5B78" stroke="#26312B" stroke-width="2" />
+          <rect x="186" y="232" width="22" height="114" rx="10" fill="#3B5B78" stroke="#26312B" stroke-width="2" />
+          <ellipse cx="163" cy="286" rx="9" ry="5" fill="rgba(255,255,255,0.22)" />
+          <ellipse cx="197" cy="286" rx="9" ry="5" fill="rgba(255,255,255,0.22)" />
+          <ellipse cx="158" cy="354" rx="17" ry="9" fill="#26312B" />
+          <ellipse cx="202" cy="354" rx="17" ry="9" fill="#26312B" />
+          ${callouts}
+          ${hitZones}
+        </svg>
+        <div class="svg-caption">${modeCaption}</div>
+      </div>
+    `;
+  }
+
+  function computeDimScores() {
+    const dims = {
+      seq_fwd: { label: "顺向接龙（无部位提示）", ok: 0, total: 2 },
+      rand_fwd: { label: "随机正向提取", ok: 0, total: 2 },
+      rev_peg: { label: "星座反向找桩", ok: 0, total: 2 },
+      seq_bwd: { label: "倒向接龙（无部位提示）", ok: 0, total: 2 }
+    };
+    for (const q of state.recallBank) {
+      const rec = state.recallRecords[q.id];
+      if (rec && rec.outcome === "free_correct") {
+        dims[q.dim].ok += 1;
+      }
+    }
+    return dims;
+  }
+
+  function computePassEvaluation() {
+    const dims = computeDimScores();
+    const freeTotal = Object.values(dims).reduce((s, d) => s + d.ok, 0);
+    const allRecs = Object.values(state.recallRecords);
+    const choiceCorrectCount = allRecs.filter(r => r.outcome === "choice_correct").length;
+    const typoCount = allRecs.filter(r => r.outcome === "free_typo").length;
+    const assistedAfterHelpCount = allRecs.filter(r => r.outcome === "assisted_after_help").length;
+    const allDimsAtLeastOne = Object.values(dims).every(d => d.ok >= 1);
+    const missingDims = Object.values(dims).filter(d => d.ok < 1).map(d => d.label);
+    const migFreeCount = Object.values(state.migRecords).filter(r => r.outcome === "free_correct").length;
+    const migChoiceCount = Object.values(state.migRecords).filter(r => r.outcome === "choice_correct").length;
+
+    const passReasons = [];
+    if (freeTotal < 5) passReasons.push("客观首次完全正确未达 5/8（当前 " + freeTotal + "/8）");
+    if (!allDimsAtLeastOne) passReasons.push("以下抽查维度尚无独立答对：" + missingDims.join("、"));
+    if (migFreeCount < 2) passReasons.push("陌生新材料独立迁移未达 2/3（当前 " + migFreeCount + "/3）");
+
+    return {
+      dims,
+      freeTotal,
+      choiceCorrectCount,
+      typoCount,
+      assistedAfterHelpCount,
+      allDimsAtLeastOne,
+      missingDims,
+      migFreeCount,
+      migChoiceCount,
+      trialPass: passReasons.length === 0,
+      passReasons
+    };
+  }
+
+  function updateAuditObject() {
+    const ev = computePassEvaluation();
+    window.__F046_P008_AUDIT__ = {
+      version: "F046-v2-p0-008",
+      grade: state.grade,
+      phase: state.phase,
+      questionPegIds: state.recallBank.map(q => q.pegId),
+      forwardAnchor: state.forwardAnchor,
+      backwardAnchor: state.backwardAnchor,
+      recallBank: state.recallBank.map(q => ({
+        id: q.id, dim: q.dim, type: q.type, pegId: q.pegId,
+        prompt: q.prompt, answer: q.answer, leakForbidden: q.leakForbidden
+      })),
+      migQuestionPegIds: state.migBank.map(m => m.pegId),
+      migBank: state.migBank.map(m => ({ id: m.id, pegId: m.pegId, prompt: m.prompt, answer: m.answer, leakForbidden: m.leakForbidden })),
+      helpOpenedMap: { ...state.helpOpenedMap },
+      typoRecords: state.typoRecords.slice(),
+      fourDims: ev.dims,
+      studentSelfCheck: { ...state.studentSelfCheck },
+      objectiveFirstRecords: { ...state.recallRecords },
+      dimScores: ev.dims,
+      objectiveFreeTotal: ev.freeTotal,
+      objectiveChoiceCorrect: ev.choiceCorrectCount,
+      objectiveTypoCount: ev.typoCount,
+      objectiveAssistedAfterHelp: ev.assistedAfterHelpCount,
+      allDimsAtLeastOne: ev.allDimsAtLeastOne,
+      missingDims: ev.missingDims,
+      remedyQueue: state.remedyQueue.map(x => x.pegId),
+      remedyRecords: { ...state.remedyRecords },
+      migrationRecords: { ...state.migRecords },
+      migFreeCount: ev.migFreeCount,
+      trialPass: ev.trialPass,
+      passReasons: ev.passReasons,
+      shuffleLog: state.shuffleLog.slice(),
+      sampleDynamicRound: () => {
+        const s = generateDynamicRecallBank();
+        return {
+          questionPegIds: s.bank.map(q => q.pegId),
+          forwardAnchor: s.forwardAnchor,
+          backwardAnchor: s.backwardAnchor,
+          prompts: s.bank.map(q => ({ id: q.id, dim: q.dim, pegId: q.pegId, prompt: q.prompt, answer: q.answer, leakForbidden: q.leakForbidden }))
+        };
+      }
+    };
+  }
+
+  function updateProgress() {
+    const map = {
+      intro: { p: 6, t: "第 1 步｜认识身体十二桩" },
+      warmup: { p: 16, t: "第 2 步｜无字摸认空桩" },
+      learn: { p: 24 + Math.round((state.learnIdx / 12) * 30), t: "第 3 步｜挂接十二星座（" + (state.learnIdx + 1) + "/12）" },
+      selfcheck: { p: 58, t: "第 4 步｜真实身体顺/倒自检" },
+      recall: { p: 64 + Math.round((state.recallIdx / 8) * 16), t: "第 5 步｜静默客观测试（" + (state.recallIdx + 1) + "/8）" },
+      remedy: { p: 84, t: "第 6 步｜针对性联想修复" },
+      mig_build: { p: 90, t: "第 7 步｜陌生新材料迁移" },
+      mig_test: { p: 95, t: "第 7 步｜迁移抽查（" + (state.migTestIdx + 1) + "/3）" },
+      summary: { p: 100, t: "本次训练总结" }
+    };
+    const info = map[state.phase] || { p: 5, t: "" };
+    document.getElementById("progressBar").style.width = info.p + "%";
+    document.getElementById("stepTag").textContent = info.t;
+  }
+
+  function renderGradeBar() {
+    ["g34", "g56", "junior"].forEach(g => {
+      const btn = document.getElementById(g === "g34" ? "btnG34" : g === "g56" ? "btnG56" : "btnJunior");
+      btn.classList.toggle("active", state.grade === g);
+    });
+    document.getElementById("gradeNote").textContent = GRADE_CONFIG[state.grade].note;
+  }
+
+  function render() {
+    renderGradeBar();
+    updateProgress();
+    updateAuditObject();
+    const el = document.getElementById("stage");
+
+    if (state.phase === "intro") {
+      el.innerHTML = `
+        <div class="card">
+          <h1>从头到脚 12 身体桩记十二星座</h1>
+          <p>把身体从上到下分成 12 个固定挂钩，用鲜明的感官动作把十二星座牢牢挂在身上。</p>
+          ${renderBodySvg("A", null, false)}
+          <div class="touch-tip"><strong>动作提醒：</strong>现实里只用手指轻轻指认身体部位，夸张动作全部只在脑海里想象。</div>
+          <button class="btn btn-primary" id="startWarmupBtn">先摸熟 12 个空桩</button>
+        </div>
+      `;
+      document.getElementById("startWarmupBtn").onclick = () => {
+        state.phase = "warmup";
+        state.warmupIdx = 0;
+        state.warmupFeedback = "";
+        render();
+      };
+      return;
+    }
+
+    if (state.phase === "warmup") {
+      const targetId = state.warmupTargets[state.warmupIdx];
+      const targetPeg = pegById(targetId);
+      el.innerHTML = `
+        <div class="card">
+          <h2>空桩定位热身（${state.warmupIdx + 1}/${state.warmupTargets.length}）</h2>
+          <p>现在把编号全部藏起来！请先轻轻指认自己的<strong>${targetPeg.part}（第 ${targetPeg.id} 号桩）</strong>，再在下面纯净人物图上点出这个位置。</p>
+          ${renderBodySvg("C", null, true)}
+          ${state.warmupFeedback ? `<div class="feedback fb-hint">${state.warmupFeedback}</div>` : ""}
+        </div>
+      `;
+      el.querySelectorAll("[data-hit-peg]").forEach(node => {
+        node.onclick = () => {
+          const clickedId = Number(node.getAttribute("data-hit-peg"));
+          if (clickedId === targetId) {
+            state.warmupFeedback = "";
+            if (state.warmupIdx + 1 < state.warmupTargets.length) {
+              state.warmupIdx += 1;
+            } else {
+              state.phase = "learn";
+              state.learnIdx = 0;
+            }
+          } else {
+            const dir = clickedId < targetId ? "再往下找一找" : "再往上找一找";
+            state.warmupFeedback = "点偏了一点，顺着从头到脚的顺序，" + dir + "。";
+          }
+          render();
+        };
+      });
+      return;
+    }
+
+    if (state.phase === "learn") {
+      const p = PEGS[state.learnIdx];
+      const isDemo = p.scaffold === "demo";
+      const isGuide = p.scaffold === "guide";
+      const isSelf = p.scaffold === "self";
+
+      let bodyHtml = "";
+      if (isDemo) {
+        bodyHtml = `
+          ${renderActionSlot(p, "demo")}
+          <div class="cue-box">
+            <span class="sensory-pill">感官特征：${p.sensoryTag}</span>
+            <p><strong>${p.id} 号 ${p.part} ↔ ${p.zodiac}（${p.img}）</strong></p>
+            <div class="restore-box"><strong>名称还原：</strong>${p.reverseCue}</div>
+            ${p.spellingNote ? `<div class="warn-note">${p.spellingNote}</div>` : ""}
+          </div>
+          <div class="touch-tip"><strong>动作提醒：</strong>现实里只用手指轻轻指认身体部位（${p.part}），夸张动作全部只在脑海里想象 3 秒！</div>
+          <button class="btn btn-primary" id="learnNextBtn">${state.learnIdx === 11 ? "12 个全挂好，进入身体自检" : "记住了，看下一个身体桩"}</button>
+        `;
+      } else if (isGuide) {
+        const gOpts = getShuffledOptions(state.guideShuffled, "G" + p.id, "guide", p.guideCorrect, [p.guideWrong]);
+        const done = !!state.guideDone[p.id];
+        bodyHtml = `
+          <p class="muted">先轻轻指认自己的<strong>${p.part}</strong>（特征：${p.trait}），再选哪一个脑内画面感官更鲜明、更容易记住<strong>${p.zodiac}</strong>？</p>
+          <div class="choice-list single-col">
+            ${gOpts.map((opt, idx) => `
+              <button class="choice-btn ${state.guideSelected === idx ? "selected" : ""}" data-gopt="${idx}">${opt}</button>
+            `).join("")}
+          </div>
+          ${done ? `
+            ${renderActionSlot(p, "guide")}
+            <div class="cue-box" style="margin-top:10px;">
+              <span class="sensory-pill">感官特征：${p.sensoryTag}</span>
+              <div class="restore-box"><strong>名称还原：</strong>${p.reverseCue}</div>
+              ${p.spellingNote ? `<div class="warn-note">${p.spellingNote}</div>` : ""}
+            </div>
+            <div class="touch-tip"><strong>动作提醒：</strong>现实里只用手指轻轻指认身体部位（${p.part}），夸张动作全部只在脑海里想象。</div>
+            <button class="btn btn-primary" id="learnNextBtn">选对了，看下一个身体桩</button>
+          ` : (state.guideSelected !== null ? `
+            <div class="feedback fb-hint">再比一比：哪一个画面真的碰到了「${p.part}」并且有鲜明的感官体验？</div>
+          ` : "")}
+        `;
+      } else if (isSelf) {
+        const tried = !!state.selfTried[p.id];
+        const showRef = !!state.selfViewedRef[p.id];
+        bodyHtml = `
+          <div class="slot-box">
+            <span class="slot-tag">自主想象留白｜先自己编画面</span>
+            <p style="margin:0;">请轻轻指认自己的<strong>第 ${p.id} 号 ${p.part}</strong>（特征：${p.trait}），自己在脑海里把<strong>「${p.zodiac}」</strong>挂上去（可加入痛、痒、冷、响或好笑的夸张想象）。</p>
+          </div>
+          <div class="touch-tip"><strong>动作提醒：</strong>现实里只用手指轻轻指认身体部位，夸张动作全部只在脑海里想象。</div>
+          ${p.spellingNote ? `<div class="warn-note">${p.spellingNote}</div>` : ""}
+          ${!tried ? `
+            <button class="btn btn-primary" id="selfBuiltBtn">我想好自己的夸张画面了</button>
+          ` : `
+            <div class="feedback fb-ok">太棒了！自己编出的画面往往记得更久。</div>
+            ${!showRef ? `<button class="btn btn-outline" id="selfViewRefBtn">想对照看看老师参考画面（可选）</button>` : `
+              ${renderActionSlot(p, "self")}
+              <div class="cue-box" style="margin-top:8px;">
+                <span class="sensory-pill">参考感官：${p.sensoryTag}</span>
+                <div class="restore-box"><strong>名称还原：</strong>${p.reverseCue}</div>
+              </div>
+            `}
+            <button class="btn btn-primary" id="learnNextBtn">${state.learnIdx === 11 ? "12 个全挂好，进入身体自检" : "记住了，看下一个身体桩"}</button>
+          `}
+        `;
+      }
+
+      el.innerHTML = `
+        <div class="card">
+          <span class="dim-tag">${isDemo ? "完整示范（1-4）" : isGuide ? "半引导选择（5-8）" : "自主创编（9-12）"}｜${p.id}/12</span>
+          <h2>第 ${p.id} 号：${p.part} ↔ ${p.zodiac}</h2>
+          ${renderBodySvg("B", p.id, false)}
+          ${bodyHtml}
+        </div>
+      `;
+
+      el.querySelectorAll("[data-gopt]").forEach(btn => {
+        btn.onclick = () => {
+          const idx = Number(btn.getAttribute("data-gopt"));
+          state.guideSelected = idx;
+          const gOpts = state.guideShuffled["G" + p.id] || [];
+          if (gOpts[idx] === p.guideCorrect) {
+            state.guideDone[p.id] = true;
+          }
+          render();
+        };
+      });
+      const selfBuiltBtn = document.getElementById("selfBuiltBtn");
+      if (selfBuiltBtn) {
+        selfBuiltBtn.onclick = () => { state.selfTried[p.id] = true; render(); };
+      }
+      const selfViewRefBtn = document.getElementById("selfViewRefBtn");
+      if (selfViewRefBtn) {
+        selfViewRefBtn.onclick = () => { state.selfViewedRef[p.id] = true; render(); };
+      }
+      const nextBtn = document.getElementById("learnNextBtn");
+      if (nextBtn) {
+        nextBtn.onclick = () => {
+          state.guideSelected = null;
+          if (state.learnIdx < 11) {
+            state.learnIdx += 1;
+          } else {
+            state.phase = "selfcheck";
+          }
+          render();
+        };
+      }
+      return;
+    }
+
+    if (state.phase === "selfcheck") {
+      const fwdDone = state.studentSelfCheck.forward !== null;
+      const bwdDone = state.studentSelfCheck.backward !== null;
+      el.innerHTML = `
+        <div class="card">
+          <span class="dim-tag">真实身体动作练习｜主观自检（不计入客观分）</span>
+          <h2>不看文字，轻轻指认身体连背一遍</h2>
+          <p class="muted">这一步不用大量打字！请你手指从头顶（1号）轻轻往下指认到脚丫（12号），再从脚丫倒着往上指认回头发，把 12 个星座小声说一遍。</p>
+          ${renderBodySvg("C", null, false)}
+          <div class="slot-box">
+            <span class="slot-tag">1. 顺背自检（1 号头发 → 12 号脚丫）</span>
+            <div class="choice-list">
+              <button class="choice-btn ${state.studentSelfCheck.forward === "done" ? "selected" : ""}" id="scFwdDone">顺着摸完说出来了</button>
+              <button class="choice-btn ${state.studentSelfCheck.forward === "stuck" ? "selected" : ""}" id="scFwdStuck">中间卡住了一点</button>
+            </div>
+          </div>
+          <div class="slot-box">
+            <span class="slot-tag">2. 倒背自检（12 号脚丫 → 1 号头发）</span>
+            <div class="choice-list">
+              <button class="choice-btn ${state.studentSelfCheck.backward === "done" ? "selected" : ""}" id="scBwdDone">倒着摸完说出来了</button>
+              <button class="choice-btn ${state.studentSelfCheck.backward === "stuck" ? "selected" : ""}" id="scBwdStuck">倒背还有点容易混</button>
+            </div>
+          </div>
+          <button class="btn btn-primary" id="startRecallBtn" ${fwdDone && bwdDone ? "" : "disabled"}>自检完成，开始 8 题客观静默测试</button>
+        </div>
+      `;
+      document.getElementById("scFwdDone").onclick = () => { state.studentSelfCheck.forward = "done"; render(); };
+      document.getElementById("scFwdStuck").onclick = () => { state.studentSelfCheck.forward = "stuck"; render(); };
+      document.getElementById("scBwdDone").onclick = () => { state.studentSelfCheck.backward = "done"; render(); };
+      document.getElementById("scBwdStuck").onclick = () => { state.studentSelfCheck.backward = "stuck"; render(); };
+      document.getElementById("startRecallBtn").onclick = () => {
+        state.phase = "recall";
+        state.recallIdx = 0;
+        render();
+      };
+      return;
+    }
+
+    if (state.phase === "recall") {
+      const q = state.recallBank[state.recallIdx];
+      const helpOpened = !!state.helpOpenedMap[q.id];
+      const placeholderText = q.type === "zodiac" ? "请输入星座名称" : "请输入身体部位或编号";
+      const opts = helpOpened
+        ? getShuffledOptions(state.recallShuffled, q.id, "recall", q.answer, q.distractors)
+        : [];
+
+      el.innerHTML = `
+        <div class="card">
+          <span class="dim-tag">${q.dimLabel}</span>
+          <h2>第 ${state.recallIdx + 1}/8 题（静默作答）</h2>
+          <p style="font-size:15px;font-weight:700;">${q.prompt}</p>
+          <p class="muted">先尽量凭自己的画面直接填写；实在想不起来，再点下方按钮借助选项辨认。全部 8 题做完统一揭晓。</p>
+          <input type="text" class="text-input" id="recallInput" value="" autocomplete="off"
+            placeholder="${placeholderText}" aria-label="${placeholderText}"
+            ${helpOpened ? 'disabled style="display:none;"' : ""} />
+          <button class="btn btn-primary" id="submitFreeBtn" ${helpOpened ? 'disabled style="display:none;"' : ""}>提交我的答案</button>
+          ${!helpOpened ? `
+            <button class="btn btn-outline" id="openChoiceBtn">想不起来，看 4 个选项帮我认一认</button>
+          ` : `
+            <div style="margin-top:10px;">
+              <p class="muted" style="margin-bottom:4px;">已打开选项帮助，请直接从下面选项中选择作答（本次记为辅助辨认，不计为独立提取）：</p>
+              <div class="choice-list">
+                ${opts.map((opt, idx) => `
+                  <button class="choice-btn" data-ropt="${idx}">${opt}</button>
+                `).join("")}
+              </div>
+            </div>
+          `}
+        </div>
+      `;
+
+      const commitRecall = (outcome, userAnswer) => {
+        // 不可逆双重兜底：只要本题打开过选项帮助，绝不允许记为 free_correct
+        let finalOutcome = outcome;
+        if (state.helpOpenedMap[q.id] && (finalOutcome === "free_correct" || finalOutcome === "free_typo" || finalOutcome === "free_wrong")) {
+          finalOutcome = "assisted_after_help";
+        }
+        if (!state.recallRecords[q.id]) {
+          state.recallRecords[q.id] = {
+            qid: q.id,
+            dim: q.dim,
+            pegId: q.pegId,
+            helpOpened: !!state.helpOpenedMap[q.id],
+            outcome: finalOutcome,
+            userAnswer
+          };
+          if (finalOutcome === "free_typo") {
+            const p = pegById(q.pegId);
+            state.typoRecords.push({
+              qid: q.id,
+              pegId: q.pegId,
+              userAnswer,
+              expected: q.answer,
+              pinyin: p ? p.pinyin : ""
+            });
+          }
+        }
+        if (state.recallIdx + 1 < state.recallBank.length) {
+          state.recallIdx += 1;
+        } else {
+          const seen = new Set();
+          const queue = [];
+          for (const item of state.recallBank) {
+            const rec = state.recallRecords[item.id];
+            if (rec && rec.outcome !== "free_correct" && !seen.has(item.pegId)) {
+              seen.add(item.pegId);
+              queue.push({ q: item, pegId: item.pegId, firstRec: rec });
+              if (queue.length >= 3) break;
+            }
+          }
+          state.remedyQueue = queue;
+          state.remedyIdx = 0;
+          state.remedySub = "wake";
+          state.phase = queue.length > 0 ? "remedy" : "mig_build";
+        }
+        render();
+      };
+
+      document.getElementById("submitFreeBtn").onclick = () => {
+        const val = document.getElementById("recallInput").value;
+        if (!norm(val)) return;
+        if (state.helpOpenedMap[q.id]) {
+          commitRecall("assisted_after_help", val);
+          return;
+        }
+        if (matchAnswer(val, q.accept)) {
+          commitRecall("free_correct", val);
+        } else if (q.type === "zodiac" && matchAnswer(val, q.typoAccept)) {
+          commitRecall("free_typo", val);
+        } else {
+          commitRecall("free_wrong", val);
+        }
+      };
+
+      const openBtn = document.getElementById("openChoiceBtn");
+      if (openBtn) {
+        openBtn.onclick = () => {
+          state.helpOpenedMap[q.id] = true;
+          render();
+        };
+      }
+
+      el.querySelectorAll("[data-ropt]").forEach(btn => {
+        btn.onclick = () => {
+          const picked = opts[Number(btn.getAttribute("data-ropt"))];
+          const ok = picked === q.answer;
+          commitRecall(ok ? "choice_correct" : "choice_wrong", picked);
+        };
+      });
+      return;
+    }
+
+    if (state.phase === "remedy") {
+      const entry = state.remedyQueue[state.remedyIdx];
+      const p = pegById(entry.pegId);
+      const firstRec = entry.firstRec;
+      const remKey = "REM_" + entry.q.id;
+
+      let diagTitle = "联结画面有点模糊";
+      let diagMsg = "我们重新轻轻指认「" + p.part + "」，把「" + p.sensoryTag + "」的感觉在脑海里放大一点。";
+      const ansNorm = norm(firstRec.userAnswer);
+      const adjPegs = PEGS.filter(x => Math.abs(x.id - p.id) === 1);
+      if (firstRec.outcome === "free_typo") {
+        diagTitle = "画面和读音你想对了，汉字写错了";
+        diagMsg = "你写了「" + firstRec.userAnswer + "」，画面和读音已经想对了，但汉字写错了：正确写法是「" + p.zodiac + "（" + p.pinyin + "）」。核对一遍字形后，我们撤掉提示再写一次。";
+      } else if (adjPegs.some(a => norm(a.zodiac) === ansNorm || norm(a.shortZ) === ansNorm || norm(a.part) === ansNorm || String(a.id) === ansNorm)) {
+        diagTitle = "相邻身体桩串位了";
+        diagMsg = "你记成了旁边的身体部位，先摸清第 " + p.id + " 号「" + p.part + "」的准确位置，再想动作。";
+      } else if (entry.q.dim === "seq_fwd" || entry.q.dim === "seq_bwd") {
+        diagTitle = "空桩顺序有点卡顿";
+        diagMsg = "先用手从头到脚摸顺第 " + p.id + " 号是「" + p.part + "」，再去唤醒挂在上面的画面。";
+      }
+
+      if (state.remedySub === "wake") {
+        const isSelfCreated = p.scaffold === "self" && !state.selfViewedRef[p.id];
+        el.innerHTML = `
+          <div class="card">
+            <span class="dim-tag">联想修复 ${state.remedyIdx + 1}/${state.remedyQueue.length}｜${diagTitle}</span>
+            <h2>重新点亮：${p.id} 号 ${p.part} ↔ ${p.zodiac}</h2>
+            <p class="muted">${diagMsg}</p>
+            ${renderBodySvg("B", p.id, false)}
+            ${renderActionSlot(p, "remedy")}
+            <div class="cue-box">
+              ${isSelfCreated ? `<p><strong>先回想你自己刚才编的画面：</strong>如果还模糊，可以借用上面的特写画面与感官线索：</p>` : ""}
+              <span class="sensory-pill">感官特征：${p.sensoryTag}</span>
+              <div class="restore-box"><strong>名称还原：</strong>${p.reverseCue}</div>
+              ${p.spellingNote ? `<div class="warn-note">${p.spellingNote}</div>` : ""}
+            </div>
+            <button class="btn btn-primary" id="remedyGoRetryBtn">画面和字形清楚了，撤掉提示试一次</button>
+          </div>
+        `;
+        document.getElementById("remedyGoRetryBtn").onclick = () => {
+          state.remedySub = "retry";
+          render();
+        };
+        return;
+      }
+
+      if (state.remedySub === "retry") {
+        const q = entry.q;
+        const helpOpened = !!state.helpOpenedMap[remKey];
+        const placeholderText = q.type === "zodiac" ? "请输入星座名称" : "请输入身体部位或编号";
+        const opts = helpOpened
+          ? getShuffledOptions(state.remedyShuffled, remKey, "remedy", q.answer, q.distractors)
+          : [];
+        el.innerHTML = `
+          <div class="card">
+            <span class="dim-tag">撤掉提示重测 ${state.remedyIdx + 1}/${state.remedyQueue.length}</span>
+            <h2>现在再试一次（单次重测，不循环）</h2>
+            <p style="font-size:15px;font-weight:700;">${q.prompt}</p>
+            <input type="text" class="text-input" id="remedyInput" value="" autocomplete="off"
+              placeholder="${placeholderText}" aria-label="${placeholderText}"
+              ${helpOpened ? 'disabled style="display:none;"' : ""} />
+            <button class="btn btn-primary" id="remedySubmitFree" ${helpOpened ? 'disabled style="display:none;"' : ""}>提交重测答案</button>
+            ${!helpOpened ? `
+              <button class="btn btn-outline" id="remedyOpenChoice">还是卡住了，看 4 个选项辨认</button>
+            ` : `
+              <p class="muted" style="margin-top:8px;margin-bottom:4px;">已打开选项帮助，请直接点击下面选项：</p>
+              <div class="choice-list" style="margin-top:4px;">
+                ${opts.map((opt, idx) => `
+                  <button class="choice-btn" data-remopt="${idx}">${opt}</button>
+                `).join("")}
+              </div>
+            `}
+          </div>
+        `;
+        const finishRemedyItem = (status, text) => {
+          const finalStatus = (state.helpOpenedMap[remKey] && status === "remedy_after_demo_free")
+            ? "assisted_after_help"
+            : status;
+          state.remedyRecords[p.id] = { pegId: p.id, helpOpened: !!state.helpOpenedMap[remKey], status: finalStatus, text };
+          state.remedySub = "result";
+          render();
+        };
+        document.getElementById("remedySubmitFree").onclick = () => {
+          const val = document.getElementById("remedyInput").value;
+          if (!norm(val)) return;
+          if (state.helpOpenedMap[remKey]) {
+            finishRemedyItem("assisted_after_help", "本题已打开过选项帮助，按辅助完成记录（首次成绩保持原样不覆盖）。");
+            return;
+          }
+          if (matchAnswer(val, q.accept)) {
+            finishRemedyItem("remedy_after_demo_free", "看过线索并撤掉提示后，这次你自己准确写出来了（首次成绩保持原样不覆盖）。");
+          } else if (q.type === "zodiac" && matchAnswer(val, q.typoAccept)) {
+            finishRemedyItem("remedy_typo", "画面和读音你想对了，但汉字写成了「" + val + "」：正确写法是「" + p.zodiac + "（" + p.pinyin + "）」。我们先记下字形，继续下一步。");
+          } else {
+            finishRemedyItem("remedy_missed", "这次还是有点容易混，先记下正确关联：" + p.id + " 号 " + p.part + " ↔ " + p.zodiac + "，我们不原地打转，继续下一步。");
+          }
+        };
+        const openBtn = document.getElementById("remedyOpenChoice");
+        if (openBtn) {
+          openBtn.onclick = () => { state.helpOpenedMap[remKey] = true; render(); };
+        }
+        el.querySelectorAll("[data-remopt]").forEach(btn => {
+          btn.onclick = () => {
+            const picked = opts[Number(btn.getAttribute("data-remopt"))];
+            if (picked === q.answer) {
+              finishRemedyItem("remedy_choice_recovered", "借助选项把「" + q.answer + "」认出来了，说明画面线索已经开始起作用。");
+            } else {
+              finishRemedyItem("remedy_missed", "这次借助选项也还没对上，记住「" + p.id + " 号 " + p.part + " ↔ " + p.zodiac + "」，我们直接继续，不循环刷题。");
+            }
+          };
+        });
+        return;
+      }
+
+      if (state.remedySub === "result") {
+        const rec = state.remedyRecords[p.id];
+        el.innerHTML = `
+          <div class="card">
+            <h2>本次修复结果</h2>
+            <div class="feedback ${rec.status === "remedy_missed" || rec.status === "remedy_typo" ? "fb-hint" : "fb-ok"}">${rec.text}</div>
+            <button class="btn btn-primary" id="remedyNextBtn">${state.remedyIdx + 1 < state.remedyQueue.length ? "修复下一组" : "进入陌生新材料迁移"}</button>
+          </div>
+        `;
+        document.getElementById("remedyNextBtn").onclick = () => {
+          if (state.remedyIdx + 1 < state.remedyQueue.length) {
+            state.remedyIdx += 1;
+            state.remedySub = "wake";
+          } else {
+            state.phase = "mig_build";
+            state.migBuildIdx = 0;
+          }
+          render();
+        };
+        return;
+      }
+    }
+
+    if (state.phase === "mig_build") {
+      const m = MIGRATION_ITEMS[state.migBuildIdx];
+      el.innerHTML = `
+        <div class="card">
+          <span class="dim-tag">陌生新材料独立迁移｜挂钩 ${state.migBuildIdx + 1}/4</span>
+          <h2>清空旧画面，换 4 件春游物品</h2>
+          <p>现在用同一套身体桩方法，把<strong>「${m.item}」</strong>自己挂到 <strong>第 ${m.pegId} 号（${m.part}）</strong>上！</p>
+          ${renderBodySvg("B", m.pegId, false)}
+          <div class="touch-tip">本关不给参考图！轻轻指认自己的<strong>${m.part}</strong>，在脑海里想象「${m.item}」碰到它时有什么夸张动作和感官体验（痛、痒、冷、响或好笑）。</div>
+          <button class="btn btn-primary" id="migBuildNext">${state.migBuildIdx < 3 ? "挂好了，挂下一件" : "4 件都挂好了，开始 3 题迁移抽查"}</button>
+        </div>
+      `;
+      document.getElementById("migBuildNext").onclick = () => {
+        if (state.migBuildIdx < 3) {
+          state.migBuildIdx += 1;
+        } else {
+          state.phase = "mig_test";
+          state.migTestIdx = 0;
+        }
+        render();
+      };
+      return;
+    }
+
+    if (state.phase === "mig_test") {
+      const mq = state.migBank[state.migTestIdx];
+      const helpOpened = !!state.helpOpenedMap[mq.id];
+      const opts = helpOpened
+        ? getShuffledOptions(state.migShuffled, mq.id, "migration", mq.answer, mq.distractors)
+        : [];
+      el.innerHTML = `
+        <div class="card">
+          <span class="dim-tag">陌生新材料迁移抽查 ${state.migTestIdx + 1}/3</span>
+          <h2>${mq.prompt}</h2>
+          <input type="text" class="text-input" id="migInput" value="" autocomplete="off"
+            placeholder="请输入挂在这个部位的物品" aria-label="请输入挂在这个部位的物品"
+            ${helpOpened ? 'disabled style="display:none;"' : ""} />
+          <button class="btn btn-primary" id="migSubmitFree" ${helpOpened ? 'disabled style="display:none;"' : ""}>提交物品名称</button>
+          ${!helpOpened ? `
+            <button class="btn btn-outline" id="migOpenChoice">想不起来，看 4 个选项辨认</button>
+          ` : `
+            <p class="muted" style="margin-top:8px;margin-bottom:4px;">已打开选项帮助，请直接从下面选项中选择（本次不计为独立提取）：</p>
+            <div class="choice-list" style="margin-top:4px;">
+              ${opts.map((opt, idx) => `
+                <button class="choice-btn" data-mopt="${idx}">${opt}</button>
+              `).join("")}
+            </div>
+          `}
+        </div>
+      `;
+      const commitMig = (outcome, val) => {
+        let finalOutcome = outcome;
+        if (state.helpOpenedMap[mq.id] && (finalOutcome === "free_correct" || finalOutcome === "free_wrong")) {
+          finalOutcome = "assisted_after_help";
+        }
+        state.migRecords[mq.id] = { id: mq.id, pegId: mq.pegId, helpOpened: !!state.helpOpenedMap[mq.id], outcome: finalOutcome, userAnswer: val };
+        if (state.migTestIdx + 1 < state.migBank.length) {
+          state.migTestIdx += 1;
+        } else {
+          state.phase = "summary";
+        }
+        render();
+      };
+      document.getElementById("migSubmitFree").onclick = () => {
+        const val = document.getElementById("migInput").value;
+        if (!norm(val)) return;
+        if (state.helpOpenedMap[mq.id]) {
+          commitMig("assisted_after_help", val);
+          return;
+        }
+        commitMig(norm(val) === norm(mq.answer) ? "free_correct" : "free_wrong", val);
+      };
+      const openBtn = document.getElementById("migOpenChoice");
+      if (openBtn) openBtn.onclick = () => { state.helpOpenedMap[mq.id] = true; render(); };
+      el.querySelectorAll("[data-mopt]").forEach(btn => {
+        btn.onclick = () => {
+          const picked = opts[Number(btn.getAttribute("data-mopt"))];
+          commitMig(picked === mq.answer ? "choice_correct" : "choice_wrong", picked);
+        };
+      });
+      return;
+    }
+
+    if (state.phase === "summary") {
+      const ev = computePassEvaluation();
+      const fwdLabel = state.studentSelfCheck.forward === "done" ? "自检顺背说出来了" : "自检中间卡住了一点";
+      const bwdLabel = state.studentSelfCheck.backward === "done" ? "自检倒背说出来了" : "自检还需多练";
+      el.innerHTML = `
+        <div class="card">
+          <span class="pill-state ${ev.trialPass ? "pill-pass" : "pill-retry"}">${ev.trialPass ? "本次训练完成｜达到本次练习过关标准" : "本次训练已完成｜暂未达到本次过关标准"}</span>
+          <h2>${ev.trialPass ? "本次练习达到过关标准！" : "本次训练已完成，看看哪一项还能再加固"}</h2>
+          ${!ev.trialPass
+            ? `<div class="feedback fb-hint">未达本次过关标准的原因：${ev.passReasons.join("；")}。</div>`
+            : `<div class="feedback fb-ok">本次四项抽查都有独立答对，春游物品抽查也通过了，你已经成功迈出用身体桩记新东西的第一步；过一两天再摸着身体背一遍，会记得更稳。</div>`
+          }
+
+          <div class="stat-grid">
+            <div class="stat-item">
+              <div class="stat-k">客观首次完全正确</div>
+              <div class="stat-v">${ev.freeTotal} / 8</div>
+            </div>
+            <div class="stat-item">
+              <div class="stat-k">用字有误（单独记录）</div>
+              <div class="stat-v">${ev.typoCount} 题</div>
+            </div>
+            <div class="stat-item">
+              <div class="stat-k">辅助选项辨认正确</div>
+              <div class="stat-v">${ev.choiceCorrectCount} 题</div>
+            </div>
+            <div class="stat-item">
+              <div class="stat-k">陌生新材料独立迁移</div>
+              <div class="stat-v">${ev.migFreeCount} / 3</div>
+            </div>
+          </div>
+
+          ${state.typoRecords.length > 0 ? `
+            <div class="warn-note" style="margin-bottom:10px;">
+              <strong>用字准确性提醒（画面想对了，但未计入完全正确）：</strong>
+              ${state.typoRecords.map(t => "写了「" + t.userAnswer + "」→ 正确写法「" + t.expected + (t.pinyin ? "（" + t.pinyin + "）" : "") + "」").join("；")}
+            </div>
+          ` : ""}
+
+          <h2 style="font-size:15px;margin-top:10px;">四项抽查维度分项客观成绩（本次抽查每项须 ≥ 1/2）</h2>
+          <div class="dim-list">
+            ${Object.values(ev.dims).map(d => `
+              <div class="dim-row">
+                <span>${d.label}</span>
+                <span class="${d.ok >= 1 ? "dim-pass" : "dim-miss"}">${d.ok} / ${d.total} ${d.ok >= 1 ? "本次达标" : "待补强"}</span>
+              </div>
+            `).join("")}
+          </div>
+
+          <div class="slot-box" style="margin-top:10px;">
+            <span class="slot-tag">学生主观自检（与客观成绩分开记录，不计入通关分）</span>
+            <div>顺背自检：${fwdLabel} ｜ 倒背自检：${bwdLabel}</div>
+          </div>
+
+          <p class="muted" style="font-size:12px;">注：当前为教学逻辑最终收口候选样板，正式人物与星座插图制作继续暂停；长期保持效果仍需真实学生试教与延迟复测验证。</p>
+
+          ${!state.finishedReturned ? `
+            <button class="btn btn-primary" id="finishReturnBtn">完成本次训练，返回课程主路线</button>
+          ` : `
+            <div class="feedback fb-ok">已记录本次训练结果。如需再次挑战，请从课程主路线重新进入。</div>
+          `}
+        </div>
+      `;
+      const finBtn = document.getElementById("finishReturnBtn");
+      if (finBtn) {
+        finBtn.onclick = () => {
+          state.finishedReturned = true;
+          render();
+        };
+      }
+    }
+  }
+
+  ["g34", "g56", "junior"].forEach(g => {
+    const id = g === "g34" ? "btnG34" : g === "g56" ? "btnG56" : "btnJunior";
+    document.getElementById(id).onclick = () => {
+      state.grade = g;
+      render();
+    };
+  });
+
+  render();
+})();
+</script>
+</body>
+</html>
