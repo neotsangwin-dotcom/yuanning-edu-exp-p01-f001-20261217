@@ -1,0 +1,190 @@
+{
+  "spec_version": "p0-007",
+  "updated_at_cst": "2026-12-29 01:15 CST",
+  "production_status": "PAUSED_AWAITING_NEO_PERSONA",
+  "production_pause_notice": "当前全部新增正式配图制作已暂停（含此前 p0-006 提出的 9 张首批打样），等待元宁与 GPT 确认元宁老师专属 2D 卡通形象后再统一安排。本清单仅作教学需求、三态图槽规范与 12 组创意审核使用，不构成生图派单。",
+  "style_direction": {
+    "art_style": "明亮、色彩鲜艳、主体突出、夸张且儿童友好的 2D 卡通风格（禁止偏写实 3D 渲染）",
+    "sensory_principle": "儿童友好不等于消除一切负面感受；可适度保留疼痛、冷热、麻痒、惊讶、不舒服、声音气味与大小反差（仅限卡通想象，禁止血腥、恐怖、真实伤害与危险模仿）"
+  },
+  "master_character_base_asset": {
+    "slot_id": "F046-NEO-PERSONA-BODY-BASE",
+    "status": "spec_ready_paused",
+    "persona_owner": "元宁老师本人专属 2D 卡通全身正面形象（由元宁与 GPT 另行讨论确定，EDU 不自行定稿）",
+    "cross_grade_reuse": [
+      "三四年级",
+      "五六年级",
+      "初中",
+      "后续全部身体桩与人物定桩类关卡"
+    ],
+    "composition_requirements": [
+      "正面完整全身人物，姿态自然有亲和力，双臂适当向左右外展，避免手臂遮挡胸口与肚子",
+      "数字编号 1–12 全部整齐排列在人物身体轮廓左右两侧（如左侧 1/3/5/7/9/11，右侧 2/4/6/8/10/12）",
+      "通过清晰的引导线、箭头或小指示点精准连接对应身体部位，禁止引导线交叉",
+      "严禁将 12 个数字标签直接密集覆盖在人物面部与身体上",
+      "头发(1)、额头(2)、眼睛(3)、鼻子(4)、嘴巴(5) 五个头面部密集区域须专门拉开纵向标牌间距",
+      "肩膀(7)、手臂(8)、胸口(9)、肚子(10) 四处相近区域须保证指向清晰不混淆",
+      "优先复用同一纯净人物底图，由后续专业岗位叠加三态编号、引导线、高亮与点击交互"
+    ],
+    "three_teaching_states": [
+      {
+        "state": "A",
+        "name": "数字编号＋引导线完整定位态",
+        "usage": "初次认识 12 个身体桩顺序（从头到脚）",
+        "visual_rule": "左右两侧整齐显示 1–12 编号与部位名，配无交叉清晰引导线连接身体部位，人物面部与身体零遮挡"
+      },
+      {
+        "state": "B",
+        "name": "单部位高亮聚焦态",
+        "usage": "示范挂钩、引导练习与错题精准补救",
+        "visual_rule": "仅高亮当前目标部位的指示点与单条引导线，其余 11 处弱化或隐藏，降低视觉干扰"
+      },
+      {
+        "state": "C",
+        "name": "无编号无提示纯净人物态",
+        "usage": "空桩隐标签定位热身、真实身体连续顺/倒自检与正式回忆",
+        "visual_rule": "完全隐藏全部数字、文字、引导线与高亮提示，仅保留干净完整的正面卡通人物"
+      }
+    ]
+  },
+  "zodiac_creative_slots": [
+    {
+      "peg_id": 1,
+      "body_part": "头发",
+      "zodiac": "白羊座",
+      "concrete_image": "白绵羊",
+      "sensory_feature": "痛感＋拉扯",
+      "action": "白绵羊把一头卷发当牧草使劲啃，扯得头皮又紧又有点疼",
+      "reverse_restoration": "白绵羊→直接还原「白羊座」",
+      "reuse_scope": "三至初中统一复用",
+      "priority_after_resume": "wave_1_high"
+    },
+    {
+      "peg_id": 2,
+      "body_part": "额头",
+      "zodiac": "金牛座",
+      "concrete_image": "金色大公牛",
+      "sensory_feature": "撞击＋硬包",
+      "action": "金光闪闪的大公牛冲过来拿牛角顶了一下额头，咣当鼓起一个夸张大包，敲上去硬邦邦",
+      "reverse_restoration": "金色公牛→直接还原「金牛座」",
+      "reuse_scope": "三至初中统一复用",
+      "priority_after_resume": "wave_2"
+    },
+    {
+      "peg_id": 3,
+      "body_part": "眼睛",
+      "zodiac": "双子座",
+      "concrete_image": "一对双胞胎小孩",
+      "sensory_feature": "惊讶＋反差",
+      "action": "一对调皮双胞胎小孩各扒着一只眼眶往里大眼瞪小眼，把眼皮撑得圆溜溜，又惊又好笑",
+      "reverse_restoration": "一双孩子（双胞胎的两「子」）→还原「双子座」",
+      "reuse_scope": "三至初中统一复用",
+      "priority_after_resume": "wave_2"
+    },
+    {
+      "peg_id": 4,
+      "body_part": "鼻子",
+      "zodiac": "巨蟹座",
+      "concrete_image": "超大红螃蟹",
+      "sensory_feature": "痛感＋喷嚏",
+      "action": "一只超大红螃蟹伸出大钳子咔嚓夹住鼻尖，疼得眼泪汪汪，阿嚏打了个大喷嚏",
+      "reverse_restoration": "「巨」大红螃「蟹」→还原「巨蟹座」",
+      "reuse_scope": "三至初中统一复用",
+      "priority_after_resume": "wave_1_high"
+    },
+    {
+      "peg_id": 5,
+      "body_part": "嘴巴",
+      "zodiac": "狮子座",
+      "concrete_image": "威风大狮子",
+      "sensory_feature": "声音＋热风",
+      "action": "大狮子钻进嘴巴里张口“嗷呜”吼了一声，震得牙床嗡嗡发麻，嘴角吹起一阵热风",
+      "reverse_restoration": "大狮子→直接还原「狮子座」",
+      "reuse_scope": "三至初中统一复用",
+      "priority_after_resume": "wave_2"
+    },
+    {
+      "peg_id": 6,
+      "body_part": "脖子",
+      "zodiac": "处女座",
+      "concrete_image": "刚出门系围巾的小女孩",
+      "sensory_feature": "触感＋勒紧",
+      "action": "刚「出（处）」门的小「女」孩把围巾绕在脖子上用力一拉系紧，勒得脖子又痒又紧、直缩脖子",
+      "reverse_restoration": "谐音＋形象拆解：「出门」→处，「女孩」→女→精准还原「处女座」（注音 chǔ nǚ，区分创意抓手与字义）",
+      "reuse_scope": "三至初中统一复用",
+      "priority_after_resume": "wave_1_high"
+    },
+    {
+      "peg_id": 7,
+      "body_part": "肩膀",
+      "zodiac": "天秤座",
+      "concrete_image": "沉甸甸的大天平秤",
+      "sensory_feature": "重量＋酸沉",
+      "action": "左右双肩扛起一架沉甸甸的大天平秤，左边一沉右边一翘，压得肩膀一高一低酸溜溜",
+      "reverse_restoration": "大天平秤→直接还原「天秤座」（注音 tiān chèng，防写错「称」）",
+      "reuse_scope": "三至初中统一复用",
+      "priority_after_resume": "wave_2"
+    },
+    {
+      "peg_id": 8,
+      "body_part": "手臂",
+      "zodiac": "天蝎座",
+      "concrete_image": "紫黑大蝎子",
+      "sensory_feature": "麻痛＋甩手",
+      "action": "一只紫黑大蝎子爬上手臂，翘起弯尾巴“啪”轻轻一蜇，整条胳膊瞬间又麻又疼直甩手",
+      "reverse_restoration": "大蝎子→直接还原「天蝎座」",
+      "reuse_scope": "三至初中统一复用",
+      "priority_after_resume": "wave_2"
+    },
+    {
+      "peg_id": 9,
+      "body_part": "胸口",
+      "zodiac": "射手座",
+      "concrete_image": "拉满大弓的小弓箭手",
+      "sensory_feature": "震动＋后仰",
+      "action": "小小弓箭手站在胸口正中拉满大弓“嗖”射出一箭，胸口被弓弦弹得咚咚响、震得人直往后仰",
+      "reverse_restoration": "拉弓射手→直接还原「射手座」（默认自主想象留白，按需查看参考）",
+      "reuse_scope": "三至初中统一复用（自主留白优先）",
+      "priority_after_resume": "wave_3_optional"
+    },
+    {
+      "peg_id": 10,
+      "body_part": "肚子",
+      "zodiac": "摩羯座",
+      "concrete_image": "在肚皮上按摩的山羊角小羊",
+      "sensory_feature": "按压＋发痒",
+      "action": "一只山羊角小羊在肚子上用力按「摩」，顶得肚皮一「节」一「节（羯）」又硬又痒、咕噜直响",
+      "reverse_restoration": "按「摩」→摩，一「节」一「节」→羯（jié）→精准还原「摩羯座」（明确防混「魔戒座」「蝎」）",
+      "reuse_scope": "三至初中统一复用（自主留白优先）",
+      "priority_after_resume": "wave_1_high"
+    },
+    {
+      "peg_id": 11,
+      "body_part": "膝盖",
+      "zodiac": "水瓶座",
+      "concrete_image": "倾斜倒水的大宝瓶",
+      "sensory_feature": "冰冷＋打颤",
+      "action": "一个倾斜的大宝瓶“哗啦”把一大桶冰凉凉的冷水突然浇在膝盖上，冰得双腿直打颤",
+      "reverse_restoration": "倒水大瓶子→直接还原「水瓶座」（默认自主想象留白，按需查看参考）",
+      "reuse_scope": "三至初中统一复用（自主留白优先）",
+      "priority_after_resume": "wave_3_optional"
+    },
+    {
+      "peg_id": 12,
+      "body_part": "脚丫",
+      "zodiac": "双鱼座",
+      "concrete_image": "两条滑溜溜的小金鱼",
+      "sensory_feature": "滑溜＋挠痒",
+      "action": "两只脚丫刚踩进小水洼，两条滑溜溜的小金鱼钻进脚趾缝里甩尾巴挠痒痒，痒得脚丫直躲",
+      "reverse_restoration": "两条鱼→直接还原「双鱼座」（默认自主想象留白，按需查看参考）",
+      "reuse_scope": "三至初中统一复用（自主留白优先）",
+      "priority_after_resume": "wave_3_optional"
+    }
+  ],
+  "recommended_resume_priority": [
+    "第 1 顺位（底图先行）：F046-NEO-PERSONA-BODY-BASE（1 张元宁老师专属 2D 卡通全身正面底图，支撑三态交互与全学段/多关卡复用）",
+    "第 2 顺位（高代表性示范＋易错名验证，4 张）：1 号白羊座（痛感拉扯示范）、4 号巨蟹座（痛感喷嚏示范）、6 号处女座（谐音拆解还原示范）、10 号摩羯座（防混魔戒还原示范）",
+    "第 3 顺位（其余示范与引导）：2 号金牛、3 号双子、5 号狮子、7 号天秤、8 号天蝎",
+    "第 4 顺位（自主留白按需参考）：9 号射手、11 号水瓶、12 号双鱼（自主尝试阶段保持留白，不强制首屏展示）"
+  ]
+}
