@@ -1,0 +1,1773 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <link rel="icon" href="data:," />
+  <title>元宁学习力｜英语单词记忆方法训练</title>
+  <style>
+    :root {
+      --bg: #F7F6F0;
+      --card: #FFFFFF;
+      --primary: #2F6B4F;
+      --primary-dark: #204A38;
+      --primary-soft: #E8F1EA;
+      --accent: #E6A23C;
+      --accent-soft: #FDF5E6;
+      --danger: #C2413B;
+      --danger-soft: #FDEEEC;
+      --info: #254B91;
+      --info-soft: #EEF3FC;
+      --text: #26312B;
+      --muted: #5C6D63;
+      --border: #DCE5DF;
+      --radius: 16px;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Helvetica Neue", "Microsoft YaHei", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      padding: 12px 12px 48px;
+    }
+    .app { max-width: 500px; margin: 0 auto; }
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .brand {
+      font-size: 14px;
+      font-weight: 800;
+      color: var(--primary-dark);
+      letter-spacing: 0.3px;
+    }
+    .grade-tabs {
+      display: flex;
+      gap: 6px;
+      background: #EAECE6;
+      padding: 3px;
+      border-radius: 999px;
+    }
+    .grade-tab {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 700;
+      padding: 5px 10px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+    .grade-tab.active {
+      background: var(--primary);
+      color: #fff;
+    }
+    .progress-wrap {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 9px 12px;
+      margin-bottom: 12px;
+    }
+    .progress-meta {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+    .progress-bar {
+      height: 7px;
+      background: #E5ECE7;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .progress-fill {
+      height: 100%;
+      background: var(--primary);
+      border-radius: 999px;
+      transition: width 0.25s ease;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px 16px;
+      margin-bottom: 12px;
+      box-shadow: 0 3px 12px rgba(32, 74, 56, 0.05);
+    }
+    .step-pill {
+      display: inline-block;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: var(--primary-soft);
+      color: var(--primary-dark);
+      margin-bottom: 10px;
+    }
+    .step-pill.warm { background: var(--accent-soft); color: #9A6412; }
+    .step-pill.info { background: var(--info-soft); color: var(--info); }
+    .word-head {
+      display: flex;
+      align-items: baseline;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+    .word-big {
+      font-size: 32px;
+      font-weight: 900;
+      color: var(--primary-dark);
+      letter-spacing: 1px;
+    }
+    .word-cn {
+      font-size: 17px;
+      font-weight: 700;
+      color: var(--text);
+    }
+    .word-sub {
+      font-size: 13px;
+      color: var(--muted);
+      margin-bottom: 10px;
+    }
+    .audio-notice {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      color: var(--muted);
+      background: #F3F4EF;
+      border: 1px dashed #CBD5CE;
+      border-radius: 8px;
+      padding: 4px 9px;
+      margin-bottom: 12px;
+    }
+    .method-chain {
+      display: grid;
+      gap: 8px;
+      margin: 12px 0;
+    }
+    .chain-row {
+      background: #F9FAF7;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-size: 14px;
+    }
+    .chain-label {
+      display: inline-block;
+      font-size: 11.5px;
+      font-weight: 800;
+      color: var(--primary);
+      background: var(--primary-soft);
+      padding: 1px 7px;
+      border-radius: 6px;
+      margin-right: 6px;
+    }
+    .visual-slot {
+      border: 1.5px solid #CFE0D5;
+      background: #FBFDFB;
+      border-radius: 14px;
+      padding: 12px;
+      margin: 12px 0;
+    }
+    .visual-slot-title {
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--primary);
+      margin-bottom: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .slot-status {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--muted);
+      background: #EEF2EF;
+      padding: 2px 7px;
+      border-radius: 999px;
+    }
+    .dual-img-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+    .dual-img-grid img {
+      width: 100%;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      display: block;
+      background: #fff;
+    }
+    .img-cap {
+      font-size: 11.5px;
+      color: var(--muted);
+      text-align: center;
+      margin-top: 4px;
+    }
+    .scene-flow {
+      display: flex;
+      align-items: stretch;
+      gap: 6px;
+      margin: 8px 0 10px;
+      flex-wrap: wrap;
+    }
+    .scene-block {
+      flex: 1 1 92px;
+      background: #FFFFFF;
+      border: 1.5px solid #D4E3D9;
+      border-radius: 11px;
+      padding: 8px 7px;
+      text-align: center;
+    }
+    .scene-block.focus {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+    .scene-letters {
+      font-size: 18px;
+      font-weight: 900;
+      color: var(--primary-dark);
+      letter-spacing: 0.5px;
+    }
+    .scene-block.focus .scene-letters { color: #9A5B09; }
+    .scene-img-desc {
+      font-size: 12px;
+      color: var(--text);
+      margin-top: 3px;
+      line-height: 1.35;
+    }
+    .scene-caption {
+      font-size: 13.5px;
+      color: var(--text);
+      background: #F2F7F4;
+      border-radius: 10px;
+      padding: 9px 11px;
+      margin-top: 6px;
+    }
+    .reverse-box {
+      font-size: 13px;
+      color: var(--primary-dark);
+      background: var(--primary-soft);
+      border-radius: 10px;
+      padding: 8px 11px;
+      margin-top: 8px;
+    }
+    details.lang-tip {
+      margin-top: 10px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 11px;
+      background: #FAFAF7;
+      font-size: 13px;
+      color: var(--muted);
+    }
+    details.lang-tip summary {
+      cursor: pointer;
+      font-weight: 700;
+      color: var(--primary-dark);
+      font-size: 13px;
+    }
+    details.lang-tip p { margin-top: 6px; line-height: 1.55; }
+    .warn-box {
+      background: var(--accent-soft);
+      border: 1px solid #F0D29C;
+      border-radius: 11px;
+      padding: 10px 12px;
+      font-size: 13px;
+      color: #7A4E0B;
+      margin: 10px 0;
+    }
+    .q-title {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--text);
+      margin: 10px 0 8px;
+    }
+    .opt-list { display: grid; gap: 8px; margin-bottom: 10px; }
+    .opt-btn {
+      width: 100%;
+      text-align: left;
+      background: #fff;
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      padding: 11px 13px;
+      font-size: 14px;
+      color: var(--text);
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .opt-btn:hover:not(:disabled) { border-color: var(--primary); background: #F6FAF7; }
+    .opt-btn.selected-ok { border-color: var(--primary); background: var(--primary-soft); color: var(--primary-dark); font-weight: 700; }
+    .opt-btn.selected-no { border-color: var(--danger); background: var(--danger-soft); color: var(--danger); }
+    .opt-btn:disabled { opacity: 0.78; cursor: not-allowed; }
+    .fb-box {
+      border-radius: 11px;
+      padding: 10px 12px;
+      font-size: 13.5px;
+      margin: 8px 0 10px;
+    }
+    .fb-ok { background: var(--primary-soft); color: var(--primary-dark); border: 1px solid #BFE0CA; }
+    .fb-no { background: var(--danger-soft); color: #8F2B26; border: 1px solid #F3C4C0; }
+    .fb-info { background: var(--info-soft); color: var(--info); border: 1px solid #C8D9F5; }
+    .btn {
+      display: inline-block;
+      width: 100%;
+      border: none;
+      border-radius: 12px;
+      padding: 13px 16px;
+      font-size: 15px;
+      font-weight: 800;
+      cursor: pointer;
+      text-align: center;
+      background: var(--primary);
+      color: #fff;
+      transition: background 0.15s;
+    }
+    .btn:hover:not(:disabled) { background: var(--primary-dark); }
+    .btn:disabled { background: #B8C7BE; cursor: not-allowed; }
+    .btn-secondary {
+      background: var(--primary-soft);
+      color: var(--primary-dark);
+      margin-top: 8px;
+    }
+    .btn-secondary:hover:not(:disabled) { background: #D7E7DC; }
+    .btn-outline {
+      background: #fff;
+      color: var(--primary-dark);
+      border: 1.5px solid var(--border);
+      margin-top: 8px;
+      font-size: 13.5px;
+      padding: 10px 12px;
+    }
+    .chip-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      margin: 8px 0 10px;
+    }
+    .chip-btn {
+      border: 1.5px solid var(--border);
+      background: #fff;
+      color: var(--text);
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .chip-btn.active {
+      border-color: var(--primary);
+      background: var(--primary);
+      color: #fff;
+    }
+    .text-input, .textarea-input {
+      width: 100%;
+      border: 1.5px solid #C8D6CE;
+      border-radius: 12px;
+      padding: 11px 13px;
+      font-size: 16px;
+      color: var(--text);
+      background: #fff;
+      outline: none;
+      margin: 6px 0 10px;
+      font-family: inherit;
+    }
+    .text-input:focus, .textarea-input:focus { border-color: var(--primary); }
+    .text-input:disabled, .textarea-input:disabled { background: #F0F2F0; color: #8A968E; }
+    .textarea-input { font-size: 14px; min-height: 76px; resize: vertical; }
+    .mini-kbd {
+      display: grid;
+      grid-template-columns: repeat(9, 1fr);
+      gap: 4px;
+      margin: 8px 0 10px;
+    }
+    .mini-key {
+      border: 1px solid #CFDAD3;
+      background: #F6F8F6;
+      border-radius: 8px;
+      padding: 8px 0;
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text);
+      cursor: pointer;
+    }
+    .mini-key.wide { grid-column: span 3; background: #EAEFE9; font-size: 12.5px; }
+    .mini-key:disabled { opacity: 0.45; cursor: not-allowed; }
+    .stat-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin: 12px 0;
+    }
+    .stat-card {
+      background: #F9FAF7;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 11px;
+    }
+    .stat-k { font-size: 12px; color: var(--muted); }
+    .stat-v { font-size: 19px; font-weight: 900; color: var(--primary-dark); margin-top: 2px; }
+    .rec-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      padding: 9px 0;
+      border-bottom: 1px solid #EDF2EE;
+      font-size: 13.5px;
+    }
+    .rec-row:last-child { border-bottom: none; }
+    .badge {
+      display: inline-block;
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+    .b-ok { background: var(--primary-soft); color: var(--primary-dark); }
+    .b-warn { background: var(--accent-soft); color: #8A560B; }
+    .b-no { background: var(--danger-soft); color: var(--danger); }
+    .b-info { background: var(--info-soft); color: var(--info); }
+    .user-scene-quote {
+      background: #FFFDF6;
+      border: 1px solid #EBD7A7;
+      border-radius: 11px;
+      padding: 10px 12px;
+      font-size: 13.5px;
+      color: #5C4312;
+      margin: 8px 0;
+    }
+    .muted-small { font-size: 12.5px; color: var(--muted); }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="topbar">
+      <div class="brand">元宁学习力｜英语单词记忆法</div>
+      <div class="grade-tabs" role="tablist" aria-label="选择学段">
+        <button class="grade-tab" data-grade="g34" type="button">三四年级</button>
+        <button class="grade-tab" data-grade="g56" type="button">五六年级</button>
+        <button class="grade-tab" data-grade="junior" type="button">初中</button>
+      </div>
+    </div>
+
+    <div class="progress-wrap">
+      <div class="progress-meta">
+        <span id="phaseLabel">准备开始</span>
+        <span id="progressText">0%</span>
+      </div>
+      <div class="progress-bar"><div class="progress-fill" id="progressFill" style="width:0%"></div></div>
+    </div>
+
+    <main id="stage"></main>
+  </div>
+
+<script>
+(function () {
+  "use strict";
+
+  const BED_REAL_IMG = "./assets-delivered/p0-001/F017-G34-bed-REAL_v1.png";
+  const BED_CUE_IMG = "./assets-delivered/p0-001/F017-G34-bed-CUE_v1.png";
+
+  function shuffle(arr) {
+    const a = arr.slice();
+    for (let i = a.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      const t = a[i];
+      a[i] = a[j];
+      a[j] = t;
+    }
+    return a;
+  }
+
+  function esc(s) {
+    return String(s == null ? "" : s)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  }
+
+  const BUFFER_POOL = [
+    { q: "脑筋小切换第 1 步：下面哪一项属于水果？", opts: [{ t: "苹果", ok: true }, { t: "橡皮", ok: false }, { t: "凳子", ok: false }] },
+    { q: "脑筋小切换第 1 步：下面哪一项通常在天上飞？", opts: [{ t: "小鸟", ok: true }, { t: "金鱼", ok: false }, { t: "蜗牛", ok: false }] },
+    { q: "脑筋小切换第 1 步：下面哪一项属于交通工具？", opts: [{ t: "火车", ok: true }, { t: "雨伞", ok: false }, { t: "毛巾", ok: false }] },
+    { q: "脑筋小切换第 1 步：下面哪一项属于文具？", opts: [{ t: "尺子", ok: true }, { t: "汤勺", ok: false }, { t: "枕头", ok: false }] },
+    { q: "脑筋小切换第 1 步：下面哪一项是蔬菜？", opts: [{ t: "白菜", ok: true }, { t: "帽子", ok: false }, { t: "杯子", ok: false }] }
+  ];
+
+  function createBufferTask() {
+    const pick = BUFFER_POOL[Math.floor(Math.random() * BUFFER_POOL.length)];
+    const isAdd = Math.random() < 0.6;
+    let a, b, ans, expr;
+    if (isAdd) {
+      a = 4 + Math.floor(Math.random() * 10);
+      b = 3 + Math.floor(Math.random() * 8);
+      if (a === 7 && b === 6) b = 8;
+      ans = a + b;
+      expr = a + " + " + b + " = ?";
+    } else {
+      a = 12 + Math.floor(Math.random() * 9);
+      b = 3 + Math.floor(Math.random() * 6);
+      ans = a - b;
+      expr = a + " - " + b + " = ?";
+    }
+    const wrongPool = shuffle([-2, -1, 1, 2, 3].map(d => ans + d).filter(x => x > 0 && x !== ans)).slice(0, 2);
+    return {
+      semQ: pick.q,
+      semOpts: shuffle(pick.opts.map((o, i) => ({ id: "s" + i, text: o.t, ok: o.ok }))),
+      semDone: false,
+      semFb: "",
+      mathExpr: expr,
+      mathOpts: shuffle([
+        { id: "m_ok", text: String(ans), ok: true },
+        { id: "m_w1", text: String(wrongPool[0]), ok: false },
+        { id: "m_w2", text: String(wrongPool[1]), ok: false }
+      ]),
+      mathDone: false,
+      mathFb: ""
+    };
+  }
+
+  const CURRICULUM = {
+    g34: {
+      id: "g34",
+      label: "三四年级",
+      goal: "整体象形 → 对称定位 → 单点聚焦看书画面 → 熟词换头迁移",
+      passRuleText: "试行通关参考：核心词无提示独立拼对 ≥ 2/3，语境选词 ≥ 1/2，且陌生新词未看系统完整方案并独立拼对。",
+      useMiniKbd: true,
+      words: [
+        {
+          word: "bed",
+          cn: "床",
+          role: "demo",
+          roleTitle: "第 1 词｜完整示范：把字母直接变成一张床",
+          hasOfficialImages: true,
+          slotKey: "g34-bed-cue",
+          findFamiliar: "先看外形：b 和 d 长得很像，把它们面对面摆在两边，正好框出一张小床！",
+          transformImage: "左边的 b 是高高的床头，中间的 e 是卷起来的绿色碎花被子，右边的 d 是床尾。",
+          actionLink: "一看见整张小床，b 的肚皮朝右、d 的肚皮朝左，紧紧包住中间的绿被子 e，再也不怕把 b 和 d 写反！",
+          reverseCheck: "闭眼从左往右看床：左床头 b → 绿卷被 e → 右床尾 d → bed（床）。",
+          sceneBlocks: [
+            { l: "b", desc: "左床头（肚皮朝右）", focus: true },
+            { l: "e", desc: "卷起的绿色被子", focus: false },
+            { l: "d", desc: "右床尾（肚皮朝左）", focus: true }
+          ],
+          visualCaption: "从左到右：b 床头 + e 绿色卷被 + d 床尾，整幅画就是一张小床。",
+          langTip: "自然拼读托底：按顺序轻读 /b/ - /e/ - /d/，就能把画面和读音合在一起。",
+          distractors: ["deb", "bad", "ped"],
+          keyChunk: "b...d"
+        },
+        {
+          word: "eye",
+          cn: "眼睛",
+          role: "guided",
+          roleTitle: "第 2 词｜引导发现：找对称画面",
+          hasOfficialImages: false,
+          slotKey: "g34-eye-cue",
+          guidedPrompt: "先自己观察 eye（眼睛）：这三个字母排在一起，最明显的外形规律是什么？",
+          guidedOptions: [
+            { id: "ok", text: "左右两个 e 像一对圆眼睛，中间 y 像小鼻梁，左右对称", ok: true, fb: "发现得太准了！对称画面能帮你一眼记住开头和结尾都有 e。" },
+            { id: "d1", text: "必须把每个字母都拆成毫不相干的三个动物", ok: false, fb: "不用那么绕！eye 本身就像一张左右对称的小脸，越简单越好还原。" },
+            { id: "d2", text: "只要记住中间的 y，左右随便写什么字母都行", ok: false, fb: "左右两只眼睛 e 缺一不可，少一个就会漏字母哦。" }
+          ],
+          sceneBlocks: [
+            { l: "e", desc: "左圆眼（眨呀眨）", focus: true },
+            { l: "y", desc: "中间小鼻梁", focus: false },
+            { l: "e", desc: "右圆眼（对称！）", focus: true }
+          ],
+          visualCaption: "一张童趣小脸正面特写：左右两只圆溜溜的 e 眼睛一闪一闪眨动，中间 y 形小鼻梁把两只眼稳稳撑开。",
+          reverseCheck: "摸摸自己的双眼和鼻梁：左眼 e → 鼻梁 y → 右眼 e → eye（眼睛）。",
+          langTip: "读音提醒：eye 虽然有三个字母，但整体读一个音，注意不要漏写最后一个 e。",
+          distractors: ["ey", "yey", "eie"],
+          keyChunk: "e-y-e"
+        },
+        {
+          word: "book",
+          cn: "书",
+          role: "autonomous",
+          roleTitle: "第 3 词｜轮到你设计：抓住最亮眼的画面",
+          hasOfficialImages: false,
+          slotKey: "g34-book-cue",
+          autoPrompt: "观察 book（书）：开头 b 和结尾 k 按读音很好拼，不用每个字母都硬编物件！先圈出最抢眼的部分，再写一句你脑中想到的画面与动作（可以和参考思路不一样！）。",
+          chunkChoices: ["oo（像戴着圆眼镜在看书）", "b / k（按读音轻松拼出头尾）", "ook（好记的整体组块）"],
+          scenePlaceholder: "用自己的话写下：你抓住了哪一块？脑中是什么画面和动作？",
+          sceneBlocks: [
+            { l: "b", desc: "自然拼读 /b/（书页翻开）", focus: false },
+            { l: "oo", desc: "圆眼镜紧盯书页专心看书", focus: true },
+            { l: "k", desc: "自然拼读 /k/ 清脆收尾", focus: false }
+          ],
+          visualCaption: "参考思路：摊开的彩绘书页正上方，架着一副圆溜溜的 oo 眼镜一闪一闪专心看书！头尾 b 和 k 跟着读音轻轻一拼就出来，画面清爽不拥挤。",
+          reverseCheck: "想到专心看书的双圆眼镜 oo，配合头尾读音 b 和 k → b-o-o-k（书）。",
+          langTip: "选法小窍门：能按读音直接拼出的字母不用强配物件，把画面留给最容易少写一个 o 的 oo。",
+          distractors: ["bok", "boook", "dook"],
+          keyChunk: "oo"
+        }
+      ],
+      contexts: [
+        { q: "选词填空：It is time to sleep on my ______.（该在我的床上睡觉了。）", ans: "bed", opts: ["bed", "eye", "book"] },
+        { q: "选词填空：I read a fun ______ before class.（课前我读了一本有趣的书。）", ans: "book", opts: ["book", "bed", "eye"] }
+      ],
+      transfer: {
+        word: "look",
+        cn: "看",
+        slotKey: "g34-look-cue",
+        introPrompt: "陌生新词挑战：look（看）。想想刚才的 book，只换了开头一个字母！先找出熟块，再设计一个和「看」有关的动作画面。",
+        chunkChoices: ["ook（和 book 尾部完全一样！）", "oo（两只圆圆大眼睛）", "l（高高直立的望远镜长杆）"],
+        scenePlaceholder: "用自己的话写下：新词里哪一块眼熟？你想了什么动作画面？",
+        clueText: "系统拆分线索：对比 book → look，直接复用熟块 ook，只需把开头的 b 换成笔直的 l。",
+        sceneBlocks: [
+          { l: "l", desc: "高高直立的望远镜长杆", focus: true },
+          { l: "ook", desc: "复用 book 熟块（oo 双眼远看）", focus: true }
+        ],
+        visualCaption: "参考画面：一根高高直立的 l 望远镜长杆立在最左，后面接着熟悉的 ook——两只圆溜溜的 oo 大眼睛瞪大朝远处用力「看」！",
+        reverseCheck: "从 book 换头：直立长杆 l + 老朋友 ook（oo 大眼睛远看）→ l-o-o-k（看）。",
+        distractors: ["lok", "loook", "book"],
+        keyChunk: "l+ook"
+      }
+    },
+
+    g56: {
+      id: "g56",
+      label: "五六年级",
+      goal: "三段空间组块 → 熟词角色迁移 → 词中找熟词 → 共享组块轻画面迁移",
+      passRuleText: "试行通关参考：核心词无提示独立拼对 ≥ 2/3，语境选词 ≥ 1/2，且陌生新词未看系统完整方案并独立拼对。",
+      useMiniKbd: false,
+      words: [
+        {
+          word: "mouse",
+          cn: "老鼠",
+          role: "demo",
+          roleTitle: "第 1 词｜完整示范：从左到右三块演活一只老鼠",
+          hasOfficialImages: false,
+          slotKey: "g56-mouse-cue",
+          findFamiliar: "5 个字母别死背！先拆成 3 个有画面的组块：m + ous + e。",
+          transformImage: "最左 m 是拱形双开门老鼠窝；中间 ous 是一只小老鼠（o 圆脑袋、u 鼓肚子、s 卷尾巴）；最右 e 是一块金黄的 e 形芝士。",
+          actionLink: "小老鼠（ous）从双开门窝（m）里嗖地探出头，两眼放光盯住最右边的金黄 e 形芝士，尾巴卷着往前冲！",
+          reverseCheck: "从左到右看洞口：双开门 m → 小老鼠 ous → e 形芝士 → m-o-u-s-e（老鼠）。",
+          sceneBlocks: [
+            { l: "m", desc: "拱形双开门老鼠窝", focus: false },
+            { l: "ous", desc: "小老鼠（o头u身s尾）", focus: true },
+            { l: "e", desc: "金黄 e 形芝士", focus: true }
+          ],
+          visualCaption: "从左到右：拱形双开门 m 老鼠洞 → 探头冲出的小老鼠 ous（o头u身s尾）→ 散发热气的 e 形芝士。",
+          langTip: "读音托底：记住画面拼写后，按标准音 /maʊs/ 朗读，绝不用生硬谐音替代读音。",
+          distractors: ["mous", "muose", "mowse"],
+          keyChunk: "m+ous+e"
+        },
+        {
+          word: "house",
+          cn: "房子",
+          role: "guided",
+          roleTitle: "第 2 词｜引导发现：复用旧角色，只换一个头",
+          hasOfficialImages: false,
+          slotKey: "g56-house-cue",
+          guidedPrompt: "对比刚才的 mouse（老鼠）和现在的 house（房子），最省力、最好玩的记忆策略是什么？",
+          guidedOptions: [
+            { id: "ok", text: "留住老鼠 ous 和 e 形芝士，只把开头 m 换成高烟囱小屋 h，让巨型老鼠把房子撑大！", ok: true, fb: "太棒了！这就是比较记忆法：复用熟悉组块 ouse，只给变化的新字母 h 加上夸张碰撞动作。" },
+            { id: "d1", text: "忘掉 mouse，重新把 h-o-u-s-e 五个字母一个个硬背", ok: false, fb: "已经有了熟悉的 ouse 组块，直接迁移能省掉一大半记忆负担！" },
+            { id: "d2", text: "只记开头 h，后面的字母随便凭感觉拼", ok: false, fb: "后面如果丢了 u 或末尾 e，就会拼错成 hose 或 hous。" }
+          ],
+          sceneBlocks: [
+            { l: "h", desc: "高烟囱小屋（换头！）", focus: true },
+            { l: "ous", desc: "撑爆门框的巨型老鼠", focus: false },
+            { l: "e", desc: "怀里紧抱的 e 形芝士", focus: true }
+          ],
+          visualCaption: "一栋高烟囱 h 形小屋，被一只啃着 e 形芝士的巨型老鼠（ous）撑得鼓鼓囊囊、木门吱呀弹开！",
+          reverseCheck: "从 mouse 换头：高烟囱小屋 h + 巨鼠 ous + e 形芝士 → house（房子）。",
+          langTip: "读音托底：house 与 mouse 尾部 ouse 发音完全一致，不要用生硬中文谐音替代标准读音。",
+          distractors: ["hous", "huose", "hose"],
+          keyChunk: "h+ouse"
+        },
+        {
+          word: "cloud",
+          cn: "云；云彩",
+          role: "autonomous",
+          roleTitle: "第 3 词｜轮到你设计：在大词里找熟词",
+          hasOfficialImages: false,
+          slotKey: "g56-cloud-cue",
+          autoPrompt: "仔细看 cloud（云；云彩）：里面是不是藏着一个你早就认识的英文熟词？先圈出你的发现，再自己编一幅有声音、有动作的画面！",
+          chunkChoices: ["loud（藏着熟词：大声的！）", "c（像弯弯卷起的云朵）", "ou（和 mouse/house 一样的组块）", "d（按读音自然收尾）"],
+          scenePlaceholder: "用自己的话写下：你想到什么具体形象？它在做什么动作？",
+          sceneBlocks: [
+            { l: "c", desc: "弯成 c 形的胖乌云", focus: true },
+            { l: "loud", desc: "轰隆隆超大声打雷！", focus: true }
+          ],
+          visualCaption: "参考思路：一朵弯成 c 形的胖乌云漂在天上，突然鼓足力气发出 loud（轰隆隆超大声！）的雷鸣，把雨点震得四散跳动。",
+          reverseCheck: "从左往右看画面：弯弯 c 形云 + 轰隆隆大声 loud → c + loud = cloud（云）。",
+          langTip: "发音与拼写双托底：loud 和 cloud 恰好完全押韵，都含 ou 组块，记熟词 loud 既稳拼写又不跑偏发音。",
+          distractors: ["clod", "cluod", "clowd"],
+          keyChunk: "c+loud"
+        }
+      ],
+      contexts: [
+        { q: "选词填空：Our family lives in a warm ______.（我们一家住在温暖的房子里。）", ans: "house", opts: ["house", "mouse", "cloud"] },
+        { q: "选词填空：A dark ______ floated across the sky.（一朵乌云飘过天空。）", ans: "cloud", opts: ["cloud", "mouse", "house"] }
+      ],
+      transfer: {
+        word: "sound",
+        cn: "声音；听起来",
+        slotKey: "g56-sound-cue",
+        introPrompt: "陌生新词挑战：sound（声音；听起来）。别把 5 个字母硬塞成 4 个物件！试试复用刚学过的 ou 组块，再给开头 s 加一条干净的动态画面，结尾 nd 交给自然拼读。",
+        chunkChoices: ["s（弯弯飘动的发光声波）", "ou（复用 mouse/house/cloud 的老朋友！）", "nd（按自然拼读直接收尾）"],
+        scenePlaceholder: "用自己的话写下：新词里哪一块眼熟？你想了什么动作画面？",
+        clueText: "系统拆分线索：核心只抓 2 处——弯弯的 s 形声波 + 刚练熟的 ou 组块；末尾 nd 按读音直接拼出，不硬编多余物件。",
+        sceneBlocks: [
+          { l: "s", desc: "扭动飘来的发光声波", focus: true },
+          { l: "ou", desc: "老朋友 ou（钻进圆喇叭与大耳朵）", focus: true },
+          { l: "nd", desc: "自然拼读 /nd/ 轻松收尾", focus: false }
+        ],
+        visualCaption: "参考画面：一条发光的 s 形声波从左侧扭动飘来，一头钻进中间圆润的 ou 喇叭大耳朵里，瞬间传出清脆响亮的「声音」！末尾 nd 顺着读音自然落笔。",
+        reverseCheck: "追着一条动作线还原：s 形声波 + 复用组块 ou + 自然拼读 nd → s-o-u-n-d（声音；听起来）。",
+        distractors: ["sond", "suond", "sownd"],
+        keyChunk: "s+ou+nd"
+      }
+    },
+
+    junior: {
+      id: "junior",
+      label: "初中",
+      goal: "熟词单点静音 → 自然拼读托底＋核心熟块单焦点破难点 → 词义反差自主造画 → 极简两熟块迁移",
+      passRuleText: "试行通关参考：核心词无提示独立拼对 ≥ 2/3，语境选词 ≥ 1/2，且陌生新词未看系统完整方案并独立拼对。",
+      useMiniKbd: false,
+      words: [
+        {
+          word: "island",
+          cn: "岛；岛屿",
+          role: "demo",
+          roleTitle: "第 1 词｜完整示范：熟词拆合 ＋ 只给静音难点加动作",
+          hasOfficialImages: false,
+          slotKey: "jr-island-cue",
+          findFamiliar: "一眼看穿两个熟词：is + land（陆地），6 个字母瞬间变 2 块！真正难点只有一个：s 不发音，极易漏写。",
+          transformImage: "四面蓝海托起一块绿色陆地（land），岛边游来一条弯弯的 s 形小海蛇——它是熟词 is 里的静音主角。",
+          actionLink: "s 形小海蛇把手指竖在嘴边悄悄做「嘘——静音！」动作：写的时候必须带上我（is + land），读的时候千万别出声！",
+          reverseCheck: "闭眼看海岛：熟词 is（特写静音小海蛇 s）+ 四面环海的陆地 land → i-s-l-a-n-d（岛）。",
+          sceneBlocks: [
+            { l: "is", desc: "熟词 is（特写 s 海蛇做「嘘—静音」）", focus: true },
+            { l: "land", desc: "四面环海的绿色陆地", focus: false }
+          ],
+          visualCaption: "四面蓝海环绕绿色陆地（land），岛边一条弯弯的 s 形小海蛇竖指做「嘘——静音」手势，牢牢钉住 is 里的不发音字母 s。",
+          langTip: "语言边界提醒：s 在拼写中必须保留，但标准朗读时完全静音（不读 /z/ 或 /s/）；is + land 是记忆拆分，不是古代词源。",
+          distractors: ["iland", "isaland", "ilsand"],
+          keyChunk: "is+land"
+        },
+        {
+          word: "separate",
+          cn: "分开；隔开（动词）",
+          role: "guided",
+          roleTitle: "第 2 词｜引导发现：自然拼读托底，把画面火力打在唯一易错点",
+          hasOfficialImages: false,
+          slotKey: "jr-separate-cue",
+          guidedPrompt: "观察 separate（分开；隔开）：开头 sep 和结尾 e 顺着读音其实很好拼，最容易错的是把正中间的 a 写成 e（seperate）。哪种记法负担最低、画面最直白？",
+          guidedOptions: [
+            { id: "ok", text: "头尾 sep 和 e 交给自然拼读，只把正中间的熟块 a rat（一只老鼠）变成「一脚把两块木板踹开分开」的画面！", ok: true, fb: "太精准了！不用硬给每一段都生编物件——自然拼读托底，一只老鼠 a rat 同时锁死中间的 a 和动词义「分开、隔开」！"},
+            { id: "d1", text: "给 sep、a rat、e 每一小段都硬塞毫不相干的三个道具，编一个很长的故事", ok: false, fb: "能按读音轻松拼出的部分硬编物件，反而增加记忆负担；把想象力集中在最易错的 a rat 上才最稳。" },
+            { id: "d2", text: "只靠中文谐音硬背读音，不管中间是 a 还是 e", ok: false, fb: "中间那个元音读得很轻，纯靠谐音根本分不清是 a 还是 e，默写时照样容易错写成 seperate。" }
+          ],
+          sceneBlocks: [
+            { l: "sep", desc: "自然拼读稳住开头", focus: false },
+            { l: "a rat", desc: "一只老鼠用力把两边踹开、分开！", focus: true },
+            { l: "e", desc: "自然拼读静音 e 收尾", focus: false }
+          ],
+          visualCaption: "单焦点高张力画面：一只调皮灰老鼠（a rat）挤进两块木板正中间，左右开弓使劲一脚把两边踹得「分开、隔开」！开头 sep 与结尾 e 跟着自然拼读轻松拼出，零多余道具。",
+          reverseCheck: "记住核心一幕：正中间藏着一只把两边踹开的老鼠 a rat（死锁中间是 a 不是 e！）→ 补上自然拼读头尾 sep + a rat + e → separate（分开、隔开）。",
+          langTip: "英语专业区分：① 词性与读音：本关主练动词 separate（分开、隔开），尾音节读清晰的 /eɪt/；作形容词「单独的」时尾音节弱读为 /ət/，注意不要混读。② 创意拆分边界：a rat 是锁拼写难点的记忆抓手，真实音节切分是 sep-a-rate，朗读时不要把中间读成 /ræt/，也不要把它当成拉丁词源。",
+          distractors: ["seperate", "saparate", "separat"],
+          keyChunk: "sep+a rat+e"
+        },
+        {
+          word: "believe",
+          cn: "相信；认为",
+          role: "autonomous",
+          roleTitle: "第 3 词｜轮到你设计：用词义反差锁死 ie 顺序",
+          hasOfficialImages: false,
+          slotKey: "jr-believe-cue",
+          autoPrompt: "观察 believe（相信；认为）：头尾 be 和 ve 按读音很容易拼，唯一最常写反的是正中间的 ie（易写成 beleive）。先圈出你抓住的关键熟词，再用一句话写出你的反差画面（不用每个字母都编角色！）。",
+          chunkChoices: ["lie（正中藏着熟词：撒谎/谎言！）", "be / ve（按自然拼读稳住头尾）", "i 在 e 前（用 lie 锁死顺序）"],
+          scenePlaceholder: "用自己的话写下：你抓住了哪一块？脑中是什么有反差的画面？",
+          sceneBlocks: [
+            { l: "be", desc: "自然拼读稳住开头", focus: false },
+            { l: "lie", desc: "长鼻子木偶撒谎求你「相信」！（锁死 l-i-e）", focus: true },
+            { l: "ve", desc: "自然拼读 /v/ + 静音 e 收尾", focus: false }
+          ],
+          visualCaption: "参考思路：一个撒谎（lie）导致长鼻子伸得老远的小木偶，却一脸认真拍着胸口说「请你相信（believe）我吧！」——记住「相信里藏着谎言 lie」，一秒锁死中间 l-i-e 顺序；头尾 be 与 ve 交自然拼读轻松拼出。",
+          reverseCheck: "反差一幕：相信（believe）正中间藏着撒谎（lie，i 在 e 前）→ 拼上自然拼读头尾 be + lie + ve → believe（相信）。",
+          langTip: "发音与防错提醒：believe 中间 ie 读长音 /iː/，熟词 lie 只负责锁拼写顺序；尽量不要用蜜蜂 bee 去记开头，以免受两个 e 干扰多写成 beelieve。",
+          distractors: ["beleive", "belive", "beelieve"],
+          keyChunk: "be+lie+ve"
+        }
+      ],
+      contexts: [
+        { q: "选词填空：Please ______ the paper and plastic into two bins.（请把纸和塑料分开装进两个桶。）", ans: "separate", opts: ["separate", "believe", "island"] },
+        { q: "选词填空：I ______ you can finish the challenge.（我相信你能完成挑战。）", ans: "believe", opts: ["believe", "island", "separate"] }
+      ],
+      transfer: {
+        word: "friend",
+        cn: "朋友",
+        slotKey: "jr-friend-cue",
+        pronunciationWarning: "重要发音边界：believe 里的 ie 读长音 /iː/，但 friend 里的 ie 读短音 /e/（整体读 /frend/，i 不发音）！这里迁移的是「用熟词组块锁住 i 在 e 前」的拼写策略，绝不是迁移同一套读音。",
+        introPrompt: "陌生新词挑战：friend（朋友）。中间 i 不发音，极易漏写或把 ie 写反！试试把它拆成 2 个最眼熟的英文块，自己造一幅自然顺畅、和「朋友」有关的画面。",
+        chunkChoices: ["Fri.（课表/日历常见的星期五！）", "end（熟词：最后/终点！）", "fr- + 静音 i + end"],
+        scenePlaceholder: "用自己的话写下：新词里哪一块眼熟？你想了什么动作画面？",
+        clueText: "系统拆分线索：极简两块就够——前半 Fri.（星期五，自带 i 结尾）＋ 后半熟词 end（最后/终点，自带 e 开头）。",
+        sceneBlocks: [
+          { l: "Fri", desc: "星期五放学铃一响（i 结尾）", focus: true },
+          { l: "end", desc: "好朋友并肩走到最后（e 开头）", focus: true }
+        ],
+        visualCaption: "参考画面：星期五（Fri.）放学铃一响，夕阳下两个好朋友勾肩搭背一起走到校门口最后一站（end）——星期五一起走到最后，才是真朋友！",
+        reverseCheck: "极简两熟块拼接：星期五 Fri + 走到最后 end → f-r-i-e-n-d（朋友，自然锁死 i 在 e 前），标准朗读 /frend/。",
+        distractors: ["freind", "frend", "frind"],
+        keyChunk: "fri+end"
+      }
+    }
+  };
+
+  function diagnoseSpelling(attemptRaw, targetRaw, wordObj) {
+    const attempt = (attemptRaw || "").trim().toLowerCase();
+    const target = targetRaw.toLowerCase();
+    if (!attempt) return { code: "empty", title: "还没有输入拼写", tip: "先试着回想脑中的画面，把能想起来的字母写出来。" };
+    if (attempt === target) return { code: "exact", title: "完全正确", tip: "" };
+
+    // 1. b/d mirror confusion
+    if (attempt.length === target.length && attempt.replace(/[bd]/g, "*") === target.replace(/[bd]/g, "*") && /[bd]/.test(target)) {
+      return { code: "bd_confusion", title: "b / d 左右朝向混淆", tip: "回到床的左右画面：左床头 b 肚皮朝右，右床尾 d 肚皮朝左，包住中间的绿被子 e！" };
+    }
+    // 2. adjacent letter transposition (e.g. beleive, freind, muose, ilsand)
+    if (attempt.length === target.length) {
+      let swaps = 0;
+      for (let i = 0; i < target.length - 1; i++) {
+        if (attempt[i] === target[i + 1] && attempt[i + 1] === target[i] && attempt[i] !== target[i]) {
+          const swapped = attempt.slice(0, i) + attempt[i + 1] + attempt[i] + attempt.slice(i + 2);
+          if (swapped === target) { swaps = 1; break; }
+        }
+      }
+      if (swaps === 1) {
+        return { code: "transposition", title: "相邻字母顺序写反了", tip: "你把所有字母都找齐了，只是中间有两个字母跑反了位置！按画面从左到右再扫一遍顺序。" };
+      }
+    }
+    // 3. missing silent e or missing letter
+    if (attempt.length < target.length) {
+      if (target.endsWith("e") && attempt + "e" === target) {
+        return { code: "missing_silent_e", title: "漏写了结尾不发音的 e", tip: "前面都拼稳啦！别忘了画面最右边那块 e 形芝士 / 结尾 e。" };
+      }
+      return { code: "missing_letter", title: "少写了字母", tip: "你的拼写少了 " + (target.length - attempt.length) + " 个字母。回到画面从左到右检查，看看哪一块形象被跳过啦！" };
+    }
+    // 4. extra letter (e.g. bookk, beelieve)
+    if (attempt.length > target.length) {
+      return { code: "extra_letter", title: "多写了字母", tip: "比正确拼写多了 " + (attempt.length - target.length) + " 个字母。对照核心组块，把多余的字母精简掉。" };
+    }
+    // 5. single-letter substitution (e.g. seperate, clod)
+    let diffs = 0;
+    for (let i = 0; i < target.length; i++) {
+      if (attempt[i] !== target[i]) diffs++;
+    }
+    if (diffs <= 2) {
+      return { code: "letter_substitution", title: "个别字母写错了", tip: "大部分都对，只差 " + diffs + " 处字母！重点盯住画面里的核心动作块再检查一次。" };
+    }
+    return { code: "chunk_forgotten", title: "核心组块画面断线了", tip: "没关系！回到这一词的画面，先找回最熟悉的那一块，再把左右动作重新接上。" };
+  }
+
+  let state = null;
+
+  function initGrade(gradeId) {
+    const cur = CURRICULUM[gradeId];
+    // Recall order: shuffled so recall order != learn order
+    let recallOrder = shuffle([0, 1, 2]);
+    if (recallOrder[0] === 0 && recallOrder[1] === 1 && recallOrder[2] === 2) {
+      recallOrder = [1, 2, 0];
+    }
+    state = {
+      gradeId,
+      phase: "learn", // learn | buffer1 | recallA | recallB | transferLearn | buffer2 | transferRecall | remedy | summary
+      learnIdx: 0,
+      learnSub: {
+        guidedOpts: shuffle(cur.words[1].guidedOptions),
+        guidedAnswered: false,
+        guidedOk: false,
+        guidedFb: "",
+        autoChunks: [],
+        autoText: "",
+        autoRefOpened: false,
+        autoWarn: ""
+      },
+      studentCreated: {}, // word -> { chunks, text, evidence: 'student_self_created' | 'system_partial_clue' | 'system_full_demo' }
+      buffer1: createBufferTask(),
+      recallOrder,
+      recallPos: 0,
+      recallCur: { input: "", helpOpened: false, helpOpts: [], locked: false, fb: "", diag: null },
+      recallResults: {}, // word -> { status, firstAttempt, diagCode, helpUsed }
+      ctxList: shuffle(cur.contexts).map(c => ({ q: c.q, ans: c.ans, opts: shuffle(c.opts), done: false, ok: false, picked: "" })),
+      ctxPos: 0,
+      transferLearn: {
+        chunks: [],
+        text: "",
+        clueOpened: false,
+        fullDemoOpened: false,
+        warn: ""
+      },
+      buffer2: createBufferTask(),
+      transferCur: { input: "", helpOpened: false, helpOpts: [], locked: false, fb: "", diag: null },
+      transferResult: null,
+      remedyQueue: [],
+      remedyPos: 0,
+      remedyStep: "inspect", // inspect (show scene + user scene adjust) | respell (scene hidden)
+      remedyAdjustText: "",
+      remedyInput: "",
+      remedyFb: "",
+      remedyResults: {} // word -> { adjustedText, respellOk, respellAttempt }
+    };
+    syncTabs();
+    render();
+  }
+
+  function syncTabs() {
+    document.querySelectorAll(".grade-tab").forEach(btn => {
+      btn.classList.toggle("active", btn.getAttribute("data-grade") === state.gradeId);
+    });
+  }
+
+  function computeSummary() {
+    const cur = CURRICULUM[state.gradeId];
+    const coreWords = cur.words.map(w => w.word);
+    let coreFree = 0;
+    let coreAssisted = 0;
+    coreWords.forEach(w => {
+      const r = state.recallResults[w];
+      if (!r) return;
+      if (r.status === "independent_recall") coreFree++;
+      else if (r.status === "assisted_after_help") coreAssisted++;
+    });
+    const ctxOk = state.ctxList.filter(c => c.ok).length;
+    const tr = state.transferResult;
+    const trIndependent = !!(tr && tr.status === "transfer_independent");
+    const trialPass = coreFree >= 2 && ctxOk >= 1 && trIndependent;
+
+    const autoWord = cur.words[2].word;
+    const autoEvidence = state.studentCreated[autoWord] ? state.studentCreated[autoWord].evidence : "none";
+    const trCreateEvidence = state.studentCreated[cur.transfer.word] ? state.studentCreated[cur.transfer.word].evidence : "none";
+
+    return {
+      gradeId: state.gradeId,
+      coreFree,
+      coreAssisted,
+      coreTotal: coreWords.length,
+      ctxOk,
+      ctxTotal: state.ctxList.length,
+      transferStatus: tr ? tr.status : "pending",
+      trIndependent,
+      autoEvidence,
+      trCreateEvidence,
+      trialPass
+    };
+  }
+
+  function syncAudit() {
+    const cur = CURRICULUM[state.gradeId];
+    window.__F017_AUDIT__ = {
+      version: "p0-011",
+      gradeId: state.gradeId,
+      phase: state.phase,
+      learnIdx: state.learnIdx,
+      recallPos: state.recallPos,
+      recallWord: state.phase === "recallA" ? cur.words[state.recallOrder[state.recallPos]].word : null,
+      recallOrderWords: state.recallOrder.map(i => cur.words[i].word),
+      recallHelpOpened: state.recallCur.helpOpened,
+      transferHelpOpened: state.transferCur.helpOpened,
+      transferLearnClueOpened: state.transferLearn.clueOpened,
+      transferLearnFullDemoOpened: state.transferLearn.fullDemoOpened,
+      studentCreated: state.studentCreated,
+      recallResults: state.recallResults,
+      transferResult: state.transferResult,
+      remedyResults: state.remedyResults,
+      summary: computeSummary()
+    };
+  }
+
+  function updateProgress() {
+    const phaseWeights = {
+      learn: 12 + state.learnIdx * 10,
+      buffer1: 42,
+      recallA: 48 + state.recallPos * 8,
+      recallB: 72 + state.ctxPos * 4,
+      transferLearn: 80,
+      buffer2: 86,
+      transferRecall: 91,
+      remedy: 95,
+      summary: 100
+    };
+    const labels = {
+      learn: "方法学习与自主造画（" + (state.learnIdx + 1) + "/3）",
+      buffer1: "短时记忆清场小切换",
+      recallA: "正式回忆：独立拼写（" + (state.recallPos + 1) + "/3）",
+      recallB: "语境运用：选词填空（" + (state.ctxPos + 1) + "/2）",
+      transferLearn: "陌生新词迁移设计",
+      buffer2: "迁移前脑筋小切换",
+      transferRecall: "陌生新词独立提取",
+      remedy: "遗忘检视与调整画面",
+      summary: "本次训练总结"
+    };
+    const pct = phaseWeights[state.phase] || 0;
+    document.getElementById("phaseLabel").textContent = labels[state.phase] || "";
+    document.getElementById("progressText").textContent = pct + "%";
+    document.getElementById("progressFill").style.width = pct + "%";
+  }
+
+  function renderVisualSlot(w, modeLabel) {
+    if (w.hasOfficialImages) {
+      return (
+        '<figure class="visual-slot" data-visual-slot="' + esc(w.slotKey) + '">' +
+          '<div class="visual-slot-title"><span>视觉示范画面</span><span class="slot-status">正式 2D 配图</span></div>' +
+          '<div class="dual-img-grid">' +
+            '<div><img src="' + BED_REAL_IMG + '" alt="床的实景卡通图" /><div class="img-cap">词义画面：小床</div></div>' +
+            '<div><img src="' + BED_CUE_IMG + '" alt="床头绿被床尾联想图" /><div class="img-cap">联想画面：从左到右还原</div></div>' +
+          '</div>' +
+          '<div class="scene-caption">' + esc(w.visualCaption) + '</div>' +
+          '<div class="reverse-box"><strong>反向还原检查：</strong>' + esc(w.reverseCheck) + '</div>' +
+        '</figure>'
+      );
+    }
+    const blocksHtml = (w.sceneBlocks || []).map(b =>
+      '<div class="scene-block' + (b.focus ? ' focus' : '') + '">' +
+        '<div class="scene-letters">' + esc(b.l) + '</div>' +
+        '<div class="scene-img-desc">' + esc(b.desc) + '</div>' +
+      '</div>'
+    ).join("");
+    return (
+      '<figure class="visual-slot" data-visual-slot="' + esc(w.slotKey) + '">' +
+        '<div class="visual-slot-title"><span>' + esc(modeLabel || "视觉联想画面") + '</span><span class="slot-status">2D 卡通插图待接入</span></div>' +
+        '<div class="scene-flow">' + blocksHtml + '</div>' +
+        '<div class="scene-caption">' + esc(w.visualCaption) + '</div>' +
+        '<div class="reverse-box"><strong>反向还原检查：</strong>' + esc(w.reverseCheck) + '</div>' +
+      '</figure>'
+    );
+  }
+
+  function renderMiniKbd(disabled) {
+    const keys = "abcdefghijklmnopqrstuvwxyz".split("");
+    return (
+      '<div class="mini-kbd">' +
+        keys.map(k => '<button type="button" class="mini-key" data-key="' + k + '"' + (disabled ? ' disabled' : '') + '>' + k + '</button>').join("") +
+        '<button type="button" class="mini-key wide" data-key="BACK"' + (disabled ? ' disabled' : '') + '>退格</button>' +
+      '</div>'
+    );
+  }
+
+  function bindMiniKbd(stage, inputId, onChange) {
+    stage.querySelectorAll(".mini-key").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const inp = document.getElementById(inputId);
+        if (!inp || inp.disabled) return;
+        const k = btn.getAttribute("data-key");
+        if (k === "BACK") inp.value = inp.value.slice(0, -1);
+        else inp.value = inp.value + k;
+        onChange(inp.value);
+      });
+    });
+  }
+
+  function renderLearn(stage, cur) {
+    const w = cur.words[state.learnIdx];
+    let body =
+      '<div class="card">' +
+        '<span class="step-pill">' + esc(w.roleTitle) + '</span>' +
+        '<div class="word-head"><span class="word-big">' + esc(w.word) + '</span><span class="word-cn">' + esc(w.cn) + '</span></div>' +
+        '<div class="audio-notice">🔊 标准英文配音正在统筹制作中，当前请先结合拼读与画面轻声跟读。</div>';
+
+    if (w.role === "demo") {
+      body +=
+        '<div class="method-chain">' +
+          '<div class="chain-row"><span class="chain-label">1. 找熟悉</span>' + esc(w.findFamiliar) + '</div>' +
+          '<div class="chain-row"><span class="chain-label">2. 转具象</span>' + esc(w.transformImage) + '</div>' +
+          '<div class="chain-row"><span class="chain-label">3. 做动作</span>' + esc(w.actionLink) + '</div>' +
+        '</div>' +
+        renderVisualSlot(w, "完整示范画面（从左到右）") +
+        '<details class="lang-tip"><summary>展开：读音与语言小贴士</summary><p>' + esc(w.langTip) + '</p></details>' +
+        '<button type="button" class="btn" id="btnNextLearn" style="margin-top:14px;">我闭眼过了一遍画面，进入第 2 词</button>';
+    } else if (w.role === "guided") {
+      const sub = state.learnSub;
+      body += '<div class="q-title">' + esc(w.guidedPrompt) + '</div><div class="opt-list">';
+      sub.guidedOpts.forEach(o => {
+        let cls = "opt-btn";
+        if (sub.guidedAnswered) {
+          if (o.ok) cls += " selected-ok";
+        }
+        body += '<button type="button" class="' + cls + '" data-gopt="' + esc(o.id) + '"' + (sub.guidedAnswered ? ' disabled' : '') + '>' + esc(o.text) + '</button>';
+      });
+      body += '</div>';
+      if (sub.guidedFb) {
+        body += '<div class="fb-box ' + (sub.guidedOk ? 'fb-ok' : 'fb-no') + '">' + esc(sub.guidedFb) + '</div>';
+      }
+      if (sub.guidedAnswered) {
+        body += renderVisualSlot(w, "解锁：从左到右联想画面");
+        body += '<details class="lang-tip"><summary>展开：读音与词性区分小贴士</summary><p>' + esc(w.langTip) + '</p></details>';
+        body += '<button type="button" class="btn" id="btnNextLearn" style="margin-top:14px;">记住画面顺序了，进入自主设计</button>';
+      }
+    } else if (w.role === "autonomous") {
+      const sub = state.learnSub;
+      body +=
+        '<p class="muted-small" style="margin-bottom:8px;">' + esc(w.autoPrompt) + '</p>' +
+        '<div class="q-title">第 1 步：点选你发现的熟悉部分（至少选 1 项）</div>' +
+        '<div class="chip-group">' +
+          w.chunkChoices.map((c, idx) =>
+            '<button type="button" class="chip-btn' + (sub.autoChunks.includes(c) ? ' active' : '') + '" data-achunk="' + idx + '">' + esc(c) + '</button>'
+          ).join("") +
+        '</div>' +
+        '<div class="q-title">第 2 步：写出你自己的具象画面与动作（至少 4 个字）</div>' +
+        '<textarea id="autoSceneInput" class="textarea-input" placeholder="' + esc(w.scenePlaceholder) + '">' + esc(sub.autoText) + '</textarea>';
+
+      if (sub.autoWarn) {
+        body += '<div class="fb-box fb-no">' + esc(sub.autoWarn) + '</div>';
+      }
+      if (!sub.autoRefOpened) {
+        body += '<button type="button" class="btn btn-outline" id="btnOpenAutoRef">实在卡住了？查看一种参考思路（会如实记录参考过线索）</button>';
+      } else {
+        body += '<div class="fb-box fb-info">你打开了参考思路，没关系——参考思路只是其中一种方法，你依然可以用自己的画面！</div>';
+        body += renderVisualSlot(w, "参考思路画面（非唯一答案）");
+      }
+      body += '<details class="lang-tip"><summary>展开：读音小贴士</summary><p>' + esc(w.langTip) + '</p></details>';
+      body += '<button type="button" class="btn" id="btnFinishAuto" style="margin-top:12px;">保存我的画面，进入回忆挑战</button>';
+    }
+
+    body += '</div>';
+    stage.innerHTML = body;
+
+    if (w.role === "demo") {
+      document.getElementById("btnNextLearn").addEventListener("click", () => {
+        state.learnIdx = 1;
+        render();
+      });
+    } else if (w.role === "guided") {
+      stage.querySelectorAll("[data-gopt]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const id = btn.getAttribute("data-gopt");
+          const hit = state.learnSub.guidedOpts.find(o => o.id === id);
+          if (!hit) return;
+          state.learnSub.guidedAnswered = true;
+          state.learnSub.guidedOk = hit.ok;
+          state.learnSub.guidedFb = hit.fb;
+          render();
+        });
+      });
+      const nextBtn = document.getElementById("btnNextLearn");
+      if (nextBtn) {
+        nextBtn.addEventListener("click", () => {
+          state.learnIdx = 2;
+          render();
+        });
+      }
+    } else if (w.role === "autonomous") {
+      stage.querySelectorAll("[data-achunk]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const txt = w.chunkChoices[Number(btn.getAttribute("data-achunk"))];
+          const idx = state.learnSub.autoChunks.indexOf(txt);
+          if (idx >= 0) state.learnSub.autoChunks.splice(idx, 1);
+          else state.learnSub.autoChunks.push(txt);
+          state.learnSub.autoWarn = "";
+          render();
+        });
+      });
+      const ta = document.getElementById("autoSceneInput");
+      ta.addEventListener("input", () => {
+        state.learnSub.autoText = ta.value;
+        state.learnSub.autoWarn = "";
+      });
+      const refBtn = document.getElementById("btnOpenAutoRef");
+      if (refBtn) {
+        refBtn.addEventListener("click", () => {
+          state.learnSub.autoRefOpened = true;
+          render();
+        });
+      }
+      document.getElementById("btnFinishAuto").addEventListener("click", () => {
+        const cleanText = (state.learnSub.autoText || "").trim();
+        if (state.learnSub.autoChunks.length === 0) {
+          state.learnSub.autoWarn = "请先在第 1 步点选至少一个你发现的熟悉部分，不要直接跳过哦。";
+          render();
+          return;
+        }
+        if (cleanText.length < 4) {
+          state.learnSub.autoWarn = "请在第 2 步用至少 4 个字写出你脑中的画面或动作，只点按钮不算完成自主设计。";
+          render();
+          return;
+        }
+        state.studentCreated[w.word] = {
+          chunks: state.learnSub.autoChunks.slice(),
+          text: cleanText,
+          evidence: state.learnSub.autoRefOpened ? "system_partial_clue" : "student_self_created"
+        };
+        state.phase = "buffer1";
+        render();
+      });
+    }
+  }
+
+  function renderBuffer(stage, task, title, nextLabel, onDone) {
+    let html =
+      '<div class="card">' +
+        '<span class="step-pill warm">' + esc(title) + '</span>' +
+        '<p class="muted-small" style="margin-bottom:10px;">先做两道轻松小切换，清空刚才的短时印象，马上测测你的画面能不能真正帮你把单词找回来！</p>' +
+        '<div class="q-title">' + esc(task.semQ) + '</div>' +
+        '<div class="opt-list">' +
+          task.semOpts.map(o =>
+            '<button type="button" class="opt-btn' + (task.semDone && o.ok ? ' selected-ok' : '') + '" data-bsem="' + esc(o.id) + '"' + (task.semDone ? ' disabled' : '') + '>' + esc(o.text) + '</button>'
+          ).join("") +
+        '</div>';
+    if (task.semFb) html += '<div class="fb-box fb-ok">' + esc(task.semFb) + '</div>';
+
+    if (task.semDone) {
+      html +=
+        '<div class="q-title">脑筋小切换第 2 步：快速口算 ' + esc(task.mathExpr) + '</div>' +
+        '<div class="opt-list">' +
+          task.mathOpts.map(o =>
+            '<button type="button" class="opt-btn' + (task.mathDone && o.ok ? ' selected-ok' : '') + '" data-bmath="' + esc(o.id) + '"' + (task.mathDone ? ' disabled' : '') + '>' + esc(o.text) + '</button>'
+          ).join("") +
+        '</div>';
+      if (task.mathFb) html += '<div class="fb-box fb-ok">' + esc(task.mathFb) + '</div>';
+    }
+    if (task.semDone && task.mathDone) {
+      html += '<button type="button" class="btn" id="btnBufferNext">' + esc(nextLabel) + '</button>';
+    }
+    html += '</div>';
+    stage.innerHTML = html;
+
+    stage.querySelectorAll("[data-bsem]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const hit = task.semOpts.find(o => o.id === btn.getAttribute("data-bsem"));
+        if (!hit) return;
+        if (hit.ok) {
+          task.semDone = true;
+          task.semFb = "切换成功！继续第 2 步。";
+        } else {
+          task.semFb = "再看一眼，选对就能继续哦。";
+        }
+        render();
+      });
+    });
+    stage.querySelectorAll("[data-bmath]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const hit = task.mathOpts.find(o => o.id === btn.getAttribute("data-bmath"));
+        if (!hit) return;
+        if (hit.ok) {
+          task.mathDone = true;
+          task.mathFb = "小切换完成，现在画面全部撤除，开始真正回忆！";
+        } else {
+          task.mathFb = "再算一下试试～";
+        }
+        render();
+      });
+    });
+    const nextBtn = document.getElementById("btnBufferNext");
+    if (nextBtn) nextBtn.addEventListener("click", onDone);
+  }
+
+  function renderRecallA(stage, cur) {
+    const w = cur.words[state.recallOrder[state.recallPos]];
+    const rc = state.recallCur;
+    const inputDisabled = rc.helpOpened || rc.locked;
+
+    let html =
+      '<div class="card">' +
+        '<span class="step-pill">正式回忆｜独立拼写（第 ' + (state.recallPos + 1) + ' / 3 题）</span>' +
+        '<p class="muted-small" style="margin-bottom:8px;">画面与提示已全部撤除，请先调出你脑中的画面，再凭画面还原拼写：</p>' +
+        '<div class="word-head"><span class="word-cn" style="font-size:24px;">' + esc(w.cn) + '</span></div>' +
+        '<input id="recallInput" class="text-input" type="text" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="请输入对应的英文拼写" value="' + esc(rc.input) + '"' + (inputDisabled ? ' disabled' : '') + ' />' +
+        (cur.useMiniKbd ? renderMiniKbd(inputDisabled) : '') +
+        '<button type="button" class="btn" id="btnSubmitRecall"' + (inputDisabled ? ' disabled' : '') + '>提交我的独立拼写</button>';
+
+    if (!rc.helpOpened && !rc.locked) {
+      html += '<button type="button" class="btn btn-outline" id="btnOpenRecallHelp">实在想不起来？展开选项辨认（打开后不可再切回独立拼写）</button>';
+    }
+
+    if (rc.helpOpened) {
+      html += '<div class="q-title">借助选项辨认（此题将记为「借助选项」，不计独立拼写分）：</div><div class="opt-list">';
+      rc.helpOpts.forEach(opt => {
+        html += '<button type="button" class="opt-btn" data-hopt="' + esc(opt) + '"' + (rc.locked ? ' disabled' : '') + '>' + esc(opt) + '</button>';
+      });
+      html += '</div>';
+    }
+
+    if (rc.fb) {
+      html += '<div class="fb-box ' + (rc.diag && rc.diag.code === "exact" ? 'fb-ok' : 'fb-no') + '">' + esc(rc.fb) + '</div>';
+    }
+    if (rc.locked) {
+      html += '<button type="button" class="btn" id="btnNextRecall">继续下一题</button>';
+    }
+    html += '</div>';
+    stage.innerHTML = html;
+
+    const inp = document.getElementById("recallInput");
+    inp.addEventListener("input", () => {
+      if (state.recallCur.helpOpened || state.recallCur.locked) return;
+      state.recallCur.input = inp.value;
+    });
+    if (cur.useMiniKbd) {
+      bindMiniKbd(stage, "recallInput", val => { state.recallCur.input = val; });
+    }
+
+    document.getElementById("btnSubmitRecall").addEventListener("click", () => {
+      // Irreversible lock guard even against programmatic calls
+      if (state.recallCur.helpOpened || state.recallCur.locked) return;
+      const attempt = (state.recallCur.input || "").trim();
+      const diag = diagnoseSpelling(attempt, w.word, w);
+      if (diag.code === "empty") {
+        state.recallCur.fb = diag.tip;
+        render();
+        return;
+      }
+      state.recallCur.locked = true;
+      state.recallCur.diag = diag;
+      if (diag.code === "exact") {
+        state.recallCur.fb = "独立拼写准确！你靠脑中画面把字母和顺序完整找回来了。";
+        state.recallResults[w.word] = { status: "independent_recall", firstAttempt: attempt, diagCode: "exact", helpUsed: false };
+      } else {
+        state.recallCur.fb = "差一点点（" + diag.title + "）：" + diag.tip + "（待会会在补救环节带你调画面）";
+        state.recallResults[w.word] = { status: "missed", firstAttempt: attempt, diagCode: diag.code, helpUsed: false };
+      }
+      render();
+    });
+
+    const helpBtn = document.getElementById("btnOpenRecallHelp");
+    if (helpBtn) {
+      helpBtn.addEventListener("click", () => {
+        state.recallCur.helpOpened = true;
+        state.recallCur.helpOpts = shuffle([w.word].concat(w.distractors.slice(0, 2)));
+        render();
+      });
+    }
+
+    stage.querySelectorAll("[data-hopt]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        if (state.recallCur.locked) return;
+        const picked = btn.getAttribute("data-hopt");
+        state.recallCur.locked = true;
+        if (picked === w.word) {
+          state.recallCur.diag = { code: "assisted" };
+          state.recallCur.fb = "借助选项认出来了！已如实记为「借助选项辨认」，稍后还会帮你加固画面。";
+          state.recallResults[w.word] = { status: "assisted_after_help", firstAttempt: picked, diagCode: "assisted", helpUsed: true };
+        } else {
+          state.recallCur.diag = { code: "assisted_wrong" };
+          state.recallCur.fb = "这个选项还不对，没关系，稍后我们一起回到画面找回断掉的线索。";
+          state.recallResults[w.word] = { status: "missed_after_help", firstAttempt: picked, diagCode: "assisted_wrong", helpUsed: true };
+        }
+        render();
+      });
+    });
+
+    const nextBtn = document.getElementById("btnNextRecall");
+    if (nextBtn) {
+      nextBtn.addEventListener("click", () => {
+        if (state.recallPos + 1 < cur.words.length) {
+          state.recallPos++;
+          state.recallCur = { input: "", helpOpened: false, helpOpts: [], locked: false, fb: "", diag: null };
+        } else {
+          state.phase = "recallB";
+          state.ctxPos = 0;
+        }
+        render();
+      });
+    }
+  }
+
+  function renderRecallB(stage) {
+    const item = state.ctxList[state.ctxPos];
+    let html =
+      '<div class="card">' +
+        '<span class="step-pill info">语境应用｜选词填空（第 ' + (state.ctxPos + 1) + ' / ' + state.ctxList.length + ' 题）</span>' +
+        '<div class="q-title">' + esc(item.q) + '</div>' +
+        '<div class="opt-list">' +
+          item.opts.map(o => {
+            let cls = "opt-btn";
+            if (item.done) {
+              if (o === item.ans) cls += " selected-ok";
+              else if (o === item.picked && !item.ok) cls += " selected-no";
+            }
+            return '<button type="button" class="' + cls + '" data-copt="' + esc(o) + '"' + (item.done ? ' disabled' : '') + '>' + esc(o) + '</button>';
+          }).join("") +
+        '</div>';
+    if (item.done) {
+      html += '<div class="fb-box ' + (item.ok ? 'fb-ok' : 'fb-no') + '">' +
+        (item.ok ? "放进句子里也完全准确，词义和拼写都对上了！" : "这句更贴合的词义不是这个，待会可以再核对一下画面对应的意思。") +
+      '</div>';
+      html += '<button type="button" class="btn" id="btnNextCtx">' +
+        (state.ctxPos + 1 < state.ctxList.length ? "继续下一句" : "进入陌生新词迁移挑战") +
+      '</button>';
+    }
+    html += '</div>';
+    stage.innerHTML = html;
+
+    stage.querySelectorAll("[data-copt]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        if (item.done) return;
+        const picked = btn.getAttribute("data-copt");
+        item.done = true;
+        item.picked = picked;
+        item.ok = picked === item.ans;
+        render();
+      });
+    });
+    const nextBtn = document.getElementById("btnNextCtx");
+    if (nextBtn) {
+      nextBtn.addEventListener("click", () => {
+        if (state.ctxPos + 1 < state.ctxList.length) {
+          state.ctxPos++;
+        } else {
+          state.phase = "transferLearn";
+        }
+        render();
+      });
+    }
+  }
+
+  function renderTransferLearn(stage, cur) {
+    const tr = cur.transfer;
+    const tl = state.transferLearn;
+    let html =
+      '<div class="card">' +
+        '<span class="step-pill warm">陌生新词迁移｜自己动手设计记忆画面</span>' +
+        '<div class="word-head"><span class="word-big">' + esc(tr.word) + '</span><span class="word-cn">' + esc(tr.cn) + '</span></div>' +
+        '<div class="audio-notice">🔊 正式英文录音待接入；先按标准读音轻声朗读，再设计拼写画面。</div>';
+
+    if (tr.pronunciationWarning) {
+      html += '<div class="warn-box">' + esc(tr.pronunciationWarning) + '</div>';
+    }
+
+    html +=
+      '<p class="muted-small" style="margin-bottom:8px;">' + esc(tr.introPrompt) + '</p>' +
+      '<div class="q-title">第 1 步：选出你在这个新词里找到的熟悉部分</div>' +
+      '<div class="chip-group">' +
+        tr.chunkChoices.map((c, idx) =>
+          '<button type="button" class="chip-btn' + (tl.chunks.includes(c) ? ' active' : '') + '" data-tchunk="' + idx + '">' + esc(c) + '</button>'
+        ).join("") +
+      '</div>' +
+      '<div class="q-title">第 2 步：写下你自己设计的动作画面（至少 4 个字）</div>' +
+      '<textarea id="trSceneInput" class="textarea-input" placeholder="' + esc(tr.scenePlaceholder) + '">' + esc(tl.text) + '</textarea>';
+
+    if (tl.warn) html += '<div class="fb-box fb-no">' + esc(tl.warn) + '</div>';
+
+    if (!tl.clueOpened) {
+      html += '<button type="button" class="btn btn-outline" id="btnTrClue">需要一点启发？查看系统拆分线索（会如实记录）</button>';
+    } else {
+      html += '<div class="fb-box fb-info">' + esc(tr.clueText) + '</div>';
+      if (!tl.fullDemoOpened) {
+        html += '<button type="button" class="btn btn-outline" id="btnTrFull">再看完整参考画面（看后此题不计自主迁移）</button>';
+      } else {
+        html += renderVisualSlot(tr, "完整参考画面（已记录查看参考）");
+      }
+    }
+
+    html += '<button type="button" class="btn" id="btnTrReady" style="margin-top:12px;">我记住自己的新词画面了，准备撤词检验</button></div>';
+    stage.innerHTML = html;
+
+    stage.querySelectorAll("[data-tchunk]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const txt = tr.chunkChoices[Number(btn.getAttribute("data-tchunk"))];
+        const i = tl.chunks.indexOf(txt);
+        if (i >= 0) tl.chunks.splice(i, 1);
+        else tl.chunks.push(txt);
+        tl.warn = "";
+        render();
+      });
+    });
+    const ta = document.getElementById("trSceneInput");
+    ta.addEventListener("input", () => { tl.text = ta.value; tl.warn = ""; });
+
+    const clueBtn = document.getElementById("btnTrClue");
+    if (clueBtn) clueBtn.addEventListener("click", () => { tl.clueOpened = true; render(); });
+
+    const fullBtn = document.getElementById("btnTrFull");
+    if (fullBtn) fullBtn.addEventListener("click", () => { tl.fullDemoOpened = true; render(); });
+
+    document.getElementById("btnTrReady").addEventListener("click", () => {
+      const clean = (tl.text || "").trim();
+      if (!tl.fullDemoOpened && (tl.chunks.length === 0 || clean.length < 4)) {
+        tl.warn = "请先选出至少一个熟悉部分，并用至少 4 个字写下你自己的新词画面；若确实没思路可先看系统线索。";
+        render();
+        return;
+      }
+      const ev = tl.fullDemoOpened ? "system_full_demo" : (tl.clueOpened ? "system_partial_clue" : "student_self_created");
+      state.studentCreated[tr.word] = { chunks: tl.chunks.slice(), text: clean || "（参考了系统画面）", evidence: ev };
+      state.phase = "buffer2";
+      render();
+    });
+  }
+
+  function renderTransferRecall(stage, cur) {
+    const tr = cur.transfer;
+    const tc = state.transferCur;
+    const disabled = tc.helpOpened || tc.locked;
+
+    let html =
+      '<div class="card">' +
+        '<span class="step-pill warm">陌生新词检验｜撤词独立拼写</span>' +
+        '<p class="muted-small" style="margin-bottom:8px;">新词与画面已全部撤除，请调出刚才的新词画面并独立拼写：</p>' +
+        '<div class="word-head"><span class="word-cn" style="font-size:24px;">' + esc(tr.cn) + '</span></div>' +
+        '<input id="trRecallInput" class="text-input" type="text" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="请输入刚才学习的新词拼写" value="' + esc(tc.input) + '"' + (disabled ? ' disabled' : '') + ' />' +
+        (cur.useMiniKbd ? renderMiniKbd(disabled) : '') +
+        '<button type="button" class="btn" id="btnSubmitTr"' + (disabled ? ' disabled' : '') + '>提交新词拼写</button>';
+
+    if (!tc.helpOpened && !tc.locked) {
+      html += '<button type="button" class="btn btn-outline" id="btnOpenTrHelp">想不起来？展开选项辨认（打开后不可切回独立拼写）</button>';
+    }
+    if (tc.helpOpened) {
+      html += '<div class="q-title">借助选项辨认：</div><div class="opt-list">' +
+        tc.helpOpts.map(o => '<button type="button" class="opt-btn" data-tropt="' + esc(o) + '"' + (tc.locked ? ' disabled' : '') + '>' + esc(o) + '</button>').join("") +
+      '</div>';
+    }
+    if (tc.fb) {
+      html += '<div class="fb-box ' + (tc.diag && tc.diag.code === "exact" ? 'fb-ok' : 'fb-no') + '">' + esc(tc.fb) + '</div>';
+    }
+    if (tc.locked) {
+      html += '<button type="button" class="btn" id="btnFinishTr">查看下一步</button>';
+    }
+    html += '</div>';
+    stage.innerHTML = html;
+
+    const inp = document.getElementById("trRecallInput");
+    inp.addEventListener("input", () => {
+      if (tc.helpOpened || tc.locked) return;
+      tc.input = inp.value;
+    });
+    if (cur.useMiniKbd) bindMiniKbd(stage, "trRecallInput", val => { tc.input = val; });
+
+    document.getElementById("btnSubmitTr").addEventListener("click", () => {
+      if (tc.helpOpened || tc.locked) return;
+      const attempt = (tc.input || "").trim();
+      const diag = diagnoseSpelling(attempt, tr.word, tr);
+      if (diag.code === "empty") { tc.fb = diag.tip; render(); return; }
+      tc.locked = true;
+      tc.diag = diag;
+      const createEv = state.studentCreated[tr.word] ? state.studentCreated[tr.word].evidence : "student_self_created";
+      if (diag.code === "exact") {
+        if (createEv === "student_self_created") {
+          tc.fb = "漂亮！你完全靠自己找到熟悉组块、造出画面并独立拼对了陌生新词！";
+          state.transferResult = { status: "transfer_independent", firstAttempt: attempt, diagCode: "exact", helpLevel: createEv };
+        } else {
+          tc.fb = "拼写完全正确！因为前面查看过系统线索/参考画面，这一题如实记为「参考后迁移成功」。";
+          state.transferResult = { status: "transfer_with_clue", firstAttempt: attempt, diagCode: "exact", helpLevel: createEv };
+        }
+      } else {
+        tc.fb = "还差一点（" + diag.title + "）：" + diag.tip;
+        state.transferResult = { status: "transfer_missed", firstAttempt: attempt, diagCode: diag.code, helpLevel: createEv };
+      }
+      render();
+    });
+
+    const helpBtn = document.getElementById("btnOpenTrHelp");
+    if (helpBtn) {
+      helpBtn.addEventListener("click", () => {
+        tc.helpOpened = true;
+        tc.helpOpts = shuffle([tr.word].concat(tr.distractors.slice(0, 2)));
+        render();
+      });
+    }
+
+    stage.querySelectorAll("[data-tropt]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        if (tc.locked) return;
+        const picked = btn.getAttribute("data-tropt");
+        tc.locked = true;
+        if (picked === tr.word) {
+          tc.diag = { code: "assisted" };
+          tc.fb = "借助选项认对了，已记为「借助选项辨认」。";
+          state.transferResult = { status: "assisted_after_help", firstAttempt: picked, diagCode: "assisted", helpLevel: "choice_help" };
+        } else {
+          tc.diag = { code: "assisted_wrong" };
+          tc.fb = "还不对，稍后我们一起检查画面哪里断开了。";
+          state.transferResult = { status: "transfer_missed", firstAttempt: picked, diagCode: "assisted_wrong", helpLevel: "choice_help" };
+        }
+        render();
+      });
+    });
+
+    const nextBtn = document.getElementById("btnFinishTr");
+    if (nextBtn) {
+      nextBtn.addEventListener("click", () => {
+        buildRemedyQueue(cur);
+        if (state.remedyQueue.length > 0) {
+          state.phase = "remedy";
+          state.remedyPos = 0;
+          state.remedyStep = "inspect";
+        } else {
+          state.phase = "summary";
+        }
+        render();
+      });
+    }
+  }
+
+  function buildRemedyQueue(cur) {
+    const q = [];
+    cur.words.forEach(w => {
+      const r = state.recallResults[w.word];
+      if (r && r.status !== "independent_recall") q.push({ obj: w, rec: r });
+    });
+    if (state.transferResult && state.transferResult.status !== "transfer_independent" && state.transferResult.status !== "transfer_with_clue") {
+      q.push({ obj: cur.transfer, rec: state.transferResult });
+    }
+    state.remedyQueue = q;
+  }
+
+  function renderRemedy(stage, cur) {
+    const item = state.remedyQueue[state.remedyPos];
+    const w = item.obj;
+    const diag = diagnoseSpelling(item.rec.firstAttempt, w.word, w);
+    const userScene = state.studentCreated[w.word];
+
+    if (state.remedyStep === "inspect") {
+      let html =
+        '<div class="card">' +
+          '<span class="step-pill warm">遗忘检视与调画面（第 ' + (state.remedyPos + 1) + ' / ' + state.remedyQueue.length + ' 词）</span>' +
+          '<div class="word-head"><span class="word-big">' + esc(w.word) + '</span><span class="word-cn">' + esc(w.cn) + '</span></div>' +
+          '<div class="fb-box fb-no"><strong>错因诊断（' + esc(diag.title) + '）：</strong>你刚才写的是「' + esc(item.rec.firstAttempt || "未填写") + '」。' + esc(diag.tip) + '</div>';
+
+      if (userScene) {
+        html +=
+          '<div class="user-scene-quote"><strong>回头看看你刚才自己设计的画面：</strong><br/>' + esc(userScene.text) + '</div>' +
+          '<div class="q-title">哪里容易断线？给你的画面加一个更夸张的小动作：</div>' +
+          '<input id="remedyAdj" class="text-input" type="text" placeholder="写下你想给画面加强的动作或特征" value="' + esc(state.remedyAdjustText) + '" />';
+      }
+      html += renderVisualSlot(w, "重新调用画面检查断链点");
+      html += '<button type="button" class="btn" id="btnToRespell">画面调清楚了，撤掉答案再独立拼一次</button></div>';
+      stage.innerHTML = html;
+
+      const adj = document.getElementById("remedyAdj");
+      if (adj) adj.addEventListener("input", () => { state.remedyAdjustText = adj.value; });
+      document.getElementById("btnToRespell").addEventListener("click", () => {
+        state.remedyStep = "respell";
+        state.remedyInput = "";
+        state.remedyFb = "";
+        render();
+      });
+    } else {
+      // respell step: visual slot completely removed!
+      let html =
+        '<div class="card">' +
+          '<span class="step-pill">撤图复拼验证（不覆盖首次成绩）</span>' +
+          '<p class="muted-small" style="margin-bottom:8px;">画面已撤除，请用刚才调整好的画面再独立拼一次：</p>' +
+          '<div class="word-head"><span class="word-cn" style="font-size:24px;">' + esc(w.cn) + '</span></div>' +
+          '<input id="remedyInput" class="text-input" type="text" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="请输入英文拼写" value="' + esc(state.remedyInput) + '" />' +
+          (cur.useMiniKbd ? renderMiniKbd(false) : '') +
+          '<button type="button" class="btn" id="btnCheckRespell">检查复拼</button>';
+      if (state.remedyFb) {
+        html += '<div class="fb-box ' + (state.remedyResults[w.word] && state.remedyResults[w.word].respellOk ? 'fb-ok' : 'fb-no') + '">' + esc(state.remedyFb) + '</div>';
+        html += '<button type="button" class="btn btn-secondary" id="btnNextRemedy">' +
+          (state.remedyPos + 1 < state.remedyQueue.length ? "继续下一个词" : "查看本次训练总结") +
+        '</button>';
+      }
+      html += '</div>';
+      stage.innerHTML = html;
+
+      const inp = document.getElementById("remedyInput");
+      inp.addEventListener("input", () => { state.remedyInput = inp.value; });
+      if (cur.useMiniKbd) bindMiniKbd(stage, "remedyInput", val => { state.remedyInput = val; });
+
+      document.getElementById("btnCheckRespell").addEventListener("click", () => {
+        const attempt = (state.remedyInput || "").trim().toLowerCase();
+        const ok = attempt === w.word.toLowerCase();
+        state.remedyResults[w.word] = { adjustedText: state.remedyAdjustText, respellOk: ok, respellAttempt: attempt };
+        state.remedyFb = ok
+          ? "调完画面后一次拼对了！说明找出断链点真的有用（首次成绩仍独立保留）。"
+          : "这次还是差一点，没关系，记下这个难记的位置，下次继续调画面。";
+        render();
+      });
+
+      const nextBtn = document.getElementById("btnNextRemedy");
+      if (nextBtn) {
+        nextBtn.addEventListener("click", () => {
+          if (state.remedyPos + 1 < state.remedyQueue.length) {
+            state.remedyPos++;
+            state.remedyStep = "inspect";
+            state.remedyAdjustText = "";
+          } else {
+            state.phase = "summary";
+          }
+          render();
+        });
+      }
+    }
+  }
+
+  function badgeForStatus(st) {
+    if (st === "independent_recall") return '<span class="badge b-ok">首次独立拼对</span>';
+    if (st === "transfer_independent") return '<span class="badge b-ok">自主迁移拼对</span>';
+    if (st === "transfer_with_clue") return '<span class="badge b-info">参考线索后拼对</span>';
+    if (st === "assisted_after_help") return '<span class="badge b-warn">借助选项辨认</span>';
+    return '<span class="badge b-no">首次未独立找回</span>';
+  }
+
+  function renderSummary(stage, cur) {
+    const s = computeSummary();
+    const autoEvLabel = s.autoEvidence === "student_self_created" ? "独立自创画面" : "参考线索后创作";
+    const trEvLabel = s.trCreateEvidence === "student_self_created" ? "独立自创迁移" : (s.trCreateEvidence === "system_partial_clue" ? "看拆分线索后迁移" : "看完整参考后迁移");
+
+    let rows = cur.words.map(w => {
+      const r = state.recallResults[w.word] || { status: "missed" };
+      const rem = state.remedyResults[w.word];
+      const remTag = rem ? (rem.respellOk ? ' <span class="badge b-info">调画面后复拼对</span>' : ' <span class="badge b-no">复拼待巩固</span>') : '';
+      return '<div class="rec-row"><span><strong>' + esc(w.word) + '</strong>（' + esc(w.cn) + '）</span><span>' + badgeForStatus(r.status) + remTag + '</span></div>';
+    }).join("");
+
+    const tr = cur.transfer;
+    const trRem = state.remedyResults[tr.word];
+    const trRemTag = trRem ? (trRem.respellOk ? ' <span class="badge b-info">调画面后复拼对</span>' : '') : '';
+    rows += '<div class="rec-row"><span><strong>' + esc(tr.word) + '</strong>（新词：' + esc(tr.cn) + '）</span><span>' + badgeForStatus(s.transferStatus) + trRemTag + '</span></div>';
+
+    stage.innerHTML =
+      '<div class="card">' +
+        '<span class="step-pill ' + (s.trialPass ? '' : 'warm') + '">' + (s.trialPass ? "本次训练完成 · 达到试行通关标准" : "本次训练完成 · 建议继续巩固") + '</span>' +
+        '<h2 style="font-size:18px;color:var(--primary-dark);margin-bottom:6px;">' + esc(cur.label) + '｜记忆方法训练证据单</h2>' +
+        '<p class="muted-small">' + esc(cur.passRuleText) + '</p>' +
+        '<div class="stat-grid">' +
+          '<div class="stat-card"><div class="stat-k">核心词首次独立拼对</div><div class="stat-v">' + s.coreFree + ' / ' + s.coreTotal + '</div></div>' +
+          '<div class="stat-card"><div class="stat-k">语境选词正确</div><div class="stat-v">' + s.ctxOk + ' / ' + s.ctxTotal + '</div></div>' +
+          '<div class="stat-card"><div class="stat-k">自主造画证据</div><div class="stat-v" style="font-size:14px;padding-top:4px;">' + esc(autoEvLabel) + '</div></div>' +
+          '<div class="stat-card"><div class="stat-k">陌生词迁移证据</div><div class="stat-v" style="font-size:14px;padding-top:4px;">' + esc(trEvLabel) + '</div></div>' +
+        '</div>' +
+        '<div style="margin:10px 0;">' + rows + '</div>' +
+        '<p class="muted-small" style="margin-top:10px;">说明：以上仅反映本次训练的实际表现记录；标准英文听读能力待正式音频接入后再单独检验。</p>' +
+        '<button type="button" class="btn" id="btnRestart" style="margin-top:14px;">结束本次训练（返回本学段起点）</button>' +
+      '</div>';
+
+    document.getElementById("btnRestart").addEventListener("click", () => initGrade(state.gradeId));
+  }
+
+  function render() {
+    const cur = CURRICULUM[state.gradeId];
+    const stage = document.getElementById("stage");
+    updateProgress();
+    if (state.phase === "learn") renderLearn(stage, cur);
+    else if (state.phase === "buffer1") renderBuffer(stage, state.buffer1, "回忆前清场小切换", "进入正式回忆拼写", () => { state.phase = "recallA"; render(); });
+    else if (state.phase === "recallA") renderRecallA(stage, cur);
+    else if (state.phase === "recallB") renderRecallB(stage);
+    else if (state.phase === "transferLearn") renderTransferLearn(stage, cur);
+    else if (state.phase === "buffer2") renderBuffer(stage, state.buffer2, "新词检验前小切换", "撤除新词，独立拼写", () => { state.phase = "transferRecall"; render(); });
+    else if (state.phase === "transferRecall") renderTransferRecall(stage, cur);
+    else if (state.phase === "remedy") renderRemedy(stage, cur);
+    else if (state.phase === "summary") renderSummary(stage, cur);
+    syncAudit();
+  }
+
+  document.querySelectorAll(".grade-tab").forEach(btn => {
+    btn.addEventListener("click", () => {
+      const g = btn.getAttribute("data-grade");
+      if (g && CURRICULUM[g]) initGrade(g);
+    });
+  });
+
+  // Allow URL hash/query ?grade=junior for direct mobile testing
+  const params = new URLSearchParams(window.location.search);
+  const initG = params.get("grade");
+  initGrade(CURRICULUM[initG] ? initG : "g34");
+})();
+</script>
+</body>
+</html>
