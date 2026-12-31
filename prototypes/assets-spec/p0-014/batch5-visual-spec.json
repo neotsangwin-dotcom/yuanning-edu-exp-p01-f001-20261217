@@ -1,0 +1,290 @@
+{
+  "schemaVersion": "batch5-visual-spec-v1-p0-014",
+  "generatedAtCST": "2026-12-31 18:45 CST",
+  "generatedAtEST": "2026-12-31 05:45 EST",
+  "batchId": "p0-014",
+  "coursePositioning": "元宁学习力110关主线记忆方法与底层认知能力独立样板（第二批5个代表性关卡）",
+  "productionStatus": {
+    "officialImages": "paused_pending_avatar_and_approval",
+    "officialAudio": "paused_pending_neon_coordination",
+    "placeholderPolicy": "仅预留结构化图槽与文字构图说明，严禁使用误导性占位图标，正式测试与回忆环节彻底撤图零泄密"
+  },
+  "imageUsageTaxonomy": {
+    "original_knowledge": "原始知识图：忠实呈现真实学科知识、诗意写实场景、空间底图或规范实验器材，绝不混入虚构助记元素",
+    "mnemonic_association": "助记联想图：呈现字形锚点、空间挂钩动作或记忆编码联结，必须带清晰「想象提示」标记",
+    "action_reinforcement": "动作强化图：聚焦单步关键感官动作、因果咬合箭头或错误后果警示特写，用于引导与纠错补救",
+    "pure_test": "纯净测试图：彻底剥离原字、答案标签、站号文字与序数线索的干净视觉提示，仅用于不泄密的回忆触发"
+  },
+  "levels": [
+    {
+      "levelId": "F015",
+      "orderLabel": "第25关",
+      "title": "古诗短句·先懂意再对原字",
+      "cognitiveType": "语文古诗词双轨还原（诗意画面转化 + 原字字形精准锁定）",
+      "totalSlots": 6,
+      "slots": [
+        {
+          "slotId": "F015-G34-DEMO-REAL",
+          "grade": "g34",
+          "usageType": "original_knowledge",
+          "subject": "望庐山瀑布（飞流直下三千尺，疑是银河落九天）写实意境图",
+          "compositionFocus": "高山陡崖倾泻如白练的瀑布，抬头望去与夜空璀璨银河上下相接，画面不写任何诗句汉字",
+          "displayTiming": "Step 1 懂诗意示范直出；Step 3 正式默写彻底撤图或仅留无字纯净版",
+          "reverseRecallRule": "看图先能口述画面大意，但不直接暴露「疑是」「落」原字"
+        },
+        {
+          "slotId": "F015-G34-DEMO-ANCHOR",
+          "grade": "g34",
+          "usageType": "mnemonic_association",
+          "subject": "原字锚点图：「疑是」抬头疑惑特写 + 「落」水滴直落",
+          "compositionFocus": "左下角小朋友歪头眨眼露出「疑」惑神情望瀑布，标出「疑是（怀疑是）」而非「像是」；右上「落」水珠直落九天",
+          "displayTiming": "Step 2 钉原字锚点直出；Step 3 正式默写彻底撤除；同义替换错字补救时重新展开",
+          "reverseRecallRule": "由疑惑眼神准确还原「疑是」，由直落水势还原「落」"
+        },
+        {
+          "slotId": "F015-G56-DEMO-ANCHOR",
+          "grade": "g56",
+          "usageType": "mnemonic_association",
+          "subject": "枫桥夜泊原字锚点图：「啼」张嘴乌鸦 + 「渔」三点水江上渔船灯火",
+          "compositionFocus": "霜夜月落江畔，乌鸦张大嘴哀「啼」（口字旁高亮），江面小船点亮红灯（三点水「渔」字旁与江水融合），彻底区分「渔火」与「鱼火」",
+          "displayTiming": "Step 2 钉原字锚点直出；同音字「鱼火」补救时重现；正式测试撤除",
+          "reverseRecallRule": "看到江水与打鱼船灯，还原三点水「渔」与口字旁「啼」"
+        },
+        {
+          "slotId": "F015-JR-DEMO-ANCHOR",
+          "grade": "junior",
+          "usageType": "mnemonic_association",
+          "subject": "次北固山下原字锚点图：「生」红日破残夜而出 + 「入」江春脚步踏入旧年",
+          "compositionFocus": "暗蓝残夜像裂开的蛋壳，一轮红日从缝隙中「生」出新芽般的光芒（区别于单纯往上升）；春江绿浪推开旧年日历「入」门",
+          "displayTiming": "Step 2 钉原字锚点直出；写成「升残夜」补救时展开；正式测试撤除",
+          "reverseRecallRule": "由破壳新生感精准还原「生」，由推门而入还原「入」"
+        },
+        {
+          "slotId": "F015-PURE-SCENE-G34",
+          "grade": "g34",
+          "usageType": "pure_test",
+          "subject": "绝句无字纯净意境图（翠柳、黄鹂、青天、白鹭）",
+          "compositionFocus": "纯写实江南春景：两只黄鹂停在嫩绿柳枝张嘴鸣叫，一排白鹭飞向青天；全图零汉字、零拼音、零提示框",
+          "displayTiming": "Step 3 意思轨回忆时可选展示，进入原字默写轨后隐藏或保持纯无字意境",
+          "reverseRecallRule": "触发画面意境，但不泄露「鸣」「翠」「鹭」字形"
+        },
+        {
+          "slotId": "F015-PURE-SCENE-JR",
+          "grade": "junior",
+          "usageType": "pure_test",
+          "subject": "使至塞上无字纯净构图图（大漠、竖直孤烟、黄河、浑圆落日）",
+          "compositionFocus": "极简几何构图：广袤沙漠中一缕垂直向上的炊烟与长河尽头浑圆夕阳形成竖直与圆的视觉对比；全图零文字",
+          "displayTiming": "Step 3 意境触发时展示，默写原字时不提供任何汉字线索",
+          "reverseRecallRule": "由竖直与浑圆构图稳定唤回「孤烟直」「落日圆」"
+        }
+      ]
+    },
+    {
+      "levelId": "F047",
+      "orderLabel": "第57关",
+      "title": "屋里寻宝进门一圈",
+      "cognitiveType": "空间记忆宫殿（熟悉房间地点桩动线构建、空桩稳固与空间寻宝提取）",
+      "totalSlots": 5,
+      "slots": [
+        {
+          "slotId": "F047-ROOM-BASE-GUIDE",
+          "grade": "all",
+          "usageType": "original_knowledge",
+          "subject": "熟悉客厅进门顺时针一圈平面/2.5D俯视底图（带方向箭头）",
+          "compositionFocus": "明亮温馨的家庭客厅2.5D俯视图，从门口进屋顺时针依次呈现：①玄关门把、②鞋柜顶、③客厅沙发、④茶几、⑤窗台绿植、⑥书桌台灯（初中扩展⑦书架顶、⑧落地钟），高低错落、家具外形各异无重复；编号排在外侧引导线，不压家具主体",
+          "displayTiming": "Step 1 空桩熟悉与路线校准时展示",
+          "reverseRecallRule": "学生闭眼也能按进门顺时针走通全部空桩，不跳站、不串站"
+        },
+        {
+          "slotId": "F047-ROOM-PURE-TEST",
+          "grade": "all",
+          "usageType": "pure_test",
+          "subject": "客厅纯净空间寻宝底图（无编号、无物品、仅支持单家具高亮）",
+          "compositionFocus": "与F047-ROOM-BASE-GUIDE同一视角底图，彻底移除数字编号、文字标签与任何挂钩物品，仅通过柔光轮廓高亮当前被抽查的单一家具",
+          "displayTiming": "Step 3 正式正序/倒序/随机点位寻宝测试全程使用",
+          "reverseRecallRule": "只看高亮的真实空间家具（如茶几/窗台），独立唤回藏在此处的目标信息"
+        },
+        {
+          "slotId": "F047-ACTION-DEMO-01",
+          "grade": "all",
+          "usageType": "mnemonic_association",
+          "subject": "空间挂钩动作示范图：玄关门把（固定舞台）× 第1项物品（主动演员）",
+          "compositionFocus": "特写推开家门瞬间，第1项目标物以夸张动态挂/撞在门把手上，强调「地点不动、物品来演戏」的感官触感（带想象标记）",
+          "displayTiming": "Step 2 前2站示范直出；正式寻宝彻底撤除",
+          "reverseRecallRule": "想到推门摸门把的触感，立刻弹出第1项物品"
+        },
+        {
+          "slotId": "F047-ACTION-BAD-PEG",
+          "grade": "junior",
+          "usageType": "action_reinforcement",
+          "subject": "地点桩黄金五法则反例体检图（空白白墙 / 四把相同餐椅 / 过高吊灯）",
+          "compositionFocus": "三格对比小图，标出为什么空白墙缺乏立体特征、四把一模一样的椅子会互相混淆、头顶吊灯仰视角度不适中",
+          "displayTiming": "初中组 Step 1 地点桩体检纠错后展开",
+          "reverseRecallRule": "学生能一眼识别并淘汰不合格点位，为自建真实家庭宫殿打底"
+        },
+        {
+          "slotId": "F047-MIGRATION-BEDROOM-PURE",
+          "grade": "all",
+          "usageType": "pure_test",
+          "subject": "迁移新空间：熟悉卧室4站纯净平面底图（门后挂钩→床头柜→书架→飘窗）",
+          "compositionFocus": "干净4站卧室2.5D俯视图，零文字零物品，用于Step 4「换新空间挂陌生清单」防旧信息混淆",
+          "displayTiming": "Step 4 陌生清单独立迁移时展示",
+          "reverseRecallRule": "验证学生能把地点桩方法迁入全新房间空间，而不是死背客厅1套"
+        }
+      ]
+    },
+    {
+      "levelId": "F049",
+      "orderLabel": "第59关",
+      "title": "树干分枝成块记段",
+      "cognitiveType": "长文本信息压缩与层级结构化（删枝节 → 立树干 → 分枝成块 → 骨架还原）",
+      "totalSlots": 4,
+      "slots": [
+        {
+          "slotId": "F049-TREE-DEMO-G34",
+          "grade": "g34",
+          "usageType": "mnemonic_association",
+          "subject": "仙人掌耐旱树干分枝示范图（1树干+3具象分枝）",
+          "compositionFocus": "粗壮绿色中心树干标「仙人掌耐旱」，伸出3根清晰大枝：①叶变针刺（省水小水滴）、②粗厚肉质茎（像大水壶储水）、③浅广根网（铺开吸水）；少字精图，无冗长整句",
+          "displayTiming": "Step 2 示范建树完成后直出；Step 3 撤原段复原前撤除文字标签",
+          "reverseRecallRule": "看3根分枝意象即可完整复述仙人掌耐旱三原因"
+        },
+        {
+          "slotId": "F049-TREE-DEMO-G56",
+          "grade": "g56",
+          "usageType": "mnemonic_association",
+          "subject": "赵州桥/湿地功能树干分枝示范图（1树干+3-4维度分枝含关键条件）",
+          "compositionFocus": "中心树干配3根功能分枝，每根分枝仅放2-4字核心词+1个具象图标，并在易漏条件处加暖金橙小盾牌提醒",
+          "displayTiming": "Step 2 剪枝立干示范后展示；Step 3 正式复原撤除",
+          "reverseRecallRule": "避免只记大类标签而漏掉关键实现条件"
+        },
+        {
+          "slotId": "F049-TREE-SKELETON-PURE",
+          "grade": "all",
+          "usageType": "pure_test",
+          "subject": "空白树干分枝骨架图（仅有空树干与3-4根空分支轮廓）",
+          "compositionFocus": "米白底色上的极简墨绿树干与空分枝槽位，不含任何答案词或原段内容",
+          "displayTiming": "Step 3 凭骨架复原与 Step 4 陌生段落独立建树时使用",
+          "reverseRecallRule": "作为结构化收纳容器，检验学生是否真正提纯出骨架而非整句照抄"
+        },
+        {
+          "slotId": "F049-PRUNE-CONTRAST",
+          "grade": "junior",
+          "usageType": "action_reinforcement",
+          "subject": "删枝节对比图：杂乱整段文字 vs 瘦身后的树干分枝骨架",
+          "compositionFocus": "左侧灰显被剪刀划掉的修饰语/过渡词，右侧高亮提纯后的3根主干分枝与关键条件",
+          "displayTiming": "初中组 Step 2 误选过渡词补救时展开",
+          "reverseRecallRule": "强化「删掉不影响知识成立的废话，只留骨架抓手」的压缩直觉"
+        }
+      ]
+    },
+    {
+      "levelId": "F056",
+      "orderLabel": "第66关",
+      "title": "理科实验步骤连帧",
+      "cognitiveType": "理科程序性因果连帧（不可逆动作咬合 + 错步后果反推）",
+      "totalSlots": 6,
+      "slots": [
+        {
+          "slotId": "F056-G34-FILTER-STRIP",
+          "grade": "g34",
+          "usageType": "original_knowledge",
+          "subject": "过滤浑浊泥水4帧写实科学动作连环图",
+          "compositionFocus": "4格横向写实实验连帧：①滤纸折好润湿贴紧漏斗壁→②玻璃棒斜靠三层滤纸处缓慢引流浊水→③滤纸截留褐色泥沙→④漏斗颈贴烧杯壁滴出清水；严格科学写实，不画违背规范的搞笑变形",
+          "displayTiming": "Step 1 因果连帧示范直出；Step 3 打乱重排与盲填时撤除顺序编号",
+          "reverseRecallRule": "从每一帧的器材接触状态直接推导出下一帧现象"
+        },
+        {
+          "slotId": "F056-G34-FAIL-POUR",
+          "grade": "g34",
+          "usageType": "action_reinforcement",
+          "subject": "故障实验室特写：不用玻璃棒直接猛倒浊水冲破滤纸",
+          "compositionFocus": "红色警示边框特写：浊水直接砸向滤纸尖端导致破洞，下方烧杯立刻变浑浊",
+          "displayTiming": "Step 2 故障实验室诊断题展示",
+          "reverseRecallRule": "由翻车后果反向锁死「必须用玻璃棒斜靠引流」的规范动作"
+        },
+        {
+          "slotId": "F056-G56-SEED-STRIP",
+          "grade": "g56",
+          "usageType": "original_knowledge",
+          "subject": "绿豆发芽控制单一变量对比实验4帧写实图",
+          "compositionFocus": "4格清晰呈现：挑饱满绿豆→甲乙两培养皿仅水分不同（湿纸巾vs干纸巾）→同置温暖光照相同处→甲组破壳吐芽、乙组无变化",
+          "displayTiming": "Step 1 示范直出；Step 3 撤序打乱重排时使用无编号单帧",
+          "reverseRecallRule": "理解并还原「只改一个变量、其余条件相同」的科学实验逻辑"
+        },
+        {
+          "slotId": "F056-JR-O2-STRIP",
+          "grade": "junior",
+          "usageType": "original_knowledge",
+          "subject": "高锰酸钾制取氧气排水法5帧写实规范图",
+          "compositionFocus": "5格规范化学实验图：①双手紧握试管查气密性冒气泡→②管口放棉花、试管口略向下倾斜固定→③酒精灯先来回预热再集中加热→④气泡连续均匀冒出再伸入集气瓶→⑤先将导管移出水槽，再盖灯帽熄灭酒精灯",
+          "displayTiming": "Step 1 示范直出；Step 3 正式重排撤除全部文字与序号",
+          "reverseRecallRule": "通过器材因果咬合记住不可逆操作链"
+        },
+        {
+          "slotId": "F056-JR-FAIL-SUCKBACK",
+          "grade": "junior",
+          "usageType": "action_reinforcement",
+          "subject": "故障实验室特写：先熄灭酒精灯未撤导管导致冷水倒吸炸裂试管",
+          "compositionFocus": "科学安全警示特写：试管骤冷气压降低，水槽冷水顺导管倒吸入滚烫试管底部，标出裂纹警告（卡通写实风，无血腥恐吓，清晰表达物理气压因果）",
+          "displayTiming": "Step 2 故障实验室反推题与补救环节展示",
+          "reverseRecallRule": "一想到冷水倒吸，永久锁死「先撤导管，后灭酒精灯」"
+        },
+        {
+          "slotId": "F056-PURE-FRAME-CARDS",
+          "grade": "all",
+          "usageType": "pure_test",
+          "subject": "打乱重排用无序数纯净单帧器材动作卡（全套无1/2/3/4、无首先/然后字样）",
+          "compositionFocus": "每张单帧卡片仅画当前动作与器材状态，完全去除序号、时间连词与箭头方向暗示",
+          "displayTiming": "Step 3 打乱重排与 Step 4 陌生实验连帧使用",
+          "reverseRecallRule": "杜绝靠序号/连词猜顺序，确保纯凭科学因果排帧"
+        }
+      ]
+    },
+    {
+      "levelId": "F095",
+      "orderLabel": "第105关",
+      "title": "自主造法选招台",
+      "cognitiveType": "高阶元认知诊材选招（跨学科陌生材料无标签关系诊断、多元选招、实战验招与失效换招）",
+      "totalSlots": 4,
+      "slots": [
+        {
+          "slotId": "F095-TOOLBOX-ICONS",
+          "grade": "all",
+          "usageType": "original_knowledge",
+          "subject": "五大记忆工具箱中性图标组（双屏镜/动作链环/分枝大树/空间路线/拆块积木）",
+          "compositionFocus": "5枚统一墨绿+米白扁平极简工具图标，视觉清晰区分5类认知工具，无多余装饰与等级暗示",
+          "displayTiming": "Step 2 选招台与 Step 4 换招台常驻展示",
+          "reverseRecallRule": "帮助学生把抽象方法名迅速对应到真实结构用途"
+        },
+        {
+          "slotId": "F095-BAD-METHOD-CONTRAST",
+          "grade": "g56",
+          "usageType": "action_reinforcement",
+          "subject": "笨方法挑刺对比图：并列6项分类硬串成超长荒诞故事 vs 树干分枝2类清爽收纳",
+          "compositionFocus": "左侧画成绕成乱麻的6物连环怪故事（标「太绕、易忘且无序需求」），右侧画成清爽2根树枝分类归堆",
+          "displayTiming": "Step 4 笨招挑刺环节展示（示范后撤除）",
+          "reverseRecallRule": "建立「方法必须匹配材料结构、遵循最小记忆负担」的元认知判断"
+        },
+        {
+          "slotId": "F095-JR-YEAR-CODE-REF",
+          "grade": "junior",
+          "usageType": "mnemonic_association",
+          "subject": "初中数字编码选招实战示例图（严格对齐2026-12-31 Mac最新110编码正本：19药酒 + 49四脚桌子）",
+          "compositionFocus": "天安门城楼欢庆场景中，四脚桌子（49）上摆着一瓶散发草药香的药酒（19）庆贺1949年新中国成立（带想象标记，史实背景与虚构编码物品清晰分层）",
+          "displayTiming": "仅在初中组选招实战完成或求助补救后作为参考对照展开，绝不在选招前提前曝光",
+          "reverseRecallRule": "验证学生对关键年份能主动调用拆块/数字编码工具，并严格对齐最新正本"
+        },
+        {
+          "slotId": "F095-BLIND-CARD-FRAME",
+          "grade": "all",
+          "usageType": "pure_test",
+          "subject": "无标签盲盒材料卡纯净底框",
+          "compositionFocus": "完全中性的米白卡片底框，不带任何学科图标、颜色编码或方法暗示边框",
+          "displayTiming": "Step 1 盲盒诊材与 Step 3 撤材盲测提取全程使用",
+          "reverseRecallRule": "防止卡片样式本身泄露应该选哪种方法"
+        }
+      ]
+    }
+  ]
+}

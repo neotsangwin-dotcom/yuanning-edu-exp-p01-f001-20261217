@@ -1,0 +1,550 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="icon" href="data:," />
+  <title>古诗短句·先懂意再对原字｜元宁学习力</title>
+  <style>
+    :root { --bg:#F7F6F0; --card:#FFFFFF; --primary:#2F6B4F; --primary-dark:#204A38; --soft:#E8F1EA; --gold:#E6A23C; --gold-bg:#FDF5E6; --warn:#C2593F; --warn-bg:#FDEEE9; --text:#26312B; --muted:#5C6D63; --border:#DCE5DF; }
+    * { box-sizing:border-box; margin:0; padding:0; }
+    body { font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif; background:var(--bg); color:var(--text); line-height:1.65; padding:12px 12px 44px; }
+    .wrap { max-width:560px; margin:0 auto; }
+    .topbar { display:flex; align-items:center; justify-content:space-between; margin-bottom:10px; gap:8px; }
+    .back { text-decoration:none; color:var(--primary-dark); font-size:13.5px; font-weight:600; background:var(--soft); padding:6px 11px; border-radius:10px; }
+    .grades { display:flex; gap:6px; background:#EAECE7; padding:3px; border-radius:10px; }
+    .grade-btn { border:none; background:transparent; color:var(--muted); font-size:12.5px; font-weight:600; padding:5px 9px; border-radius:8px; cursor:pointer; }
+    .grade-btn.active { background:#fff; color:var(--primary-dark); box-shadow:0 1px 4px rgba(0,0,0,0.08); }
+    .progress { display:flex; gap:6px; margin-bottom:12px; }
+    .step-dot { flex:1; height:6px; border-radius:999px; background:#DCE5DF; }
+    .step-dot.done { background:var(--primary); }
+    .step-dot.now { background:var(--gold); }
+    .card { background:var(--card); border:1px solid var(--border); border-radius:16px; padding:16px; margin-bottom:12px; box-shadow:0 4px 14px rgba(32,74,56,0.05); }
+    h1 { font-size:18px; color:var(--primary-dark); margin-bottom:4px; }
+    h2 { font-size:16px; color:var(--primary-dark); margin-bottom:8px; }
+    .sub { font-size:13px; color:var(--muted); margin-bottom:10px; }
+    .poem-box { background:var(--soft); border:1px solid #C8DDD0; border-radius:12px; padding:14px; text-align:center; margin:10px 0; }
+    .poem-title { font-size:12.5px; color:var(--muted); margin-bottom:4px; }
+    .poem-line { font-size:19px; font-weight:700; color:var(--primary-dark); letter-spacing:1px; }
+    .hl { background:var(--gold-bg); color:#9A5B06; padding:1px 4px; border-radius:6px; border-bottom:2px solid var(--gold); }
+    .slot { background:#FAFBF9; border:1.5px dashed #B9CEC1; border-radius:12px; padding:12px; margin:10px 0; }
+    .slot-tag { display:inline-block; font-size:11.5px; font-weight:700; color:var(--primary-dark); background:var(--soft); padding:2px 8px; border-radius:999px; margin-bottom:6px; }
+    .slot p { font-size:13.5px; color:var(--text); }
+    .anchor-item { background:#FBFBF8; border:1px solid var(--border); border-radius:12px; padding:11px 12px; margin:8px 0; font-size:13.5px; }
+    .anchor-word { font-weight:700; color:#9A5B06; background:var(--gold-bg); padding:1px 6px; border-radius:6px; margin-right:6px; }
+    .opt-list { display:flex; flex-direction:column; gap:8px; margin:10px 0; }
+    .opt-btn { width:100%; text-align:left; background:#fff; border:1.5px solid var(--border); border-radius:12px; padding:11px 12px; font-size:14px; color:var(--text); cursor:pointer; }
+    .opt-btn.selected { border-color:var(--primary); background:var(--soft); font-weight:600; }
+    .opt-btn:disabled { opacity:0.65; cursor:not-allowed; }
+    .field { margin:10px 0; }
+    .field label { display:block; font-size:13.5px; font-weight:600; margin-bottom:5px; color:var(--primary-dark); }
+    .field input { width:100%; padding:11px 12px; font-size:15px; border:1.5px solid var(--border); border-radius:10px; background:#fff; color:var(--text); }
+    .field input:disabled { background:#F1F3F1; color:var(--muted); }
+    .btn { display:block; width:100%; border:none; background:var(--primary); color:#fff; font-weight:700; font-size:15px; padding:12px 16px; border-radius:12px; cursor:pointer; margin-top:10px; text-align:center; text-decoration:none; }
+    .btn.sec { background:var(--soft); color:var(--primary-dark); border:1px solid #C8DDD0; }
+    .btn.ghost { background:#fff; color:var(--muted); border:1px solid var(--border); font-size:13.5px; padding:9px 12px; }
+    .btn:disabled { opacity:0.5; cursor:not-allowed; }
+    .fb { border-radius:12px; padding:11px 12px; margin-top:10px; font-size:13.5px; }
+    .fb.ok { background:var(--soft); color:var(--primary-dark); border:1px solid #BFD8C8; }
+    .fb.warn { background:var(--gold-bg); color:#8A5205; border:1px solid #F0D29A; }
+    .fb.err { background:var(--warn-bg); color:#8F3420; border:1px solid #F0C2B5; }
+    .chip-wrap { display:flex; flex-wrap:wrap; gap:8px; margin:10px 0; }
+    .char-chip { border:1.5px solid var(--border); background:#fff; border-radius:10px; padding:7px 11px; font-size:15px; font-weight:600; cursor:pointer; }
+    .char-chip.picked { background:var(--gold-bg); border-color:var(--gold); color:#8A5205; }
+    .stat-row { display:flex; justify-content:space-between; padding:8px 0; border-bottom:1px solid #EEF2EF; font-size:14px; }
+    .stat-row:last-child { border-bottom:none; }
+    .verdict { padding:14px; border-radius:14px; margin:10px 0; font-size:14px; }
+    .verdict.pass { background:var(--soft); border:1.5px solid var(--primary); color:var(--primary-dark); }
+    .verdict.need { background:var(--gold-bg); border:1.5px solid var(--gold); color:#8A5205; }
+  </style>
+</head>
+<body>
+  <main class="wrap">
+    <div class="topbar">
+      <a class="back" href="./p0-014-index.html">← 返回入口</a>
+      <div class="grades" role="tablist" aria-label="选择学段">
+        <button class="grade-btn active" data-grade="g34" type="button">三四年级</button>
+        <button class="grade-btn" data-grade="g56" type="button">五六年级</button>
+        <button class="grade-btn" data-grade="junior" type="button">初中</button>
+      </div>
+    </div>
+    <div class="progress" id="progressBar"></div>
+    <div id="app"></div>
+  </main>
+
+  <script>
+    const DATA = {
+      g34: {
+        label: "三四年级",
+        demo: {
+          title: "《望庐山瀑布》李白",
+          line: "飞流直下三千尺，疑是银河落九天。",
+          sceneText: "高山陡崖上白练般的瀑布直冲下来，抬头望去好像连接着夜空里的银河。",
+          slotReal: "F015-G34-DEMO-REAL",
+          slotAnchor: "F015-G34-DEMO-ANCHOR",
+          anchors: [
+            { word: "疑是", trap: "容易顺手写成「像是」", tip: "想象小朋友歪头眨眼满脸「疑」惑：我怀疑这是银河吗？" },
+            { word: "落", trap: "容易写成「掉」", tip: "瀑布水花直直往下「落」，草字头下带三点水，和水流有关。" }
+          ]
+        },
+        guided: {
+          title: "《绝句》杜甫",
+          fullLine: "两个黄鹂鸣翠柳，一行白鹭上青天。",
+          maskedLine: "两个黄鹂（①）翠柳，一行白（②）上青天。",
+          slotPure: "F015-PURE-SCENE-G34",
+          pureDesc: "纯净春景：两只金黄小鸟停在嫩绿柳枝上张嘴歌唱，一排洁白水鸟正斜飞上蓝天。",
+          meaningChoices: [
+            { text: "两只黄鹂在嫩绿柳枝上清脆啼叫，一排白鹭飞向蓝天", ok: true },
+            { text: "两只大雁在枯黄秋树旁歇脚，一群乌鸦落在屋顶", ok: false },
+            { text: "春夜大雨打湿河边小船，渔夫点起红灯准备靠岸", ok: false }
+          ],
+          blanks: [
+            {
+              idx: 1, prompt: "第①空（黄鹂在柳枝上发出清脆叫声的原字，1个字）", answer: "鸣",
+              nearMisses: ["叫", "唱", "啼", "明", "名"],
+              helpChoices: ["鸣", "叫", "明", "啼"],
+              remedy: "「叫」是意思相近的替换字，不是原字！看字形：左「口」右「鸟」，小鸟张口发声正是「鸣」。"
+            },
+            {
+              idx: 2, prompt: "第②空（飞上青天的洁白水鸟名称第二字，1个字）", answer: "鹭",
+              nearMisses: ["鹿", "路", "露", "鹤"],
+              helpChoices: ["鹭", "鹿", "路", "鹤"],
+              remedy: "「鹿/路」读音相同但字形不对！看下面有个「鸟」字底，它是长腿白水鸟「鹭」。"
+            }
+          ]
+        },
+        transfer: {
+          title: "《望天门山》李白",
+          line: "两岸青山相对出，孤帆一片日边来。",
+          candidates: ["两", "岸", "青", "山", "相", "对", "出", "孤", "帆", "日", "来"],
+          targetBlank: {
+            masked: "两岸青山相对（①），（②）帆一片日边来。",
+            answers: ["出", "孤"],
+            nearMisses: [["立", "起", "现"], ["独", "姑", "枯"]],
+            remedy: "「出」写出乘船前行时青山迎面扑出来的动态（不是「立」）；「孤」左子右瓜，指一只独自驶来的小船（不是「独」）。"
+          }
+        }
+      },
+      g56: {
+        label: "五六年级",
+        demo: {
+          title: "《枫桥夜泊》张继",
+          line: "月落乌啼霜满天，江枫渔火对愁眠。",
+          sceneText: "秋夜月亮沉落，乌鸦啼叫，江岸枫树与水上打鱼船的灯火陪着难以入睡的旅人。",
+          slotReal: "F015-G34-DEMO-REAL",
+          slotAnchor: "F015-G56-DEMO-ANCHOR",
+          anchors: [
+            { word: "啼", trap: "容易替换成「鸣」或「叫」", tip: "左侧「口」字旁，夜半乌鸦张嘴哀啼，和清脆的黄鹂「鸣」区分开。" },
+            { word: "渔", trap: "极易同音写成「鱼火」", tip: "左侧有三点水「氵」，指江面上打鱼人船上的灯火，不是水里的鱼着火。" }
+          ]
+        },
+        guided: {
+          title: "《泊船瓜洲》王安石",
+          fullLine: "春风又绿江南岸，明月何时照我还。",
+          maskedLine: "春风又（①）江南岸，明月何时照我（②）。",
+          slotPure: "F015-PURE-SCENE-G34",
+          pureDesc: "纯净江南春夜：暖风吹过长江南岸，岸边草木瞬间铺满新绿，一轮明月映照归乡江面。",
+          meaningChoices: [
+            { text: "春风再次把长江南岸吹得一片翠绿，明月何时才能照我回到家乡", ok: true },
+            { text: "秋风把江南枫叶吹落江面，渔船在霜夜里点起灯火", ok: false },
+            { text: "盛夏暴雨冲刷两岸峭壁，一叶小船从太阳升起处划来", ok: false }
+          ],
+          blanks: [
+            {
+              idx: 1, prompt: "第①空（春风让南岸瞬间变色，作动词用的原字，1个字）", answer: "绿",
+              nearMisses: ["吹", "暖", "青", "满"],
+              helpChoices: ["绿", "吹", "青", "暖"],
+              remedy: "这里诗人把颜色词当动词用，一字写出春风刷出整片生机的动态，原字是「绿」不是「吹/青」。"
+            },
+            {
+              idx: 2, prompt: "第②空（表示归乡的原字，1个字）", answer: "还",
+              nearMisses: ["回", "归", "来", "返"],
+              helpChoices: ["还", "回", "归", "返"],
+              remedy: "「回/归」意思相同但换掉了原字！记住「走之底」迈步踏上归途，原字是「还」。"
+            }
+          ]
+        },
+        transfer: {
+          title: "《书湖阴先生壁》王安石",
+          line: "一水护田将绿绕，两山排闼送青来。",
+          candidates: ["水", "护", "田", "绿", "绕", "山", "排", "闼", "送", "青"],
+          targetBlank: {
+            masked: "一水（①）田将绿绕，两山（②）闼送青来。",
+            answers: ["护", "排"],
+            nearMisses: [["绕", "抱", "围"], ["推", "拍", "开"]],
+            remedy: "「护」像手臂保护农田（提手旁+户）；「排」指两座青山像推门一样把青翠送进屋里（不是「推/拍」）。"
+          }
+        }
+      },
+      junior: {
+        label: "初中",
+        demo: {
+          title: "《次北固山下》王湾",
+          line: "海日生残夜，江春入旧年。",
+          sceneText: "夜色尚未完全退去，海面上红日已破暗而出；旧年还没过完，江上已经迎来春意。",
+          slotReal: "F015-G34-DEMO-REAL",
+          slotAnchor: "F015-JR-DEMO-ANCHOR",
+          anchors: [
+            { word: "生", trap: "极易同音写成「升残夜」", tip: "不是单纯往上升，而是新生的红日从残夜缝隙里「生」出来，孕育新旧交替。" },
+            { word: "入", trap: "容易顺手替换成「进旧年」", tip: "春意悄悄迈步「入」了旧年的门槛，一字简洁凝练，不是「进」。" }
+          ]
+        },
+        guided: {
+          title: "《使至塞上》王维",
+          fullLine: "大漠孤烟直，长河落日圆。",
+          maskedLine: "大漠（①）烟直，长河落日（②）。",
+          slotPure: "F015-PURE-SCENE-JR",
+          pureDesc: "纯净边塞几何构图：广袤无垠的沙漠里一缕炊烟笔直冲向天空，长河尽头悬着一轮浑圆夕阳。",
+          meaningChoices: [
+            { text: "浩瀚沙漠中一缕孤单的烽烟笔直上升，黄河尽头的夕阳显得格外浑圆", ok: true },
+            { text: "江南水乡细雨蒙蒙，小船停靠在长满柳树的石桥边", ok: false },
+            { text: "冬夜寒风卷起漫天大雪，骏马在结冰的草原上奔跑", ok: false }
+          ],
+          blanks: [
+            {
+              idx: 1, prompt: "第①空（形容广袤沙漠中仅有一缕炊烟的原字，1个字）", answer: "孤",
+              nearMisses: ["独", "一", "轻", "青"],
+              helpChoices: ["孤", "独", "轻", "青"],
+              remedy: "「独/轻」虽合大意却丢了原字！画面只有这一缕烟显得苍茫辽阔，原字是「孤」。"
+            },
+            {
+              idx: 2, prompt: "第②空（与「直」形成几何构图呼应的落日形状原字，1个字）", answer: "圆",
+              nearMisses: ["红", "大", "远", "满"],
+              helpChoices: ["圆", "红", "大", "远"],
+              remedy: "「红/大」是常见联想词，但王维特意用竖「直」对浑「圆」构成画框，原字是「圆」。"
+            }
+          ]
+        },
+        transfer: {
+          title: "《钱塘湖春行》白居易",
+          line: "几处早莺争暖树，谁家新燕啄春泥。",
+          candidates: ["早", "莺", "争", "暖", "树", "新", "燕", "啄", "春", "泥"],
+          targetBlank: {
+            masked: "几处早莺（①）暖树，谁家新燕（②）春泥。",
+            answers: ["争", "啄"],
+            nearMisses: [["占", "落", "抢"], ["衔", "叼", "筑"]],
+            remedy: "「争」写出早春黄莺抢占向阳枝头的活泼劲（不是「占/落」）；「啄」口字旁，写出燕子用尖嘴一下下啄泥筑巢（不是「衔/叼」）。"
+          }
+        }
+      }
+    };
+
+    function shuffle(arr) {
+      const a = arr.slice();
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    }
+
+    let state = {};
+    function initState(grade) {
+      const g = DATA[grade];
+      state = {
+        grade,
+        step: 1, // 1:示范 2:引导意境+原字盲测 3:陌生诗句迁移 4:结算
+        meaningOptions: shuffle(g.guided.meaningChoices),
+        meaningPicked: null,
+        meaningFirstOk: null,
+        meaningDone: false,
+        blankIdx: 0,
+        blanks: g.guided.blanks.map(b => ({
+          firstStatus: null, // 'exact' | 'near_miss' | 'wrong' | 'helped_ok' | 'helped_wrong'
+          firstInput: "",
+          helpOpened: false,
+          helpOptions: shuffle(b.helpChoices),
+          needRetry: false,
+          retryOk: null,
+          done: false
+        })),
+        // Step 3: transfer
+        trPhase: "pick", // 'pick' -> 'recall' -> 'done'
+        trPicked: [],
+        trNote: "",
+        trFirstOk: null,
+        trRetryOk: null,
+        trHelpOpened: false,
+        trNeedRetry: false
+      };
+      render();
+    }
+
+    function renderProgress() {
+      const bar = document.getElementById("progressBar");
+      bar.innerHTML = [1,2,3,4].map(n => {
+        const cls = n < state.step ? "done" : (n === state.step ? "now" : "");
+        return '<div class="step-dot ' + cls + '"></div>';
+      }).join("");
+    }
+
+    function render() {
+      renderProgress();
+      document.querySelectorAll(".grade-btn").forEach(b => b.classList.toggle("active", b.dataset.grade === state.grade));
+      const app = document.getElementById("app");
+      const g = DATA[state.grade];
+
+      if (state.step === 1) {
+        let htmlLine = g.demo.line;
+        g.demo.anchors.forEach(a => { htmlLine = htmlLine.replace(a.word, '<span class="hl">' + a.word + '</span>'); });
+        app.innerHTML = `
+          <section class="card">
+            <h1>古诗短句·先懂意再对原字</h1>
+            <p class="sub">${g.label} · 第 1 步 / 共 3 步：先看懂诗意画面，再锁牢易错原字</p>
+            <div class="poem-box">
+              <div class="poem-title">${g.demo.title}</div>
+              <div class="poem-line">${htmlLine}</div>
+            </div>
+            <div class="slot" data-asset-slot="${g.demo.slotReal}">
+              <span class="slot-tag">诗意画面（原始写实图槽）</span>
+              <p>${g.demo.sceneText}</p>
+            </div>
+            <div class="slot" data-asset-slot="${g.demo.slotAnchor}">
+              <span class="slot-tag">原字锚点（想象提示图槽）</span>
+              ${g.demo.anchors.map(a => `
+                <div class="anchor-item">
+                  <span class="anchor-word">${a.word}</span>
+                  <span>${a.trap} → ${a.tip}</span>
+                </div>
+              `).join("")}
+            </div>
+            <button class="btn" id="toStep2" type="button">看懂两步法，开始撤诗双轨测验</button>
+          </section>`;
+        document.getElementById("toStep2").onclick = () => { state.step = 2; render(); };
+        return;
+      }
+
+      if (state.step === 2) {
+        if (!state.meaningDone) {
+          app.innerHTML = `
+            <section class="card">
+              <h2>第 2 步（上）：意思轨 · 先确认诗句画面</h2>
+              <p class="sub">原诗已彻底撤除。先看纯净画面，选出它表达的诗句大意：</p>
+              <div class="slot" data-asset-slot="${g.guided.slotPure}">
+                <span class="slot-tag">无字纯净意境图槽</span>
+                <p>${g.guided.pureDesc}</p>
+              </div>
+              <div class="opt-list">
+                ${state.meaningOptions.map((o, i) => `
+                  <button class="opt-btn ${state.meaningPicked === i ? "selected" : ""}" data-opt="${i}" type="button">${o.text}</button>
+                `).join("")}
+              </div>
+              <div id="mFb"></div>
+              <button class="btn" id="checkMeaning" type="button">确认画面大意</button>
+            </section>`;
+          app.querySelectorAll(".opt-btn").forEach(btn => {
+            btn.onclick = () => { state.meaningPicked = Number(btn.dataset.opt); render(); };
+          });
+          document.getElementById("checkMeaning").onclick = () => {
+            if (state.meaningPicked === null) return;
+            const ok = state.meaningOptions[state.meaningPicked].ok;
+            if (state.meaningFirstOk === null) state.meaningFirstOk = ok;
+            if (ok) {
+              state.meaningDone = true;
+              render();
+            } else {
+              document.getElementById("mFb").innerHTML = '<div class="fb err">这个画面和上面描述的景物对不上哦，重新看看景物特征再选一次。</div>';
+            }
+          };
+          return;
+        }
+
+        const bi = state.blankIdx;
+        const bDef = g.guided.blanks[bi];
+        const bSt = state.blanks[bi];
+        app.innerHTML = `
+          <section class="card">
+            <h2>第 2 步（下）：原字轨 · 精准填回原字（${bi + 1}/${g.guided.blanks.length}）</h2>
+            <p class="sub">意思过关了！现在不看原诗，精准写出易错原字（同音字或近义字不算原字正确）：</p>
+            <div class="poem-box">
+              <div class="poem-title">${g.guided.title}</div>
+              <div class="poem-line">${g.guided.maskedLine}</div>
+            </div>
+            <div class="field">
+              <label for="charInput">${bDef.prompt}</label>
+              <input id="charInput" type="text" maxlength="2" autocomplete="off" placeholder="请输入 1 个汉字" ${bSt.helpOpened || bSt.done ? "disabled" : ""} />
+            </div>
+            ${!bSt.done && !bSt.helpOpened ? `
+              <button class="btn" id="submitBlank" type="button">核对原字</button>
+              <button class="btn ghost" id="openHelp" type="button">实在想不起，查看偏旁与备选字提示</button>
+            ` : ""}
+            ${bSt.helpOpened && !bSt.done ? `
+              <div class="fb warn">已开启提示（本题将记为借助提示完成，不再计入独立默写）：${bDef.remedy}</div>
+              <div class="opt-list">
+                ${bSt.helpOptions.map((c, i) => `<button class="opt-btn" data-hc="${c}" type="button">${c}</button>`).join("")}
+              </div>
+            ` : ""}
+            <div id="bFb">
+              ${bSt.needRetry ? '<div class="fb warn"><strong>意思对·原字偏</strong>：你写的是近义或同音字，先看字形锚点：' + bDef.remedy + ' 请重新输入正确原字再测一次（首次成绩已如实保留）。</div>' : ""}
+              ${bSt.done ? '<div class="fb ok">已核对通过！原字锁定为「' + bDef.answer + '」。</div><button class="btn" id="nextBlank" type="button">' + (bi + 1 < g.guided.blanks.length ? "继续下一空" : "进入第 3 步：陌生诗句独立找锚") + '</button>' : ""}
+            </div>
+          </section>`;
+
+        const submitBtn = document.getElementById("submitBlank");
+        if (submitBtn) {
+          submitBtn.onclick = () => {
+            const val = (document.getElementById("charInput").value || "").trim();
+            if (!val) return;
+            const isExact = val === bDef.answer;
+            const isNear = bDef.nearMisses.includes(val);
+            if (bSt.firstStatus === null) {
+              bSt.firstInput = val;
+              bSt.firstStatus = isExact ? "exact" : (isNear ? "near_miss" : "wrong");
+            }
+            if (isExact) {
+              if (bSt.needRetry) bSt.retryOk = true;
+              bSt.needRetry = false;
+              bSt.done = true;
+              render();
+            } else if (isNear) {
+              bSt.needRetry = true;
+              render();
+            } else {
+              bSt.needRetry = true;
+              render();
+            }
+          };
+        }
+        const openHelp = document.getElementById("openHelp");
+        if (openHelp) {
+          openHelp.onclick = () => {
+            bSt.helpOpened = true;
+            if (bSt.firstStatus === null) bSt.firstStatus = "helped_pending";
+            render();
+          };
+        }
+        app.querySelectorAll("[data-hc]").forEach(btn => {
+          btn.onclick = () => {
+            const ok = btn.dataset.hc === bDef.answer;
+            if (bSt.firstStatus === "helped_pending") bSt.firstStatus = ok ? "helped_ok" : "helped_wrong";
+            if (ok) { bSt.done = true; render(); }
+            else { document.getElementById("bFb").innerHTML = '<div class="fb err">再对照上面的字形线索看一眼，选出正确原字。</div>'; }
+          };
+        });
+        const nextBtn = document.getElementById("nextBlank");
+        if (nextBtn) {
+          nextBtn.onclick = () => {
+            if (bi + 1 < g.guided.blanks.length) { state.blankIdx++; render(); }
+            else { state.step = 3; render(); }
+          };
+        }
+        return;
+      }
+
+      if (state.step === 3) {
+        const tr = g.transfer;
+        if (state.trPhase === "pick") {
+          app.innerHTML = `
+            <section class="card">
+              <h2>第 3 步：陌生诗句独立找锚</h2>
+              <p class="sub">下面是一句没示范过的新诗句。请你先自己挑出 <strong>2 个最容易写错的原字</strong>，并用一句话记下你的字形提示：</p>
+              <div class="poem-box">
+                <div class="poem-title">${tr.title}</div>
+                <div class="poem-line">${tr.line}</div>
+              </div>
+              <div class="chip-wrap">
+                ${tr.candidates.map(ch => `
+                  <button class="char-chip ${state.trPicked.includes(ch) ? "picked" : ""}" data-ch="${ch}" type="button">${ch}</button>
+                `).join("")}
+              </div>
+              <div class="field">
+                <label for="trNote">你的简短字形提醒（如偏旁或动作，可选填几字）</label>
+                <input id="trNote" type="text" maxlength="24" value="${state.trNote}" placeholder="写 2~10 个字帮自己记住字形" />
+              </div>
+              <button class="btn" id="lockTransfer" type="button" ${state.trPicked.length < 2 ? "disabled" : ""}>盖住原诗，独立默写检验（已选 ${state.trPicked.length}/2 字）</button>
+            </section>`;
+          app.querySelectorAll(".char-chip").forEach(btn => {
+            btn.onclick = () => {
+              const ch = btn.dataset.ch;
+              if (state.trPicked.includes(ch)) state.trPicked = state.trPicked.filter(x => x !== ch);
+              else if (state.trPicked.length < 2) state.trPicked.push(ch);
+              state.trNote = (document.getElementById("trNote")?.value || "").trim();
+              render();
+            };
+          });
+          document.getElementById("lockTransfer").onclick = () => {
+            state.trNote = (document.getElementById("trNote")?.value || "").trim();
+            state.trPhase = "recall";
+            render();
+          };
+          return;
+        }
+
+        const tb = tr.targetBlank;
+        app.innerHTML = `
+          <section class="card">
+            <h2>第 3 步：撤诗独立默写</h2>
+            <p class="sub">原诗已撤除。请按顺序补全句中两个最易错的原字：</p>
+            <div class="poem-box">
+              <div class="poem-title">${tr.title}</div>
+              <div class="poem-line">${tb.masked}</div>
+            </div>
+            ${state.trNote ? '<p class="sub">你刚才写给自己的提醒：' + state.trNote + '</p>' : ""}
+            <div class="field">
+              <label for="trA1">第①空原字（1个字）</label>
+              <input id="trA1" type="text" maxlength="2" autocomplete="off" placeholder="请输入 1 个汉字" ${state.trPhase === "done" ? "disabled" : ""} />
+            </div>
+            <div class="field">
+              <label for="trA2">第②空原字（1个字）</label>
+              <input id="trA2" type="text" maxlength="2" autocomplete="off" placeholder="请输入 1 个汉字" ${state.trPhase === "done" ? "disabled" : ""} />
+            </div>
+            ${state.trNeedRetry ? '<div class="fb warn">其中有近义/同音替换或漏写。字形线索：' + tb.remedy + ' 请重新默写一次完成本步（首次成绩已锁定）。</div>' : ""}
+            ${state.trPhase !== "done" ? '<button class="btn" id="checkTr" type="button">提交独立默写</button>' : '<div class="fb ok">新诗句原字核对通过！</div><button class="btn" id="toSummary" type="button">查看本次学习结果</button>'}
+          </section>`;
+
+        const checkTr = document.getElementById("checkTr");
+        if (checkTr) {
+          checkTr.onclick = () => {
+            const v1 = (document.getElementById("trA1").value || "").trim();
+            const v2 = (document.getElementById("trA2").value || "").trim();
+            if (!v1 || !v2) return;
+            const ok = (v1 === tb.answers[0] && v2 === tb.answers[1]);
+            if (state.trFirstOk === null) state.trFirstOk = ok;
+            if (ok) {
+              if (state.trNeedRetry) state.trRetryOk = true;
+              state.trNeedRetry = false;
+              state.trPhase = "done";
+              render();
+            } else {
+              state.trNeedRetry = true;
+              render();
+            }
+          };
+        }
+        const toSum = document.getElementById("toSummary");
+        if (toSum) toSum.onclick = () => { state.step = 4; render(); };
+        return;
+      }
+
+      // Step 4: Summary (single clear exit)
+      const firstExactCount = state.blanks.filter(b => b.firstStatus === "exact").length;
+      const nearMissCount = state.blanks.filter(b => b.firstStatus === "near_miss").length;
+      const helpedCount = state.blanks.filter(b => b.helpOpened).length;
+      const passed = Boolean(state.meaningFirstOk) && firstExactCount === state.blanks.length && Boolean(state.trFirstOk);
+
+      app.innerHTML = `
+        <section class="card">
+          <h1>本次学习小结（${g.label}）</h1>
+          <div class="verdict ${passed ? "pass" : "need"}">
+            ${passed
+              ? "<strong>已达到本关通关标准</strong>：意思轨、原字轨与陌生诗句首次独立默写全部准确通过！"
+              : "<strong>已完成本次训练，尚未达到通关标准</strong>：部分原字首次出现近义/同音偏差或借助了提示，建议重新独立默写一次。"}
+          </div>
+          <div class="stat-row"><span>意思轨首次理解</span><strong>${state.meaningFirstOk ? "首次准确" : "补救后通过"}</strong></div>
+          <div class="stat-row"><span>原字轨首次独立默写</span><strong>${firstExactCount} / ${state.blanks.length} 字准确</strong></div>
+          <div class="stat-row"><span>首次「意对字偏」记录</span><strong>${nearMissCount} 处</strong></div>
+          <div class="stat-row"><span>查看提示次数</span><strong>${helpedCount} 处</strong></div>
+          <div class="stat-row"><span>陌生新诗句首次独立默写</span><strong>${state.trFirstOk ? "首次通过" : "补救后通过"}</strong></div>
+          <a class="btn" href="./p0-014-index.html">返回体验入口</a>
+          <button class="btn sec" id="restartBtn" type="button">再练一遍（重新洗牌）</button>
+        </section>`;
+      document.getElementById("restartBtn").onclick = () => initState(state.grade);
+    }
+
+    document.querySelectorAll(".grade-btn").forEach(btn => {
+      btn.onclick = () => initState(btn.dataset.grade);
+    });
+    initState("g34");
+  </script>
+</body>
+</html>

@@ -1,0 +1,484 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="icon" href="data:," />
+  <title>屋里寻宝进门一圈｜元宁学习力</title>
+  <style>
+    :root { --bg:#F7F6F0; --card:#FFFFFF; --primary:#2F6B4F; --primary-dark:#204A38; --soft:#E8F1EA; --gold:#E6A23C; --gold-bg:#FDF5E6; --warn:#C2593F; --warn-bg:#FDEEE9; --text:#26312B; --muted:#5C6D63; --border:#DCE5DF; }
+    * { box-sizing:border-box; margin:0; padding:0; }
+    body { font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif; background:var(--bg); color:var(--text); line-height:1.65; padding:12px 12px 44px; }
+    .wrap { max-width:560px; margin:0 auto; }
+    .topbar { display:flex; align-items:center; justify-content:space-between; margin-bottom:10px; gap:8px; }
+    .back { text-decoration:none; color:var(--primary-dark); font-size:13.5px; font-weight:600; background:var(--soft); padding:6px 11px; border-radius:10px; }
+    .grades { display:flex; gap:6px; background:#EAECE7; padding:3px; border-radius:10px; }
+    .grade-btn { border:none; background:transparent; color:var(--muted); font-size:12.5px; font-weight:600; padding:5px 9px; border-radius:8px; cursor:pointer; }
+    .grade-btn.active { background:#fff; color:var(--primary-dark); box-shadow:0 1px 4px rgba(0,0,0,0.08); }
+    .progress { display:flex; gap:6px; margin-bottom:12px; }
+    .step-dot { flex:1; height:6px; border-radius:999px; background:#DCE5DF; }
+    .step-dot.done { background:var(--primary); }
+    .step-dot.now { background:var(--gold); }
+    .card { background:var(--card); border:1px solid var(--border); border-radius:16px; padding:16px; margin-bottom:12px; box-shadow:0 4px 14px rgba(32,74,56,0.05); }
+    h1 { font-size:18px; color:var(--primary-dark); margin-bottom:4px; }
+    h2 { font-size:16px; color:var(--primary-dark); margin-bottom:8px; }
+    .sub { font-size:13px; color:var(--muted); margin-bottom:10px; }
+    .room-map { display:grid; grid-template-columns:repeat(2,1fr); gap:8px; background:#F2F5F0; border:1.5px solid #C8DDD0; border-radius:14px; padding:12px; margin:10px 0; }
+    .spot { background:#fff; border:1.5px solid var(--border); border-radius:12px; padding:10px; text-align:center; font-size:13.5px; font-weight:600; color:var(--text); cursor:pointer; transition:0.15s; }
+    .spot.lit { border-color:var(--primary); background:var(--soft); color:var(--primary-dark); }
+    .spot.target { border-color:var(--gold); background:var(--gold-bg); color:#8A5205; box-shadow:0 0 0 3px rgba(230,162,60,0.22); }
+    .spot.bad { border-color:var(--warn); background:var(--warn-bg); color:#8F3420; }
+    .slot { background:#FAFBF9; border:1.5px dashed #B9CEC1; border-radius:12px; padding:10px 12px; margin:10px 0; font-size:13px; }
+    .slot-tag { display:inline-block; font-size:11.5px; font-weight:700; color:var(--primary-dark); background:var(--soft); padding:2px 8px; border-radius:999px; margin-bottom:5px; }
+    .hook-card { background:#FBFBF8; border:1px solid var(--border); border-radius:12px; padding:11px 12px; margin:8px 0; font-size:13.5px; }
+    .hook-card strong { color:var(--primary-dark); }
+    .field { margin:10px 0; }
+    .field label { display:block; font-size:13.5px; font-weight:600; margin-bottom:5px; color:var(--primary-dark); }
+    .field input { width:100%; padding:11px 12px; font-size:15px; border:1.5px solid var(--border); border-radius:10px; background:#fff; }
+    .field input:disabled { background:#F1F3F1; color:var(--muted); }
+    .opt-list { display:flex; flex-direction:column; gap:8px; margin:10px 0; }
+    .opt-btn { width:100%; text-align:left; background:#fff; border:1.5px solid var(--border); border-radius:12px; padding:10px 12px; font-size:14px; cursor:pointer; }
+    .opt-btn.selected { border-color:var(--primary); background:var(--soft); font-weight:600; }
+    .btn { display:block; width:100%; border:none; background:var(--primary); color:#fff; font-weight:700; font-size:15px; padding:12px 16px; border-radius:12px; cursor:pointer; margin-top:10px; text-align:center; text-decoration:none; }
+    .btn.sec { background:var(--soft); color:var(--primary-dark); border:1px solid #C8DDD0; }
+    .btn.ghost { background:#fff; color:var(--muted); border:1px solid var(--border); font-size:13.5px; padding:9px 12px; }
+    .btn:disabled { opacity:0.5; cursor:not-allowed; }
+    .fb { border-radius:12px; padding:10px 12px; margin-top:10px; font-size:13.5px; }
+    .fb.ok { background:var(--soft); color:var(--primary-dark); border:1px solid #BFD8C8; }
+    .fb.warn { background:var(--gold-bg); color:#8A5205; border:1px solid #F0D29A; }
+    .fb.err { background:var(--warn-bg); color:#8F3420; border:1px solid #F0C2B5; }
+    .stat-row { display:flex; justify-content:space-between; padding:8px 0; border-bottom:1px solid #EEF2EF; font-size:14px; }
+    .stat-row:last-child { border-bottom:none; }
+    .verdict { padding:14px; border-radius:14px; margin:10px 0; font-size:14px; }
+    .verdict.pass { background:var(--soft); border:1.5px solid var(--primary); color:var(--primary-dark); }
+    .verdict.need { background:var(--gold-bg); border:1.5px solid var(--gold); color:#8A5205; }
+  </style>
+</head>
+<body>
+  <main class="wrap">
+    <div class="topbar">
+      <a class="back" href="./p0-014-index.html">← 返回入口</a>
+      <div class="grades" role="tablist" aria-label="选择学段">
+        <button class="grade-btn active" data-grade="g34" type="button">三四年级</button>
+        <button class="grade-btn" data-grade="g56" type="button">五六年级</button>
+        <button class="grade-btn" data-grade="junior" type="button">初中</button>
+      </div>
+    </div>
+    <div class="progress" id="progressBar"></div>
+    <div id="app"></div>
+  </main>
+
+  <script>
+    const BASE_ROOM_6 = [
+      { id: "door", name: "玄关门把", feat: "冰凉金属把手" },
+      { id: "shoe", name: "鞋柜顶", feat: "平平整整的木柜台面" },
+      { id: "sofa", name: "客厅沙发", feat: "软绵绵的布艺靠垫" },
+      { id: "table", name: "玻璃茶几", feat: "透明硬质的桌面" },
+      { id: "plant", name: "窗台绿植", feat: "带泥土的绿叶花盆" },
+      { id: "lamp", name: "书桌台灯", feat: "弯着脖子的发光灯罩" }
+    ];
+    const ROOM_8 = BASE_ROOM_6.concat([
+      { id: "shelf", name: "高大书架", feat: "一格格装满书的木架" },
+      { id: "clock", name: "客厅落地钟", feat: "滴答摆动的大钟摆" }
+    ]);
+    const BEDROOM_4 = [
+      { id: "hook", name: "门后挂钩", feat: "一排金属衣钩" },
+      { id: "nightstand", name: "床头柜", feat: "床边小抽屉台面" },
+      { id: "bookcase", name: "卧室小书架", feat: "靠墙的绘本木格" },
+      { id: "bay", name: "飘窗垫", feat: "晒满阳光的窗台软垫" }
+    ];
+
+    const DATA = {
+      g34: {
+        label: "三四年级",
+        hasAudit: false,
+        room: BASE_ROOM_6,
+        listTitle: "春游观察 6 件套",
+        items: [
+          { word: "雨衣", demo: "推开玄关门把，一件明黄大雨衣挂在把手上哗啦扑面。" },
+          { word: "水壶", demo: "鞋柜顶上放着装满水的蓝水壶，一碰就晃荡出清脆水声。" },
+          { word: "放大镜", demo: "软沙发上躺着一把超大放大镜，把布艺花纹照得像山坡一样大。" },
+          { word: "指南针", demo: "玻璃茶几正中贴着指南针，红指针滴溜溜转个不停。" },
+          { word: "标本盒", demo: "窗台绿植花盆里插着透明标本盒，树叶正往盒子里钻。" },
+          { word: "笔记本", demo: "书桌台灯暖光照着摊开的笔记本，纸页刷刷翻动。" }
+        ],
+        bedroomItems: ["帽子", "创可贴", "望远镜", "手电筒"]
+      },
+      g56: {
+        label: "五六年级",
+        hasAudit: false,
+        room: BASE_ROOM_6,
+        listTitle: "科学探究 6 步流程",
+        items: [
+          { word: "提问", demo: "刚摸玄关门把，把手突然变成一个大大的「问号」挂钩。" },
+          { word: "猜想", demo: "鞋柜顶冒出一朵云彩泡泡，里面飘着好几个大胆猜想。" },
+          { word: "计划", demo: "客厅沙发上铺满一张巨型路线计划表，压得沙发微微下陷。" },
+          { word: "实验", demo: "玻璃茶几上摆着烧杯和滴管，正在叮叮当当做实验。" },
+          { word: "记录", demo: "窗台绿植的每片大叶子上都被认真写满观察记录。" },
+          { word: "结论", demo: "书桌台灯射出一束聚光灯，稳稳照亮最后盖章的「结论」。" }
+        ],
+        bedroomItems: ["蒸发", "凝结", "降水", "径流"]
+      },
+      junior: {
+        label: "初中",
+        hasAudit: true,
+        badPegs: [
+          { text: "一面光秃秃的空白白墙", bad: true, why: "过于平面、缺乏立体特征，容易混淆。" },
+          { text: "四把一模一样的餐桌椅子", bad: true, why: "同组出现相似点位，极易张冠李戴。" },
+          { text: "高悬天花板正中的吊灯", bad: true, why: "仰视角度过大，不易舒服看清全貌。" },
+          { text: "玄关门把（立体、固定、进门第一站）", bad: false, why: "符合熟悉、顺序、特征、适中、固定五法则！" }
+        ],
+        room: ROOM_8,
+        listTitle: "生物分类阶元（7级+1物种示例）",
+        items: [
+          { word: "界", demo: "玄关门把就是一道结界大门，一推开就跨入生物「界」。" },
+          { word: "门", demo: "鞋柜顶上立着一扇迷你红木「门」，鞋盒排队穿门而过。" },
+          { word: "纲", demo: "客厅沙发上横着一根沉甸甸的「钢（纲）」条，把坐垫压出深坑。" },
+          { word: "目", demo: "玻璃茶几上睁着一只滴溜溜转的大眼「目」，盯着天花板。" },
+          { word: "科", demo: "窗台绿植盆里长出一颗圆滚滚的「蝌（科）」蚪在叶子上跳。" },
+          { word: "属", demo: "书桌台灯罩下钻出一只松鼠（属），抱着灯泡取暖。" },
+          { word: "种", demo: "高大书架顶撒满金黄「种」子，正哗啦啦发芽。" },
+          { word: "大熊猫", demo: "客厅落地钟里跳出一只大熊猫，抱着钟摆荡秋千。" }
+        ],
+        bedroomItems: ["细胞", "组织", "器官", "系统"]
+      }
+    };
+
+    function shuffle(arr) {
+      const a = arr.slice();
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    }
+
+    let state = {};
+    function initState(grade) {
+      const g = DATA[grade];
+      // Build 3 distinct probes for Step 3: 1 reverse (last->prev), 2 random non-first spots
+      const indices = g.room.map((_, i) => i);
+      const revIdx = g.room.length - 1;
+      const midPool = shuffle(indices.filter(i => i !== revIdx));
+      const probes = [
+        { mode: "倒序回走", spotIdx: revIdx, ask: "从最后一站往回走：先说出最后一站藏着什么？" },
+        { mode: "随机寻宝", spotIdx: midPool[0], ask: "直接跳到高亮的这个家具位置，这里藏着什么？" },
+        { mode: "随机寻宝", spotIdx: midPool[1], ask: "再看高亮的这个家具位置，这里藏着什么？" }
+      ];
+      const bedOrder = shuffle([0, 1, 2, 3]);
+      state = {
+        grade,
+        step: 1, // 1:空桩(+体检) 2:空间挂宝 3:纯净客厅寻宝 4:卧室新空间迁移 5:结算
+        auditOpts: g.hasAudit ? shuffle(g.badPegs) : [],
+        auditPicked: [],
+        auditPassed: !g.hasAudit,
+        emptyOrder: [],
+        emptyFirstOk: null,
+        emptyDone: false,
+        hookNotes: g.items.map(() => ""),
+        probeIdx: 0,
+        probes: probes.map(p => ({
+          ...p,
+          firstOk: null,
+          helpOpened: false,
+          helpOpts: shuffle(g.items.map(x => x.word)),
+          needRetry: false,
+          done: false
+        })),
+        bedPhase: "hook", // 'hook' -> 'test'
+        bedNotes: ["", "", "", ""],
+        bedTestIdx: bedOrder[0],
+        bedTestIdx2: bedOrder[1],
+        bedStep: 0,
+        bedFirstOk: [null, null],
+        bedDone: false
+      };
+      render();
+    }
+
+    function renderProgress() {
+      const bar = document.getElementById("progressBar");
+      bar.innerHTML = [1,2,3,4,5].map(n => {
+        const cls = n < state.step ? "done" : (n === state.step ? "now" : "");
+        return '<div class="step-dot ' + cls + '"></div>';
+      }).join("");
+    }
+
+    function render() {
+      renderProgress();
+      document.querySelectorAll(".grade-btn").forEach(b => b.classList.toggle("active", b.dataset.grade === state.grade));
+      const app = document.getElementById("app");
+      const g = DATA[state.grade];
+
+      // Step 1: Audit (junior) + Empty Peg Walk
+      if (state.step === 1) {
+        if (!state.auditPassed) {
+          app.innerHTML = `
+            <section class="card">
+              <h1>屋里寻宝进门一圈</h1>
+              <p class="sub">初中 · 第 1 步（上）：先做地点桩体检（熟悉、顺序、特征、适中、固定）</p>
+              <div class="slot" data-asset-slot="F047-ACTION-BAD-PEG">
+                <span class="slot-tag">地点桩体检对比图槽</span>
+                <p>请点击淘汰下面 <strong>3 个不合格</strong> 的伪地点桩（保留唯一合格的那 1 个）：</p>
+              </div>
+              <div class="opt-list">
+                ${state.auditOpts.map((o, i) => `
+                  <button class="opt-btn ${state.auditPicked.includes(i) ? "selected" : ""}" data-ai="${i}" type="button">${o.text}</button>
+                `).join("")}
+              </div>
+              <div id="auditFb"></div>
+              <button class="btn" id="checkAudit" type="button">确认淘汰不合格点位（已选 ${state.auditPicked.length} 个）</button>
+            </section>`;
+          app.querySelectorAll("[data-ai]").forEach(btn => {
+            btn.onclick = () => {
+              const i = Number(btn.dataset.ai);
+              if (state.auditPicked.includes(i)) state.auditPicked = state.auditPicked.filter(x => x !== i);
+              else state.auditPicked.push(i);
+              render();
+            };
+          });
+          document.getElementById("checkAudit").onclick = () => {
+            const badIndices = state.auditOpts.map((o, i) => o.bad ? i : -1).filter(i => i >= 0);
+            const ok = state.auditPicked.length === badIndices.length && badIndices.every(i => state.auditPicked.includes(i));
+            if (ok) { state.auditPassed = true; render(); }
+            else {
+              document.getElementById("auditFb").innerHTML = '<div class="fb err">还有遗漏或误删了合格点位！记住：空白平面墙、四把相同椅子、过高吊灯都不适合做地点桩。</div>';
+            }
+          };
+          return;
+        }
+
+        const expected = g.room[state.emptyOrder.length];
+        app.innerHTML = `
+          <section class="card">
+            <h1>屋里寻宝进门一圈</h1>
+            <p class="sub">${g.label} · 第 1 步：先走稳空桩（不挂东西，按进门顺时针依次点亮全部 ${g.room.length} 站）</p>
+            <div class="slot" data-asset-slot="F047-ROOM-BASE-GUIDE">
+              <span class="slot-tag">客厅进门顺时针底图槽</span>
+              <p>路线顺序：${g.room.map((r, i) => (i + 1) + "." + r.name).join(" → ")}</p>
+            </div>
+            <p class="sub">${state.emptyDone ? "空桩路线已走稳！" : "请点击下一站：<strong>第 " + (state.emptyOrder.length + 1) + " 站</strong>（顺时针）"}</p>
+            <div class="room-map">
+              ${g.room.map((r, i) => `
+                <button class="spot ${state.emptyOrder.includes(i) ? "lit" : ""}" data-si="${i}" type="button">${r.name}</button>
+              `).join("")}
+            </div>
+            <div id="walkFb"></div>
+            ${state.emptyDone ? '<button class="btn" id="toHook" type="button">空桩已稳固，开始把清单藏进客厅</button>' : ""}
+          </section>`;
+        app.querySelectorAll("[data-si]").forEach(btn => {
+          btn.onclick = () => {
+            if (state.emptyDone) return;
+            const i = Number(btn.dataset.si);
+            if (i === state.emptyOrder.length) {
+              state.emptyOrder.push(i);
+              if (state.emptyOrder.length === g.room.length) {
+                if (state.emptyFirstOk === null) state.emptyFirstOk = true;
+                state.emptyDone = true;
+              }
+              render();
+            } else {
+              if (state.emptyFirstOk === null) state.emptyFirstOk = false;
+              document.getElementById("walkFb").innerHTML = '<div class="fb warn">顺序走岔了！顺时针下一站应该是「' + expected.name + '」，空桩不稳后面容易串位。</div>';
+            }
+          };
+        });
+        const toHook = document.getElementById("toHook");
+        if (toHook) toHook.onclick = () => { state.step = 2; render(); };
+        return;
+      }
+
+      // Step 2: Place items onto pegs (first 2 demo, rest guided/self)
+      if (state.step === 2) {
+        app.innerHTML = `
+          <section class="card">
+            <h2>第 2 步：空间挂宝（${g.listTitle}）</h2>
+            <p class="sub">地点是固定不动的舞台，清单物品是主动跑来演戏的演员。前 2 站看示范，后面按同样感觉在脑中演一遍：</p>
+            <div class="slot" data-asset-slot="F047-ACTION-DEMO-01">
+              <span class="slot-tag">动作挂钩示范图槽（想象提示）</span>
+              <p>${g.items[0].demo}</p>
+            </div>
+            ${g.items.map((it, idx) => `
+              <div class="hook-card">
+                <strong>${g.room[idx].name}</strong>（${g.room[idx].feat}） ← <strong>${it.word}</strong>
+                <div style="margin-top:4px;color:var(--muted);">${idx < 4 ? it.demo : "自己想象一个夸张动作，把「" + it.word + "」牢牢挂在" + g.room[idx].name + "上！"}</div>
+              </div>
+            `).join("")}
+            <button class="btn" id="toTest" type="button">全部藏好了，撤掉清单进入纯净寻宝</button>
+          </section>`;
+        document.getElementById("toTest").onclick = () => { state.step = 3; render(); };
+        return;
+      }
+
+      // Step 3: Pure Room Treasure Hunt (NO numbers, NO item list!)
+      if (state.step === 3) {
+        const pi = state.probeIdx;
+        const p = state.probes[pi];
+        const spot = g.room[p.spotIdx];
+        const targetWord = g.items[p.spotIdx].word;
+        app.innerHTML = `
+          <section class="card">
+            <h2>第 3 步：纯净客厅寻宝（${pi + 1}/${state.probes.length} · ${p.mode}）</h2>
+            <p class="sub">所有编号和清单文字已撤除！只看下面高亮的家具位置，说出藏在这里的东西：</p>
+            <div class="slot" data-asset-slot="F047-ROOM-PURE-TEST">
+              <span class="slot-tag">纯净空间寻宝底图槽（无编号、仅高亮目标家具）</span>
+              <div class="room-map" style="margin:6px 0 0;">
+                ${g.room.map((r, i) => `
+                  <div class="spot ${i === p.spotIdx ? "target" : ""}" style="cursor:default;">${r.name}</div>
+                `).join("")}
+              </div>
+            </div>
+            <p class="sub">${p.ask}</p>
+            <div class="field">
+              <label for="huntInput">这里藏着的物品/要点是：</label>
+              <input id="huntInput" type="text" maxlength="10" autocomplete="off" placeholder="请输入你想到的名称" ${p.helpOpened || p.done ? "disabled" : ""} />
+            </div>
+            ${!p.done && !p.helpOpened ? `
+              <button class="btn" id="checkHunt" type="button">核对寻宝结果</button>
+              <button class="btn ghost" id="huntHelp" type="button">卡壳了，给我家具特征和备选词提示</button>
+            ` : ""}
+            ${p.helpOpened && !p.done ? `
+              <div class="fb warn">已开启提示（本题记为借助提示完成）：回到「${spot.name}」触摸它「${spot.feat}」，刚才谁在这里演戏？</div>
+              <div class="opt-list">
+                ${p.helpOpts.map(w => `<button class="opt-btn" data-hw="${w}" type="button">${w}</button>`).join("")}
+              </div>
+            ` : ""}
+            <div id="huntFb">
+              ${p.needRetry ? '<div class="fb warn">好像串位或忘了！先别急着猜，闭眼触摸「' + spot.name + '」的「' + spot.feat + '」，再试一次（首次成绩已锁定）。</div>' : ""}
+              ${p.done ? '<div class="fb ok">找对了！这里藏着「' + targetWord + '」。</div><button class="btn" id="nextProbe" type="button">' + (pi + 1 < state.probes.length ? "下一站寻宝" : "进入第 4 步：换新房间独立迁移") + '</button>' : ""}
+            </div>
+          </section>`;
+
+        const checkHunt = document.getElementById("checkHunt");
+        if (checkHunt) {
+          checkHunt.onclick = () => {
+            const val = (document.getElementById("huntInput").value || "").trim();
+            if (!val) return;
+            const ok = val === targetWord;
+            if (p.firstOk === null) p.firstOk = ok;
+            if (ok) { p.needRetry = false; p.done = true; render(); }
+            else { p.needRetry = true; render(); }
+          };
+        }
+        const huntHelp = document.getElementById("huntHelp");
+        if (huntHelp) {
+          huntHelp.onclick = () => {
+            p.helpOpened = true;
+            if (p.firstOk === null) p.firstOk = false;
+            render();
+          };
+        }
+        app.querySelectorAll("[data-hw]").forEach(btn => {
+          btn.onclick = () => {
+            if (btn.dataset.hw === targetWord) { p.done = true; render(); }
+            else { document.getElementById("huntFb").innerHTML = '<div class="fb err">这个藏在别的家具上哦，回到「' + spot.name + '」再看一眼。</div>'; }
+          };
+        });
+        const nextProbe = document.getElementById("nextProbe");
+        if (nextProbe) {
+          nextProbe.onclick = () => {
+            if (pi + 1 < state.probes.length) { state.probeIdx++; render(); }
+            else { state.step = 4; render(); }
+          };
+        }
+        return;
+      }
+
+      // Step 4: New Room (Bedroom 4 spots) Migration
+      if (state.step === 4) {
+        if (state.bedPhase === "hook") {
+          app.innerHTML = `
+            <section class="card">
+              <h2>第 4 步：换新房间（卧室 4 站）防混淆迁移</h2>
+              <p class="sub">为了不和刚才客厅的旧清单串位，我们换进卧室 4 站，请你亲手给每个新词想一句简短动作挂上去：</p>
+              <div class="slot" data-asset-slot="F047-MIGRATION-BEDROOM-PURE">
+                <span class="slot-tag">卧室 4 站纯净底图槽</span>
+                <p>顺时针路线：${BEDROOM_4.map(b => b.name).join(" → ")}</p>
+              </div>
+              ${BEDROOM_4.map((b, i) => `
+                <div class="field">
+                  <label for="bn_${i}">${b.name} ← <strong>${g.bedroomItems[i]}</strong></label>
+                  <input id="bn_${i}" type="text" maxlength="20" value="${state.bedNotes[i]}" placeholder="写 2~10 个字动作联结（如：挂在/砸在）" />
+                </div>
+              `).join("")}
+              <button class="btn" id="startBedTest" type="button">盖住清单，进卧室随机寻宝</button>
+            </section>`;
+          document.getElementById("startBedTest").onclick = () => {
+            for (let i = 0; i < 4; i++) {
+              state.bedNotes[i] = (document.getElementById("bn_" + i).value || "").trim();
+            }
+            if (state.bedNotes.some(x => x.length < 2)) {
+              alert("请给卧室 4 站各写至少 2 个字的动作联想再开始寻宝哦。");
+              return;
+            }
+            state.bedPhase = "test";
+            render();
+          };
+          return;
+        }
+
+        const curIdx = state.bedStep === 0 ? state.bedTestIdx : state.bedTestIdx2;
+        const spot = BEDROOM_4[curIdx];
+        const target = g.bedroomItems[curIdx];
+        app.innerHTML = `
+          <section class="card">
+            <h2>第 4 步：卧室盲测寻宝（${state.bedStep + 1}/2）</h2>
+            <p class="sub">清单已撤除！请说出高亮卧室位置藏着的新词：</p>
+            <div class="room-map">
+              ${BEDROOM_4.map((b, i) => `<div class="spot ${i === curIdx ? "target" : ""}" style="cursor:default;">${b.name}</div>`).join("")}
+            </div>
+            <div class="field">
+              <label for="bedAns">「${spot.name}」藏着的新词是：</label>
+              <input id="bedAns" type="text" maxlength="10" autocomplete="off" placeholder="请输入名称" ${state.bedDone ? "disabled" : ""} />
+            </div>
+            <div id="bedFb"></div>
+            ${!state.bedDone ? '<button class="btn" id="checkBed" type="button">核对卧室寻宝</button>' : '<button class="btn" id="toSum" type="button">查看本次学习结果</button>'}
+          </section>`;
+        const checkBed = document.getElementById("checkBed");
+        if (checkBed) {
+          checkBed.onclick = () => {
+            const val = (document.getElementById("bedAns").value || "").trim();
+            if (!val) return;
+            const ok = val === target;
+            if (state.bedFirstOk[state.bedStep] === null) state.bedFirstOk[state.bedStep] = ok;
+            if (ok) {
+              if (state.bedStep === 0) { state.bedStep = 1; render(); }
+              else { state.bedDone = true; render(); }
+            } else {
+              document.getElementById("bedFb").innerHTML = '<div class="fb warn">想一下你刚才在「' + spot.name + '（' + spot.feat + '）」设想的动作，再试一次。</div>';
+            }
+          };
+        }
+        const toSum = document.getElementById("toSum");
+        if (toSum) toSum.onclick = () => { state.step = 5; render(); };
+        return;
+      }
+
+      // Step 5: Summary
+      const huntFirstPass = state.probes.filter(p => p.firstOk === true && !p.helpOpened).length;
+      const bedFirstPass = state.bedFirstOk.filter(Boolean).length;
+      const passed = Boolean(state.emptyFirstOk) && huntFirstPass === state.probes.length && bedFirstPass === 2;
+      app.innerHTML = `
+        <section class="card">
+          <h1>本次学习小结（${g.label}）</h1>
+          <div class="verdict ${passed ? "pass" : "need"}">
+            ${passed
+              ? "<strong>已达到本关通关标准</strong>：空桩顺序稳固、纯净客厅倒序/随机寻宝及卧室新空间迁移首次独立通过！"
+              : "<strong>已完成本次训练，尚未达到通关标准</strong>：空桩或部分点位首次出现串位或借助了提示，建议重新走一遍路线再独立寻宝。"}
+          </div>
+          <div class="stat-row"><span>客厅空桩顺时针校验</span><strong>${state.emptyFirstOk ? "一次走稳" : "纠正后走稳"}</strong></div>
+          <div class="stat-row"><span>纯净客厅寻宝首次独立通过</span><strong>${huntFirstPass} / ${state.probes.length} 站</strong></div>
+          <div class="stat-row"><span>卧室新空间迁移首次独立通过</span><strong>${bedFirstPass} / 2 站</strong></div>
+          <a class="btn" href="./p0-014-index.html">返回体验入口</a>
+          <button class="btn sec" id="restartBtn" type="button">再练一遍（重新抽站）</button>
+        </section>`;
+      document.getElementById("restartBtn").onclick = () => initState(state.grade);
+    }
+
+    document.querySelectorAll(".grade-btn").forEach(btn => {
+      btn.onclick = () => initState(btn.dataset.grade);
+    });
+    initState("g34");
+  </script>
+</body>
+</html>

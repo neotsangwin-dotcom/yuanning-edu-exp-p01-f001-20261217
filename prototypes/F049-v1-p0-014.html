@@ -1,0 +1,444 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="icon" href="data:," />
+  <title>树干分枝成块记段｜元宁学习力</title>
+  <style>
+    :root { --bg:#F7F6F0; --card:#FFFFFF; --primary:#2F6B4F; --primary-dark:#204A38; --soft:#E8F1EA; --gold:#E6A23C; --gold-bg:#FDF5E6; --warn:#C2593F; --warn-bg:#FDEEE9; --text:#26312B; --muted:#5C6D63; --border:#DCE5DF; }
+    * { box-sizing:border-box; margin:0; padding:0; }
+    body { font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif; background:var(--bg); color:var(--text); line-height:1.65; padding:12px 12px 44px; }
+    .wrap { max-width:560px; margin:0 auto; }
+    .topbar { display:flex; align-items:center; justify-content:space-between; margin-bottom:10px; gap:8px; }
+    .back { text-decoration:none; color:var(--primary-dark); font-size:13.5px; font-weight:600; background:var(--soft); padding:6px 11px; border-radius:10px; }
+    .grades { display:flex; gap:6px; background:#EAECE7; padding:3px; border-radius:10px; }
+    .grade-btn { border:none; background:transparent; color:var(--muted); font-size:12.5px; font-weight:600; padding:5px 9px; border-radius:8px; cursor:pointer; }
+    .grade-btn.active { background:#fff; color:var(--primary-dark); box-shadow:0 1px 4px rgba(0,0,0,0.08); }
+    .progress { display:flex; gap:6px; margin-bottom:12px; }
+    .step-dot { flex:1; height:6px; border-radius:999px; background:#DCE5DF; }
+    .step-dot.done { background:var(--primary); }
+    .step-dot.now { background:var(--gold); }
+    .card { background:var(--card); border:1px solid var(--border); border-radius:16px; padding:16px; margin-bottom:12px; box-shadow:0 4px 14px rgba(32,74,56,0.05); }
+    h1 { font-size:18px; color:var(--primary-dark); margin-bottom:4px; }
+    h2 { font-size:16px; color:var(--primary-dark); margin-bottom:8px; }
+    .sub { font-size:13px; color:var(--muted); margin-bottom:10px; }
+    .para-box { background:#FAFBF8; border:1px solid var(--border); border-radius:12px; padding:12px; font-size:14px; margin:10px 0; line-height:1.8; }
+    .seg-btn { display:inline; border:1px solid transparent; background:transparent; font-size:14px; line-height:1.8; padding:1px 3px; border-radius:6px; cursor:pointer; color:var(--text); }
+    .seg-btn.kept { background:var(--soft); border-color:var(--primary); color:var(--primary-dark); font-weight:700; }
+    .seg-btn.cut { text-decoration:line-through; color:#9AA89F; background:#F1F3F1; }
+    .ratio-bar { display:flex; align-items:center; justify-content:space-between; background:var(--gold-bg); border:1px solid #F0D29A; border-radius:10px; padding:8px 12px; font-size:13px; color:#8A5205; margin:8px 0; }
+    .tree-box { background:#F2F6F2; border:1.5px solid #C8DDD0; border-radius:14px; padding:14px; margin:10px 0; }
+    .trunk { background:var(--primary); color:#fff; font-weight:700; text-align:center; padding:8px 12px; border-radius:10px; margin-bottom:10px; font-size:14.5px; }
+    .branch { background:#fff; border-left:4px solid var(--primary); border-radius:8px; padding:8px 10px; margin:6px 0; font-size:13.5px; }
+    .slot { background:#FAFBF9; border:1.5px dashed #B9CEC1; border-radius:12px; padding:10px 12px; margin:10px 0; font-size:13px; }
+    .slot-tag { display:inline-block; font-size:11.5px; font-weight:700; color:var(--primary-dark); background:var(--soft); padding:2px 8px; border-radius:999px; margin-bottom:5px; }
+    .field { margin:9px 0; }
+    .field label { display:block; font-size:13.5px; font-weight:600; margin-bottom:4px; color:var(--primary-dark); }
+    .field input { width:100%; padding:10px 12px; font-size:14.5px; border:1.5px solid var(--border); border-radius:10px; background:#fff; }
+    .field input:disabled { background:#F1F3F1; color:var(--muted); }
+    .btn { display:block; width:100%; border:none; background:var(--primary); color:#fff; font-weight:700; font-size:15px; padding:12px 16px; border-radius:12px; cursor:pointer; margin-top:10px; text-align:center; text-decoration:none; }
+    .btn.sec { background:var(--soft); color:var(--primary-dark); border:1px solid #C8DDD0; }
+    .btn.ghost { background:#fff; color:var(--muted); border:1px solid var(--border); font-size:13.5px; padding:9px 12px; }
+    .btn:disabled { opacity:0.5; cursor:not-allowed; }
+    .fb { border-radius:12px; padding:10px 12px; margin-top:10px; font-size:13.5px; }
+    .fb.ok { background:var(--soft); color:var(--primary-dark); border:1px solid #BFD8C8; }
+    .fb.warn { background:var(--gold-bg); color:#8A5205; border:1px solid #F0D29A; }
+    .fb.err { background:var(--warn-bg); color:#8F3420; border:1px solid #F0C2B5; }
+    .stat-row { display:flex; justify-content:space-between; padding:8px 0; border-bottom:1px solid #EEF2EF; font-size:14px; }
+    .stat-row:last-child { border-bottom:none; }
+    .verdict { padding:14px; border-radius:14px; margin:10px 0; font-size:14px; }
+    .verdict.pass { background:var(--soft); border:1.5px solid var(--primary); color:var(--primary-dark); }
+    .verdict.need { background:var(--gold-bg); border:1.5px solid var(--gold); color:#8A5205; }
+  </style>
+</head>
+<body>
+  <main class="wrap">
+    <div class="topbar">
+      <a class="back" href="./p0-014-index.html">← 返回入口</a>
+      <div class="grades" role="tablist" aria-label="选择学段">
+        <button class="grade-btn active" data-grade="g34" type="button">三四年级</button>
+        <button class="grade-btn" data-grade="g56" type="button">五六年级</button>
+        <button class="grade-btn" data-grade="junior" type="button">初中</button>
+      </div>
+    </div>
+    <div class="progress" id="progressBar"></div>
+    <div id="app"></div>
+  </main>
+
+  <script>
+    const DATA = {
+      g34: {
+        label: "三四年级",
+        demoSlot: "F049-TREE-DEMO-G34",
+        trunk: "仙人掌耐旱",
+        segments: [
+          { text: "大家都觉得沙漠里的植物非常神奇，", core: false, fluffWhy: "「非常神奇」是感叹修饰语，删掉不影响科学原因成立。" },
+          { text: "仙人掌之所以耐旱，是因为它的", core: false, fluffWhy: "这是连接过渡语，记住树干「仙人掌耐旱」即可。" },
+          { text: "叶子退化成针刺减少水分蒸发", core: true, short: "针刺叶省水", keywords: ["针", "刺", "叶", "省水", "蒸发"] },
+          { text: "，而且在漫长的干旱日子里，它那", core: false, fluffWhy: "「漫长的干旱日子里」是背景修饰，不必死背。" },
+          { text: "粗厚肉质茎像水壶一样储存大量水分", core: true, short: "粗厚茎储水", keywords: ["茎", "储水", "存水", "水壶"] },
+          { text: "，再加上它地下长着", core: false, fluffWhy: "「再加上」只是并列连接词。" },
+          { text: "铺得很广的浅根能迅速吸收雨水", core: true, short: "广浅根吸水", keywords: ["根", "吸水", "雨水"] },
+          { text: "。", core: false, fluffWhy: "" }
+        ],
+        recallPrompts: [
+          { ask: "第 1 根分枝：靠什么部位减少水分蒸发？", hint: "叶子退化成的部位", accept: ["针刺", "刺", "针刺叶", "叶变刺"] },
+          { ask: "第 2 根分枝：靠什么部位储存大量水分？", hint: "粗厚肉质的那一部分", accept: ["肉质茎", "粗厚茎", "茎", "粗茎"] },
+          { ask: "第 3 根分枝：地下靠什么快速吸水？", hint: "铺得很广的地下部位", accept: ["浅根", "广根", "广浅根", "根"] }
+        ],
+        transfer: {
+          title: "骆驼怎样适应沙漠",
+          para: "沙漠里风沙很大、食物稀少。骆驼长着双层长睫毛挡住风沙，背上的驼峰储存脂肪提供能量，宽厚的脚掌踩在沙地上不容易陷进去。",
+          trunkAccept: ["骆驼", "沙漠", "适应"],
+          branchKeywords: [
+            { label: "防沙部位", accept: ["睫毛", "长睫毛", "双层睫毛"] },
+            { label: "供能部位", accept: ["驼峰", "脂肪"] },
+            { label: "防陷部位", accept: ["脚掌", "宽脚掌", "厚脚掌"] }
+          ]
+        }
+      },
+      g56: {
+        label: "五六年级",
+        demoSlot: "F049-TREE-DEMO-G56",
+        trunk: "赵州桥设计智慧",
+        segments: [
+          { text: "举世闻名的赵州桥是一座非常了不起的石拱桥，", core: false, fluffWhy: "「举世闻名」「非常了不起」是赞美修饰词，删掉不丢核心知识。" },
+          { text: "它最突出的三大智慧在于：首先用", core: false, fluffWhy: "过渡引导句，不需要塞进分枝。" },
+          { text: "单孔大拱跨越三十七米河面方便通船", core: true, short: "单孔大拱跨度大", keywords: ["单孔", "大拱", "通船"] },
+          { text: "；其次在大拱两肩各开两个", core: false, fluffWhy: "连接词，留核心部位即可。" },
+          { text: "敞肩小拱既能泄洪又能减轻桥身重量", core: true, short: "敞肩小拱泄洪减重", keywords: ["小拱", "敞肩", "泄洪", "减重", "省料"] },
+          { text: "；另外整座桥由", core: false, fluffWhy: "过渡连接词。" },
+          { text: "二十八道独立拱圈并列砌成方便单道维修", core: true, short: "并列拱圈易单修", keywords: ["拱圈", "并列", "维修", "修"] },
+          { text: "。", core: false, fluffWhy: "" }
+        ],
+        recallPrompts: [
+          { ask: "第 1 根分枝：跨过河面方便通船的核心结构是？", hint: "没有桥墩的大结构", accept: ["单孔大拱", "大拱", "单孔"] },
+          { ask: "第 2 根分枝：大拱两肩既泄洪又减重的设计叫什么？", hint: "两肩各开两个", accept: ["敞肩小拱", "小拱", "四个小拱"] },
+          { ask: "第 3 根分枝：方便坏一道只修一道的砌法是？", hint: "28 道独立并排", accept: ["并列拱圈", "拱圈并列", "拱圈"] }
+        ],
+        transfer: {
+          title: "湿地为什么叫地球之肾",
+          para: "湿地被人们亲切地称为地球之肾。它在雨季能够大量蓄水调洪减少洪灾，平时能通过植物与泥沙过滤净化水质，还能为无数水鸟和鱼类提供栖息家园。",
+          trunkAccept: ["湿地", "地球之肾", "功能", "作用"],
+          branchKeywords: [
+            { label: "功能一（防灾）", accept: ["蓄水", "调洪", "蓄水调洪", "防洪"] },
+            { label: "功能二（水质）", accept: ["净化", "净水", "净化水质", "过滤"] },
+            { label: "功能三（生态）", accept: ["栖息", "家园", "生物", "水鸟"] }
+          ]
+        }
+      },
+      junior: {
+        label: "初中",
+        demoSlot: "F049-PRUNE-CONTRAST",
+        trunk: "丝绸之路历史意义",
+        segments: [
+          { text: "众所周知，汉代开辟的丝绸之路在历史上留下了极其璀璨的印记，", core: false, fluffWhy: "「众所周知」「极其璀璨的印记」纯属修饰套话，必须一刀剪掉！" },
+          { text: "从实质作用来看，它从长安出发连通欧亚，", core: false, fluffWhy: "过渡语；起点长安可作为补充条件记在树干旁。" },
+          { text: "推动东西方丝绸漆器与香料良马的商贸往来", core: true, short: "东西商贸往来", keywords: ["商贸", "贸易", "丝绸"] },
+          { text: "；不仅如此，在长达千年的驼铃声中，它还", core: false, fluffWhy: "「长达千年的驼铃声中」是文学描写，非考点骨架。" },
+          { text: "促进造纸术与佛教音乐等文化科技双向交流", core: true, short: "文化科技交流", keywords: ["文化", "科技", "造纸", "交流"] },
+          { text: "；同时客观上也", core: false, fluffWhy: "连接词。" },
+          { text: "带动了西域及丝路沿线城邦的经济繁荣发展", core: true, short: "沿线繁荣发展", keywords: ["沿线", "繁荣", "发展", "经济"] },
+          { text: "。", core: false, fluffWhy: "" }
+        ],
+        recallPrompts: [
+          { ask: "第 1 根分枝：货物互通层面的核心意义是？", hint: "丝绸漆器与香料良马", accept: ["商贸往来", "东西商贸", "商贸", "贸易", "东西贸易"] },
+          { ask: "第 2 根分枝：造纸术与音乐等互通属于哪一维度？", hint: "精神与技术层面", accept: ["文化科技交流", "文化交流", "科技交流", "文化科技"] },
+          { ask: "第 3 根分枝：对西域及途径地区的客观带动是？", hint: "城邦经济层面", accept: ["沿线繁荣", "沿线发展", "经济繁荣", "繁荣发展", "沿线繁荣发展"] }
+        ],
+        transfer: {
+          title: "生态系统的组成成分",
+          para: "一个完整的生态系统并不是杂乱无章的。它由阳光空气水分等非生物环境，能光合作用制造有机物的生产者，摄食获取能量的消费者，以及把遗体有机物分解归还无机环境的分解者共同构成。",
+          trunkAccept: ["生态", "组成", "成分"],
+          branchKeywords: [
+            { label: "成分一（非生物）", accept: ["非生物", "非生物环境", "环境"] },
+            { label: "成分二（制造有机物）", accept: ["生产者", "植物"] },
+            { label: "成分三（归还无机环境）", accept: ["分解者", "细菌真菌"] }
+          ]
+        }
+      }
+    };
+
+    let state = {};
+    function initState(grade) {
+      const g = DATA[grade];
+      state = {
+        grade,
+        step: 1, // 1:剪枝立干 2:撤原段凭空骨架复原 3:陌生新段落独立建树与复原 4:结算
+        pickedSegs: [],
+        pruneFirstOk: null,
+        pruneMsg: "",
+        pruneDone: false,
+        recallIdx: 0,
+        recalls: g.recallPrompts.map(() => ({ firstOk: null, helpOpened: false, needRetry: false, done: false })),
+        // Step 3: Transfer
+        trPhase: "build", // 'build' -> 'recall' -> 'done'
+        trTrunk: "",
+        trBranches: ["", "", ""],
+        trBuildWarn: "",
+        trFirstOk: null,
+        trNeedRetry: false
+      };
+      render();
+    }
+
+    function renderProgress() {
+      const bar = document.getElementById("progressBar");
+      bar.innerHTML = [1,2,3,4].map(n => {
+        const cls = n < state.step ? "done" : (n === state.step ? "now" : "");
+        return '<div class="step-dot ' + cls + '"></div>';
+      }).join("");
+    }
+
+    function matchAny(input, acceptList) {
+      const v = input.replace(/s+/g, "");
+      if (!v) return false;
+      return acceptList.some(k => v.includes(k) || k.includes(v));
+    }
+
+    function render() {
+      renderProgress();
+      document.querySelectorAll(".grade-btn").forEach(b => b.classList.toggle("active", b.dataset.grade === state.grade));
+      const app = document.getElementById("app");
+      const g = DATA[state.grade];
+
+      // Step 1: Prune fluff & build tree
+      if (state.step === 1) {
+        const totalChars = g.segments.reduce((s, x) => s + x.text.length, 0);
+        const coreChars = state.pickedSegs.reduce((s, i) => s + (g.segments[i].short ? g.segments[i].short.length : g.segments[i].text.length), 0);
+        app.innerHTML = `
+          <section class="card">
+            <h1>树干分枝成块记段</h1>
+            <p class="sub">${g.label} · 第 1 步 / 共 3 步：点击选出段落里 <strong>3 处真正核心的信息块</strong>（剪掉感叹修饰和过渡废话）</p>
+            <div class="para-box">
+              ${g.segments.map((seg, i) => {
+                if (seg.text === "。") return "。";
+                const cls = state.pickedSegs.includes(i) ? "kept" : (state.pruneDone && !seg.core ? "cut" : "");
+                return '<button class="seg-btn ' + cls + '" data-seg="' + i + '" type="button">' + seg.text + '</button>';
+              }).join("")}
+            </div>
+            <div class="ratio-bar">
+              <span>原文总字数：<strong>${totalChars} 字</strong></span>
+              <span>已提炼骨架：<strong>${coreChars} 字</strong></span>
+            </div>
+            ${state.pruneMsg ? '<div class="fb warn">' + state.pruneMsg + '</div>' : ""}
+            ${!state.pruneDone ? '<button class="btn" id="checkPrune" type="button">生成树干分枝图（已选 ' + state.pickedSegs.length + '/3 处）</button>' : `
+              <div class="slot" data-asset-slot="${g.demoSlot}">
+                <span class="slot-tag">树干分枝示范图槽</span>
+                <div class="tree-box" style="margin:6px 0 0;">
+                  <div class="trunk">树干：${g.trunk}</div>
+                  ${g.segments.filter(s => s.core).map((s, idx) => '<div class="branch">分枝 ' + (idx + 1) + '：<strong>' + s.short + '</strong></div>').join("")}
+                </div>
+              </div>
+              <button class="btn" id="toStep2" type="button">字数瘦身成功！撤掉原段凭空骨架复原</button>
+            `}
+          </section>`;
+
+        app.querySelectorAll("[data-seg]").forEach(btn => {
+          btn.onclick = () => {
+            if (state.pruneDone) return;
+            const i = Number(btn.dataset.seg);
+            const seg = g.segments[i];
+            if (state.pickedSegs.includes(i)) {
+              state.pickedSegs = state.pickedSegs.filter(x => x !== i);
+              state.pruneMsg = "";
+            } else {
+              if (!seg.core) {
+                if (state.pruneFirstOk === null) state.pruneFirstOk = false;
+                state.pruneMsg = "这句不是核心骨架哦：" + seg.fluffWhy;
+              } else {
+                state.pickedSegs.push(i);
+                state.pruneMsg = "";
+              }
+            }
+            render();
+          };
+        });
+        const checkPrune = document.getElementById("checkPrune");
+        if (checkPrune) {
+          checkPrune.onclick = () => {
+            const coreIndices = g.segments.map((s, i) => s.core ? i : -1).filter(i => i >= 0);
+            const ok = state.pickedSegs.length === coreIndices.length && coreIndices.every(i => state.pickedSegs.includes(i));
+            if (ok) {
+              if (state.pruneFirstOk === null) state.pruneFirstOk = true;
+              state.pruneDone = true;
+              state.pruneMsg = "";
+              render();
+            } else {
+              state.pruneMsg = "请选齐段落里全部 3 处核心信息块，再生成树干分枝。";
+              render();
+            }
+          };
+        }
+        const toStep2 = document.getElementById("toStep2");
+        if (toStep2) toStep2.onclick = () => { state.step = 2; render(); };
+        return;
+      }
+
+      // Step 2: Withdraw paragraph, recall from empty skeleton
+      if (state.step === 2) {
+        const ri = state.recallIdx;
+        const rDef = g.recallPrompts[ri];
+        const rSt = state.recalls[ri];
+        app.innerHTML = `
+          <section class="card">
+            <h2>第 2 步：撤原段 · 凭空骨架复原要点（${ri + 1}/${g.recallPrompts.length}）</h2>
+            <p class="sub">原段落已彻底隐藏！看着空分枝写出核心要点（不必逐字照抄，但要答出关键部位或条件）：</p>
+            <div class="slot" data-asset-slot="F049-TREE-SKELETON-PURE">
+              <span class="slot-tag">空白树干骨架图槽</span>
+              <div class="tree-box" style="margin:6px 0 0;">
+                <div class="trunk">树干：${g.trunk}</div>
+                ${g.recallPrompts.map((_, idx) => '<div class="branch">分枝 ' + (idx + 1) + '：' + (idx < ri ? '已复原 ✓' : (idx === ri ? '【当前待复原】' : '待复原')) + '</div>').join("")}
+              </div>
+            </div>
+            <div class="field">
+              <label for="recInput">${rDef.ask}</label>
+              <input id="recInput" type="text" maxlength="16" autocomplete="off" placeholder="请输入 2~8 字核心词" ${rSt.helpOpened || rSt.done ? "disabled" : ""} />
+            </div>
+            ${!rSt.done && !rSt.helpOpened ? `
+              <button class="btn" id="checkRec" type="button">核对分枝要点</button>
+              <button class="btn ghost" id="recHelp" type="button">卡壳了，给我一点分枝方向提示</button>
+            ` : ""}
+            ${rSt.helpOpened && !rSt.done ? `
+              <div class="fb warn">已开启提示（本题记为借助提示完成）：方向提示——${rDef.hint}。请点击确认你已想回的要点：</div>
+              <button class="btn sec" id="confirmHelped" type="button">结合提示想起了「${rDef.accept[0]}」，继续下一枝</button>
+            ` : ""}
+            ${rSt.needRetry ? '<div class="fb warn">这个回答太宽泛或漏了关键条件！提示方向：' + rDef.hint + '。请用 2~8 字精准写出再试一次（首次成绩已锁定）。</div>' : ""}
+            ${rSt.done ? '<div class="fb ok">分枝 ' + (ri + 1) + ' 复原准确！</div><button class="btn" id="nextRec" type="button">' + (ri + 1 < g.recallPrompts.length ? "复原下一根分枝" : "进入第 3 步：陌生新段落独立建树") + '</button>' : ""}
+          </section>`;
+
+        const checkRec = document.getElementById("checkRec");
+        if (checkRec) {
+          checkRec.onclick = () => {
+            const val = (document.getElementById("recInput").value || "").trim();
+            if (!val) return;
+            const ok = matchAny(val, rDef.accept);
+            if (rSt.firstOk === null) rSt.firstOk = ok;
+            if (ok) { rSt.needRetry = false; rSt.done = true; render(); }
+            else { rSt.needRetry = true; render(); }
+          };
+        }
+        const recHelp = document.getElementById("recHelp");
+        if (recHelp) {
+          recHelp.onclick = () => {
+            rSt.helpOpened = true;
+            if (rSt.firstOk === null) rSt.firstOk = false;
+            render();
+          };
+        }
+        const confirmHelped = document.getElementById("confirmHelped");
+        if (confirmHelped) {
+          confirmHelped.onclick = () => { rSt.done = true; render(); };
+        }
+        const nextRec = document.getElementById("nextRec");
+        if (nextRec) {
+          nextRec.onclick = () => {
+            if (ri + 1 < g.recallPrompts.length) { state.recallIdx++; render(); }
+            else { state.step = 3; render(); }
+          };
+        }
+        return;
+      }
+
+      // Step 3: New Paragraph Independent Tree Building (Intercept whole-sentence copy!)
+      if (state.step === 3) {
+        const tr = g.transfer;
+        if (state.trPhase === "build") {
+          app.innerHTML = `
+            <section class="card">
+              <h2>第 3 步：陌生新段落独立建树</h2>
+              <p class="sub">下面是一段没示范过的新文字。不给预设分枝名，请你自己定出 1 个树干 + 3 根精简分枝（每根分枝限 <strong>2~8 字</strong>，禁止整句照抄）：</p>
+              <div class="para-box">${tr.para}</div>
+              <div class="field">
+                <label for="trTrunk">中心树干（2~8 字）</label>
+                <input id="trTrunk" type="text" maxlength="20" value="${state.trTrunk}" placeholder="写整段在讲什么核心主题" />
+              </div>
+              ${[0,1,2].map(i => `
+                <div class="field">
+                  <label for="trB_${i}">分枝 ${i + 1}（2~8 字核心词）</label>
+                  <input id="trB_${i}" type="text" maxlength="30" value="${state.trBranches[i]}" placeholder="提炼核心短词，不要抄整句" />
+                </div>
+              `).join("")}
+              ${state.trBuildWarn ? '<div class="fb err">' + state.trBuildWarn + '</div>' : ""}
+              <button class="btn" id="lockTree" type="button">盖住原段落，凭空骨架独立复原</button>
+            </section>`;
+          document.getElementById("lockTree").onclick = () => {
+            state.trTrunk = (document.getElementById("trTrunk").value || "").trim();
+            state.trBranches = [0,1,2].map(i => (document.getElementById("trB_" + i).value || "").trim());
+            if (!state.trTrunk || state.trBranches.some(b => b.length < 2)) {
+              state.trBuildWarn = "请先写完整中心树干和 3 根分枝短词（每项至少 2 字）。";
+              render();
+              return;
+            }
+            // Anti-example: intercept whole-sentence pseudo-compression (> 8 chars)
+            const tooLong = state.trBranches.findIndex(b => b.length > 8);
+            if (tooLong >= 0) {
+              state.trBuildWarn = "第 " + (tooLong + 1) + " 根分枝写了 " + state.trBranches[tooLong].length + " 个字，属于整句照抄、没有真正压缩！请瘦身到 2~8 个字的核心抓手。";
+              render();
+              return;
+            }
+            state.trBuildWarn = "";
+            state.trPhase = "recall";
+            render();
+          };
+          return;
+        }
+
+        app.innerHTML = `
+          <section class="card">
+            <h2>第 3 步：撤原段 · 陌生段落空骨架复原</h2>
+            <p class="sub">原段落已彻底隐藏！凭你刚才立的树干「${state.trTrunk}」，写出 3 个核心要点：</p>
+            ${tr.branchKeywords.map((bk, i) => `
+              <div class="field">
+                <label for="trR_${i}">分枝 ${i + 1}（${bk.label}）</label>
+                <input id="trR_${i}" type="text" maxlength="16" autocomplete="off" placeholder="请输入核心词" ${state.trPhase === "done" ? "disabled" : ""} />
+              </div>
+            `).join("")}
+            ${state.trNeedRetry ? '<div class="fb warn">有分枝漏掉了关键部位或核心功能，回忆一下原文三大维度再填一次（首次成绩已锁定）。</div>' : ""}
+            ${state.trPhase !== "done" ? '<button class="btn" id="checkTrRec" type="button">核对陌生段落复原</button>' : '<div class="fb ok">陌生段落独立建树与复原全部过关！</div><button class="btn" id="toSum" type="button">查看本次学习结果</button>'}
+          </section>`;
+
+        const checkTrRec = document.getElementById("checkTrRec");
+        if (checkTrRec) {
+          checkTrRec.onclick = () => {
+            const vals = [0,1,2].map(i => (document.getElementById("trR_" + i).value || "").trim());
+            if (vals.some(v => !v)) return;
+            const ok = tr.branchKeywords.every((bk, i) => matchAny(vals[i], bk.accept));
+            if (state.trFirstOk === null) state.trFirstOk = ok;
+            if (ok) { state.trNeedRetry = false; state.trPhase = "done"; render(); }
+            else { state.trNeedRetry = true; render(); }
+          };
+        }
+        const toSum = document.getElementById("toSum");
+        if (toSum) toSum.onclick = () => { state.step = 4; render(); };
+        return;
+      }
+
+      // Step 4: Summary
+      const recFirstPass = state.recalls.filter(r => r.firstOk === true && !r.helpOpened).length;
+      const passed = Boolean(state.pruneFirstOk) && recFirstPass === state.recalls.length && Boolean(state.trFirstOk);
+      app.innerHTML = `
+        <section class="card">
+          <h1>本次学习小结（${g.label}）</h1>
+          <div class="verdict ${passed ? "pass" : "need"}">
+            ${passed
+              ? "<strong>已达到本关通关标准</strong>：精准剪掉废话、撤段首次复原全部要点，并独立完成陌生新段落建树与复原！"
+              : "<strong>已完成本次训练，尚未达到通关标准</strong>：剪枝时误选了修饰语，或部分分枝首次复原借助了提示，建议重新练一次。"}
+          </div>
+          <div class="stat-row"><span>原文删废话与立干</span><strong>${state.pruneFirstOk ? "一次精准提纯" : "纠偏后完成"}</strong></div>
+          <div class="stat-row"><span>撤段首次独立复原分枝</span><strong>${recFirstPass} / ${state.recalls.length} 枝</strong></div>
+          <div class="stat-row"><span>陌生新段落独立建树与复原</span><strong>${state.trFirstOk ? "首次通过" : "补救后通过"}</strong></div>
+          <a class="btn" href="./p0-014-index.html">返回体验入口</a>
+          <button class="btn sec" id="restartBtn" type="button">再练一遍</button>
+        </section>`;
+      document.getElementById("restartBtn").onclick = () => initState(state.grade);
+    }
+
+    document.querySelectorAll(".grade-btn").forEach(btn => {
+      btn.onclick = () => initState(btn.dataset.grade);
+    });
+    initState("g34");
+  </script>
+</body>
+</html>

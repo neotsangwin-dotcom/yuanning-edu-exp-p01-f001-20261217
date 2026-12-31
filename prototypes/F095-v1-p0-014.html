@@ -1,0 +1,458 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="icon" href="data:," />
+  <title>自主造法选招台｜元宁学习力</title>
+  <style>
+    :root { --bg:#F7F6F0; --card:#FFFFFF; --primary:#2F6B4F; --primary-dark:#204A38; --soft:#E8F1EA; --gold:#E6A23C; --gold-bg:#FDF5E6; --warn:#C2593F; --warn-bg:#FDEEE9; --text:#26312B; --muted:#5C6D63; --border:#DCE5DF; }
+    * { box-sizing:border-box; margin:0; padding:0; }
+    body { font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif; background:var(--bg); color:var(--text); line-height:1.65; padding:12px 12px 44px; }
+    .wrap { max-width:560px; margin:0 auto; }
+    .topbar { display:flex; align-items:center; justify-content:space-between; margin-bottom:10px; gap:8px; }
+    .back { text-decoration:none; color:var(--primary-dark); font-size:13.5px; font-weight:600; background:var(--soft); padding:6px 11px; border-radius:10px; }
+    .grades { display:flex; gap:6px; background:#EAECE7; padding:3px; border-radius:10px; }
+    .grade-btn { border:none; background:transparent; color:var(--muted); font-size:12.5px; font-weight:600; padding:5px 9px; border-radius:8px; cursor:pointer; }
+    .grade-btn.active { background:#fff; color:var(--primary-dark); box-shadow:0 1px 4px rgba(0,0,0,0.08); }
+    .progress { display:flex; gap:6px; margin-bottom:12px; }
+    .step-dot { flex:1; height:6px; border-radius:999px; background:#DCE5DF; }
+    .step-dot.done { background:var(--primary); }
+    .step-dot.now { background:var(--gold); }
+    .card { background:var(--card); border:1px solid var(--border); border-radius:16px; padding:16px; margin-bottom:12px; box-shadow:0 4px 14px rgba(32,74,56,0.05); }
+    h1 { font-size:18px; color:var(--primary-dark); margin-bottom:4px; }
+    h2 { font-size:16px; color:var(--primary-dark); margin-bottom:8px; }
+    .sub { font-size:13px; color:var(--muted); margin-bottom:10px; }
+    .blind-box { background:#FAFBF8; border:1.5px solid var(--border); border-radius:12px; padding:13px; margin:10px 0; font-size:14.5px; }
+    .tool-grid { display:grid; grid-template-columns:1fr; gap:8px; margin:10px 0; }
+    .tool-btn { width:100%; text-align:left; background:#fff; border:1.5px solid var(--border); border-radius:12px; padding:10px 12px; font-size:14px; cursor:pointer; }
+    .tool-btn strong { color:var(--primary-dark); display:block; font-size:14.5px; }
+    .tool-btn span { color:var(--muted); font-size:12.5px; }
+    .tool-btn.selected { border-color:var(--primary); background:var(--soft); }
+    .slot { background:#FAFBF9; border:1.5px dashed #B9CEC1; border-radius:12px; padding:10px 12px; margin:10px 0; font-size:13px; }
+    .slot-tag { display:inline-block; font-size:11.5px; font-weight:700; color:var(--primary-dark); background:var(--soft); padding:2px 8px; border-radius:999px; margin-bottom:5px; }
+    .opt-list { display:flex; flex-direction:column; gap:8px; margin:10px 0; }
+    .opt-btn { width:100%; text-align:left; background:#fff; border:1.5px solid var(--border); border-radius:12px; padding:10px 12px; font-size:14px; cursor:pointer; }
+    .opt-btn.selected { border-color:var(--primary); background:var(--soft); font-weight:600; }
+    .field { margin:10px 0; }
+    .field label { display:block; font-size:13.5px; font-weight:600; margin-bottom:5px; color:var(--primary-dark); }
+    .field input { width:100%; padding:10px 12px; font-size:14.5px; border:1.5px solid var(--border); border-radius:10px; background:#fff; }
+    .field input:disabled { background:#F1F3F1; color:var(--muted); }
+    .btn { display:block; width:100%; border:none; background:var(--primary); color:#fff; font-weight:700; font-size:15px; padding:12px 16px; border-radius:12px; cursor:pointer; margin-top:10px; text-align:center; text-decoration:none; }
+    .btn.sec { background:var(--soft); color:var(--primary-dark); border:1px solid #C8DDD0; }
+    .btn.ghost { background:#fff; color:var(--muted); border:1px solid var(--border); font-size:13.5px; padding:9px 12px; }
+    .btn:disabled { opacity:0.5; cursor:not-allowed; }
+    .fb { border-radius:12px; padding:10px 12px; margin-top:10px; font-size:13.5px; }
+    .fb.ok { background:var(--soft); color:var(--primary-dark); border:1px solid #BFD8C8; }
+    .fb.warn { background:var(--gold-bg); color:#8A5205; border:1px solid #F0D29A; }
+    .fb.err { background:var(--warn-bg); color:#8F3420; border:1px solid #F0C2B5; }
+    .stat-row { display:flex; justify-content:space-between; padding:8px 0; border-bottom:1px solid #EEF2EF; font-size:14px; }
+    .stat-row:last-child { border-bottom:none; }
+    .verdict { padding:14px; border-radius:14px; margin:10px 0; font-size:14px; }
+    .verdict.pass { background:var(--soft); border:1.5px solid var(--primary); color:var(--primary-dark); }
+    .verdict.need { background:var(--gold-bg); border:1.5px solid var(--gold); color:#8A5205; }
+  </style>
+</head>
+<body>
+  <main class="wrap">
+    <div class="topbar">
+      <a class="back" href="./p0-014-index.html">← 返回入口</a>
+      <div class="grades" role="tablist" aria-label="选择学段">
+        <button class="grade-btn active" data-grade="g34" type="button">三四年级</button>
+        <button class="grade-btn" data-grade="g56" type="button">五六年级</button>
+        <button class="grade-btn" data-grade="junior" type="button">初中</button>
+      </div>
+    </div>
+    <div class="progress" id="progressBar"></div>
+    <div id="app"></div>
+  </main>
+
+  <script>
+    const TOOLBOX = [
+      { id: "diff", name: "双屏抓差异", desc: "适合长得像、容易搞混的两个字或两个概念，死盯唯一不同处" },
+      { id: "pair", name: "动作配对联结", desc: "适合一一对应的两样东西（如人物-事件、地名-简称）" },
+      { id: "tree", name: "树干分枝归类", desc: "适合并列清单或大段多维度要点，按类归堆不硬串故事" },
+      { id: "seq", name: "连帧 / 空间顺序", desc: "适合严格有先后顺序的步骤或有序清单" },
+      { id: "code", name: "拆块 / 编码转换", desc: "适合长英文拼写或需要精准锁定的年份数字" }
+    ];
+
+    // Three-tier judgment: best (最优) / feasible (合理可行) / conflict (结构冲突)
+    const DATA = {
+      g34: {
+        label: "三四年级",
+        cases: [
+          {
+            material: "「拔河」的「拔」（右半是犮，带一点）和「拨水」的「拨」（右半是发），每次听写都容易写混。",
+            best: ["diff"],
+            feasible: ["code"],
+            conflictWhy: "这两个字不需要排长队也不需要建大树，抓出右半边唯一差别才是最省力的！",
+            applyPrompt: "立刻用你选的方法实操：写出「拨水」的「拨」右半边是什么字？（1个字）",
+            applyAccept: ["发"],
+            applyHint: "用手「拨」开头发，右半边是「发」"
+          },
+          {
+            material: "桌上有 6 样东西要记住带去学校：苹果、橡皮、香蕉、铅笔、橘子、直尺（无先后顺序要求）。",
+            best: ["tree"],
+            feasible: ["seq"],
+            conflictWhy: "这 6 样东西明显分成「水果」和「文具」两堆，直接归类最轻巧，不需要逐对抓差异。",
+            applyPrompt: "立刻实操：撤掉清单后，刚才的 6 样东西可以归成哪 2 大类？（写出其中 1 个 2 字类名）",
+            applyAccept: ["水果", "文具"],
+            applyHint: "吃的是一类，写作业用的是一类"
+          }
+        ],
+        critique: {
+          badCase: "笨招展示：有同学为了记上面那 6 样水果和文具，硬编了一个 50 字怪故事：「苹果骑着橡皮撞飞香蕉，铅笔切开橘子砸断直尺」……结果背完自己都晕了！",
+          ask: "这个笨招卡在哪里？应该怎么换招？",
+          options: [
+            { text: "并列物品硬编超长故事负担太重，换成「树干分枝归类」分成水果3样+文具3样最省力", ok: true },
+            { text: "故事还不够长，应该再多加三只恐龙进去", ok: false },
+            { text: "应该把每个汉字都拆成笔画去数一数", ok: false }
+          ],
+          reproveMaterial: "新材料再证：记住 4 样去公园带的物品——跳绳、面包、毽子、牛奶（无先后要求）。",
+          reproveBest: ["tree"],
+          reproveAsk: "把这 4 样分成「吃的」和「玩的」两枝，撤掉清单说出其中 1 样「玩的」：",
+          reproveAccept: ["跳绳", "毽子"]
+        }
+      },
+      g56: {
+        label: "五六年级",
+        cases: [
+          {
+            material: "科学小实验要按先后记住 4 步：放滤纸贴紧 → 玻璃棒引流 → 截留泥沙 → 滴出清水（顺序不可颠倒）。",
+            best: ["seq"],
+            feasible: [],
+            conflictWhy: "这是严格不能颠倒先后顺序的流程，用并列归类或两两对比会丢掉先后锁扣！",
+            applyPrompt: "撤掉材料立刻实战：在「截留泥沙」的前一步，规范引流靠什么器材？（3个字）",
+            applyAccept: ["玻璃棒"],
+            applyHint: "斜靠在滤纸一侧引流的器材"
+          },
+          {
+            material: "记住两组地理对应：四川省简称「川/蜀」，陕西省简称「陕/秦」。",
+            best: ["pair"],
+            feasible: ["diff"],
+            conflictWhy: "这是典型的「省名—简称」一一对应关系，用动作配对联结（或对比区分）最直接，不必当成严格流程排长队。",
+            applyPrompt: "撤掉材料立刻实战：陕西省的另一个单字简称是什么？（1个字）",
+            applyAccept: ["秦", "陕"],
+            applyHint: "兵马俑在秦朝故都，简称「秦」"
+          }
+        ],
+        critique: {
+          badCase: "笨招展示：有同学背一段 120 字的「湿地三大功能（蓄水调洪、净化水质、栖息生物）」，从第一个字逐字硬背了 20 遍，背到第三句就把第一句全忘了。",
+          ask: "他为什么越背越卡？应该换哪一招？",
+          options: [
+            { text: "把多维度说明段落当成零散文字逐字死背，换成「树干分枝归类」立 1 树干 + 3 短词分枝最清晰", ok: true },
+            { text: "应该把每个字都编成谐音笑话", ok: false },
+            { text: "应该抄写 50 遍直到手酸", ok: false }
+          ],
+          reproveMaterial: "新材料再证：记住「森林三大作用：防风固沙、涵养水源、制造氧气」。",
+          reproveBest: ["tree"],
+          reproveAsk: "撤掉材料，凭你的 3 根分枝写出其中任意 1 项核心作用（4个字）：",
+          reproveAccept: ["防风固沙", "涵养水源", "制造氧气"]
+        }
+      },
+      junior: {
+        label: "初中",
+        cases: [
+          {
+            material: "物理高频易混概念：「蒸发」（任何温度、只在液体表面缓慢进行）与「沸腾」（达到沸点、液体表面和内部同时剧烈进行）。",
+            best: ["diff"],
+            feasible: ["tree"],
+            conflictWhy: "这是一对高度相似的双胞胎概念，先拉双屏锁死「温度条件」与「发生部位」两大核心差异最不容易张冠李戴！",
+            applyPrompt: "撤掉材料立刻实战：只在液体表面、任何温度都能进行的汽化方式叫什么？（2个字）",
+            applyAccept: ["蒸发"],
+            applyHint: "晾衣服慢慢变干的那一种"
+          },
+          {
+            material: "精准记住关键历史年份事件：1949 年，中华人民共和国成立（需要把 19 与 49 精准锁牢，不能记成 1948 或 1950）。",
+            best: ["code"],
+            feasible: ["pair"],
+            conflictWhy: "需要一字不差锁定具体数字年份时，用「拆块/编码转换」把 19 和 49 变成鲜明画面，比纯文字默念更抗干扰。",
+            applyPrompt: "实操检验：原材与编码提示已撤除！请凭你的画面写出中华人民共和国成立的年份（4位数字）：",
+            applyAccept: ["1949"],
+            applyHint: "药酒（19）+ 四脚桌子（49）",
+            slotRef: "F095-JR-YEAR-CODE-REF"
+          }
+        ],
+        critique: {
+          badCase: "笨招展示：有同学背「生态系统四大组成（非生物环境、生产者、消费者、分解者）」，硬编了一条按顺序踩地雷的复杂故事，结果考试问并列成分时把自己绕晕还漏了「分解者」。",
+          ask: "为什么这个方法失效了？换招思路是什么？",
+          options: [
+            { text: "无严格先后要求的并列结构硬套复杂故事线增加了额外负担，换成「树干分枝归类」按 4 根并列枝收纳最稳", ok: true },
+            { text: "因为故事里的地雷不够夸张，应该多加几个反派角色", ok: false },
+            { text: "应该把四个词拆成 12 个单字分别编编码", ok: false }
+          ],
+          reproveMaterial: "新材料再证：记住「光合作用三要素：光照条件、叶绿体场所、二氧化碳与水原料」。",
+          reproveBest: ["tree"],
+          reproveAsk: "撤掉材料，凭你的 3 根分枝写出光合作用发生的细胞场所名称（3个字）：",
+          reproveAccept: ["叶绿体"]
+        }
+      }
+    };
+
+    function shuffle(arr) {
+      const a = arr.slice();
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    }
+
+    let state = {};
+    function initState(grade) {
+      const g = DATA[grade];
+      state = {
+        grade,
+        step: 1, // 1:盲盒诊材+选招+实战 2:笨招挑刺+换招再证 3:结算
+        caseIdx: 0,
+        cases: g.cases.map(() => ({
+          toolOrder: shuffle(TOOLBOX),
+          pickedTool: null,
+          toolTier: null, // 'best' | 'feasible' | 'conflict'
+          firstToolTier: null,
+          phase: "choose", // 'choose' -> 'apply' -> 'done'
+          applyFirstOk: null,
+          applyHelpOpened: false,
+          applyNeedRetry: false
+        })),
+        critOpts: shuffle(g.critique.options),
+        critPick: null,
+        critFirstOk: null,
+        critPhase: "critique", // 'critique' -> 'reprove_pick' -> 'reprove_recall' -> 'done'
+        repToolOrder: shuffle(TOOLBOX),
+        repTool: null,
+        repToolFirstOk: null,
+        repRecallFirstOk: null,
+        repNeedRetry: false
+      };
+      render();
+    }
+
+    function renderProgress() {
+      const bar = document.getElementById("progressBar");
+      bar.innerHTML = [1,2,3].map(n => {
+        const cls = n < state.step ? "done" : (n === state.step ? "now" : "");
+        return '<div class="step-dot ' + cls + '"></div>';
+      }).join("");
+    }
+
+    function render() {
+      renderProgress();
+      document.querySelectorAll(".grade-btn").forEach(b => b.classList.toggle("active", b.dataset.grade === state.grade));
+      const app = document.getElementById("app");
+      const g = DATA[state.grade];
+
+      // Step 1: Blind-box diagnosis + tool selection + real practice
+      if (state.step === 1) {
+        const ci = state.caseIdx;
+        const cDef = g.cases[ci];
+        const cSt = state.cases[ci];
+
+        if (cSt.phase === "choose") {
+          app.innerHTML = `
+            <section class="card">
+              <h1>自主造法选招台（盲盒 ${ci + 1}/${g.cases.length}）</h1>
+              <p class="sub">${g.label} · 下面是你在课本里遇到的一份新材料，没有任何方法提示。先看清它的结构，再从工具箱选最省力的一招：</p>
+              <div class="slot" data-asset-slot="F095-BLIND-CARD-FRAME">
+                <span class="slot-tag">无标签盲盒材料卡</span>
+                <div class="blind-box" style="margin:6px 0 0;">${cDef.material}</div>
+              </div>
+              <div class="slot" data-asset-slot="F095-TOOLBOX-ICONS">
+                <span class="slot-tag">五大记忆工具箱（允许多元合理选法）</span>
+                <div class="tool-grid" style="margin:6px 0 0;">
+                  ${cSt.toolOrder.map(t => `
+                    <button class="tool-btn ${cSt.pickedTool === t.id ? "selected" : ""}" data-tid="${t.id}" type="button">
+                      <strong>${t.name}</strong>
+                      <span>${t.desc}</span>
+                    </button>
+                  `).join("")}
+                </div>
+              </div>
+              ${cSt.toolTier === "conflict" ? '<div class="fb err">这招和材料结构有冲突！' + cDef.conflictWhy + ' 请重新选一招再试。</div>' : ""}
+              <button class="btn" id="confirmTool" type="button" ${!cSt.pickedTool ? "disabled" : ""}>用这招立刻实战检验</button>
+            </section>`;
+          app.querySelectorAll("[data-tid]").forEach(btn => {
+            btn.onclick = () => { cSt.pickedTool = btn.dataset.tid; cSt.toolTier = null; render(); };
+          });
+          document.getElementById("confirmTool").onclick = () => {
+            const tier = cDef.best.includes(cSt.pickedTool) ? "best" : (cDef.feasible.includes(cSt.pickedTool) ? "feasible" : "conflict");
+            cSt.toolTier = tier;
+            if (cSt.firstToolTier === null) cSt.firstToolTier = tier;
+            if (tier === "conflict") { render(); }
+            else { cSt.phase = "apply"; render(); }
+          };
+          return;
+        }
+
+        // Phase: apply (must actually recall after withdrawing material!)
+        const pickedName = TOOLBOX.find(t => t.id === cSt.pickedTool)?.name || "";
+        app.innerHTML = `
+          <section class="card">
+            <h2>选招实战检验（盲盒 ${ci + 1}/${g.cases.length}）</h2>
+            <div class="fb ${cSt.toolTier === "best" ? "ok" : "warn"}" style="margin-top:0;margin-bottom:10px;">
+              你选了「<strong>${pickedName}</strong>」——${cSt.toolTier === "best" ? "非常契合这份材料的结构！" : "这个方法也可行！记住一材多解，只要负担小、能还原就是好招。"}
+              <br/>光点中工具名不算学会，现在<strong>原材已撤除</strong>，用这招完成一次真实提取：
+            </div>
+            ${cDef.slotRef && (cSt.applyHelpOpened || cSt.applyNeedRetry || cSt.phase === "done") ? '<div class="slot" data-asset-slot="' + cDef.slotRef + '"><span class="slot-tag">数字编码最新正本对照图槽（想象提示）</span><p>最新正本参考：19=药酒（「医酒」谐音），49=四脚桌子（「四脚」谐音）。</p></div>' : ""}
+            <div class="field">
+              <label for="applyInput">${cDef.applyPrompt}</label>
+              <input id="applyInput" type="text" maxlength="12" autocomplete="off" placeholder="请输入提取结果" ${cSt.applyHelpOpened || cSt.phase === "done" ? "disabled" : ""} />
+            </div>
+            ${cSt.phase !== "done" && !cSt.applyHelpOpened ? `
+              <button class="btn" id="checkApply" type="button">核对实战提取</button>
+              <button class="btn ghost" id="applyHelp" type="button">卡壳了，查看线索提示</button>
+            ` : ""}
+            ${cSt.applyHelpOpened && cSt.phase !== "done" ? `
+              <div class="fb warn">已开启提示（本题记为借助提示完成）：${cDef.applyHint} → 答案是「${cDef.applyAccept[0]}」。</div>
+              <button class="btn sec" id="confirmApplyHelp" type="button">记住了，继续下一步</button>
+            ` : ""}
+            ${cSt.applyNeedRetry ? '<div class="fb warn">提取偏差！提示：' + cDef.applyHint + '。再试一次（首次成绩已锁定）。</div>' : ""}
+            ${cSt.phase === "done" ? '<div class="fb ok">实战提取通过！这招真的帮上忙了。</div><button class="btn" id="nextCase" type="button">' + (ci + 1 < g.cases.length ? "开启下一个陌生盲盒" : "进入第 2 步：笨招挑刺与换招再证") + '</button>' : ""}
+          </section>`;
+
+        const checkApply = document.getElementById("checkApply");
+        if (checkApply) {
+          checkApply.onclick = () => {
+            const v = (document.getElementById("applyInput").value || "").trim();
+            if (!v) return;
+            const ok = cDef.applyAccept.some(k => v.includes(k) || k.includes(v));
+            if (cSt.applyFirstOk === null) cSt.applyFirstOk = ok;
+            if (ok) { cSt.applyNeedRetry = false; cSt.phase = "done"; render(); }
+            else { cSt.applyNeedRetry = true; render(); }
+          };
+        }
+        const applyHelp = document.getElementById("applyHelp");
+        if (applyHelp) {
+          applyHelp.onclick = () => { cSt.applyHelpOpened = true; if (cSt.applyFirstOk === null) cSt.applyFirstOk = false; render(); };
+        }
+        const cah = document.getElementById("confirmApplyHelp");
+        if (cah) cah.onclick = () => { cSt.phase = "done"; render(); };
+        const nextCase = document.getElementById("nextCase");
+        if (nextCase) {
+          nextCase.onclick = () => {
+            if (ci + 1 < g.cases.length) { state.caseIdx++; render(); }
+            else { state.step = 2; render(); }
+          };
+        }
+        return;
+      }
+
+      // Step 2: Bad-method critique + Switch method & Re-prove on new material
+      if (state.step === 2) {
+        const cr = g.critique;
+        if (state.critPhase === "critique") {
+          app.innerHTML = `
+            <section class="card">
+              <h2>第 2 步（上）：笨招挑刺 · 发现方法失效卡点</h2>
+              <div class="slot" data-asset-slot="F095-BAD-METHOD-CONTRAST">
+                <span class="slot-tag">笨招挑刺对比图槽</span>
+                <div class="blind-box" style="margin:6px 0 0;">${cr.badCase}</div>
+              </div>
+              <p class="sub">${cr.ask}</p>
+              <div class="opt-list">
+                ${state.critOpts.map((o, i) => `
+                  <button class="opt-btn ${state.critPick === i ? "selected" : ""}" data-ci="${i}" type="button">${o.text}</button>
+                `).join("")}
+              </div>
+              <div id="critFb"></div>
+              <button class="btn" id="checkCrit" type="button">提交挑刺诊断</button>
+            </section>`;
+          app.querySelectorAll("[data-ci]").forEach(btn => {
+            btn.onclick = () => { state.critPick = Number(btn.dataset.ci); render(); };
+          });
+          document.getElementById("checkCrit").onclick = () => {
+            if (state.critPick === null) return;
+            const ok = state.critOpts[state.critPick].ok;
+            if (state.critFirstOk === null) state.critFirstOk = ok;
+            if (ok) { state.critPhase = "reprove_pick"; render(); }
+            else { document.getElementById("critFb").innerHTML = '<div class="fb err">记住：好方法是帮大脑减轻负担，而不是越编越绕！再看一遍选项。</div>'; }
+          };
+          return;
+        }
+
+        if (state.critPhase === "reprove_pick") {
+          app.innerHTML = `
+            <section class="card">
+              <h2>第 2 步（下）：换招再证 · 在同类新材料上重新选招</h2>
+              <div class="blind-box">${cr.reproveMaterial}</div>
+              <p class="sub">请立刻换用最省力的那一招：</p>
+              <div class="tool-grid">
+                ${state.repToolOrder.map(t => `
+                  <button class="tool-btn ${state.repTool === t.id ? "selected" : ""}" data-rt="${t.id}" type="button">
+                    <strong>${t.name}</strong>
+                    <span>${t.desc}</span>
+                  </button>
+                `).join("")}
+              </div>
+              <div id="repToolFb"></div>
+              <button class="btn" id="checkRepTool" type="button" ${!state.repTool ? "disabled" : ""}>确认换招并撤材检验</button>
+            </section>`;
+          app.querySelectorAll("[data-rt]").forEach(btn => {
+            btn.onclick = () => { state.repTool = btn.dataset.rt; render(); };
+          });
+          document.getElementById("checkRepTool").onclick = () => {
+            const ok = cr.reproveBest.includes(state.repTool);
+            if (state.repToolFirstOk === null) state.repToolFirstOk = ok;
+            if (ok) { state.critPhase = "reprove_recall"; render(); }
+            else { document.getElementById("repToolFb").innerHTML = '<div class="fb warn">这组并列要点还是换成「树干分枝归类」最清爽省力，再选一次！</div>'; }
+          };
+          return;
+        }
+
+        app.innerHTML = `
+          <section class="card">
+            <h2>第 2 步（收尾）：撤材检验换招效果</h2>
+            <p class="sub">新材料已撤除！检验你刚才换的新招管不管用：</p>
+            <div class="field">
+              <label for="repInput">${cr.reproveAsk}</label>
+              <input id="repInput" type="text" maxlength="12" autocomplete="off" placeholder="请输入提取结果" ${state.critPhase === "done" ? "disabled" : ""} />
+            </div>
+            ${state.repNeedRetry ? '<div class="fb warn">再回想一下分枝里的要点词，写准确一次（首次成绩已锁定）。</div>' : ""}
+            ${state.critPhase !== "done" ? '<button class="btn" id="checkRepRec" type="button">核对换招提取</button>' : '<div class="fb ok">换招再证成功！你已经能自己诊断并切换更省力的方法。</div><button class="btn" id="toSum" type="button">查看本次学习结果</button>'}
+          </section>`;
+        const checkRepRec = document.getElementById("checkRepRec");
+        if (checkRepRec) {
+          checkRepRec.onclick = () => {
+            const v = (document.getElementById("repInput").value || "").trim();
+            if (!v) return;
+            const ok = cr.reproveAccept.some(k => v.includes(k) || k.includes(v));
+            if (state.repRecallFirstOk === null) state.repRecallFirstOk = ok;
+            if (ok) { state.repNeedRetry = false; state.critPhase = "done"; render(); }
+            else { state.repNeedRetry = true; render(); }
+          };
+        }
+        const toSum = document.getElementById("toSum");
+        if (toSum) toSum.onclick = () => { state.step = 3; render(); };
+        return;
+      }
+
+      // Step 3: Summary
+      const noConflictCount = state.cases.filter(c => c.firstToolTier === "best" || c.firstToolTier === "feasible").length;
+      const applyPassCount = state.cases.filter(c => c.applyFirstOk === true && !c.applyHelpOpened).length;
+      const passed = noConflictCount === state.cases.length && applyPassCount === state.cases.length && Boolean(state.critFirstOk) && Boolean(state.repToolFirstOk) && Boolean(state.repRecallFirstOk);
+
+      app.innerHTML = `
+        <section class="card">
+          <h1>本次学习小结（${g.label}）</h1>
+          <div class="verdict ${passed ? "pass" : "need"}">
+            ${passed
+              ? "<strong>已达到本关通关标准</strong>：盲盒诊材选招无冲突、实战撤材提取全部首次通过，并独立完成笨招挑刺与换招再证！"
+              : "<strong>已完成本次训练，尚未达到通关标准</strong>：部分材料首次选招冲突，或实战提取借助了提示，建议重新挑战一次。"}
+          </div>
+          <div class="stat-row"><span>盲盒首次选招合理（最优/可行）</span><strong>${noConflictCount} / ${state.cases.length} 题</strong></div>
+          <div class="stat-row"><span>选招后首次撤材实战提取</span><strong>${applyPassCount} / ${state.cases.length} 题</strong></div>
+          <div class="stat-row"><span>笨招挑刺首次诊断</span><strong>${state.critFirstOk ? "首次准确" : "纠偏后通过"}</strong></div>
+          <div class="stat-row"><span>换招后同类新材首次再证</span><strong>${state.repToolFirstOk && state.repRecallFirstOk ? "首次通过" : "补救后通过"}</strong></div>
+          <a class="btn" href="./p0-014-index.html">返回体验入口</a>
+          <button class="btn sec" id="restartBtn" type="button">再练一遍（重新洗牌）</button>
+        </section>`;
+      document.getElementById("restartBtn").onclick = () => initState(state.grade);
+    }
+
+    document.querySelectorAll(".grade-btn").forEach(btn => {
+      btn.onclick = () => initState(btn.dataset.grade);
+    });
+    initState("g34");
+  </script>
+</body>
+</html>

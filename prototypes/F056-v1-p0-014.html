@@ -1,0 +1,485 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="icon" href="data:," />
+  <title>理科实验步骤连帧｜元宁学习力</title>
+  <style>
+    :root { --bg:#F7F6F0; --card:#FFFFFF; --primary:#2F6B4F; --primary-dark:#204A38; --soft:#E8F1EA; --gold:#E6A23C; --gold-bg:#FDF5E6; --warn:#C2593F; --warn-bg:#FDEEE9; --text:#26312B; --muted:#5C6D63; --border:#DCE5DF; }
+    * { box-sizing:border-box; margin:0; padding:0; }
+    body { font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif; background:var(--bg); color:var(--text); line-height:1.65; padding:12px 12px 44px; }
+    .wrap { max-width:560px; margin:0 auto; }
+    .topbar { display:flex; align-items:center; justify-content:space-between; margin-bottom:10px; gap:8px; }
+    .back { text-decoration:none; color:var(--primary-dark); font-size:13.5px; font-weight:600; background:var(--soft); padding:6px 11px; border-radius:10px; }
+    .grades { display:flex; gap:6px; background:#EAECE7; padding:3px; border-radius:10px; }
+    .grade-btn { border:none; background:transparent; color:var(--muted); font-size:12.5px; font-weight:600; padding:5px 9px; border-radius:8px; cursor:pointer; }
+    .grade-btn.active { background:#fff; color:var(--primary-dark); box-shadow:0 1px 4px rgba(0,0,0,0.08); }
+    .progress { display:flex; gap:6px; margin-bottom:12px; }
+    .step-dot { flex:1; height:6px; border-radius:999px; background:#DCE5DF; }
+    .step-dot.done { background:var(--primary); }
+    .step-dot.now { background:var(--gold); }
+    .card { background:var(--card); border:1px solid var(--border); border-radius:16px; padding:16px; margin-bottom:12px; box-shadow:0 4px 14px rgba(32,74,56,0.05); }
+    h1 { font-size:18px; color:var(--primary-dark); margin-bottom:4px; }
+    h2 { font-size:16px; color:var(--primary-dark); margin-bottom:8px; }
+    .sub { font-size:13px; color:var(--muted); margin-bottom:10px; }
+    .frame-item { background:#FAFBF8; border:1px solid var(--border); border-radius:12px; padding:10px 12px; margin:7px 0; font-size:13.5px; }
+    .frame-arrow { text-align:center; color:var(--primary); font-size:12px; font-weight:700; margin:2px 0; }
+    .fault-box { background:var(--warn-bg); border:1.5px solid #E8B1A2; border-radius:12px; padding:12px; margin:10px 0; font-size:14px; color:#7F2918; }
+    .slot { background:#FAFBF9; border:1.5px dashed #B9CEC1; border-radius:12px; padding:10px 12px; margin:10px 0; font-size:13px; }
+    .slot-tag { display:inline-block; font-size:11.5px; font-weight:700; color:var(--primary-dark); background:var(--soft); padding:2px 8px; border-radius:999px; margin-bottom:5px; }
+    .opt-list { display:flex; flex-direction:column; gap:8px; margin:10px 0; }
+    .opt-btn { width:100%; text-align:left; background:#fff; border:1.5px solid var(--border); border-radius:12px; padding:10px 12px; font-size:14px; cursor:pointer; }
+    .opt-btn.selected { border-color:var(--primary); background:var(--soft); font-weight:600; }
+    .order-card { width:100%; text-align:left; background:#fff; border:1.5px solid var(--border); border-radius:12px; padding:11px 12px; font-size:14px; cursor:pointer; display:flex; justify-content:space-between; align-items:center; }
+    .order-card.picked { border-color:var(--primary); background:var(--soft); font-weight:600; }
+    .ord-badge { background:var(--primary); color:#fff; font-size:12px; padding:2px 8px; border-radius:999px; }
+    .field { margin:10px 0; }
+    .field label { display:block; font-size:13.5px; font-weight:600; margin-bottom:5px; color:var(--primary-dark); }
+    .field input { width:100%; padding:10px 12px; font-size:14.5px; border:1.5px solid var(--border); border-radius:10px; background:#fff; }
+    .field input:disabled { background:#F1F3F1; color:var(--muted); }
+    .btn { display:block; width:100%; border:none; background:var(--primary); color:#fff; font-weight:700; font-size:15px; padding:12px 16px; border-radius:12px; cursor:pointer; margin-top:10px; text-align:center; text-decoration:none; }
+    .btn.sec { background:var(--soft); color:var(--primary-dark); border:1px solid #C8DDD0; }
+    .btn.ghost { background:#fff; color:var(--muted); border:1px solid var(--border); font-size:13.5px; padding:9px 12px; }
+    .btn:disabled { opacity:0.5; cursor:not-allowed; }
+    .fb { border-radius:12px; padding:10px 12px; margin-top:10px; font-size:13.5px; }
+    .fb.ok { background:var(--soft); color:var(--primary-dark); border:1px solid #BFD8C8; }
+    .fb.warn { background:var(--gold-bg); color:#8A5205; border:1px solid #F0D29A; }
+    .fb.err { background:var(--warn-bg); color:#8F3420; border:1px solid #F0C2B5; }
+    .stat-row { display:flex; justify-content:space-between; padding:8px 0; border-bottom:1px solid #EEF2EF; font-size:14px; }
+    .stat-row:last-child { border-bottom:none; }
+    .verdict { padding:14px; border-radius:14px; margin:10px 0; font-size:14px; }
+    .verdict.pass { background:var(--soft); border:1.5px solid var(--primary); color:var(--primary-dark); }
+    .verdict.need { background:var(--gold-bg); border:1.5px solid var(--gold); color:#8A5205; }
+  </style>
+</head>
+<body>
+  <main class="wrap">
+    <div class="topbar">
+      <a class="back" href="./p0-014-index.html">← 返回入口</a>
+      <div class="grades" role="tablist" aria-label="选择学段">
+        <button class="grade-btn active" data-grade="g34" type="button">三四年级</button>
+        <button class="grade-btn" data-grade="g56" type="button">五六年级</button>
+        <button class="grade-btn" data-grade="junior" type="button">初中</button>
+      </div>
+    </div>
+    <div class="progress" id="progressBar"></div>
+    <div id="app"></div>
+  </main>
+
+  <script>
+    // NOTE: Strictly ZERO ordinal/sequence words (首先/接着/然后/最后/第1/第2) in shuffled order cards!
+    const DATA = {
+      g34: {
+        label: "三四年级",
+        expName: "过滤浑浊泥水",
+        stripSlot: "F056-G34-FILTER-STRIP",
+        faultSlot: "F056-G34-FAIL-POUR",
+        frames: [
+          { action: "把滤纸折成漏斗状，沾少量清水贴紧漏斗内壁", cause: "贴紧才不会留缝隙漏泥" },
+          { action: "将玻璃棒斜靠在三层滤纸一侧，顺棒缓慢倾倒泥水", cause: "缓冲水流保护滤纸" },
+          { action: "白色滤纸把褐色泥沙截留在漏斗里", cause: "颗粒大的泥沙穿不过滤纸孔" },
+          { action: "清澈水珠顺着贴壁的漏斗颈滴进下方烧杯", cause: "水分子穿过微小滤孔流出" }
+        ],
+        fault: {
+          scene: "翻车现场：有同学嫌麻烦，拿走玻璃棒直接把泥水猛倒进滤纸尖端，结果下方烧杯的水立刻变浑浊了！",
+          options: [
+            { text: "水流直接砸破薄弱的滤纸，泥沙顺着破洞直接漏进烧杯", ok: true },
+            { text: "水倒太快把玻璃烧杯冻裂了", ok: false },
+            { text: "泥沙在空气中自己变成了透明食盐", ok: false }
+          ]
+        },
+        blindAsk: "倾倒泥水时，必须用什么器材斜靠滤纸引流？（3个字）",
+        blindAccept: ["玻璃棒"],
+        blindHint: "一根细长的透明玻璃小棒",
+        transfer: {
+          name: "分离食盐与沙子",
+          cards: [
+            "往混合杯里加水搅拌，让食盐充分溶解在水中",
+            "通过滤纸过滤，把不溶于水的沙子留在滤纸上",
+            "加热蒸发滤液中的水分，碗底重新析出白色食盐晶体"
+          ],
+          safetyAsk: "在这个实验里，如果不加水溶解直接去过滤，会发生什么？",
+          safetyOpts: [
+            { text: "食盐和沙子都是固体颗粒，会一起被截留在滤纸上分不开", ok: true },
+            { text: "沙子会自己溶解变成清水流下去", ok: false },
+            { text: "食盐会在常温下直接变成水蒸气飞走", ok: false }
+          ]
+        }
+      },
+      g56: {
+        label: "五六年级",
+        expName: "绿豆种子发芽对比实验",
+        stripSlot: "F056-G56-SEED-STRIP",
+        faultSlot: "F056-G34-FAIL-POUR",
+        frames: [
+          { action: "挑选颗粒饱满、大小接近的绿豆平均分成甲乙两组", cause: "排除种子本身坏死的干扰" },
+          { action: "甲组垫湿润纸巾，乙组垫干燥纸巾，只改变水分这一条件", cause: "控制单一变量" },
+          { action: "把甲乙两组放在温度与光照完全相同的桌面上", cause: "保证其余条件一致" },
+          { action: "连续观察记录：湿润的甲组破壳吐芽，干燥的乙组无变化", cause: "得出水分是发芽必要条件" }
+        ],
+        fault: {
+          scene: "翻车现场：有同学把湿润的甲组放温暖窗台，把干燥的乙组放进冰冷冰箱。结果甲组发芽、乙组没发芽，老师却说实验结论不可信！",
+          options: [
+            { text: "同时改变了水分和温度两个条件，无法证明到底是缺水还是太冷导致不发芽", ok: true },
+            { text: "冰箱里没有光，绿豆害怕黑暗", ok: false },
+            { text: "甲组纸巾太湿把绿豆泡碎了", ok: false }
+          ]
+        },
+        blindAsk: "对比实验为了确保结论可信，每次只能改变几个条件？（填数字或 2 字词）",
+        blindAccept: ["1", "一", "一个", "单一", "单一变量"],
+        blindHint: "只改我们要验证的那 1 个条件",
+        transfer: {
+          name: "碘酒检验食物中的淀粉",
+          cards: [
+            "切开新鲜土豆露出湿润切面，平稳放在白瓷盘上",
+            "用胶头滴管吸取少量棕黄色碘酒，垂直悬空滴在切面上",
+            "静置片刻观察切面颜色变为深蓝色，证实含有淀粉"
+          ],
+          safetyAsk: "如果滴管尖端直接紧贴土豆切面蘸来蘸去，会带来什么问题？",
+          safetyOpts: [
+            { text: "容易污染滴管和整瓶碘酒，影响后续其他食物的检验", ok: true },
+            { text: "土豆会立刻煮熟变软", ok: false },
+            { text: "碘酒会变成无色清水", ok: false }
+          ]
+        }
+      },
+      junior: {
+        label: "初中",
+        expName: "高锰酸钾制取氧气（排水法）",
+        stripSlot: "F056-JR-O2-STRIP",
+        faultSlot: "F056-JR-FAIL-SUCKBACK",
+        frames: [
+          { action: "连接装置后双手紧握试管，观察水下导管口冒出气泡检查气密性", cause: "漏气就收集不到氧气" },
+          { action: "装入药品在管口塞一团蓬松棉花，试管口略向下倾斜固定", cause: "防粉末堵管、防冷凝水倒流" },
+          { action: "点燃酒精灯来回移动均匀预热，再对准药品部位集中加热", cause: "受热均匀防止试管炸裂" },
+          { action: "待水下气泡连续均匀冒出，再将导管伸入装满水的集气瓶口", cause: "排尽装置内原有空气保证纯度" },
+          { action: "收集完毕，移出水面撤走导管，盖上灯帽熄灭酒精灯", cause: "防止骤冷气压降引起冷水倒吸" }
+        ],
+        fault: {
+          scene: "翻车现场：实验快结束时，有同学直接盖灯帽熄灭了酒精灯，导管还泡在水槽里，几秒钟后试管「啪」地炸裂了！",
+          options: [
+            { text: "熄灯后试管骤冷气压降低，水槽里的冷水顺导管倒吸进滚烫试管底部导致炸裂", ok: true },
+            { text: "酒精灯火焰太大把水槽烧开了", ok: false },
+            { text: "氧气在水里发生了剧烈燃烧", ok: false }
+          ]
+        },
+        blindAsk: "排水法收集结束时，熄灭酒精灯之前必须先完成哪一步关键防倒吸动作？（4个字）",
+        blindAccept: ["先撤导管", "撤出导管", "移出导管", "撤导管", "先移导管"],
+        blindHint: "让导管离开水槽里的水",
+        transfer: {
+          name: "显微镜对光与观察装片",
+          cards: [
+            "转动转换器使低倍物镜对准通光孔，调节反光镜看到明亮圆形视野",
+            "把玻片标本放在载物台上，用压片夹压住使标本正对通光孔中心",
+            "眼睛从侧面注视物镜，转动粗准焦螺旋使镜筒缓慢下降至接近装片",
+            "左眼注视目镜，反向转动粗准焦螺旋缓慢上升镜筒直至看清物像"
+          ],
+          safetyAsk: "下降镜筒时如果不从侧面盯着物镜，而是低头看目镜，最容易出什么故障？",
+          safetyOpts: [
+            { text: "物镜下降过头压碎玻片标本，甚至划伤昂贵的物镜镜头", ok: true },
+            { text: "反光镜会自动脱落掉到地上", ok: false },
+            { text: "目镜里的光线会突然变得太亮", ok: false }
+          ]
+        }
+      }
+    };
+
+    function shuffle(arr) {
+      const a = arr.slice();
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    }
+
+    let state = {};
+    function initState(grade) {
+      const g = DATA[grade];
+      // Guarantee shuffled order is not already identical to 0..n-1
+      let shufIdx = shuffle(g.frames.map((_, i) => i));
+      if (shufIdx.every((v, i) => v === i)) shufIdx.reverse();
+      let trShuf = shuffle(g.transfer.cards.map((_, i) => i));
+      if (trShuf.every((v, i) => v === i)) trShuf.reverse();
+
+      state = {
+        grade,
+        step: 1, // 1:连帧观摩 2:故障实验室 3:无连词重排+关键盲填 4:陌生实验独立连帧 5:结算
+        faultOpts: shuffle(g.fault.options),
+        faultPick: null,
+        faultFirstOk: null,
+        faultDone: false,
+        orderPool: shufIdx,
+        orderPicked: [],
+        orderFirstOk: null,
+        orderDone: false,
+        blindFirstOk: null,
+        blindHelpOpened: false,
+        blindNeedRetry: false,
+        blindDone: false,
+        trPool: trShuf,
+        trPicked: [],
+        trOrderFirstOk: null,
+        trOrderDone: false,
+        trSafetyOpts: shuffle(g.transfer.safetyOpts),
+        trSafetyPick: null,
+        trSafetyFirstOk: null,
+        trDone: false
+      };
+      render();
+    }
+
+    function renderProgress() {
+      const bar = document.getElementById("progressBar");
+      bar.innerHTML = [1,2,3,4,5].map(n => {
+        const cls = n < state.step ? "done" : (n === state.step ? "now" : "");
+        return '<div class="step-dot ' + cls + '"></div>';
+      }).join("");
+    }
+
+    function render() {
+      renderProgress();
+      document.querySelectorAll(".grade-btn").forEach(b => b.classList.toggle("active", b.dataset.grade === state.grade));
+      const app = document.getElementById("app");
+      const g = DATA[state.grade];
+
+      // Step 1: Causal strip view
+      if (state.step === 1) {
+        app.innerHTML = `
+          <section class="card">
+            <h1>理科实验步骤连帧</h1>
+            <p class="sub">${g.label} · 第 1 步 / 共 4 步：看「${g.expName}」如何靠科学因果咬合（不用死背序号）</p>
+            <div class="slot" data-asset-slot="${g.stripSlot}">
+              <span class="slot-tag">写实科学实验连帧图槽</span>
+              ${g.frames.map((f, i) => `
+                <div class="frame-item">
+                  <strong>动作：</strong>${f.action}
+                  <div style="color:var(--primary-dark);font-size:12.5px;margin-top:3px;">因果锁扣：${f.cause}</div>
+                </div>
+                ${i < g.frames.length - 1 ? '<div class="frame-arrow">↓ 触发下一步 ↓</div>' : ""}
+              `).join("")}
+            </div>
+            <button class="btn" id="toFault" type="button">看懂因果链，进入故障实验室反推</button>
+          </section>`;
+        document.getElementById("toFault").onclick = () => { state.step = 2; render(); };
+        return;
+      }
+
+      // Step 2: Fault Lab
+      if (state.step === 2) {
+        app.innerHTML = `
+          <section class="card">
+            <h2>第 2 步：故障实验室 · 反推翻车原因</h2>
+            <p class="sub">理科步骤之所以不能乱，是因为每一步背后都有真实科学因果。诊断下面这个翻车现场：</p>
+            <div class="slot" data-asset-slot="${g.faultSlot}">
+              <span class="slot-tag">安全警示特写图槽</span>
+              <div class="fault-box" style="margin:6px 0 0;">${g.fault.scene}</div>
+            </div>
+            <div class="opt-list">
+              ${state.faultOpts.map((o, i) => `
+                <button class="opt-btn ${state.faultPick === i ? "selected" : ""}" data-fi="${i}" type="button">${o.text}</button>
+              `).join("")}
+            </div>
+            <div id="faultFb"></div>
+            ${!state.faultDone ? '<button class="btn" id="checkFault" type="button">提交因果诊断</button>' : '<div class="fb ok">诊断精准！懂了翻车后果，这一步就再也不怕记反。</div><button class="btn" id="toOrder" type="button">进入第 3 步：无连词打乱重排与关键盲填</button>'}
+          </section>`;
+        app.querySelectorAll("[data-fi]").forEach(btn => {
+          btn.onclick = () => { if (!state.faultDone) { state.faultPick = Number(btn.dataset.fi); render(); } };
+        });
+        const checkFault = document.getElementById("checkFault");
+        if (checkFault) {
+          checkFault.onclick = () => {
+            if (state.faultPick === null) return;
+            const ok = state.faultOpts[state.faultPick].ok;
+            if (state.faultFirstOk === null) state.faultFirstOk = ok;
+            if (ok) { state.faultDone = true; render(); }
+            else { document.getElementById("faultFb").innerHTML = '<div class="fb err">这个解释不符合真实科学原理，再想想器材之间发生了什么物理/化学变化。</div>'; }
+          };
+        }
+        const toOrder = document.getElementById("toOrder");
+        if (toOrder) toOrder.onclick = () => { state.step = 3; render(); };
+        return;
+      }
+
+      // Step 3: Zero-connector reorder + key action blind fill
+      if (state.step === 3) {
+        if (!state.orderDone) {
+          app.innerHTML = `
+            <section class="card">
+              <h2>第 3 步（上）：纯因果打乱重排</h2>
+              <p class="sub">所有序号和连接词已清除！请按真实科学先后顺序，依次点击下面每张动作卡（点已选卡可撤回）：</p>
+              <div class="slot" data-asset-slot="F056-PURE-FRAME-CARDS">
+                <span class="slot-tag">无序数纯净单帧动作卡槽</span>
+                <div class="opt-list" style="margin:6px 0 0;">
+                  ${state.orderPool.map(origIdx => {
+                    const pos = state.orderPicked.indexOf(origIdx);
+                    return `<button class="order-card ${pos >= 0 ? "picked" : ""}" data-oi="${origIdx}" type="button">
+                      <span>${g.frames[origIdx].action}</span>
+                      ${pos >= 0 ? '<span class="ord-badge">' + (pos + 1) + '</span>' : ""}
+                    </button>`;
+                  }).join("")}
+                </div>
+              </div>
+              <div id="ordFb"></div>
+              <button class="btn" id="checkOrd" type="button" ${state.orderPicked.length < g.frames.length ? "disabled" : ""}>核对因果顺序（已排 ${state.orderPicked.length}/${g.frames.length}）</button>
+            </section>`;
+          app.querySelectorAll("[data-oi]").forEach(btn => {
+            btn.onclick = () => {
+              const idx = Number(btn.dataset.oi);
+              if (state.orderPicked.includes(idx)) state.orderPicked = state.orderPicked.filter(x => x !== idx);
+              else state.orderPicked.push(idx);
+              render();
+            };
+          });
+          document.getElementById("checkOrd").onclick = () => {
+            const ok = state.orderPicked.every((v, i) => v === i);
+            if (state.orderFirstOk === null) state.orderFirstOk = ok;
+            if (ok) { state.orderDone = true; render(); }
+            else {
+              state.orderPicked = [];
+              document.getElementById("ordFb").innerHTML = '<div class="fb warn">顺序有颠倒！想想每一步动作必须先准备好什么条件，下一步现象才能发生，重新排一次（首次成绩已锁定）。</div>';
+              setTimeout(() => { if (!state.orderDone) render(); }, 10);
+            }
+          };
+          return;
+        }
+
+        app.innerHTML = `
+          <section class="card">
+            <h2>第 3 步（下）：关键防翻车动作盲填</h2>
+            <p class="sub">顺序排对了！现在彻底撤掉示范，写出本实验最容易丢分的关键动作或器材：</p>
+            <div class="field">
+              <label for="blindInput">${g.blindAsk}</label>
+              <input id="blindInput" type="text" maxlength="10" autocomplete="off" placeholder="请输入名称或动作" ${state.blindHelpOpened || state.blindDone ? "disabled" : ""} />
+            </div>
+            ${!state.blindDone && !state.blindHelpOpened ? `
+              <button class="btn" id="checkBlind" type="button">核对关键动作</button>
+              <button class="btn ghost" id="blindHelp" type="button">想不起来，给我提示</button>
+            ` : ""}
+            ${state.blindHelpOpened && !state.blindDone ? `
+              <div class="fb warn">已开启提示（本题记为借助提示完成）：${g.blindHint} → 规范要点是「${g.blindAccept[0]}」。</div>
+              <button class="btn sec" id="confirmBlindHelp" type="button">记住了，进入陌生新实验独立排帧</button>
+            ` : ""}
+            ${state.blindNeedRetry ? '<div class="fb warn">不够精准！提示：' + g.blindHint + '。再写一次核对（首次成绩已锁定）。</div>' : ""}
+            ${state.blindDone ? '<div class="fb ok">关键规范动作锁牢了！</div><button class="btn" id="toStep4" type="button">进入第 4 步：陌生新实验独立连帧</button>' : ""}
+          </section>`;
+        const checkBlind = document.getElementById("checkBlind");
+        if (checkBlind) {
+          checkBlind.onclick = () => {
+            const v = (document.getElementById("blindInput").value || "").trim();
+            if (!v) return;
+            const ok = g.blindAccept.some(k => v.includes(k) || k.includes(v));
+            if (state.blindFirstOk === null) state.blindFirstOk = ok;
+            if (ok) { state.blindNeedRetry = false; state.blindDone = true; render(); }
+            else { state.blindNeedRetry = true; render(); }
+          };
+        }
+        const blindHelp = document.getElementById("blindHelp");
+        if (blindHelp) {
+          blindHelp.onclick = () => { state.blindHelpOpened = true; if (state.blindFirstOk === null) state.blindFirstOk = false; render(); };
+        }
+        const cbh = document.getElementById("confirmBlindHelp");
+        if (cbh) cbh.onclick = () => { state.blindDone = true; render(); };
+        const toStep4 = document.getElementById("toStep4");
+        if (toStep4) toStep4.onclick = () => { state.step = 4; render(); };
+        return;
+      }
+
+      // Step 4: New Experiment Transfer
+      if (state.step === 4) {
+        const tr = g.transfer;
+        if (!state.trOrderDone) {
+          app.innerHTML = `
+            <section class="card">
+              <h2>第 4 步：陌生新实验独立连帧（${tr.name}）</h2>
+              <p class="sub">下面是一套没示范过的新实验操作（同样零序号、零连词），按真实科学因果依次点击排好顺序：</p>
+              <div class="opt-list">
+                ${state.trPool.map(origIdx => {
+                  const pos = state.trPicked.indexOf(origIdx);
+                  return `<button class="order-card ${pos >= 0 ? "picked" : ""}" data-ti="${origIdx}" type="button">
+                    <span>${tr.cards[origIdx]}</span>
+                    ${pos >= 0 ? '<span class="ord-badge">' + (pos + 1) + '</span>' : ""}
+                  </button>`;
+                }).join("")}
+              </div>
+              <div id="trOrdFb"></div>
+              <button class="btn" id="checkTrOrd" type="button" ${state.trPicked.length < tr.cards.length ? "disabled" : ""}>核对新实验因果顺序</button>
+            </section>`;
+          app.querySelectorAll("[data-ti]").forEach(btn => {
+            btn.onclick = () => {
+              const idx = Number(btn.dataset.ti);
+              if (state.trPicked.includes(idx)) state.trPicked = state.trPicked.filter(x => x !== idx);
+              else state.trPicked.push(idx);
+              render();
+            };
+          });
+          document.getElementById("checkTrOrd").onclick = () => {
+            const ok = state.trPicked.every((v, i) => v === i);
+            if (state.trOrderFirstOk === null) state.trOrderFirstOk = ok;
+            if (ok) { state.trOrderDone = true; render(); }
+            else {
+              state.trPicked = [];
+              document.getElementById("trOrdFb").innerHTML = '<div class="fb warn">有步骤先后弄反了，想想哪一步必须先完成才能看到下一步的现象，重新排一次。</div>';
+            }
+          };
+          return;
+        }
+
+        app.innerHTML = `
+          <section class="card">
+            <h2>第 4 步（收尾）：新实验防翻车判断</h2>
+            <p class="sub">${tr.safetyAsk}</p>
+            <div class="opt-list">
+              ${state.trSafetyOpts.map((o, i) => `
+                <button class="opt-btn ${state.trSafetyPick === i ? "selected" : ""}" data-si="${i}" type="button">${o.text}</button>
+              `).join("")}
+            </div>
+            <div id="trSafFb"></div>
+            ${!state.trDone ? '<button class="btn" id="checkTrSaf" type="button">确认防翻车判断</button>' : '<div class="fb ok">陌生实验排帧与防错判断全部通过！</div><button class="btn" id="toSum" type="button">查看本次学习结果</button>'}
+          </section>`;
+        app.querySelectorAll("[data-si]").forEach(btn => {
+          btn.onclick = () => { if (!state.trDone) { state.trSafetyPick = Number(btn.dataset.si); render(); } };
+        });
+        const checkTrSaf = document.getElementById("checkTrSaf");
+        if (checkTrSaf) {
+          checkTrSaf.onclick = () => {
+            if (state.trSafetyPick === null) return;
+            const ok = state.trSafetyOpts[state.trSafetyPick].ok;
+            if (state.trSafetyFirstOk === null) state.trSafetyFirstOk = ok;
+            if (ok) { state.trDone = true; render(); }
+            else { document.getElementById("trSafFb").innerHTML = '<div class="fb err">再对照实验器材的实际物理状态想一想，为什么不能那样操作？</div>'; }
+          };
+        }
+        const toSum = document.getElementById("toSum");
+        if (toSum) toSum.onclick = () => { state.step = 5; render(); };
+        return;
+      }
+
+      // Step 5: Summary
+      const passed = Boolean(state.faultFirstOk) && Boolean(state.orderFirstOk) && Boolean(state.blindFirstOk) && !state.blindHelpOpened && Boolean(state.trOrderFirstOk) && Boolean(state.trSafetyFirstOk);
+      app.innerHTML = `
+        <section class="card">
+          <h1>本次学习小结（${g.label}）</h1>
+          <div class="verdict ${passed ? "pass" : "need"}">
+            ${passed
+              ? "<strong>已达到本关通关标准</strong>：故障因果反推、无连词重排、关键规范盲填及陌生新实验迁移首次独立通过！"
+              : "<strong>已完成本次训练，尚未达到通关标准</strong>：部分因果排序或防翻车判断首次出现偏差或借助了提示，建议重新独立排一次。"}
+          </div>
+          <div class="stat-row"><span>故障实验室首次因果反推</span><strong>${state.faultFirstOk ? "首次准确" : "纠正后通过"}</strong></div>
+          <div class="stat-row"><span>无连词纯因果首次重排</span><strong>${state.orderFirstOk ? "一次排对" : "调整后排对"}</strong></div>
+          <div class="stat-row"><span>关键防翻车动作首次盲填</span><strong>${state.blindFirstOk && !state.blindHelpOpened ? "首次独立准确" : "补救/提示后完成"}</strong></div>
+          <div class="stat-row"><span>陌生新实验排帧与防错</span><strong>${state.trOrderFirstOk && state.trSafetyFirstOk ? "首次全部通过" : "补救后通过"}</strong></div>
+          <a class="btn" href="./p0-014-index.html">返回体验入口</a>
+          <button class="btn sec" id="restartBtn" type="button">再练一遍（重新洗牌）</button>
+        </section>`;
+      document.getElementById("restartBtn").onclick = () => initState(state.grade);
+    }
+
+    document.querySelectorAll(".grade-btn").forEach(btn => {
+      btn.onclick = () => initState(btn.dataset.grade);
+    });
+    initState("g34");
+  </script>
+</body>
+</html>
